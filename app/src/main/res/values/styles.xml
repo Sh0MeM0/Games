@@ -1,0 +1,10 @@
+<resources>
+    <style name="BookTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FAF6ED</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#9A401D</item>
+        <item name="android:statusBarColor">#FAF6ED</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#242944</item>
+    </style>
+</resources>
