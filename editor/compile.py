@@ -1,60 +1,104 @@
-"""Build the bundled offline catalogue from the editable Russian story files."""
+"""Collect the edited manuscripts and rebuild both offline readers."""
 from pathlib import Path
 import json
 import subprocess
-import re
 
 ROOT = Path(__file__).resolve().parent
+TEXT = ROOT / "edition"
 ASSETS = ROOT.parent / "app/src/main/assets"
-WORLDS = ["muni", "sea", "tower", "moon", "pop", "clinic"]
-GENRES = ["Мистика", "Приключения", "Юмор", "Страшилки"]
+WORLDS = ("muni", "sea", "tower", "moon", "pop", "clinic")
 
-def lines(path):
-    return [line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
-def punctuate(value):
-    return value if value.endswith((".", "!", "?", "…")) else value + "."
+def lines(name):
+    return [s.strip() for s in (TEXT / name).read_text(encoding="utf-8").splitlines() if s.strip()]
+
+
+def read_scenes():
+    scenes = {}
+    scene = None
+    for line in lines("scenes.txt") + lines("routes.txt"):
+        if line.startswith("::"):
+            key, genre, titles = line[2:].split("|")
+            scene = {"genre": genre, "titles": titles.split("/"), "pages": [], "tactics": []}
+            scenes[key] = scene
+        else:
+            body, *moves = line.split("|")
+            assert len(moves) == 3, line
+            scene["pages"].append({"body": body, "moves": [m.split("~") for m in moves]})
+    for line in lines("places.txt"):
+        key, label, landmark, marker, middle = line.split("|")
+        scenes[key].update(label=label, landmark=landmark, marker=marker, middle=middle)
+    for line in lines("skills.txt"):
+        key, *steps = line.split("|")
+        assert len(steps) == 3, line
+        scenes[key]["tactics"].append([step.split("~") for step in steps])
+    for row in lines("equipment.txt"):
+        key, prepare, decision, release = row.split("|")
+        scenes[key].update(prepare=prepare, decision=decision, release=release)
+    for row in lines("memory.txt"):
+        key, *memories = row.split("|")
+        assert len(memories) == 3, key
+        scenes[key]["memory"] = memories
+    return scenes
+
 
 def compile_book():
-    stories, worlds, specials = [], {}, {}
-    for wi, world in enumerate(WORLDS):
-        base = ROOT / "cases" / world
-        cases, beats = lines(base.with_suffix(".txt")), lines(base.with_suffix(".beats"))
-        assert len(cases) == len(beats) == 50, world
-        scene = lines(base.with_suffix(".world"))
-        frames = [line.split("|") for line in scene[:6]]
-        assert all(len(row) == 3 for row in frames)
-        moves = [line.split("~") for line in scene[6:]]
-        assert len(moves) == 15 and all(len(move) == 2 for move in moves)
-        worlds[world] = dict(frames=frames, routes=[moves[i:i+3] for i in range(0,15,3)])
-        for n, (case, extra) in enumerate(zip(cases, beats)):
-            title, hook, problem, cause, *solutions = case.split("|")
-            turn, brink = extra.split("|")
-            assert len(solutions) == 3, title
-            picks = []
-            for solution in solutions:
-                label, result = solution.split("~")
-                match = re.search(r"\{([^{}]+)\}", label)
-                assert match, label
-                picks.append(dict(label=label.replace("{","").replace("}",""), item=match[1], end=punctuate(result)))
-            mood = (n + wi) % 4
-            if n == 0:
-                mood = [0,1,1,3,0,3][wi]
-            stories.append(dict(id=f"{world}-{n+1:02d}", w=world, n=n, title=title, hook=punctuate(hook), problem=punctuate(problem),
-                                cause=punctuate(cause), turn=punctuate(turn), brink=punctuate(brink), choices=picks, genre=GENRES[mood]))
-        special = base.with_suffix(".special")
-        if special.exists():
-            pages = []
-            for row in lines(special):
-                title, body, *edges = row.split("|")
-                assert len(edges)==3 and len(body.split(" / "))==3, title
-                pages.append(dict(title=title, paragraphs=body.split(" / "), moves=[edge.split("~") for edge in edges]))
-            assert len(pages)==6 and all(len(move)==2 for page in pages for move in page["moves"])
-            pages[0]["echoes"] = json.loads((ROOT / "cases/special-mementos.json").read_text(encoding="utf-8"))[world]
-            specials[world+"-01"] = pages
-    assert len({s["title"] for s in stories}) == 300
-    js = lambda value: json.dumps(value, ensure_ascii=False, separators=(",",":"))
-    (ASSETS / "library.js").write_text("const TALES = "+js(stories)+";\nconst SETTINGS = "+js(worlds)+";\nconst FEATURED = "+js(specials)+";\n", encoding="utf-8")
+    tales = []
+    scenes = read_scenes()
+    used = set()
+    goals = {}
+    for line in lines("goals.txt"):
+        if line.startswith("::"):
+            group = goals.setdefault(line[2:], [])
+        else:
+            group.extend(line.split("|"))
+    details = {}
+    for line in lines("details.txt"):
+        if line.startswith("::"):
+            group = details.setdefault(line[2:], [])
+        else:
+            pulse, after = line.split("|")
+            group.append((pulse, after))
+    for world in WORLDS:
+        manuscripts = lines(world + ".txt")
+        notes = lines(world + ".notes")
+        assert len(manuscripts) == len(notes) == len(goals[world]) == len(details[world]) == 50, world
+        for n, (line, detail) in enumerate(zip(manuscripts, notes)):
+            title, hook, turn, *branches = line.split("|")
+            clues = detail.split("|")
+            assert len(branches) == len(clues) == 3, title
+            routes = []
+            for row, clue in zip(branches, clues):
+                key, place, finish = row.split(":")
+                assert len(scenes[key]["tactics"]) == 3, key
+                routes.append({"scene": key, "place": place, "clue": clue, "finish": finish})
+                used.add(key)
+            assert len({r["scene"] for r in routes}) == 3, title
+            tales.append(dict(id=f"{world}-{n+1:02d}", w=world, n=n, title=title,
+                              hook=hook, goal=goals[world][n], pulse=details[world][n][0], after=details[world][n][1], turn=turn, genre=scenes[routes[0]["scene"]]["genre"], routes=routes))
+    features = {}
+    for line in lines("featured.txt"):
+        if line.startswith("::"):
+            feature = features.setdefault(line[2:], {"scenes": {}})
+            continue
+        parts = line.split("|")
+        if "opening" not in feature:
+            assert len(parts) == 3, parts
+            feature["opening"] = parts
+        else:
+            assert len(parts) == 7, parts[0]
+            feature["scenes"][parts[0]] = dict(zip(("entry","intro","next","middle","crisis","coda"),parts[1:]))
+    for tale in tales:
+        if tale["id"] in features:
+            tale["feature"] = features[tale["id"]]
+            assert set(tale["feature"]["scenes"]) == {r["scene"] for r in tale["routes"]}
+    assert len({t["title"] for t in tales}) == len(tales) == 300
+    def encoded(obj):
+        return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    (ASSETS / "library.js").write_text(
+        "const TALES = " + encoded(tales) + ";\nconst SCENES = " +
+        encoded({k: v for k, v in scenes.items() if k in used}) + ";\n", encoding="utf-8")
+
 
 if __name__ == "__main__":
     compile_book()

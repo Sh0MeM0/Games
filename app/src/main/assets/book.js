@@ -10,13 +10,13 @@ function readState() {
   let raw="";
   try {raw=window.ShelfStorage?window.ShelfStorage.read():localStorage.getItem(key);} catch(e) {}
   let obj={}; try {obj=JSON.parse(raw)||{};} catch(e) {}
-  const clean={v:1,fav:{},books:{},size:[0,1,2,3].includes(obj.size)?obj.size:1,last:byId.has(obj.last)?obj.last:null,open:!!obj.open};
+  const clean={v:2,fav:{},books:{},size:[0,1,2,3].includes(obj.size)?obj.size:1,last:obj.v===2&&byId.has(obj.last)?obj.last:null,open:obj.v===2&&!!obj.open};
   for(const s of TALES) {
     if(obj.fav && obj.fav[s.id]===true) clean.fav[s.id]=true;
-    const saved=obj.books && obj.books[s.id];
+    const saved=obj.v===2 && obj.books && obj.books[s.id];
     if(!saved || !Array.isArray(saved.path) || saved.path.length>5 || saved.path.some(n=>![0,1,2].includes(n)))continue;
     clean.books[s.id]={path:saved.path,post:saved.path.length===5&&[0,1,2].includes(saved.post)?saved.post:null,
-      ends:Array.isArray(saved.ends)?[...new Set(saved.ends.filter(n=>[0,1,2].includes(n)))]:[],at:Number(saved.at)||0};
+      ends:Array.isArray(saved.ends)?[...new Set(saved.ends.filter(n=>Number.isInteger(n)&&n>=0&&n<18))]:[],at:Number(saved.at)||0};
   }
   return clean;
 }
@@ -39,7 +39,7 @@ function coverUrl(worldKey){return "img/"+worldKey+".webp";}
 function imageTag(s,cls=""){return '<img class="'+cls+'" src="'+coverUrl(s.w)+'" alt="" loading="lazy">';}
 function storyCard(s){
   const progress=database.books[s.id],star=!!database.fav[s.id];
-  const info=progress?(progress.ends.length?"Финалы "+progress.ends.length+" из 3":"Страница "+(progress.path.length+1)+" из 6"):"6 страниц";
+  const info=progress?(progress.ends.length?"Финалы "+progress.ends.length+" из 18":"Страница "+(progress.path.length+1)+" из 6"):"6 страниц";
   return '<article class="card"><button class="card-open" type="button" data-do="read" data-id="'+s.id+'">'+imageTag(s)+'<span><span class="meta">'+esc(s.genre)+'</span><strong>'+esc(s.title)+'</strong><small>'+esc(WORLDS[s.w].short)+' · '+info+'</small></span></button><button type="button" class="fav" data-do="fav" data-id="'+s.id+'" aria-label="'+(star?"Убрать из закладок":"В закладки")+' — '+esc(s.title)+'" aria-pressed="'+star+'">'+icon+'</button></article>';
 }
 function chooseOpt(value,label,current){return '<option value="'+esc(value)+'"'+(value===current?' selected':'')+'>'+esc(label)+'</option>';}
@@ -90,13 +90,13 @@ function renderPage(){
   const opts='<div class="options"><h3>'+(end?'Какой след оставить в сказке?':'Что произойдёт дальше?')+'</h3>'+node.choices.map((t,i)=>'<button type="button" class="option" data-do="pick" data-val="'+i+'"><span>'+esc(t)+'</span>'+arrow+'</button>').join("")+'</div>';
   const ending=done?'<section class="ending" role="region" aria-label="Эпилог"><div class="eyebrow">Эпилог</div><h3>'+esc(node.choices[st.post])+'</h3><p>'+esc(epilogue(s,st.path,st.post))+'</p></section>':'';
   app.innerHTML='<div class="reader"><div class="read-tools"><button class="quiet" data-do="leave" type="button">← '+(origin==="shelf"?"Моя полка":"Библиотека")+'</button><div class="tool-actions"><button title="Размер текста" aria-label="Изменить размер текста, сейчас '+sizes[database.size]+'" class="quiet square textsize" data-do="size" type="button">Аа</button><button class="quiet square" data-do="fav" data-id="'+s.id+'" type="button" aria-pressed="'+fav+'" aria-label="'+(fav?'Убрать из закладок':'Добавить в закладки')+'">'+icon+'</button></div></div>'+
-  '<article class="reader-card"><div class="read-head">'+imageTag(s)+'<div><div class="eyebrow">'+esc(WORLDS[s.w].name)+'</div><h1>'+esc(s.title)+'</h1><p>'+esc(s.genre)+' · '+(end?'Финал '+(st.path[4]+1)+' · Открыто '+st.ends.length+' из 3':'6 страниц')+'</p></div></div><div class="read-body"><div class="page-track"><span class="ticks" aria-hidden="true">'+Array.from({length:6},(_,i)=>'<i class="tick'+(i<=n?' on':'')+'"></i>').join('')+'</span><span>Страница '+(n+1)+' из 6</span></div><h2>'+esc(title)+'</h2><div class="prose">'+node.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join("")+'</div>'+(done?ending:opts)+'</div></article><div class="reader-bottom">'+(n>0||done?'<button class="quiet" data-do="previous" type="button">← '+(done?'Сменить эпилог':'К прошлому выбору')+'</button>':'<span></span>')+(end?'<div class="end-actions"><button type="button" class="quiet" data-do="restart">С начала</button><button class="quiet" data-do="leave" type="button">К сказкам →</button></div>':'')+'</div></div>';
+  '<article class="reader-card"><div class="read-head">'+imageTag(s)+'<div><div class="eyebrow">'+esc(WORLDS[s.w].name)+'</div><h1>'+esc(s.title)+'</h1><p>'+esc(s.genre)+' · '+(end?'Финал '+(endingNumber(st.path)+1)+' · Открыто '+st.ends.length+' из 18':'6 страниц')+'</p></div></div><div class="read-body"><div class="page-track"><span class="ticks" aria-hidden="true">'+Array.from({length:6},(_,i)=>'<i class="tick'+(i<=n?' on':'')+'"></i>').join('')+'</span><span>Страница '+(n+1)+' из 6</span></div><h2>'+esc(title)+'</h2><div class="prose">'+node.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join("")+'</div>'+(done?ending:opts)+'</div></article><div class="reader-bottom">'+(n>0||done?'<button class="quiet" data-do="previous" type="button">← '+(done?'Сменить эпилог':'К прошлому выбору')+'</button>':'<span></span>')+(end?'<div class="end-actions"><button type="button" class="quiet" data-do="restart">С начала</button><button class="quiet" data-do="leave" type="button">К сказкам →</button></div>':'')+'</div></div>';
 }
 function selectMove(i){
   if(view!=="reader"||![0,1,2].includes(i))return;
   const st=book(active.id);
   if(st.post!==null)return;
-  if(st.path.length===5){st.post=i;}else{st.path.push(i);if(st.path.length===5&&!st.ends.includes(i))st.ends.push(i);}
+  if(st.path.length===5){st.post=i;}else{st.path.push(i);if(st.path.length===5){const ending=endingNumber(st.path);if(!st.ends.includes(ending))st.ends.push(ending);}}
   st.at=Date.now();persist();renderPage();
   if(st.post===null){scrollTopNow();focusHeading(".read-body h2");}else{app.querySelector(".ending").scrollIntoView({block:"center"});focusHeading(".ending h3");}
 }

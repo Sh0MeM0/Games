@@ -44,6 +44,12 @@ public final class BookActivity extends Activity {
         try {
             library=new JSONObject(prefs.getString("library","{}"));
         } catch(JSONException e){library=new JSONObject();}
+        if(library.optInt("edition",1) < 2){
+            library.remove("books");
+            library.remove("last");
+            library.remove("open");
+            put(library,"edition",2);
+        }
         books=child(library,"books"); fav=child(library,"fav");
         frame=new FrameLayout(this);frame.setBackgroundColor(PAPER);setContentView(frame);
         if(Build.VERSION.SDK_INT>=35){
@@ -169,6 +175,11 @@ public final class BookActivity extends Activity {
     }
     private void leave(){if(origin.equals("shelf"))shelf();else home(true);}
     private String word(JSONArray node,int at){return words.optString(node.optInt(at));}
+    private int endingNumber(JSONArray path){
+        int route=path.optInt(0), technique=path.optInt(1), move=path.optInt(4);
+        if(path.optInt(2)!=0 && path.optInt(3)!=0) return 6*route+move;
+        return 6*route + (move==0 ? 3+technique : (technique+move)%3);
+    }
     private void page(){
         reset("reader");String id=active.optString("id");JSONArray steps=array(saved,"path");int n=steps.length(),index=0;
         for(int i=0;i<n;i++)index=index*3+1+steps.optInt(i);
@@ -177,7 +188,7 @@ public final class BookActivity extends Activity {
         LinearLayout tools=row();content.addView(tools);stretch(tools,action("← К сказкам",INK,CARD,this::leave));tools.addView(action("Аа",INK,CARD,()->{put(library,"size",(library.optInt("size",1)+1)%4);save();page();}));TextView star=action(fav.optBoolean(id)?"★":"☆",INK,CARD,()->{toggle(id);page();});star.setContentDescription("Закладка");tools.addView(star);gap(content,10);
         LinearLayout banner=row();banner.setBackground(bg(0xffefe7d9,12));pad(banner,8,8);content.addView(banner,-1,-2);banner.addView(image(active.optString("w")),dp(52),dp(66));
         LinearLayout title=column();pad(title,9,0);title.addView(text(active.optString("world")+" · "+active.optString("genre"),12,MUTED,true,false));title.addView(text(active.optString("title"),21,INK,true,true));stretch(banner,title);
-        gap(content,14);content.addView(text("Страница "+(n+1)+" из 6"+(n==5?"   ·   Финал "+(steps.optInt(4)+1)+"   ·   Открыто "+array(saved,"ends").length()+" из 3":""),14,MUTED,true,false));
+        gap(content,14);content.addView(text("Страница "+(n+1)+" из 6"+(n==5?"   ·   Финал "+(endingNumber(steps)+1)+"   ·   Открыто "+array(saved,"ends").length()+" из 18":""),14,MUTED,true,false));
         gap(content,8);content.addView(text(word(node,0),25,INK,true,true));gap(content,12);
         for(int i=1;i<=3;i++){TextView paragraph=text(word(node,i),size,INK,false,true);paragraph.setLineSpacing(dp(2),1.10f);content.addView(paragraph);gap(content,10);}
         boolean finished=n==5&&!saved.isNull("post");
@@ -189,7 +200,7 @@ public final class BookActivity extends Activity {
     }
     private void pick(int choice){
         JSONArray path=array(saved,"path");if(path.length()==5)put(saved,"post",choice);else{
-            path.put(choice);if(path.length()==5){JSONArray ends=array(saved,"ends");boolean seen=false;for(int i=0;i<ends.length();i++)seen|=ends.optInt(i)==choice;if(!seen)ends.put(choice);}
+            path.put(choice);if(path.length()==5){int ending=endingNumber(path);JSONArray ends=array(saved,"ends");boolean seen=false;for(int i=0;i<ends.length();i++)seen|=ends.optInt(i)==ending;if(!seen)ends.put(ending);}
         }save();page();
     }
     private void previous(){JSONArray path=array(saved,"path");if(!saved.isNull("post"))saved.remove("post");else if(path.length()>0)path.remove(path.length()-1);else{leave();return;}save();page();scroll.post(()->scroll.fullScroll(View.FOCUS_DOWN));}

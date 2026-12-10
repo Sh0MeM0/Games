@@ -23,7 +23,7 @@ for path in [out,out/'classes',out/'dex',out/'gen']:
 ET.register_namespace("android","http://schemas.android.com/apk/res/android")
 tree=ET.parse(src/'AndroidManifest.xml'); tree.getroot().set('package','ru.byuro.skazki'); tree.write(out/'AndroidManifest.xml',encoding='utf-8',xml_declaration=True)
 run(bt/'aapt2','compile','--dir',src/'res','-o',out/'res.zip')
-run(bt/'aapt2','link','-o',out/'app-res.apk','-I',api,'--manifest',out/'AndroidManifest.xml','--min-sdk-version','26','--target-sdk-version','35','--version-code','2','--version-name','1.1','-A',src/'assets','--java',out/'gen',out/'res.zip')
+run(bt/'aapt2','link','-o',out/'app-res.apk','-I',api,'--manifest',out/'AndroidManifest.xml','--min-sdk-version','26','--target-sdk-version','35','--version-code','3','--version-name','2.0','-A',src/'assets','--java',out/'gen',out/'res.zip')
 run('java','com.sun.tools.javac.Main','-source','8','-target','8','-encoding','UTF-8','-classpath',api,'-d',out/'classes',*src.glob('java/**/*.java'),*(out/'gen').rglob('*.java'))
 with zipfile.ZipFile(out/'bytecode.jar','w') as archive:
     for f in (out/'classes').rglob('*.class'):
