@@ -1,5 +1,5 @@
 # Only for a fresh, disposable GitHub-hosted Windows runner.
-# Input: an already verified 1.4.3 release EXE and the 1.4.2 setup.
+# Input: an already verified 1.4.4 release EXE and the 1.4.3 setup.
 param([Parameter(Mandatory)][string]$Previous, [Parameter(Mandatory)][string]$Installer)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') {
@@ -21,8 +21,7 @@ $testData = New-Item -ItemType Directory -Force -Path (Join-Path $data 'data')
 $marker = Join-Path $testData.FullName 'keep-test.txt'
 Set-Content -LiteralPath $marker -Value 'Preserve during upgrade'
 $before = (Get-FileHash $marker).Hash
-# Test the new update mechanism against an actual 1.4.2 installation.
-# The separate test harness supplies the code missing from pre-1.4.3 clients.
+# Test the new update mechanism against an actual 1.4.3 installation.
 $payload = Join-Path $env:RUNNER_TEMP 'eco-delivery'
 & 7z.exe x -y "-o$payload" $Installer | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Extract failed' }
@@ -37,7 +36,7 @@ for ($i=0; $i -lt 180; $i++) {
   if ($automatic) { break }
 }
 if (!$automatic) { throw 'Automatic restart failed' }
-if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.3*') { throw 'Automatic upgrade failed' }
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.4*') { throw 'Automatic upgrade failed' }
 if ((Get-FileHash $marker).Hash -ne $before) { throw 'Data changed during automatic maintenance' }
 Write-Host "Automatic restart OK. Preserved marker and verified backup."
 Start-Sleep -Seconds 2
@@ -50,7 +49,7 @@ foreach ($file in 'EcoUpdate.exe','release.json') {
 }
 if ((Get-FileHash $marker).Hash -ne $before) { throw 'Profile changed during setup' }
 if (!(Test-Path $icon)) { throw 'Missing Windows icon' }
-if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.3*') { throw 'Wrong version' }
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.4*') { throw 'Wrong version' }
 $shell = New-Object -ComObject WScript.Shell
 function Test-EcoLinks {
   foreach ($folder in 'Programs','DesktopDirectory') {

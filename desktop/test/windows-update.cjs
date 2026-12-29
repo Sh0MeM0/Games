@@ -1,6 +1,6 @@
 'use strict'
 // Exercise the 1.4.3 updater on the isolated previous Windows installation.
-// 1.4.2 itself has no updater. This harness supplies the new client logic.
+// Use the same update protocol and signed package as on an employee PC.
 const {strict:assert}=require('node:assert')
 const fs=require('node:fs'),path=require('node:path')
 const {DatabaseSync}=require('node:sqlite')
@@ -18,7 +18,7 @@ async function run(){
  const db=new DatabaseSync(path.join(data,'employee-acde.sqlite'))
  db.exec("PRAGMA journal_mode=WAL;CREATE TABLE check_file(bytes BLOB);INSERT INTO check_file VALUES(x'01020304')")
  const send=async(a,p)=>a==='updates.manifest'?provider.manifest():provider.block(p)
- const up=clientUpdates({version:'1.4.2',folder:dir,send,status:()=>({online:true,pending:0,conflicts:0}),report:(_,e)=>{throw e}})
+ const up=clientUpdates({version:'1.4.3',folder:dir,send,status:()=>({online:true,pending:0,conflicts:0}),report:(_,e)=>{throw e}})
  await up.observe(version)
  assert(up.canApply())
  const launched=await up.install({root,data,installation:base,launch:async file=>{

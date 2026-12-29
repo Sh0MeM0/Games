@@ -374,7 +374,7 @@ function Editor({initial,onSaved,onClose}){
   const coexecutors=[...new Set([...form.coexecutors,...assigned])]
   const observers=form.observers.filter(id=>!assigned.has(id))
   const fixed=s=>locked&&!!initial.sections.find(x=>x.id===s.id)?.due
-  const role=(name,label,disabled)=> <Field label={label}><PeopleSelect label={label} value={form[name]} onChange={v=>change(name,v)} disabled={disabled}/></Field>
+  const role=(name,label,disabled)=> <Field label={label} hint={disabled?'Сменить может постановщик или администратор':undefined}><PeopleSelect label={label} value={form[name]} onChange={v=>change(name,v)} disabled={disabled}/></Field>
   const section=(i,patch)=>change('sections',form.sections.map((s,n)=>i===n?{...s,...patch}:s))
   const keepSection=s=>s.id||s.title.trim()||s.due||s.done||s.assigneeSelected
   function addSection(){
@@ -399,7 +399,7 @@ function Editor({initial,onSaved,onClose}){
     <form id="tk-edit" className="tk-form" onSubmit={submit}>
       <Field label="Название объекта или задачи"><input placeholder="Например, проектирование склада" autoFocus maxLength={220} required {...bind('title')}/></Field>
       <Field label="Описание"><textarea rows={2} placeholder="Что нужно сделать?" maxLength={8000} {...bind('description')}/></Field>
-      <div className="tk-three">{role('creatorId','Постановщик',!!initial)}{role('responsibleId','Ответственный')}{role('executorId','Исполнитель')}</div>
+      <div className="tk-three">{role('creatorId','Постановщик',!!initial&&!initial.permissions?.reassign)}{role('responsibleId','Ответственный')}{role('executorId','Исполнитель')}</div>
       <div className="tk-two">
         <Field label="Начало работ"><span className="start-fields"><DateField label="Начало работ" {...bind('start')}/><input aria-label="Время начала" type="time" {...bind('clock')}/></span></Field>
         <Field label="Крайний срок" hint={locked&&initial.due?'Для изменения нужны права на перенос сроков':'Необязательно, до конца дня'}><DateField disabled={locked&&!!initial.due} label="Крайний срок"  {...bind('due')}/></Field>
@@ -434,20 +434,22 @@ function MemberGroup({ids,render}){
   </>
 }
 
-// A manager may change dates without gaining permission to edit other fields.
+// Delegated admins can also transfer ownership without gaining full edit access.
 function DeadlineEditor({task,onClose,onSaved}){
+  const [creatorId,setCreator]=useState(task.creatorId)
   const [due,change]=useState(task.due||''),[parts,update]=useState(task.sections)
   const [busy,lock]=useState(false),[error,fail]=useState('')
   async function submit(e){
     e.preventDefault();lock(true)
     try{
-      await api('tasks.reschedule',{id:task.id,version:task.version,due,sections:parts.map(({id,due})=>({id,due}))})
+      await api('tasks.reschedule',{id:task.id,version:task.version,due,creatorId,sections:parts.map(({id,due})=>({id,due}))})
       onSaved()
     }catch(e){fail(e.message);lock(false)}
   }
   return <Modal title="Редактирование задачи" onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>Отмена</Button><Button disabled={busy} type="submit" form="move-dates">Сохранить</Button></>}>
     <form className="stack" id="move-dates" onSubmit={submit}><b>{task.title}</b>
-      <small>В этой задаче вы можете изменить только сроки.</small>
+      {task.permissions.reassign?<Field label="Постановщик"><PeopleSelect label="Постановщик" value={creatorId} onChange={setCreator}/></Field>:
+        <small>В этой задаче вы можете изменить только сроки.</small>}
       <Field label="Крайний срок"><DateField label="Крайний срок" value={due} onChange={e=>change(e.target.value)}/></Field>
       {parts.map((s,i)=><Field key={s.id} label={s.title}><DateField label={'Срок раздела '+(i+1)} value={s.due||''} onChange={e=>update(parts.map(v=>s===v?{...v,due:e.target.value}:v))}/></Field>)}
       {error&&<p className="text-error">{error}</p>}
@@ -572,7 +574,14 @@ function Details({id}){
       </div>}
     </div>
     <TaskChat detail={detail} load={load} error={error} mobileChat={chat}/>
-    {editing&&(edit?<Editor initial={editing} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);load()}}/>:
+    {editing&&(edit?<Editor initial={editing} onClose={()=>setEditing(null)} onSaved={saved=>{
+      setEditing(null)
+      if(me.role!=='admin'&&!me.viewAll&&!identities(saved).includes(me.id)){
+        back()
+        refresh()
+        toast('Задача передана новому постановщику')
+      }else load()
+    }}/>:
       reschedule&&<DeadlineEditor task={editing} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);load()}}/>)}
   </div>
 }

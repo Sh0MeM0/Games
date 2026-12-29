@@ -63,7 +63,7 @@ test('Рабочий сервер, автономная копия, потеря
   const auth={ip:'127.0.0.1',pin:server.fingerprint}
   Object.assign(auth,await request(auth,'join',{code,password},port))
   const {id:room}=await host('chat.start',{direct:true,members:[id]})
-  await host('tasks.save',{title:'Сохранить при обновлении',executorId:id})
+  const saved=await host('tasks.save',{title:'Сохранить при обновлении',executorId:id})
   const first=await host('chat.send',{room,file:att('старый')})
   const call=(a,p)=>request(auth,a,p,port)
   let drop=true
@@ -84,6 +84,10 @@ test('Рабочий сервер, автономная копия, потеря
   token=(await server.local('host.login',{})).token
   assert.equal(auth.pin,server.fingerprint)
   assert.equal((await host('tasks.list'))[0].title,'Сохранить при обновлении')
+  const key={id:saved.id}
+  const before=(await host('tasks.get',key)).task
+  assert(before.permissions.reassign)
+  await host('tasks.save',{...before,creatorId:id})
   const middle=await host('chat.send',{room,file:att('входящий')})
   r=open()
   assert.equal(r.status().pending,1)
@@ -91,6 +95,10 @@ test('Рабочий сервер, автономная копия, потеря
   r.close();r=open()
   await r.sync()
   assert.equal(r.status().pending,0)
+  const current=(await r.call('tasks.get',key)).task
+  assert.equal(current.creatorId,id)
+  assert.equal(current.responsibleId,saved.responsibleId)
+  assert(current.permissions.owner)
   const history=await r.call('chat.messages',{room})
   assert.equal(history.items.length,3)
   assert.equal((await host('chat.messages',{room})).items.length,3)
@@ -123,6 +131,9 @@ test('Рабочий сервер, автономная копия, потеря
   db.close()
   server=await createServer({dir,port})
   token=(await server.local('host.login',{})).token
+  const restored=(await host('tasks.get',key)).task
+  assert.equal(restored.creatorId,id)
+  assert.equal(restored.version,saved.version+1)
   await assert.rejects(host('chat.file',{room,id:middle.id}),/повреждено/)
  }finally{r?.close();await server?.close()}
 })

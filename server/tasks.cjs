@@ -94,7 +94,16 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     const manage = edit || task.executorId === uid
     const discuss = manage || task.coexecutors.includes(uid) || task.observers.includes(uid)
       || task.sections.some(s => s.assigneeId === uid)
-    return {owner, edit, manage, discuss, view:discuss||broad(user)}
+    return {owner, edit, manage, discuss, view:discuss||broad(user), reassign:owner||user.access?.manageRights===true}
+  }
+  function nextCreator(user,old,value) {
+    if (!old) return member(value??user.id,null,user.role==='admin')
+    if (value===undefined||value===old.creatorId) return old.creatorId
+    check(rights(user,old).reassign,'Сменить постановщика может текущий постановщик или администратор')
+    return member(value,null,user.role==='admin')
+  }
+  function transferText(from,to) {
+    return 'Постановщик — '+(person(from)?.name||'Сотрудник № '+from)+' → '+person(to).name
   }
   // The explicit list survives section removal. Only section-derived members
   // are released when their last assignment is removed or transferred.
@@ -198,9 +207,9 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     else check(user.role==='admin'||user.access?.createTasks===true,'Нет права создавать задачи')
     // The designated task owner may differ from the actual author of the event.
     const director=user.role==='admin'
-    const creatorId = old?.creatorId ?? member(p.creatorId ?? user.id,null,director)
-    const responsibleId = member(p.responsibleId ?? creatorId,old?.responsibleId,director)
-    const executorId = member(p.executorId ?? responsibleId,old?.executorId,director)
+    const creatorId = nextCreator(user,old,p.creatorId)
+    const responsibleId = member(p.responsibleId ?? old?.responsibleId ?? creatorId,old?.responsibleId,director)
+    const executorId = member(p.executorId ?? old?.executorId ?? responsibleId,old?.executorId,director)
     const status = old?.status ?? p.status ?? 'new'
     check(statuses.includes(status),'Неизвестный статус')
     const start = date(p.start)
@@ -250,6 +259,7 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     else {
       if (due!==old.due) event.push('Крайний срок изменён — '+formatDate(due))
       if (start!==old.start) event.push('Дата начала изменена — '+formatDate(start))
+      if (old.creatorId!==creatorId) event.push(transferText(old.creatorId,creatorId))
       if (old.responsibleId!==responsibleId) event.push('Ответственный — '+person(responsibleId).name)
       if (old.executorId!==executorId) event.push('Исполнитель — '+person(executorId).name)
       if (JSON.stringify(sections)!==JSON.stringify(old.sections)) event.push('Список разделов обновлён')
@@ -365,10 +375,13 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     },
     'tasks.reschedule':change('reschedule','view',(t,u,p)=>{
       check(canMove(u),'Нет права переносить сроки')
-      const due=deadline(p.due)
+      const creatorId=nextCreator(u,t,p.creatorId)
+      const due=p.due===undefined?t.due:deadline(p.due)
       const start=deadline(t.start)
       check(!due||!start||due>=start,'Крайний срок раньше начала работ')
       const changes=[]
+      if(t.creatorId!==creatorId)changes.push(transferText(t.creatorId,creatorId))
+      t.creatorId=creatorId
       if(t.due!==due)changes.push('Крайний срок изменён — '+formatDate(due))
       t.due=due
       check(Array.isArray(p.sections??[]))
@@ -379,7 +392,7 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
         if(next!==section.due)changes.push('Срок раздела «'+section.title+'» — '+formatDate(next))
         section.due=next
       }
-      check(changes.length,'Укажите новый срок')
+      check(changes.length,rights(u,t).reassign?'Выберите другого постановщика или измените срок':'Укажите новый срок')
       return changes.join('\n')
     }),
     'tasks.section':change('section','view',(t,u,p)=>{

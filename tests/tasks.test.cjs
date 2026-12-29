@@ -142,7 +142,8 @@ test('Отдельные роли и соисполнители из разде�
   assert.equal(run(3,'get',task).task.permissions.owner,true)
   assert.equal(run(2,'get',task).task.permissions.owner,false)
   assert.equal(run(5,'get',task).task.permissions.edit,false)
-  const modified=run(2,'save',{...task,creatorId:2,sections:[{...task.sections[0],assigneeId:7},task.sections[1]]})
+  assert.throws(()=>run(2,'save',{...task,creatorId:2}),/постановщика/)
+  const modified=run(2,'save',{...task,sections:[{...task.sections[0],assigneeId:7},task.sections[1]]})
   assert.equal(modified.creatorId,3)
   assert.deepEqual(modified.coexecutors,[6,7,5])
   const removed=run(2,'save',{...modified,sections:[modified.sections[0]]})
@@ -151,4 +152,42 @@ test('Отдельные роли и соисполнители из разде�
   assert.deepEqual(run(2,'save',{...removed,sections:[]}).coexecutors,[6])
   users[7].status='archived'
   assert.throws(()=>run(2,'save',{title:'Задача',creatorId:7}),/действующего/)
+})
+
+test('Смена постановщика сохранённой задачи, проверка версии, истории и остальных назначений',t=>{
+  const {run,users,task}=setup(t)
+  assert.equal(run(1,'get',task).task.permissions.reassign,true)
+  assert.equal(run(2,'get',task).task.permissions.reassign,true)
+  assert.equal(run(3,'get',task).task.permissions.reassign,false)
+  assert.throws(()=>run(3,'save',{...task,creatorId:3,permissions:{reassign:true}}),/постановщика/)
+  users[7].status='archived'
+  assert.throws(()=>run(1,'save',{...task,creatorId:7}),/действующего/)
+  users[7].status='active'
+  const next=run(1,'save',{...task,creatorId:7})
+  assert.equal(next.creatorId,7)
+  for(const key of ['responsibleId','executorId','sections','observers','due','start','createdAt','coexecutors'])assert.deepEqual(next[key],task[key])
+  const {task:current,messages}=run(7,'get',next)
+  assert(current.permissions.owner)
+  assert.equal(messages.at(-1).authorId,1)
+  assert.match(messages.at(-1).text,/Постановщик — Участник 2 → Участник 7/)
+  assert.throws(()=>run(1,'save',task),/изменилась/)
+  assert.throws(()=>run(2,'get',task),/Нет доступа/)
+  const back=run(7,'save',{...current,creatorId:2})
+  assert.equal(back.creatorId,2)
+  assert.equal(run(7,'list').length,0)
+  assert.equal(run(3,'save',{...back,creatorId:undefined}).creatorId,2)
+})
+
+test('Администратор с делегированными правами может передать задачу, одного права на перенос сроков недостаточно',t=>{
+  const {task,run,users}=setup(t)
+  const {id,version}=task
+  users[7].viewAll=true
+  users[7].canReschedule=true
+  assert.throws(()=>run(7,'reschedule',{id,version,creatorId:7,due:'2027-01-05'}),/постановщика/)
+  users[7].access={manageRights:true}
+  assert.equal(run(7,'get',task).task.permissions.reassign,true)
+  const result=run(7,'reschedule',{id,version,creatorId:6,title:'Другое название'})
+  assert.equal(result.title,task.title)
+  assert.equal(result.due,task.due)
+  assert.equal(result.creatorId,6)
 })

@@ -101,6 +101,39 @@ async function test(win){
     console.log('saved client resumed after password rotation')
     if(built){
       const click=label=>ev('Array.from(document.querySelectorAll("button")).find(b=>b.innerText.trim()==='+JSON.stringify(label)+').click()')
+      const waitUI=async code=>{
+        for(let i=0;i<100;i++){
+          if(await ev('Boolean('+code+')'))return
+          await new Promise(ok=>setTimeout(ok,120))
+        }
+        throw Error('Timed out waiting for '+code+' '+(await ev('document.body.innerText')).slice(-300))
+      }
+      const original=await rpc('tasks.save',{title:'Контроль постановщика',start:'2027-01-21T07:00:00Z',due:'2027-01-30'})
+      const row='Array.from(document.querySelectorAll(".tk-task")).find(b=>b.innerText.includes("Контроль постановщика"))'
+      const owner='document.querySelector(\'#tk-edit select[aria-label="Постановщик"]\')'
+      await ev('document.querySelector(\'.side-link[title="Задачи"]\').click()')
+      await waitUI(row)
+      await ev(row+'.click()')
+      await waitUI('document.querySelector(".tk-footer")')
+      await click('Изменить')
+      await waitUI(owner)
+      assert.equal(await ev(owner+'.disabled'),false)
+      assert.equal(await ev(owner+'.value'),String(original.creatorId))
+      await waitUI('Array.from('+owner+'.options).some(o=>o.value==="'+invite.id+'")')
+      await ev('(()=>{const s='+owner+';s.value="'+invite.id+'";s.dispatchEvent(new Event("change",{bubbles:true}))})()')
+      await click('Сохранить')
+      await waitUI('!document.querySelector("#tk-edit")')
+      const updatedOwner=(await rpc('tasks.get',{id:original.id})).task
+      assert.equal(updatedOwner.creatorId,invite.id)
+      assert.equal(updatedOwner.responsibleId,original.responsibleId)
+      assert.equal(updatedOwner.executorId,original.executorId)
+      assert.equal(updatedOwner.due,original.due)
+      await waitUI('document.querySelector(".tk-footer")')
+      await click('Изменить')
+      await waitUI(owner)
+      assert.equal(await ev(owner+'.value'),String(invite.id))
+      console.log('passed host creator reassignment in packaged task editor, unchanged participants, date and reopened selection')
+      await click('Отмена')
       await ev(`document.querySelector('.side-link[title="Настройки"]').click()`)
       await new Promise(ok=>setTimeout(ok,300))
       await click('Открыть журналы ошибок')
@@ -129,7 +162,7 @@ async function test(win){
       const url=await ev('document.querySelector(".join-url").value')
       assert(url.startsWith('orbita://join/v2#'))
       await click('Сохранить приглашение в файл')
-      await new Promise(ok=>setTimeout(ok,300))
+      for(let i=0;i<100&&!fs.existsSync(path.join(dir,'invite.html'));i++)await new Promise(ok=>setTimeout(ok,100))
       assert(fs.readFileSync(path.join(dir,'invite.html'),'utf8').includes('href="'+url+'"'))
       await click('Готово')
     }else await call('configure',{mode:'direct',address:'127.0.0.1'})
