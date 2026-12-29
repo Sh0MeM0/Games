@@ -1,0 +1,81 @@
+name: ЭкоВодПроект 1.4.8 — проверка и загрузка в черновик
+on:
+  push:
+    branches:
+      - ecovodproekt-1.4.8-downloads
+    paths:
+      - .github/workflows/ecovodproekt-1.4.8.yml
+permissions:
+  contents: write
+jobs:
+  upload:
+    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0' && !contains(github.event.head_commit.message, '[windows]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Собрать ZIP и проверить контрольные суммы
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "e6436aa96a6e16e90e36efea0ed14e237d8a91445eabc150cb5ae8aea1c80a76  SHA256.txt" | sha256sum -c -
+          cat EcoVodProekt-1.4.8.zip.00{1..9} > EcoVodProekt-1.4.8-Windows-x64.zip
+          echo "e9634d060c3ada1faf116e24a01b26a5f7212793aa1b320483c6e0ca575f6025  EcoVodProekt-1.4.8-Windows-x64.zip" | sha256sum -c -
+          unzip -p EcoVodProekt-1.4.8-Windows-x64.zip EcoVodProekt-Setup.exe > EcoVodProekt-Setup.exe
+          sha256sum -c SHA256.txt
+          unzip -tq EcoVodProekt-Source.zip
+      - name: Добавить проверенные файлы в черновик 1.4.8
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          draft=$(gh api repos/Sh0MeM0/Games/releases/502707565 --jq '[.tag_name, .draft] | @tsv')
+          [[ "$draft" == $'ecovodproekt-v1.4.8\ttrue' ]]
+          missing=()
+          present=$(gh api repos/Sh0MeM0/Games/releases/502707565/assets --jq '.[]|select(.state=="uploaded")|.name')
+          for file in EcoVodProekt-Setup.exe EcoVodProekt-1.4.8-Windows-x64.zip EcoVodProekt-1.4.8-Guide-RU.pdf EcoVodProekt-Source.zip INSTALL-RU.txt SHA256.txt Sobrat-EcoVodProekt.html EcoVodProekt-1.4.8.zip.00{1..9}; do
+            if ! grep -Fxq "$file" <<< "$present"; then missing+=("$file"); fi
+          done
+          if (( ${#missing[@]} )); then
+            gh release upload ecovodproekt-v1.4.8 "${missing[@]}" --repo Sh0MeM0/Games
+          fi
+  windows:
+    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0'
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Проверить установщики и получить тест из исходников
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stream = [IO.File]::Create((Join-Path $PWD 'full.zip'))
+          try {
+            foreach ($part in (Get-ChildItem 'EcoVodProekt-1.4.8.zip.00?' | Sort-Object Name)) {
+              $inputPart = $part.OpenRead()
+              try { $inputPart.CopyTo($stream) } finally { $inputPart.Dispose() }
+            }
+          } finally { $stream.Dispose() }
+          if ((Get-FileHash full.zip).Hash -ne 'e9634d060c3ada1faf116e24a01b26a5f7212793aa1b320483c6e0ca575f6025') { throw 'Bad digest' }
+          Expand-Archive -LiteralPath full.zip -DestinationPath package
+          Expand-Archive -LiteralPath package/EcoVodProekt-Source.zip -DestinationPath source
+          Copy-Item source/EcoVodProekt/desktop/test/windows.ps1 ./test.ps1
+          Move-Item package/EcoVodProekt-Setup.exe ./new.exe
+          curl.exe -fsSL --retry 3 https://github.com/Sh0MeM0/Games/releases/download/ecovodproekt-v1.4.7/EcoVodProekt-Setup.exe -o old.exe
+          if ((Get-FileHash old.exe).Hash -ne '17c5735287d317c5b88f04c50bdb1f994e2a3d5edba8a46c87630b095f03d44c') { throw 'Bad 1.4.7 digest' }
+      - name: Проверить установку, сохранность данных, запуск по ссылке и ярлыки
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ./test.ps1 -Previous ./old.exe -Installer ./new.exe
