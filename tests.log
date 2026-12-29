@@ -1,0 +1,30 @@
+=== RUN   TestAllBPSCommands
+--- PASS: TestAllBPSCommands (0.00s)
+=== RUN   TestLocalCopies
+=== RUN   TestLocalCopies/AGSE
+    integration_test.go:49: Input unchanged, output SHA-256 34ee2cb0a3a17fa90bd86006c08eef15f5b29bba97446707e7bf8276ae1fe2dd, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/AGFE
+    integration_test.go:49: Input unchanged, output SHA-256 17f4c4e0e0fa85e4b3a89645c1753521583c1f3fbbc953876450217fc0fc2cb8, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/BO5E
+    integration_test.go:49: Input unchanged, output SHA-256 121a2135b57cb5e6a7fe42816be4bf354fbb78fc7b1c6e16a1316ec9cec2472c, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/BE8P
+    integration_test.go:49: Input unchanged, output SHA-256 aa7ba008d56a9d88ba93e6b9eb821d66a96a3c3699b8de6dffac287c7d7dd71b, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/YFEP
+    integration_test.go:49: Input unchanged, output SHA-256 7d16a888f77fedbf9f88d41831043743231a4a98b146e2678fc0f9668834cb61, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/AFXP
+    integration_test.go:49: Input unchanged, output SHA-256 dd4fba48721d14b0f910d639f1a1ea078b1eeffc9c83ed267e738eaaaab0c7c3, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/AEHE
+    integration_test.go:49: Input unchanged, output SHA-256 6ae85fc2cdc9d4e2dd807e03097ac347e812f66481e0f75bda9f2fb1af10e0f9, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/YBSJ
+    integration_test.go:49: Input unchanged, output SHA-256 0c6d2db24acd9fc264265452ab5f2c4d9f062ffe5cb1cad7adbe7e1ea8780e1b, duplicate and overwrite rejected
+--- PASS: TestLocalCopies (9.19s)
+    --- PASS: TestLocalCopies/AGSE (0.23s)
+    --- PASS: TestLocalCopies/AGFE (0.26s)
+    --- PASS: TestLocalCopies/BO5E (5.07s)
+    --- PASS: TestLocalCopies/BE8P (0.31s)
+    --- PASS: TestLocalCopies/YFEP (0.61s)
+    --- PASS: TestLocalCopies/AFXP (0.20s)
+    --- PASS: TestLocalCopies/AEHE (0.67s)
+    --- PASS: TestLocalCopies/YBSJ (1.85s)
+PASS
+ok  	local/installer	9.254s

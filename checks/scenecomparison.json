@@ -1,0 +1,218 @@
+[
+  {
+    "game": 1,
+    "shot": 6,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 1,
+    "shot": 7,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 1,
+    "shot": 13,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 1,
+    "shot": 14,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 1,
+    "shot": 15,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 2,
+    "shot": 9,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 2,
+    "shot": 10,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 2,
+    "shot": 11,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 2,
+    "shot": 13,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 2,
+    "shot": 14,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 1156
+  },
+  {
+    "game": 2,
+    "shot": 15,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 2,
+    "shot": 16,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 2,
+    "shot": 18,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 2,
+    "shot": 19,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 2,
+    "shot": 20,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 2,
+    "shot": 21,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 2,
+    "shot": 22,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  },
+  {
+    "game": 2,
+    "shot": 23,
+    "bounds_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "sampled_pixels": 21120,
+    "different": 0
+  }
+]
