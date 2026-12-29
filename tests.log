@@ -1,0 +1,12 @@
+=== RUN   TestAllBPSCommands
+--- PASS: TestAllBPSCommands (0.00s)
+=== RUN   TestInstall
+    main_test.go:92: verified l1.nds ANIE 134217728 30c8c2bf9eced043c4a993f43076fd8532a2df038d65ae5bed62a8cba8c87bed 9a073e1b45c38d90e83a24305aa2fc3dd96a562766dec808a816c447e181d241
+    main_test.go:92: verified l2.nds YL2E 134217728 dd6fc8a1e8a9019f75ec6683bbbdb001ded9fab7328b2e3802260b7a870064aa ecbb44f3a867376b5f1340ea914bae1a19f23cf9ca8095c695217810bab0027c
+    main_test.go:92: verified l3.nds BLUJ 105500160 fa55e7876b107d8010257b0508e917fa0f7dfd5ba70357cacf562b4145ddad2a a4c6be461d300bc3bd58b5b92562f84b926d5dbf65dd8f9e52516013a2498255
+    main_test.go:92: verified ch.nds ASEE 67108864 78447e7b040e68f71e3f2d6e1cb2d7c3b0e2246e6105d41e1fdbd4d3b050d0d5 5b817be7a9359525470e40eaa0c35aafafd01a87eaabcb8b37021c924091a460
+    main_test.go:92: verified he.nds AHEE 134217728 6d7dd6028354c1a9596a4eed19954cf32bdc50f1e5e859ec9b6c67e4c89dda42 9a8a8b88333e3613003e4f5efabe9a4f3bf2cda994bbc2220dc06ec84f85f884
+    main_test.go:92: verified sw.gba AVSE 33554432 767d6139a8d5a9c79514384e77b6c651d31dc86036c6fee05b9ae64697c251b7 edb75779d55f2c087bd2f6eea48eb271714c796985d91465bb5e5424be77717d
+--- PASS: TestInstall (4.47s)
+PASS
+ok  	local/installer	4.489s
