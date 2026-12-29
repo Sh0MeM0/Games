@@ -1,0 +1,87 @@
+There is not enough available space in the Wii System Memory.|В памяти Wii мало места.
+Create 1 block of free space by either moving data to an SD Card or...|Освободите 1 блок. Перенесите данные на карту SD или...
+deleting data in the Data Management Screen.|удалите ненужные данные.
+Either move data to an SD Card or delete data on the Data Management Screen.|Перенесите данные на карту SD или удалите ненужные данные.
+The Wii System Memory has been corrupted.|Память Wii повреждена.
+Refer to the Wii Operations Manual for further instructions.|См. руководство к Wii.
+Would you like to return to the Wii Menu?|Выйти в меню Wii?
+Erasing file... Please do not turn off the power.|Удаление... Не выключайте Wii.
+The corrupted file has been erased.|Повреждённый файл удалён.
+Save file %d will be erased. Would you still like to copy?|Файл %d будет стёрт. Продолжить?
+Save file %d has been copied to save file %d.|Файл %d скопирован в файл %d.
+Copying... Please do not touch the POWER Button or RESET.|Копирование... Не жмите POWER и RESET.
+Erasing data... Please do not touch the POWER Button or RESET.|Удаление... Не жмите POWER и RESET.
+Saving settings... Please do not touch the POWER Button or RESET.|Запись настроек... Не жмите POWER и RESET.
+Creating a save file... Please do not turn off your Wii console.|Создаю файл... Не выключайте Wii.
+Unable to create a save file.|Сбой записи.
+You will need to create a save file in order to save. Continue?|Игра не сохранится. Продолжить?
+Hold the Wii Remote sideways.|Держите пульт боком.
+Use this name?|Это имя?
+Please input a name for this file!|Введите имя файла!
+Say "please"!|Попроси!
+What's your favorite word?|Ваше любимое слово?
+Copy this file?|Копировать?
+Copy it where?|Куда?
+Start save file %d?|Начать с %d?
+Erase save file %d?|Стереть %d?
+Operation failed.|Ошибка.
+The Adventure Unfolds|В путь!
+Afoot in the Foothills|У подножия гор
+The Sands of Yold|Пески Йолда
+Monster of the Ruins|Зверь из руин
+Bogging to Merlee's|Путь к Мерли
+Tricks, Treats, Traps|Хитрые ловушки
+Breaking the Bank|Ва-банк
+The Basement Face-off|Бой в подвале
+When Geeks Attack|Атака фанатов
+Bloops Ahoy|Блуперы!
+Up, Up, and a Tree|Вверх по древу
+The Battle of Fort Francis|Бой за форт Фрэнсиса
+Into Outer Space|В космос!
+A Paper Emergency|Бумажный аврал
+The Gates of Space|Врата космоса
+The Mysterious Mr. L|Загадка мистера Л
+Downtown of Crag|Город скал
+Pixls, Tablets, and Crag|Пикслы и скрижали
+A Crag in the Dark|Скала во тьме
+The Menace of King Croacus|Угроза короля Крокуса
+Sammer Guy Showdown|Бой у Саммера
+The End of a World|Конец света
+Subterranean Vacation|Отпуск под землёй
+The Sealed Doors Three|Три двери с печатью
+The Forbidden Apple|Запретный плод
+A Bone-Chilling Tale|Жуткая история
+The Impending Darkness|Тьма грядёт
+The Crash|Крах
+Countdown to Destruction|Отсчёт до гибели
+Tippi and Count Bleck|Типпи и граф Блек
+I see your destined path...|Вижу твою судьбу...
+I see the world beyond the purple door.|Вижу мир за лиловой дверью.
+I see the world beyond the final door.|Вижу мир за последней дверью.
+I see the darkness of Castle Bleck.|Вижу мрак в замке Блека.
+I see the world beyond the green door.|Вижу мир за зелёной дверью.
+I see the world beyond the yellow door...|Вижу мир за жёлтой дверью...
+I see the world beyond the orange door...|Вижу мир за оранжевой дверью...
+I see the Underwhere Road.|Вижу путь в Мир иной.
+I see the remote reaches of outer space.|Вижу дальние уголки космоса.
+They live in the Flopside Pit of 100 Trials...|Они из Ямы Флопсайда...
+shop point|балл
+You head deep into the Floro Caverns.|Вы идёте вглубь пещер Флоро.
+No...|Нет.
+Bleh heh heh heh heh...|Бле-хе-хе-хе-хе...
+That's Flimm, the salesman...|Это торговец Флимм...
+We call them the Tribe of Ancients.|Для нас они племя Древних.
+Hee hee!|Хи-хи!
+Know what I figured out? Just knowing a scrumptious bit of info is no good.|Знаешь, что я понял? Какой толк в сплетнях, если молчать?
+BLEH HEH HEH HEH! BLECK!|БЛЕ-ХЕ-ХЕ-ХЕ! БЛЕК!
+Gooooooodbye!|Пока-а-а!
+The Overthere|Небеса
+Do you want to leave the Pit of 100 Trials?|Покинуть Яму ста испытаний?
+Merlee's Basement|Подвал Мерли
+What?!|Что?!
+Huh?|А?
+What?|Что?
+Um...|Эм...
+You...|Ты...
+Mario...|Марио...
+Bowser...|Боузер...

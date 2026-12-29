@@ -4,3 +4,4 @@
 NDS-Wii-RU-linux-x64 binary
 *.xml text eol=lf
 *.json text eol=lf
+*.jsonl text eol=lf

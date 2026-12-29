@@ -1,0 +1,364 @@
+from common import *
+from paper import UK, phrases
+
+W = Path("R8PP/files")
+dest = Path("out/Wii/files")
+clist = [
+    186,
+    187,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    196,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    214,
+    215,
+    217,
+    218,
+    219,
+    220,
+    223,
+    224,
+    225,
+    226,
+    228,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    241,
+    242,
+    243,
+    244,
+    246,
+    249,
+    250,
+    251,
+    252,
+]
+wc = dict(zip(codes, clist))
+
+
+def we(s):
+    return bytes(wc[c] if c in wc else ord(same.get(c, c)) for c in s)
+
+
+paths = {
+    "Б": "17,1 9,0 1,1 1,18 11,18 16,16 17,12 15,9 11,8 2,8",
+    "Г": "1,18 0,1 16,0",
+    "Д": "0,21 0,17 18,17 18,21/3,17 6,1 15,0 16,16",
+    "Ж": "9,0 9,18/0,0 7,10 11,10 18,0/1,18 7,10/17,18 12,10",
+    "З": "1,3 5,0 12,0 16,3 15,7 8,9 15,10 17,13 15,17 10,18 4,18 0,15",
+    "И": "1,0 1,18 16,0 17,18",
+    "Й": "1,3 1,18 16,3 17,18/5,-2 7,0 11,0 13,-2",
+    "Л": "0,18 5,1 14,0 17,18",
+    "П": "1,18 1,1 16,0 17,18",
+    "У": "1,0 8,11 11,11 17,0/13,8 8,17 4,18 1,17",
+    "Ф": "9,0 9,18/9,3 3,4 0,7 0,11 4,14 13,14 17,11 17,7 13,4 9,3",
+    "Ц": "1,0 1,17 17,17 17,21/14,0 15,16",
+    "Ч": "0,0 1,8 4,10 15,9/16,0 16,18",
+    "Ш": "0,0 1,17 17,18 17,0/9,1 9,17",
+    "Щ": "0,0 1,17 18,17 18,21/8,0 8,17/16,0 16,17",
+    "Ъ": "0,1 5,1 5,18 12,18 17,16 17,12 14,9 6,9",
+    "Ы": "1,0 1,18 7,18 11,16 11,12 8,9 1,9/17,0 17,18",
+    "Ь": "1,0 1,18 11,18 16,16 16,12 13,9 1,9",
+    "Э": "0,3 5,0 12,0 16,4 17,11 15,15 11,18 5,18 0,15/7,9 16,9",
+    "Ю": "0,0 0,18/0,9 6,9/12,0 8,2 6,6 6,13 8,17 13,18 17,15 18,7 16,2 12,0",
+    "Я": "16,18 16,0 6,0 1,3 0,7 4,10 16,10/8,10 0,18",
+    "Т": "0,1 17,1/8,1 8,18",
+    "В": "0,0 1,18 12,18 16,15 15,11 9,9 1,9 10,9 15,6 15,3 12,0 0,0",
+    "Н": "0,0 1,18/17,0 17,18/1,9 16,9",
+    "К": "1,0 1,18/17,0 2,10 10,10 17,18",
+    "М": "0,18 2,0 9,10 15,0 18,18",
+    "б": "15,0 4,2 1,6 0,14 3,18 12,18 16,15 16,11 13,8 8,7 2,10",
+    "ё": "1,10 16,10 16,6 12,1 5,1 1,5 1,14 5,18 12,18 16,16/5,-5 5,-5/12,-5 12,-5",
+    "Ё": "16,3 1,3 1,18 17,18/1,10 13,10/6,-2 6,-2/12,-2 12,-2",
+}
+
+
+def render(c):
+    im = Image.new("L", (96, 96))
+    draw = ImageDraw.Draw(im)
+    bottom = 19
+    top = 5 if c.isupper() or c == "б" else 9
+    for seq in paths.get(c, paths.get(c.upper())).split("/"):
+        pts = [
+            (round((5 + x * 0.79) * 4), round((top + (bottom - top) * y / 18) * 4))
+            for x, y in (map(float, p.split(",")) for p in seq.split())
+        ]
+        draw.line(pts, 255, 11, joint="curve")
+        for x, y in pts:
+            draw.ellipse((x - 5, y - 5, x + 5, y + 5), 255)
+    return np.uint8(np.array(im.resize((24, 24), Image.Resampling.LANCZOS)) // 16)
+
+
+def fixfont(f):
+    d = bytearray(f.read_bytes())
+    ch, pix = bfn(d)
+    for c, k in wc.items():
+        i = ch[k]
+        x, y = i % 21 * 24, i // 21 * 24
+        r = render(c)
+        pix[y : y + 24, x : x + 24] = r
+        cols = np.where(r > 0)[1]
+        d[76 + 2 * i : 78 + 2 * i] = bytes(
+            [int(min(cols)), int(min(21, max(cols) - min(cols) + 2))]
+        )
+    raw = pix.reshape(32, 8, 64, 8).transpose(0, 2, 1, 3).reshape(-1, 2)
+    d[0x400:] = np.uint8(raw[:, 0] * 16 + raw[:, 1]).tobytes()
+    assert (bfn(d)[1] == pix).all()
+
+    return d
+
+
+manual = {}
+
+
+def add(t):
+    for l in t.strip().splitlines():
+        a, b = l.split("|")
+        manual[a] = b
+
+
+add(
+    """File 1|Файл 1
+File 2|Файл 2
+File 3|Файл 3
+File 4|Файл 4
+Level|Уров.
+Time Played:|В игре:
+New Game|С начала
+Corrupted|Ошибка
+Which save file would you like to start?|С какой записи начать?
+Select a file to erase.|Что удалить?
+Which save file would you like to copy?|Что скопировать?
+Where would you like to copy to?|Куда скопировать?
+From the beginning|С самого начала
+Flipside|Изнанка
+Lineland|Линия
+Gloam Valley|Долина теней
+The Bitlands|Мир битов
+Outer Space|Космос
+Land of the Cragnons|Край краньонцев
+Sammer's Kingdom|Земли Саммера
+The Underwhere|Мир иной
+Castle Bleck|Замок Блека
+Flipside Tower|Башня Изнанки
+Save complete.|Сохранено.
+Start this save file?|Начать отсюда?
+Select file to erase.|Что удалить?
+Copy this file?|Копировать?
+Copy it where?|Куда записать?
+Start save file %d?|Открыть файл %d?
+Erase save file %d?|Удалить файл %d?
+Save file %d erased.|Файл %d удалён.
+Operation failed.|Сбой операции.
+The file in your Wii system memory is corrupted.|Файл в памяти Wii повреждён.
+Would you like to erase the corrupted file?|Удалить повреждённый файл?
+Unable to erase the file.|Ошибка удаления.
+There is no save file in your Wii system memory. Do you want to create one?|В памяти Wii нет сохранений. Создать файл?
+Creating a save file... Please do not turn off your Wii console.|Создаю файл сохранения... Не выключайте Wii.
+A save file has been created.|Файл создан.
+Unable to create a save file.|Ошибка создания файла.
+You will need to create a save file in order to save. Continue?|Без файла нельзя сохранить игру. Продолжить?
+You can't save, but would you like to continue anyway?|Продолжить без сохранения?
+Do you want to save your progress?|Сохранить игру?
+Your progress will not be saved. Is this OK?|Прогресс пропадёт. Продолжить?
+Unable to save.|Сбой записи.
+Saving in progress. Please do not touch the POWER Button or RESET.|Идёт запись. Не нажимайте кнопки POWER и RESET.
+Mario was called upon once again to save the world... No small task.|Марио вновь предстояло спасти мир...
+Could he prevent Count Bleck from pulling off his sinister plot?|Сможет ли он сорвать коварный план графа Блека?
+Would Mario be reunited with Princess Peach?|Найдёт ли Марио принцессу Пич?
+A truly interdimensional adventure was about to begin...|Начиналось путешествие сквозь измерения...
+I feel the Pure Heart.|Чую Чистое Сердце.
+But it's still far from here...|Оно далеко...
+Mario|Марио
+Luigi|Луиджи
+Peach|Пич
+Bowser|Боузер
+Princess Peach|Принцесса Пич
+Count Bleck|Граф Блек
+Item|Вещь
+Items|Вещи
+Menu|Меню
+Help|Совет
+Attack|Атака
+Defence|Защита
+Jump|Прыжок
+Back|Назад
+Return|Назад
+Continue|Далее
+Cancel|Отмена
+Save|Запись
+Pause|Пауза
+Game Over|Конец
+Game over!|Конец игры
+Yes|Да
+No|Нет
+Yes No|Да|Нет""".replace("Yes No|Да|Нет", "Yes No|Да~Нет")
+)
+add(Path("paperextra.txt").read_text())
+prologue = {
+    "pro_" + a: b.split("|")
+    for a, b in (z.split(" ", 1) for z in Path("prologue.txt").read_text().splitlines())
+}
+
+
+def measure(s):
+    return sum(width.get(c, 18) for c in we(s))
+
+
+def fit(s, w, n):
+    lines = []
+    for par in s.split("~"):
+        line = ""
+        for word in par.split():
+            if measure(word) > w:
+                return
+            if line and measure(line + " " + word) > w:
+                lines.append(line)
+                line = ""
+            line = (line + " " + word).strip()
+        lines.append(line)
+    if len(lines) > n:
+        return
+    return "\n".join(lines)
+
+
+def build():
+    global width
+    for name in ["papermarioset_EU.bfn"]:
+        f = W / "font" / name
+        out = dest / "font" / name
+        out.parent.mkdir(parents=True, exist_ok=True)
+        d = fixfont(f)
+        out.write_bytes(d)
+        ch = bfn(d)[0]
+        width = {x: d[77 + 2 * i] for x, i in ch.items()}
+    mt = readmt("paper.txt")
+    count = Counter()
+    logs = {}
+    for f in sorted(UK.glob("*.txt")):
+        v = f.read_bytes().decode("latin1").split("\0")
+        orig = v.copy()
+        for j in range(1, len(v), 2):
+            dedicated = list(prologue.get(v[j - 1], [])) if f.stem == "stg1" else []
+
+            def replace(m):
+                if m[0].startswith("<"):
+                    return m[0]
+                t = m[0]
+                en = clean(t)
+                s = t.strip()
+                if not en:
+                    return t
+                scene = bool(dedicated)
+                if not scene and not re.search("[a-zA-Z]{2}", en):
+                    return t
+                count["parts"] += 1
+                tr = manual.get(en, mt.get(en, ""))
+                hand = en in manual or scene
+                if scene:
+                    tr = dedicated.pop(0)
+                if not hand and (
+                    not usable(en, tr)
+                    or "%" in en
+                    or "<select" in v[j]
+                    or any(ord(c) > 127 for c in en)
+                ):
+                    return t
+                if re.findall("%[ds]", en) != re.findall("%[ds]", tr):
+                    return t
+                if not hand and ("<" in tr or ">" in tr or re.search("[a-zA-Z]", tr)):
+                    return t
+                tr = (
+                    tr.replace("Мариус", "Марио")
+                    .replace("Пичи", "Пич")
+                    .replace("Блекк", "Блек")
+                )
+                limit = max(110, max(map(measure, s.split("\n"))) + 10)
+                if (
+                    scene
+                    or hand
+                    and en
+                    in (
+                        "Flipside",
+                        "Gloam Valley",
+                        "Castle Bleck",
+                        "I feel the Pure Heart.",
+                    )
+                ):
+                    limit = max(limit, 365)
+                if (
+                    hand
+                    and f.stem == "global"
+                    and v[j - 1].startswith(
+                        (
+                            "place_",
+                            "sub_title",
+                            "nameent",
+                            "msg_savefile",
+                            "msg_mcard",
+                            "msg_gc_",
+                            "wii_remote",
+                        )
+                    )
+                ):
+                    limit = max(limit, 410)
+                r = fit(tr, min(460, limit), len(s.split("\n")))
+                if hand and (not r or len(r) > len(s)) and (scene or en in manual):
+                    print("skipped", v[j - 1], en[:34], tr[:40], len(s))
+                if not r or len(r) > len(s):
+                    return t
+                record_text("R8PP01", f"{f.stem}/{v[j - 1]}/{m.start()}", en, r, hand)
+                count["manual" if hand else "auto"] += 1
+                start = t.index(s)
+                # Pad the final field inside its original allocation. Keys and tags do not move.
+                return (
+                    t[:start]
+                    + we(r).decode("latin1").ljust(len(s))
+                    + t[start + len(s) :]
+                )
+
+            v[j] = re.sub(r"[^<>]+|<[^>]*>", replace, v[j])
+            assert not dedicated, (v[j - 1], dedicated)
+            assert len(v[j]) == len(orig[j]) and re.findall(
+                "<[^>]*>", v[j]
+            ) == re.findall("<[^>]*>", orig[j])
+            if orig[j] != v[j]:
+                count["entries"] += 1
+        out = dest / "msg" / "UK" / f.name
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes("\0".join(v).encode("latin1"))
+        assert len(out.read_bytes()) == len(f.read_bytes()) and v[::2] == orig[::2]
+        logs[f.name] = sum(a != b for a, b in zip(v, orig))
+    print(count, logs)
+    Path("out/wii.json").write_text(
+        json.dumps(dict(counts=count, changed=logs), indent=2)
+    )
+
+
+if __name__ == "__main__":
+    build()
