@@ -1,0 +1,40 @@
+name: Орбита 1.2.0 — проверка и загрузка установщика в черновик
+on:
+  push:
+    branches:
+      - orbita-1.2.0-downloads
+    paths:
+      - .github/workflows/orbita-1.2.0.yml
+permissions:
+  contents: write
+jobs:
+  upload:
+    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Проверить и соединить тома
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat Orbita-1.2.0.zip.00{1..8} > Orbita-1.2.0-Windows-x64.zip
+          echo "fc2105953c27688666b830da6e0d962e7d41f1fa1f7ad62ceb6d7d016df753ae  Orbita-1.2.0-Windows-x64.zip" | sha256sum -c -
+          unzip -p Orbita-1.2.0-Windows-x64.zip Orbita-Setup.exe > Orbita-Setup.exe
+          sha256sum -c SHA256.txt
+          unzip -t Orbita-Source.zip
+      - name: Добавить проверенные файлы в черновик Орбиты
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          draft=$(gh api repos/Sh0MeM0/Games/releases/502003733 --jq '[.tag_name, .draft] | @tsv')
+          [[ "$draft" == $'orbita-v1.2.0\ttrue' ]]
+          for file in Orbita-Setup.exe Orbita-1.2.0-Windows-x64.zip Orbita-Source.zip INSTALL-RU.txt SHA256.txt Sobrat-Orbitu.html Orbita-1.2.0.zip.00{1..8}; do
+            if ! gh api repos/Sh0MeM0/Games/releases/502003733 --jq '.assets[].name' | grep -Fxq "$file"; then
+              gh release upload orbita-v1.2.0 "$file" --repo Sh0MeM0/Games
+            fi
+          done
