@@ -9,7 +9,7 @@ permissions:
   contents: write
 jobs:
   upload:
-    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0'
+    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0' && !contains(github.event.head_commit.message, '[windows]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -50,16 +50,23 @@ jobs:
         with:
           persist-credentials: false
       - name: Проверить установщики и получить тест из исходников
-        shell: bash
+        shell: pwsh
         run: |
-          set -euo pipefail
-          cat EcoVodProekt-1.4.1.zip.00{1..8} > full.zip
-          echo "a002aba70f542656776714d1979734d8c180685e141496764a296205594c4707  full.zip" | sha256sum -c -
-          unzip -p full.zip EcoVodProekt-Setup.exe > new.exe
-          unzip -p full.zip EcoVodProekt-Source.zip > source.zip
-          unzip -p source.zip EcoVodProekt/desktop/test/windows.ps1 > test.ps1
-          curl -fsSL --retry 3 https://github.com/Sh0MeM0/Games/releases/download/ecovodproekt-v1.4.0/EcoVodProekt-Setup.exe -o old.exe
-          echo '223de546c72678d04e734058d8f8685ae7b6a407fd9687871a116aedac56e3cf  old.exe' | sha256sum -c -
+          $ErrorActionPreference = 'Stop'
+          $stream = [IO.File]::Create((Join-Path $PWD 'full.zip'))
+          try {
+            foreach ($part in (Get-ChildItem 'EcoVodProekt-1.4.1.zip.00?' | Sort-Object Name)) {
+              $inputPart = $part.OpenRead()
+              try { $inputPart.CopyTo($stream) } finally { $inputPart.Dispose() }
+            }
+          } finally { $stream.Dispose() }
+          if ((Get-FileHash full.zip).Hash -ne 'a002aba70f542656776714d1979734d8c180685e141496764a296205594c4707') { throw 'Bad digest' }
+          Expand-Archive -LiteralPath full.zip -DestinationPath package
+          Expand-Archive -LiteralPath package/EcoVodProekt-Source.zip -DestinationPath source
+          Copy-Item source/EcoVodProekt/desktop/test/windows.ps1 ./test.ps1
+          Move-Item package/EcoVodProekt-Setup.exe ./new.exe
+          curl.exe -fsSL --retry 3 https://github.com/Sh0MeM0/Games/releases/download/ecovodproekt-v1.4.0/EcoVodProekt-Setup.exe -o old.exe
+          if ((Get-FileHash old.exe).Hash -ne '223de546c72678d04e734058d8f8685ae7b6a407fd9687871a116aedac56e3cf') { throw 'Bad 1.4.0 digest' }
       - name: Установить 1.4.0, обновить и проверить ярлыки и значки окна
         shell: pwsh
         env:
