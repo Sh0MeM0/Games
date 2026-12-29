@@ -1,5 +1,6 @@
 from magic import *
 import ctypes as c
+import magic_extra
 
 lib = c.CDLL("./lz.so")
 
@@ -12,7 +13,7 @@ def pack(raw):
 
 extra = {ch: i + 91 for i, ch in enumerate(codes)}
 avmap = {c: n for n, c in avtable.items()}
-avmap.update({":": 78, "-": 79})
+avmap.update({":": 78, "-": 73, "?": 215, "/": 82})
 
 
 def avenc(s):
@@ -57,6 +58,20 @@ def make():
         "Имя: ",
         "Введите имя.",
         "Сила магии",
+        "Всё верно?",
+        "Заново",
+        "Вперёд!",
+        "Да!",
+        "Знак:огонь",
+        "Знак: Вода",
+        "Знак:ветер",
+        "Знак: Земля",
+        "Знак: Лес",
+        "Сорвиголова. Легко\nвыходит из себя.",
+        "Честная и искренняя. Она\nверна своим убеждениям.",
+        "Эта чудачка обожает\nвсё неизведанное.",
+        "Директор купил этого робота\nв лавке редкостей.",
+        "Добрый и робкий. Совсем\nне похож на других саламандр.",
     ]
     for tr in choices:
         q = p
@@ -70,6 +85,8 @@ def make():
             g.count["choices"] += 1
         p = q + 2
     g.resource(f, z)
+    magic_extra.battle(g, avenc)
+    magic_extra.extended_names(g, avenc)
     f = Path("AVCE/hiraishi/evt_mes.dat")
     z = bytearray(f.read_bytes())
     mt = readmt("magicmt.txt")
@@ -108,6 +125,7 @@ def make():
         "Yes": "Да",
         "No": "Нет",
     }
+    fixed = magic_extra.scenarios()
     for i, start, b, stop, raw, ptrs in blocks():
         if not raw or len(raw) % 2:
             continue
@@ -122,7 +140,21 @@ def make():
         cnt = Counter()
         edits = []
         selections = {}
-        for a, e in zip(ptrs, ptrs[1:]):
+        hard = bytearray(raw)
+        locked = 0
+        for j, (a, e) in enumerate(zip(ptrs, ptrs[1:])):
+            key = f"{i}/{j}"
+            if key in fixed:
+                local = raw[a:e]
+                for (u, v), ru in zip(
+                    magic_extra.spans(local), fixed.pop(key).split("|"), strict=True
+                ):
+                    tr = ru.replace("~", "\n")
+                    new = avenc(tr)
+                    assert len(new) <= v - u, (key, tr)
+                    out[a + u : a + v] = hard[a + u : a + v] = new.ljust(v - u, b"\0")
+                locked += 1
+                continue
             if a % 2 or e % 2 or e - a < 10:
                 continue
             for m in re.finditer(r"[A-Za-z ,!?.'\n-]+", txt[a // 2 : e // 2]):
@@ -158,6 +190,8 @@ def make():
                     and s not in known
                 ):
                     continue
+                if ru := editor("AVCE", s):
+                    known[s] = ru
                 tr = known.get(s, mt.get(s, ""))
                 if s not in known and not usable(s, tr):
                     continue
@@ -165,10 +199,8 @@ def make():
                 end = old[len(old.rstrip()) :]
                 n = old.strip().count("\n") + 1
                 maxw = min(35, max(8, max(map(len, old.split("\n")))))
-                rows = textwrap.wrap(
-                    tr, maxw, break_long_words=False, break_on_hyphens=False
-                )
-                if len(rows) > n:
+                rows = wrap_ru(tr, maxw, break_long_words=False, break_on_hyphens=False)
+                if len(rows) > n or max(map(len, rows), default=0) > maxw:
                     continue
                 new = lead + "\n".join(rows) + end
                 if len(new) > len(old):
@@ -192,14 +224,26 @@ def make():
                         kind,
                     )
                 )
-        if not cnt:
+        if i == 0:
+            # Yes / No lists in the global event bank, separate from the overlays.
+            for u in (812, 4408, 7862):
+                assert raw[u : u + 6] == avenc("Yes") and raw[u + 12 : u + 16] == avenc(
+                    "No"
+                )
+                assert not any(
+                    start < u + 16 and end > u for _, __, start, end, *_ in edits
+                )
+                out[u : u + 6] = avenc("Да ")
+                out[u + 12 : u + 16] = avenc("Н") + struct.pack("<H", 139)
+                g.count["prompts"] += 2
+        if not cnt and not locked:
             continue
         packed = pack(bytes(out)) if i else bytes(out)
         if len(packed) > stop - b:
             edits.sort(reverse=True)
 
             def attempt(n):
-                part = bytearray(raw)
+                part = bytearray(hard)
                 stats = Counter()
                 for _, __, start, end, repl, kind in edits[:n]:
                     part[start:end] = repl
@@ -214,11 +258,11 @@ def make():
                     low = trial
                 else:
                     high = trial
-            if not low:
+            if not low and not locked:
                 continue
             out, cnt, packed = attempt(low)
             edits = edits[:low]
-            assert len(packed) <= stop - b
+            assert len(packed) <= stop - b, (i, len(packed), stop - b)
         if i:
             assert lz.decompress(packed) == out
         assert [(j, c) for j, c in enumerate(ar) if c >= 0xFF02] == [
@@ -231,8 +275,10 @@ def make():
             assert out[start:end] == repl
             source, translation = selections[start]
             record_text("AVCE", f"{i}/{start}", source, translation, hand)
+        g.count["scenario"] += locked
         g.count.update(cnt)
         g.count["blocks"] += 1
+    assert not fixed, fixed.keys()
     g.resource(f, z)
     g.write()
 

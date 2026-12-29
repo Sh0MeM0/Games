@@ -226,6 +226,42 @@ prologue = {
 }
 
 
+block_keys = {"stg5_1_095_02", "stg5_1_098"}
+block_hints = {
+    "You make sure to get this all down, brah.": "Запиши всё, браток!",
+    "Next time you find three blocks lined up, you hit them like this...": "Бей три блока.~Л - левый, П - правый,~С - средний.",
+    "Middle...": "С...",
+    "Right...": "П...",
+    "Left...": "Л...",
+    "Left......": "Л...",
+    "Left... Right...": "Л... П...",
+    "Middle... Right...": "С... П...",
+    "Left... Right... Right...": "Л... П... П...",
+    "Middle right right left middle middle left": "С П П Л С С Л",
+    "left left right left left left middle middle!": "Л Л П Л Л Л С С!",
+    "That it!": "Всё!",
+    "You write it down?": "Записал?",
+    'You do it right, something "interesting" happen, brah...': "Всё сделаешь верно,~будет интересно!",
+    "This been good time, brah.": "Было весело, браток.",
+    "Have a nice crag.": "Удачи!",
+    "Oh, you write it down wrong? Get your crag right, brah.": "Эх, неверно записал?~Соберись, браток!",
+    "Fine. Jasperoid talk again...": "Ладно. Я повторю...",
+    "You write it right this time?": "Теперь верно записал?",
+    "Do it and something awesome happen, brah. Serious.": "Сделаешь, и сам~обалдеешь, браток!",
+}
+
+
+def check_order(sequence):
+    dirs = {"middle": "С", "right": "П", "left": "Л"}
+    original = [
+        dirs[w]
+        for s, t in sequence
+        for w in re.findall(r"middle|left|right", s.lower())
+    ]
+    translated = [c for s, t in sequence for c in t if c in "ЛПС"]
+    assert original == translated and len(original) == 25, (original, translated)
+
+
 def measure(s):
     return sum(width.get(c, 18) for c in we(s))
 
@@ -242,6 +278,8 @@ def fit(s, w, n):
                 line = ""
             line = (line + " " + word).strip()
         lines.append(line)
+    if "~" not in s:
+        lines = tidy_lines(lines, w, measure)
     if len(lines) > n:
         return
     return "\n".join(lines)
@@ -266,6 +304,9 @@ def build():
         for j in range(1, len(v), 2):
             dedicated = list(prologue.get(v[j - 1], [])) if f.stem == "stg1" else []
 
+            puzzle = f.stem == "stg5" and v[j - 1] in block_keys
+            order = []
+
             def replace(m):
                 if m[0].startswith("<"):
                     return m[0]
@@ -278,10 +319,15 @@ def build():
                 if not scene and not re.search("[a-zA-Z]{2}", en):
                     return t
                 count["parts"] += 1
+                if ru := editor("R8PP01", en):
+                    manual[en] = ru
                 tr = manual.get(en, mt.get(en, ""))
                 hand = en in manual or scene
                 if scene:
                     tr = dedicated.pop(0)
+                if puzzle and en in block_hints:
+                    hand = True
+                    tr = block_hints[en]
                 if not hand and (
                     not usable(en, tr)
                     or "%" in en
@@ -332,6 +378,8 @@ def build():
                     print("skipped", v[j - 1], en[:34], tr[:40], len(s))
                 if not r or len(r) > len(s):
                     return t
+                if puzzle and re.match(r"^(?:middle|left|right)\b", en, re.I):
+                    order.append((en, r))
                 record_text("R8PP01", f"{f.stem}/{v[j - 1]}/{m.start()}", en, r, hand)
                 count["manual" if hand else "auto"] += 1
                 start = t.index(s)
@@ -343,6 +391,9 @@ def build():
                 )
 
             v[j] = re.sub(r"[^<>]+|<[^>]*>", replace, v[j])
+            if puzzle:
+                print("order", v[j - 1], len(order))
+                check_order(order)
             assert not dedicated, (v[j - 1], dedicated)
             assert len(v[j]) == len(orig[j]) and re.findall(
                 "<[^>]*>", v[j]

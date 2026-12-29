@@ -182,4 +182,7 @@ def menu():
 
 
 if __name__ == "__main__":
+    from title_wii import title
+
+    title(caption)
     menu()

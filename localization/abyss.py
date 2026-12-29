@@ -1,3 +1,4 @@
+from nds_sprites import buttons, backgrounds
 from common import *
 from tabs import apply_tabs
 from town import town, shop
@@ -135,9 +136,7 @@ queen = """Замок Рубенхаута|Аудиенция у королев�
 
 def wrap(s, width):
     return "\r\n".join(
-        "\r\n".join(
-            textwrap.wrap(x, width, break_long_words=False, break_on_hyphens=False)
-        )
+        "\r\n".join(wrap_ru(x, width, break_long_words=False, break_on_hyphens=False))
         for x in s.split("|")
     )
 
@@ -149,6 +148,8 @@ def build():
             g.resource(f, modfont(f))
     apply_items(g)
     apply_tabs(g)
+    buttons(g)
+    backgrounds(g)
     for a, t in (arm | shop).items():
         b = g.d.index(0, u32(g.d, 32) + a) - u32(g.d, 32)
         assert re.findall(
@@ -182,6 +183,8 @@ def build():
         kind = f.stem
         g.count["total"] += 1
         own = kind in town and i < len(town[kind])
+        if ru := editor("YVSE", en):
+            common_lines[en] = ru
         if own:
             tr = town[kind][i]
         elif en in common_lines and kind not in manual:

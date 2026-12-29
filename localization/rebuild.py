@@ -84,6 +84,7 @@ def build(images, files, dest, review=False):
             "make_wii",
             "bpsgen",
             "mkchecks",
+            "structure",
         ):
             subprocess.run(
                 [sys.executable, SOURCE / (script + ".py")],

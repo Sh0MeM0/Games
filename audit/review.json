@@ -1,0 +1,41 @@
+{
+  "fragments": 15921,
+  "games": {
+    "ACOE": {
+      "manual": 315,
+      "mt": 2662,
+      "multiline": 1419,
+      "repeated_word": 1,
+      "short_word_at_break": 9
+    },
+    "AVCE": {
+      "manual": 459,
+      "mt": 554,
+      "multiline": 822,
+      "repeated_word": 2,
+      "short_word_at_break": 3
+    },
+    "R8PP01": {
+      "manual": 1512,
+      "mt": 4928,
+      "multiline": 3098,
+      "numbers_to_review": 2,
+      "repeated_word": 5,
+      "short_word_at_break": 44
+    },
+    "YVSE": {
+      "manual": 393,
+      "mt": 482,
+      "multiline": 508,
+      "short_word_at_break": 8
+    },
+    "YYBE": {
+      "manual": 2383,
+      "mt": 2233,
+      "multiline": 769,
+      "numbers_to_review": 2,
+      "short_word_at_break": 63
+    }
+  },
+  "unique_locations": 15921
+}

@@ -4,18 +4,18 @@
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 33554432,
-    "changed_bytes": 63039,
+    "changed_bytes": 85048,
     "header_fnt_fat_equal": true,
     "fat_entries": 1270,
     "outside_ranges_equal": true,
-    "ranges": 120
+    "ranges": 138
   },
   "YYBE": {
     "input_sha256_verified": true,
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 67108864,
-    "changed_bytes": 89377,
+    "changed_bytes": 89391,
     "header_fnt_fat_equal": true,
     "fat_entries": 876,
     "outside_ranges_equal": true,
@@ -26,43 +26,43 @@
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 67108864,
-    "changed_bytes": 77679,
+    "changed_bytes": 79630,
     "header_fnt_fat_equal": true,
     "fat_entries": 5,
     "outside_ranges_equal": true,
-    "ranges": 2911
+    "ranges": 2972
   },
   "AVCE": {
     "input_sha256_verified": true,
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 67108864,
-    "changed_bytes": 286155,
+    "changed_bytes": 298592,
     "header_fnt_fat_equal": true,
     "fat_entries": 123,
     "outside_ranges_equal": true,
-    "ranges": 15
+    "ranges": 329
   },
   "CD6J": {
     "input_sha256_verified": true,
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 134217728,
-    "changed_bytes": 2376,
+    "changed_bytes": 6762,
     "header_fnt_fat_equal": true,
     "fat_entries": 37,
     "outside_ranges_equal": true,
-    "ranges": 2
+    "ranges": 999
   },
   "R8PP01": {
     "input_sha256_verified": true,
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 446693376,
-    "overlay_files": 14,
-    "segments": 7768,
+    "overlay_files": 15,
+    "segments": 8198,
     "resize": false,
-    "changed_resource_bytes": 239553,
+    "changed_resource_bytes": 255289,
     "tags_at_original_offsets": 38804
   }
 }

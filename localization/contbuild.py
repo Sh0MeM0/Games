@@ -148,15 +148,15 @@ def build():
             if not re.search("[a-zA-Z]{2}", s) or not s:
                 continue
             g.count["parts"] += 1
+            if ru := editor("ACOE", s):
+                manual[s] = ru
             tr = manual.get(s, mt.get(s, ""))
             if s not in manual and not usable(s, tr):
                 continue
             lead = text[: len(text) - len(text.lstrip())]
             tail = text[len(text.rstrip()) :]
             width = max(7, max(map(len, text.split("\n"))))
-            rows = textwrap.wrap(
-                tr, width, break_long_words=False, break_on_hyphens=False
-            )
+            rows = wrap_ru(tr, width, break_long_words=False, break_on_hyphens=False)
             if (
                 len(rows) > len(text.strip().split("\n"))
                 or max(map(len, rows), default=0) > width

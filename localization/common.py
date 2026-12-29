@@ -219,3 +219,71 @@ def record_text(game, address, text, ru, manual):
         )
         with open(target, "a", encoding="utf-8") as review:
             print(json.dumps(entry, ensure_ascii=False), file=review)
+
+
+def editor(game, source):
+    return editor_lines(game).get(source)
+
+
+from functools import lru_cache
+
+
+@lru_cache(maxsize=None)
+def editor_lines(game):
+    f = Path(game + "-editor.jsonl")
+    return readmt(f) if f.is_file() else Translations()
+
+
+# Reflow only within an existing paragraph. Keep its exact number of lines,
+# byte count, token order and maximum line width.
+def tidy_lines(rows, max_width, measure=len):
+    if len(rows) < 2 or any(not row or row != " ".join(row.split()) for row in rows):
+        return rows
+    keep = {
+        "в",
+        "к",
+        "на",
+        "из",
+        "о",
+        "об",
+        "от",
+        "по",
+        "за",
+        "над",
+        "со",
+        "под",
+        "с",
+        "у",
+        "и",
+        "а",
+        "но",
+        "или",
+        "не",
+        "ни",
+        "для",
+        "до",
+        "во",
+        "без",
+        "из-за",
+    }
+    out = rows.copy()
+    for i in range(len(out) - 1, 0, -1):
+        a, b = out[i - 1], out[i]
+        while " " in a:
+            head, tail = a.rsplit(" ", 1)
+            nextline = tail + " " + b
+            if tail.lower() not in keep and (
+                measure(b) * 3 >= measure(a) or measure(head) < measure(nextline)
+            ):
+                break
+            if measure(nextline) > max_width or measure(head) * 3 < measure(nextline):
+                break
+            a, b = head, nextline
+        out[i - 1], out[i] = a, b
+    assert " ".join(out) == " ".join(rows) and len(rows) == len(out)
+    return out
+
+
+def wrap_ru(text, width, **options):
+    rows = textwrap.wrap(text, width, **options)
+    return tidy_lines(rows, width)

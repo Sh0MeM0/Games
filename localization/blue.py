@@ -171,6 +171,8 @@ def build():
                     continue
             title = not story and len(s) < 23
             g.count["parts"] += 1
+            if ru := editor("YYBE", s):
+                manual[s] = ru
             tr = chosen.get(s, manual.get(s, names.get(s)))
             hand = tr is not None
             if not hand:
@@ -190,9 +192,7 @@ def build():
             width = 31 if story else max(11, max(map(len, m[0].split("\ufff0"))))
             if title and "\ufff0" not in m[0]:
                 width = max(width, len(s) + 1)
-            rows = textwrap.wrap(
-                tr, width, break_long_words=False, break_on_hyphens=False
-            )
+            rows = textwrap.wrap(tr, width, break_long_words=False, break_on_hyphens=False)
             if chosen and len(rows) > 3:
                 print("rows", i, rows)
             if (
