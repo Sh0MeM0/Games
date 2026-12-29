@@ -1,0 +1,42 @@
+name: ЭкоВодПроект 1.4.1 — проверка и доставка остальных файлов
+on:
+  push:
+    branches:
+      - ecovodproekt-1.4.1-downloads
+    paths:
+      - .github/workflows/ecovodproekt-files-1.4.1.yml
+permissions:
+  contents: write
+jobs:
+  upload:
+    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0' && !contains(github.event.head_commit.message, '[windows]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Собрать ZIP и проверить контрольные суммы
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "556876b5c1608006819cdcb078b83dee469b806ae5ff9bbdda6c24189813dc89  SHA256.txt" | sha256sum -c -
+          cat EcoVodProekt-1.4.1.zip.00{1..8} > EcoVodProekt-1.4.1-Windows-x64.zip
+          echo "a002aba70f542656776714d1979734d8c180685e141496764a296205594c4707  EcoVodProekt-1.4.1-Windows-x64.zip" | sha256sum -c -
+          unzip -p EcoVodProekt-1.4.1-Windows-x64.zip EcoVodProekt-Setup.exe > EcoVodProekt-Setup.exe
+          sha256sum -c SHA256.txt
+          unzip -tq EcoVodProekt-Source.zip
+      - name: Дополнить черновик проверенными файлами
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint=repos/Sh0MeM0/Games/releases/502212515
+          gh api "$endpoint" | jq -e '.draft and .tag_name=="ecovodproekt-v1.4.1"'
+          for file in EcoVodProekt-1.4.1.zip.00{8..1} Sobrat-EcoVodProekt.html SHA256.txt INSTALL-RU.txt EcoVodProekt-Source.zip EcoVodProekt-1.4.1-Guide-RU.pdf EcoVodProekt-1.4.1-Windows-x64.zip; do
+            if ! gh api "$endpoint/assets" --jq '.[].name' | grep -Fxq "$file"; then
+              echo "$file"
+              gh release upload ecovodproekt-v1.4.1 "$file" --repo Sh0MeM0/Games
+            fi
+          done
