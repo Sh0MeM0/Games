@@ -25,10 +25,6 @@ function permissions(value){
   const {manageRights,invite,assign,createTasks,scope}=value
   return manageRights?elevated:{manageRights,invite,assign,createTasks,scope}
 }
-function withAccess(v){
-  if(v)v.access=v.role==='admin'?elevated:v.access?permissions(JSON.parse(v.access)):basic
-  return v
-}
 const within=(u,departmentId)=>u.access.scope==='all'||!!u.departmentId&&u.departmentId===departmentId
 const canAssign=(u,v)=>u.access.assign&&v?.role==='employee'&&v.status==='active'&&
   u.id!==v.id&&!v.access.manageRights&&(!v.departmentId||within(u,v.departmentId))
@@ -58,6 +54,8 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
   // Queries here have fixed SQL strings. Reuse prepared statements for every client.
   const statements=new Map()
   const sql=s=>{if(!statements.has(s))statements.set(s,db.prepare(s));return statements.get(s)}
+  const positions=require('./positions.cjs')({db,sql,check,permissions,basic,elevated,transaction})
+  const withAccess=positions.decorate
   const initialized=()=>!!sql('SELECT id FROM config WHERE id=1').get()
   const person=id=>withAccess(sql('SELECT * FROM users WHERE id=?').get(id))
   const allPeople=()=>sql('SELECT * FROM users ORDER BY id').all().map(withAccess)
@@ -112,11 +110,14 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
     return issue(u.id)
   }
   const internals={}
-  const register={db,check,person,allPeople,internals}
+  const register={db,check,person,allPeople,internals,transaction,sql}
   const actions={
     ...require('./tasks.cjs')(register),
     ...require('./reports.cjs')(register),
     ...require('./calls.cjs')(register),
+    ...require('./chat.cjs')(register),
+    ...require('./notices.cjs')(register),
+    'positions.save':positions.save,
     state(u,p={}){
       const {peopleRev}=revision.get()
       const newsRev=actions['tasks.revision'](u)
@@ -132,9 +133,9 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
           const shared=[],requests=[],manager=[]
           for(const v of full){
             if(v.status==='pending'||v.status==='invited'){requests.push(v);continue}
-            const {access,invitedBy,...publicData}=v
+            const {access,invitedBy,personalRights,canReschedule,positionId,viewAll,...publicData}=v
             const row=v.status==='archived'?{id:v.id,name:v.name,status:v.status}:
-              {...publicData,birthday:v.birthday?v.birthday.slice(5):'',...(access.manageRights?{protectedAccount:true}:{})}
+              {...publicData,birthday:v.showBirthYear?v.birthday:v.birthday?.slice(-5)||'',...(access.manageRights?{protectedAccount:true}:{})}
             shared.push(row)
             manager.push(v.status==='active'?{...row,access}:row)
           }
@@ -145,10 +146,11 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
           people=(u.access.manageRights?roster.manager:roster.shared).slice()
           people[roster.indices.get(u.id)]=u
           if(u.access.invite)for(const v of roster.requests){
-            if(v.status==='pending'?canApprove(u):u.access.manageRights||v.invitedBy===u.id&&within(u,v.departmentId))people.push(v.status==='invited'?{...v,birthday:v.birthday?.slice(5)||''}:v)
+            if(v.status==='pending'?canApprove(u):u.access.manageRights||v.invitedBy===u.id&&within(u,v.departmentId))people.push(v.status==='invited'?{...v,birthday:v.birthday?.slice(-5)||''}:v)
           }
         }
-        directory={me:u,people,departments:roster.departments}
+        const departments=u.viewAll||((u.access.assign||u.access.invite)&&u.access.scope==='all')?roster.departments:roster.departments.filter(d=>d.id===u.departmentId)
+        directory={me:u,people,departments,positions:positions.list(u.role==='admin')}
       }
       const news=p.skipNews?undefined:actions['tasks.news'](u,{})
       return {...directory,version,rosterVersion,news}
@@ -159,8 +161,13 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
       check(target&&(target.status==='active'||u.role==='admin'&&target.status==='invited'),'Сотрудник недоступен')
       const v=profile(p)
       const group=u.role==='admin'?dept(p.departmentId):target.departmentId
-      sql('UPDATE users SET name=?,position=?,birthday=?,started=?,phone=?,email=?,departmentId=? WHERE id=?')
-        .run(v.name,v.position,v.birthday,v.started,v.phone,v.email,group,p.id)
+      db.exec('SAVEPOINT profile_change')
+      try{
+        positions.bind(u,target,p,v)
+        sql('UPDATE users SET name=?,position=?,birthday=?,showBirthYear=?,started=?,phone=?,email=?,departmentId=? WHERE id=?')
+          .run(v.name,v.position,v.birthday,Number(v.showBirthYear),v.started,v.phone,v.email,group,p.id)
+        db.exec('RELEASE profile_change')
+      }catch(e){db.exec('ROLLBACK TO profile_change; RELEASE profile_change');throw e}
     },
     'department.save'(u,p){
       check(u.access.manageRights)
@@ -195,7 +202,8 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
       if(u.role!=='admin')check(!v.access.manageRights&&!access.manageRights,'Администраторов назначает директор')
       if(p.previous)check(JSON.stringify(permissions(p.previous))===JSON.stringify(v.access),'Права изменились. Откройте карточку заново.')
       return transaction(()=>{
-        sql('UPDATE users SET access=? WHERE id=?').run(JSON.stringify(access),v.id)
+        if(p.inherit)check(u.role==='admin'&&v.positionId)
+        sql('UPDATE users SET access=? WHERE id=?').run(p.inherit?'':JSON.stringify(access),v.id)
         // Previously issued codes must not unlock newly granted privileges.
         sql('DELETE FROM invites WHERE userId=?').run(v.id)
       })
@@ -210,7 +218,7 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
     'people.code'(u,{id}){
       const v=person(id)
       check(v?.role==='employee'&&['invited','active'].includes(v.status))
-      if(v.status==='active')admin(u)
+      if(v.status==='active'||v.positionId)admin(u)
       else check(u.access.manageRights||u.access.invite&&v.invitedBy===u.id&&within(u,v.departmentId))
       return invitation(v.id)
     },
@@ -228,9 +236,10 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
         check(v.status==='active')
         actions['time.stop'](v,{})
         return transaction(()=>{
+          internals.leaveGroups(id)
           sql('DELETE FROM tokens WHERE userId=?').run(id)
           sql('DELETE FROM invites WHERE userId=?').run(id)
-          sql("UPDATE users SET status='archived',access='',archivedAt=? WHERE id=?").run(Date.now(),id)
+          sql("UPDATE users SET status='archived',access='',positionId=NULL,archivedAt=? WHERE id=?").run(Date.now(),id)
         })
       }
       check(p.status==='active'&&['pending','archived'].includes(v.status))
@@ -260,7 +269,7 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
   const epoch=bytes(8)
   let roster=null
   db.exec('CREATE TEMP TABLE revisions(people INTEGER);INSERT INTO revisions VALUES(0);')
-  for(const table of ['users','departments']){
+  for(const table of ['users','departments','positions']){
     for(const op of ['INSERT','UPDATE','DELETE']){
       db.exec(`CREATE TEMP TRIGGER rev_${table}_${op} AFTER ${op} ON main.${table}
         BEGIN UPDATE revisions SET people=people+1; END;`)
@@ -355,7 +364,7 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
 }
 async function readJSON(req){
   let bytes=0,buf=[]
-  for await (const chunk of req){ bytes+=chunk.length;check(bytes<=1048576,'Слишком большой запрос');buf.push(chunk) }
+  for await (const chunk of req){ bytes+=chunk.length;check(bytes<=8*1048576,'Слишком большой запрос');buf.push(chunk) }
   try{return JSON.parse(Buffer.concat(buf).toString())}catch{throw new Error('Некорректный запрос')}
 }
 module.exports={createServer,readJSON}

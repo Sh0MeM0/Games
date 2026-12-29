@@ -49,3 +49,22 @@
 .bc-pager{display:flex;align-items:center;justify-content:center;gap:12px;grid-column:1/-1;padding:7px 0}
 .bc-people .bc-pager{border-top:1px solid var(--line)}
 @media(max-width:670px){.bc-more{padding-inline:1px;font-size:10px}}
+.bc-key{padding:0 20px 16px;font-size:12px;font-weight:550;column-gap:18px}
+.bc-key span{display:inline-flex;align-items:center;gap:6px;color:#8654b7}
+.bc-key span:nth-child(2){color:#3553bd}
+.bc-key span:nth-child(3){color:#ba2441}
+.bc-key span:nth-child(3):before{content:'';border-radius:50%;width:9px;height:9px;background:#d73448}
+.bc-key span:last-child{color:#557565}
+.bc-task{color:#254cbe;background:#e6eeff}
+.bc-done{background:#e8f4ec;color:#48725a}
+.bc-day.bc-overdue{background:#fff7f7;box-shadow:inset 0 3px #e65362}
+.bc-overdue:not(.bc-now)>span,.bc-person.bc-late small{color:#bf2037}
+.bc-late,.bc-late:hover{color:#b11933;background:#ffe5e9}
+.bc-due-list{max-height:300px;overflow:auto}
+.bc-due-list .bc-person{padding:10px 16px}
+.bc-due-list .bc-person.bc-late{background:#fff7f7}
+.bc-due-list .bc-person.bc-late:hover{background:#ffe5e9}
+.bc-number{font-variant-numeric:tabular-nums;padding:7px;background:#edf1fc;color:#3650b7;border-radius:8px}
+.bc-late .bc-number{background:#ffe2e6;color:#ae1d33}
+.date-entry input:disabled{background:#f4f6fb;color:#65728d}
+.bc-due-list{max-height:350px}

@@ -20,3 +20,8 @@
 @media(max-width:1100px){.team-layout{grid-template-columns:1fr}.team-menu{flex-direction:row;overflow-x:auto}.team-menu button{width:auto;flex:none}.team-menu h4,.team-menu hr{display:none}}
 @media(max-width:650px){.team-person>span{display:none}.team-person,.team-tools{padding:13px;gap:6px}.team-search{width:100%}.team-person .note{font-size:11px}}
 .team-more{text-align:center;border-top:1px solid var(--line);padding:10px}
+.birthday-input{display:flex;flex-direction:column;gap:8px;min-width:0}
+.birthday-input>.row,.job-hint{font-size:12px;gap:7px;line-height:1.45}
+.birthday-input>.row:has(:disabled){color:var(--muted)}
+.job-hint{grid-column:1/-1;color:var(--muted)}
+.birthday-input input[type=checkbox],.job-hint input[type=checkbox]{flex-shrink:0}

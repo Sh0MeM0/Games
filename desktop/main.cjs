@@ -72,6 +72,15 @@ let win, tray, server, token, hidden=false, quitting=false, configuring=false
 let client = {}
 const mode = ()=>server ? 'host' : client.token ? 'client' : null
 
+const notices=require('./notifications.cjs')({root,icon,rpc,
+  active:()=>!moving&&!quitting&&win&&(server?token:client.token),
+  online:()=>!!server||!!replica?.status().online,
+  background:()=>!!win&&(hidden||win.isMinimized()||!win.isFocused()),
+  open:item=>{
+    showWindow()
+    win?.webContents.send('orbita:notification',item)
+  }
+})
 function configWrite(obj){storage.write(cfgFile,obj)}
 function attach(){
   if(!client.token)return
@@ -166,6 +175,7 @@ async function openServer(setup,password) {
   }
   setupTray()
   await startInternet()
+  void notices.poll()
 }
 async function joinLink(value){
   const found=internet.parse(value)
@@ -212,7 +222,7 @@ function status(){
     ip:client.peer?'Интернет':client.ip||'',ips:server?.ips()||[],
     internet:server?activeSettings():null,peer:client.peer?{mode:client.peer.mode,id:client.peer.id.slice(0,12)}:null,
     fingerprint:server?.fingerprint||client.pin||'',
-    autostart:autostart(),data,invite:mode()?null:invite,sync:replica?.status()
+    notifications:notices.settings(),autostart:autostart(),data,invite:mode()?null:invite,sync:replica?.status()
   }
 }
 async function exclusive(fn){
@@ -224,6 +234,20 @@ ipcMain.handle('orbita',async(e,name,...args)=>{
   if(!win || e.sender!==win.webContents || e.senderFrame!==win.webContents.mainFrame || !trusted(e.senderFrame?.url))throw Error('Запрос отклонён')
   if(moving)throw Error('Идёт перенос данных')
   switch(name){
+    case 'notification':
+      notices.change(args[0],args[1])
+      return status()
+    case 'testNotification':return notices.test()
+    case 'saveAttachment': {
+      const file=await rpc('chat.file',args[0])
+      require('../server/chat.cjs').parseMessage({file})
+      const ext=path.extname(file.name).toLowerCase()
+      const result=await dialog.showSaveDialog(win,{title:'Сохранить вложение',defaultPath:file.name,filters:[{name:'Файл из чата',extensions:[ext.slice(1)]}]})
+      if(!result.filePath||result.canceled)return false
+      if(path.extname(result.filePath).toLowerCase()!==ext)throw Error('Сохраните исходное расширение файла')
+      await fs.promises.writeFile(result.filePath,Buffer.from(file.data,'base64'),{mode:0o600})
+      return true
+    }
     case 'saveInvitation': {
       if(!mode())throw Error('Компьютер не подключён')
       const html=internet.invitePage(args[0])
@@ -311,13 +335,13 @@ function showWindow(){
   if(hidden){hidden=false;visibility(true)}
 }
 function setupTray(){
-  if(!server||tray)return
+  if(tray)return
   tray=new Tray(nativeImage.createFromPath(icon).resize({width:32,height:32}))
-  tray.setToolTip('Орбита · Сервер работает')
+  tray.setToolTip('Орбита')
   tray.setContextMenu(Menu.buildFromTemplate([
     {label:'Открыть Орбиту',click:showWindow},
     {type:'separator'},
-    {label:'Выйти и остановить сервер',click:()=>app.quit()}
+    {label:'Выйти из Орбиты',click:()=>app.quit()}
   ]))
   tray.on('click',showWindow)
 }
@@ -348,6 +372,13 @@ function secureContents(wc){
 }
 async function ready(){
   Menu.setApplicationMenu(null)
+  if(win32){
+    const shortcut=path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs','Орбита.lnk')
+    try{
+      if(fs.existsSync(shortcut)&&shell.readShortcutLink(shortcut).target.toLowerCase()===process.execPath.toLowerCase())
+        shell.writeShortcutLink(shortcut,'update',{appUserModelId:'ru.orbita.workspace'})
+    }catch{}
+  }
   data=storage.locate(root)
   cfgFile=path.join(data===path.join(root,'data')?root:data,'client.json')
   await openServer(false)
@@ -358,15 +389,18 @@ async function ready(){
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,
       nodeIntegration:false,webSecurity:true,webviewTag:false,backgroundThrottling:false,devTools:false}
   })
+  setupTray()
   secureContents(win.webContents)
+  win.on('minimize',()=>{void notices.poll()})
   win.on('close',event=>{
     if(moving){event.preventDefault();return}
     if(quitting)return
-    if(server && tray){
+    if(tray){
       event.preventDefault()
       hidden=true
       visibility(false)
       win.hide()
+      void notices.poll()
       void stopTime()
     }
   })
@@ -374,6 +408,7 @@ async function ready(){
   win.on('closed',()=>{win=undefined})
   powerMonitor.on('suspend',()=>{void stopTime()})
   await win.loadFile(index)
+  void notices.poll()
   showWindow()
 }
 if(!app.requestSingleInstanceLock())app.exit(0)

@@ -3,7 +3,15 @@ const {contextBridge, ipcRenderer} = require('electron')
 if (process.isMainFrame) {
   const invoke = (name,...args)=>ipcRenderer.invoke('orbita',name,...args)
   contextBridge.exposeInMainWorld('orbit',{
+    notification:(key,enabled)=>invoke('notification',key,enabled),
+    testNotification:()=>invoke('testNotification'),
+    onNotification:callback=>{
+      const fn=(_,item)=>callback(item)
+      ipcRenderer.on('orbita:notification',fn)
+      return ()=>ipcRenderer.removeListener('orbita:notification',fn)
+    },
     status:()=>invoke('status'),
+    saveAttachment:value=>invoke('saveAttachment',value),
     saveInvitation:value=>invoke('saveInvitation',value),
     joinLink:value=>invoke('joinLink',value),
     configure:value=>invoke('configure',value),

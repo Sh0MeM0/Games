@@ -20,7 +20,7 @@ if(!built && role==='host'){
   fs.cpSync(path.join(root,'server'),path.join(source,'server'),{recursive:true})
   fs.cpSync(path.join(root,'node_modules/node-forge'),path.join(source,'node_modules/node-forge'),{recursive:true})
   fs.cpSync(path.join(root,'public/icon.png'),path.join(source,'dist/icon.png'))
-  for(const name of ['main.cjs','transport.cjs','preload.cjs','replica.cjs','internet.cjs','internet-worker.cjs','storage.cjs','print.cjs'])
+  for(const name of ['main.cjs','transport.cjs','preload.cjs','replica.cjs','internet.cjs','internet-worker.cjs','storage.cjs','print.cjs','notifications.cjs'])
     fs.cpSync(path.join(root,'desktop',name),path.join(source,'desktop',name))
   fs.writeFileSync(path.join(source,'dist/index.html'),'<html><body>test</body></html>')
 }
@@ -142,6 +142,21 @@ async function test(win){
     assert.equal((await call('status')).peer?.mode,'direct')
     await call('sync')
     assert.equal((await rpc('state')).me.name,'Дмитрий')
+    if(role==='remote'){
+      await call('notification','reports',false)
+      await call('notification','messages',false)
+      win.close()
+      await new Promise(ok=>setTimeout(ok,350))
+      assert(!win.isVisible())
+      assert.equal((await rpc('reports.month')).status,'off')
+      await call('sync')
+      app.emit('second-instance')
+      assert(win.isVisible())
+      console.log('client kept syncing in tray, timer stopped')
+    }else{
+      assert.equal(initial.notifications.find(n=>n.key==='messages').enabled,false)
+      assert.equal(initial.notifications.find(n=>n.key==='tasks').enabled,true)
+    }
   } else if(role==='register'){
     assert.equal(initial.mode,null)
     if(built){

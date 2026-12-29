@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {UserPlus, Archive, ArchiveRestore, ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Building2,
   CalendarDays, CalendarClock, Check, ChevronDown, ChevronRight, ClipboardList, Clock3,
-  Factory, FileCheck2, FlaskConical, HardHat, House, Landmark, Leaf, MapPin, MessageCircle, MessagesSquare,
+  Factory, FileCheck2, FlaskConical, HardHat, House, Landmark, Leaf, MapPin, Monitor, MessageCircle, MessagesSquare,
   Pencil, Play, Plus, Reply, RotateCcw, Search, SendHorizontal, SlidersHorizontal, Video, Warehouse, X} from 'lucide-react'
 import {api, useApp, Modal, Avatar, Button, IconButton, Empty, Spinner, PageHeader, Field} from './ui'
 import './Tasks.css'
@@ -56,6 +56,29 @@ function SectionMeter({task}) {
 export default function Tasks(){
   const {route,me,people,navigate,refresh}=useApp()
   const [results,setResults]=useState(null)
+  const [browse,showOthers]=useState(false),[extra,setExtra]=useState([]),[preview,peek]=useState(null)
+  const [completed,toggleDone]=useState(()=>localStorage.getItem('orbita.done.'+me.id)!=='hide')
+  const allowBrowse=me.role!=='admin'&&!me.viewAll
+  const {toast,info}=useApp()
+  const online=!info.sync||info.sync.online
+  const showAll=browse&&allowBrowse&&online
+  useEffect(()=>{
+    if(!showAll){setExtra([]);peek(null);return}
+    let stopped=false,timer,revision
+    async function read(){
+      try{
+        const data=await api('tasks.browse',{revision})
+        if(!stopped&&!data.unchanged){revision=data.revision;setExtra(data.items)}
+      }catch(e){if(!stopped){toast(e.message,'error');showOthers(false)}}
+      if(!stopped)timer=setTimeout(read,8000)
+    }
+    read()
+    return ()=>{stopped=true;clearTimeout(timer)}
+  },[showAll,toast])
+  async function openTaskRow(t){
+    if(!t.preview)return navigate('tasks',{id:t.id})
+    try{peek(await api('tasks.preview',{id:t.id}))}catch(e){toast(e.message,'error')}
+  }
   const [matches,setMatches]=useState(null)
   const revision=useRef('')
   const [error,setError]=useState('')
@@ -105,17 +128,18 @@ export default function Tasks(){
     },230)
     return ()=>{cancelled=true;clearTimeout(timer)}
   },[q,id,results,people])
-  const responsibleIds=React.useMemo(()=>new Set(results?.map(t=>t.responsibleId)),[results])
+  const responsibleIds=React.useMemo(()=>new Set([...(results||[]),...extra].map(t=>t.responsibleId)),[results,extra])
   if(id) return <Details key={id} id={id}/>
-  const live=(results||[]).filter(t=>!t.archived)
+  const ownIds=new Set(results?.map(t=>t.id))
+  const live=[...(results||[]),...(showAll?extra.filter(t=>!ownIds.has(t.id)):[])].filter(t=>!t.archived)
   const open=live.filter(t=>t.status!=='done')
   const tabs=[
-    ['all','Все задачи',live],
+    ['all',allowBrowse&&!showAll?'С моим участием':'Все задачи',completed?live:open],
     ['mine','Мои задачи',open.filter(t=>t.mine)],
-    ['given','Поручил',open.filter(t=>t.creatorId===me.id)],
+    ['given','Поручил',open.filter(t=>!t.preview&&t.creatorId===me.id)],
     ['completed','Завершённые',live.filter(t=>t.status==='done')],
     ['archive','Архив',(results||[]).filter(t=>t.archived)]
-  ]
+  ].filter(([key])=>key!=='completed'||completed)
   function reset(){setStatus('');setResponsible('');setTerm('');setFilters(false)}
   function changeTab(key){setTab(key);setStatus('')}
   const group=tabs.find(([key])=>key===tab)[2]
@@ -140,10 +164,14 @@ export default function Tasks(){
   }
   const action=canCreate&&<Button icon={Plus} onClick={()=>setNewTask(true)}>Новая задача</Button>
   const hasFilters=Number(!!status)+Number(!!responsible)
-  if(results?.length===0&&!error){
+  const options=<div className="row wrap tk-visibility">
+    {allowBrowse&&<label className="row" title={online?'Чужие задачи доступны без переписки и редактирования':'Для общего просмотра нужен основной ПК'}><input type="checkbox" checked={showAll} disabled={!online} onChange={e=>{showOthers(e.target.checked);changeTab('all');reset()}}/>Показать все задачи, даже без моего участия</label>}
+    <label className="row"><input type="checkbox" checked={completed} onChange={e=>{const on=e.target.checked;toggleDone(on);localStorage.setItem('orbita.done.'+me.id,on?'show':'hide');if(!on&&(tab==='completed'||status==='done'))changeTab('all')}}/>Показывать завершённые</label>
+  </div>
+  if(results?.length===0&&!error&&!showAll){
     const alone=me.role==='admin'&&people.filter(p=>p.status==='active').length===1
     return <div className="page tk-list">
-      <PageHeader title="Задачи"/>
+      <PageHeader title="Задачи"/>{options}
       <section className="panel tk-welcome">
         <div className="tk-picture" aria-hidden="true">
           <div className="tk-paper"/>
@@ -162,6 +190,17 @@ export default function Tasks(){
   }
   return <div className="page tk-list">
     <PageHeader title="Задачи" actions={action}/>
+    {options}
+    {preview&&<Modal title="Только просмотр" onClose={()=>peek(null)} width={610} footer={<Button variant="secondary" onClick={()=>peek(null)}>Закрыть</Button>}>
+      <div className="stack" style={{overflowWrap:'anywhere'}}><h2>{preview.title}</h2><Status task={preview}/>
+        <p style={{whiteSpace:'pre-wrap'}}>{preview.description}</p>
+        <div>Ответственный · {who(people,preview.responsibleId).name}</div>
+        <div>Исполнитель · {who(people,preview.executorId).name}</div>
+        <div>Крайний срок · {fullDate(preview.due)}</div>
+        {preview.sections.map((s,i)=><div key={i}>{s.done?'✓ ':''}{s.title} · {fullDate(s.due)}</div>)}
+        <small>Вы не участвуете в этой задаче. Переписка и изменение данных недоступны.</small>
+      </div>
+    </Modal>}
     <div className="panel tk-table">
       <div className="tk-tools">
         <select className="tk-mobile-tabs" aria-label="Список задач" value={tab} onChange={e=>changeTab(e.target.value)}>
@@ -184,7 +223,7 @@ export default function Tasks(){
       {filters&&<div className="tk-options">
         {tab!=='archive'&&tab!=='completed'&&<select aria-label="Статус" value={status} onChange={e=>setStatus(e.target.value)}>
           <option value="">Все статусы</option>
-          {['new','active','overdue',...(tab==='all'?['done']:[])].map(s=><option key={s} value={s}>{STATUS[s]}</option>)}
+          {['new','active','overdue',...(tab==='all'&&completed?['done']:[])].map(s=><option key={s} value={s}>{STATUS[s]}</option>)}
         </select>}
         <select aria-label="Ответственный" value={responsible} onChange={e=>setResponsible(e.target.value)}>
           <option value="">Все ответственные</option>
@@ -204,7 +243,7 @@ export default function Tasks(){
         </div>
         {displayed.slice(0,limit).map(t=>{
           const p=who(people,t.responsibleId)
-          return <button key={t.id} className="tk-grid tk-task" type="button" onClick={()=>navigate('tasks',{id:t.id})}>
+          return <button key={t.id} className="tk-grid tk-task" type="button" onClick={()=>openTaskRow(t)}>
             <span className="tk-info"><ProjectIcon task={t}/><span className="tk-body">
               <strong title={t.title}>{t.title}</strong><SectionMeter task={t}/></span></span>
             <span className="tk-person" title={'Ответственный: '+p.name}><Avatar user={p} size={31}/><span>{p.name}</span></span>
@@ -212,7 +251,7 @@ export default function Tasks(){
               {t.due?<><CalendarDays size={15}/><span>{dateShort(t.due)}</span></>:'Без срока'}
             </span>
             <Status task={t}/>
-            <span className={'tk-comments '+(t.unread?'tk-unread':'')} title={t.unread?'Непрочитанных событий: '+t.unread:'Сообщений: '+t.messages}><MessageCircle size={16}/>{t.unread||t.messages}</span>
+            {t.preview?<span className="tk-comments" title="Только просмотр"><Monitor size={15}/></span>:<span className={'tk-comments '+(t.unread?'tk-unread':'')} title={t.unread?'Непрочитанных событий: '+t.unread:'Сообщений: '+t.messages}><MessageCircle size={16}/>{t.unread||t.messages}</span>}
             <ChevronRight className="tk-arrow" size={17}/>
           </button>
         })}
@@ -284,6 +323,8 @@ function Editor({initial,onSaved,onClose}){
   const add=useRef()
   const change=(name,value)=>setForm(prev=>({...prev,[name]:value}))
   const bind=name=>({value:form[name],onChange:e=>change(name,e.target.value)})
+  const locked=!!initial&&!(me.role==='admin'||me.canReschedule||me.access?.manageRights)
+  const fixed=s=>locked&&!!initial.sections.find(x=>x.id===s.id)?.due
   const role=(name,label,disabled)=> <Field label={label}><PeopleSelect label={label} value={form[name]} onChange={v=>change(name,v)} disabled={disabled}/></Field>
   const section=(i,patch)=>change('sections',form.sections.map((s,n)=>i===n?{...s,...patch}:s))
   function addSection(){
@@ -311,7 +352,7 @@ function Editor({initial,onSaved,onClose}){
       <div className="tk-three">{role('creatorId','Постановщик',!!initial||me.role!=='admin')}{role('responsibleId','Ответственный')}{role('executorId','Исполнитель')}</div>
       <div className="tk-two">
         <Field label="Начало работ"><span className="start-fields"><DateField label="Начало работ" {...bind('start')}/><input aria-label="Время начала" type="time" {...bind('clock')}/></span></Field>
-        <Field label="Крайний срок" hint="Необязательно, до конца дня"><DateField label="Крайний срок" {...bind('due')}/></Field>
+        <Field label="Крайний срок" hint={locked&&initial.due?'Для изменения нужны права на перенос сроков':'Необязательно, до конца дня'}><DateField disabled={locked&&!!initial.due} label="Крайний срок"  {...bind('due')}/></Field>
       </div>
       <div className="tk-subform">
         <div className="tk-subtitle"><h3>Разделы</h3><Button icon={Plus} variant="secondary" size="sm" onClick={addSection}>Добавить раздел</Button></div>
@@ -319,8 +360,8 @@ function Editor({initial,onSaved,onClose}){
           <input type="checkbox" checked={s.done} aria-label={'Готовность раздела '+(i+1)} onChange={e=>section(i,{done:e.target.checked})}/>
           <input required={!!(s.id||s.due||s.done)} maxLength={180} placeholder="Название раздела" aria-label={'Название раздела '+(i+1)} ref={i===form.sections.length-1?add:null} value={s.title} onChange={e=>section(i,{title:e.target.value})}/>
           <PeopleSelect label={'Исполнитель раздела '+(i+1)} value={s.assigneeId} onChange={v=>section(i,{assigneeId:v})}/>
-          <DateField label={'Срок раздела '+(i+1)} value={s.due} onChange={e=>section(i,{due:e.target.value})}/>
-          <IconButton label="Удалить раздел" icon={X} size={16} onClick={()=>change('sections',form.sections.filter((_,n)=>n!==i))}/>
+          <DateField disabled={fixed(s)} label={'Срок раздела '+(i+1)} value={s.due} onChange={e=>section(i,{due:e.target.value})}/>
+          <IconButton disabled={fixed(s)} label="Удалить раздел" icon={X} size={16} onClick={()=>change('sections',form.sections.filter((_,n)=>n!==i))}/>
         </div>)}
       </div>
       <details className="tk-extra" open={!!(initial?.coexecutors?.length||initial?.observers?.length)}>
@@ -339,6 +380,25 @@ function MemberGroup({ids,render}){
   return <>{ids.slice(0,limit).map(render)}
     {ids.length>limit&&<button type="button" className="text-link" onClick={()=>more(n=>n+40)}>Ещё {ids.length-limit}</button>}
   </>
+}
+
+function MoveDates({task,onClose,onSaved}){
+  const [due,change]=useState(task.due||''),[parts,update]=useState(task.sections)
+  const [busy,lock]=useState(false),[error,fail]=useState('')
+  async function submit(e){
+    e.preventDefault();lock(true)
+    try{
+      await api('tasks.reschedule',{id:task.id,version:task.version,due,sections:parts.map(({id,due})=>({id,due}))})
+      onSaved()
+    }catch(e){fail(e.message);lock(false)}
+  }
+  return <Modal title="Перенести сроки" onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>Отмена</Button><Button disabled={busy} type="submit" form="move-dates">Сохранить</Button></>}>
+    <form className="stack" id="move-dates" onSubmit={submit}><b>{task.title}</b>
+      <Field label="Крайний срок"><DateField label="Крайний срок" value={due} onChange={e=>change(e.target.value)}/></Field>
+      {parts.map((s,i)=><Field key={s.id} label={s.title}><DateField label={'Срок раздела '+(i+1)} value={s.due||''} onChange={e=>update(parts.map(v=>s===v?{...v,due:e.target.value}:v))}/></Field>)}
+      {error&&<p className="text-error">{error}</p>}
+    </form>
+  </Modal>
 }
 
 function Details({id}){
@@ -388,6 +448,7 @@ function Details({id}){
   if(!detail)return error?<Empty title="Задача недоступна" text={error} action={goBack}/>:<Spinner/>
   const {task:t}=detail
   const {edit,owner,manage}=t.permissions
+  const reschedule=me.role==='admin'||me.canReschedule||me.access?.manageRights
   async function change(action,data){
     if(busy)return
     setBusy(true)
@@ -447,17 +508,18 @@ function Details({id}){
           {t.observers.length>0&&row('Наблюдатели',<MemberGroup ids={t.observers} render={tag}/>)}
         </div>}
       </div>
-      {(owner||(!t.archived&&manage))&&<div className="tk-footer">
+      {(owner||(!t.archived&&(manage||reschedule)))&&<div className="tk-footer">
         {manage&&!t.archived&&<Button disabled={busy} icon={complete?RotateCcw:start?Play:Check}
           onClick={()=>change('status',{status:complete||start?'active':'done'})}>
           {complete?'Возобновить':start?'Взять в работу':'Завершить'}</Button>}
+        {reschedule&&!t.archived&&<Button variant="secondary" disabled={busy} icon={CalendarClock} onClick={()=>setEditing('dates')}>Перенести сроки</Button>}
         {edit&&!t.archived&&<Button variant="secondary" disabled={busy} icon={Pencil} onClick={()=>setEditing(t)}>Изменить</Button>}
         {owner&&(t.archived?<Button icon={ArchiveRestore} disabled={busy} onClick={()=>change('archive',{archived:false})}>Вернуть из архива</Button>:
           <IconButton icon={Archive} label="В архив" disabled={busy} onClick={()=>change('archive',{archived:true})}/>)}
       </div>}
     </div>
     <TaskChat detail={detail} load={load} error={error} mobileChat={chat}/>
-    {editing&&<Editor initial={editing} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);load()}}/>}
+    {editing==='dates'?<MoveDates task={t} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);load()}}/>:editing&&<Editor initial={editing} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);load()}}/>}
   </div>
 }
 
@@ -472,6 +534,7 @@ function TaskChat({detail,load,error,mobileChat}){
   const [scrolled,setScrolled]=useState(false)
   const box=useRef(), field=useRef(), sticky=useRef(true), offset=useRef(0)
   const members=identities(t)
+  const canChat=!t.archived&&t.permissions.discuss!==false
   const all=[...history.list,...messages.filter(m=>m.id>(history.list.at(-1)?.id||0))]
   // Preserve earlier messages as they leave the live page of the conversation.
   const prev=useRef({messages,hasOlder})
@@ -531,7 +594,7 @@ function TaskChat({detail,load,error,mobileChat}){
       <span className="tk-bubble"><MessagesSquare size={20}/></span>
       <div><h3>Чат задачи</h3><small>{members.length} {plural(members.length,'участник','участника','участников')}</small></div>
       <div className="tk-faces">{members.slice(0,4).map(id=><Avatar key={id} user={who(people,id)} size={30}/>)}{members.length>4&&<span>+{members.length-4}</span>}</div>
-      {!t.archived&&<Button icon={Video} size="sm" variant="secondary" onClick={()=>navigate('calls',{taskId:t.id,title:t.title})}>Видеозвонок</Button>}
+      {canChat&&<Button icon={Video} size="sm" variant="secondary" onClick={()=>navigate('calls',{taskId:t.id,title:t.title})}>Видеозвонок</Button>}
     </div>
     {error&&<div className="tk-alert">{error}</div>}
     <div className="tk-messages" ref={box} onScroll={e=>{
@@ -552,13 +615,13 @@ function TaskChat({detail,load,error,mobileChat}){
                 {m.replyId&&quote(m.replyAuthorId,m.replyText)}
                 <p>{m.text} <time title={fullDate(m.createdAt)}>{timeShort(m.createdAt)}</time></p>
               </div>
-              {!t.archived&&<IconButton label="Ответить" icon={Reply} size={16} onClick={()=>{setReply(m);field.current.focus()}}/>}
+              {canChat&&<IconButton label="Ответить" icon={Reply} size={16} onClick={()=>{setReply(m);field.current.focus()}}/>}
             </div>}
         </React.Fragment>
       })}
     </div>
     {scrolled&&<IconButton label="К последним сообщениям" className="tk-bottom" icon={ArrowDown} onClick={bottom}/>}
-    {!t.archived&&<form className="tk-composer" onSubmit={send}>
+    {canChat&&<form className="tk-composer" onSubmit={send}>
       {reply&&<div>{quote(reply.authorId,reply.text)}<IconButton icon={X} label="Отменить ответ" onClick={()=>setReply(null)}/></div>}
       <textarea rows={1} value={draft} maxLength={4000} placeholder="Написать сообщение…" aria-label="Сообщение" readOnly={busy}
         ref={field} onChange={e=>{setDraft(e.target.value);e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'}}

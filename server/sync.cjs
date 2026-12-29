@@ -1,6 +1,6 @@
 'use strict'
 const {profile,fields}=require('./profile.cjs')
-const taskWrites=new Set(['tasks.save','tasks.status','tasks.archive','tasks.section','tasks.send'])
+const taskWrites=new Set(['tasks.save','tasks.reschedule','tasks.status','tasks.archive','tasks.section','tasks.send'])
 const tracking=new Set(['time.heartbeat','time.pause','time.resume','time.stop'])
 
 // Each operation and its receipt commit together. Never call arbitrary RPC methods
@@ -26,7 +26,9 @@ module.exports=({db,check,person,internals,actions})=>{
     report_entries:db.prepare('SELECT * FROM report_entries WHERE userId=?')
   }
   function apply(u,action,p){
-    if(tracking.has(action))internals.trackAt(u,action,p)
+    if(action==='chat.send')return {message:actions[action](u,p)}
+    else if(action==='chat.read')actions[action](u,p)
+    else if(tracking.has(action))internals.trackAt(u,action,p)
     else if(action==='tasks.seen')internals.markSeen(u,p.id,p.last)
     else if(taskWrites.has(action)){
       if(Number.isSafeInteger(p.occurredAt)&&p.occurredAt>0&&p.occurredAt<=Date.now()+300000)internals.occurredAt=p.occurredAt
@@ -70,10 +72,14 @@ module.exports=({db,check,person,internals,actions})=>{
     }
     return replies
   }
-  function pull(u,{version,rosterVersion,revision,history}){
+  function pull(u,{version,rosterVersion,revision,history,chatVersion}){
     const state=actions.state(u,{version,rosterVersion,skipNews:true})
     const stamp=actions['tasks.revision'](u)
     const result={state,revision:stamp,plans:plans.all(u.id)}
+    if(internals.chatVersion&&chatVersion!==internals.chatVersion(u)){
+      result.chatVersion=internals.chatVersion(u)
+      result.rooms=internals.chatList(u)
+    }
     if(stamp!==revision)result.tasks=internals.taskManifest(u)
     if(history||!revision||revision.split(':')[0]!==stamp.split(':')[0]){
       result.history={}

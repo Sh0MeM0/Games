@@ -1,10 +1,23 @@
 import React,{useState} from 'react'
-import Access,{accessLabel} from "./Access"
+import Access,{accessLabel,Positions} from "./Access"
 import {ShieldCheck,Building2,Plus,Users,ChevronRight,Pencil,Trash2,UserPlus,Archive,KeyRound,Search,Copy,FileText,Clock3,FolderOpen,UserRoundCheck} from 'lucide-react'
 import {api,useApp,Avatar,Badge,Modal,PageHeader,Empty,Field,Button,IconButton,fmtDate,shortDate,copy,demo} from './ui'
 import './Team.css'
 import {DateField} from './DateField'
 
+function Position({data,set,locked=false}){
+ const {positions=[],people}=useApp()
+ const names=[...new Set([...positions.map(p=>p.name),...people.filter(x=>x.status==='active').map(x=>x.position).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'ru'))
+ return <Field label="Должность"><input aria-label="Должность" placeholder="Введите или выберите" list="job-titles" value={data.position||''} maxLength={100} disabled={locked} onChange={e=>set({...data,position:e.target.value})}/>
+  <datalist id="job-titles">{names.map(name=><option key={name} value={name}/>)}</datalist></Field>
+}
+function Birthday({data,set}){
+ const full=data.birthday?.length===10
+ return <div className="birthday-input">
+  <Field label="Дата рождения" hint="Без года достаточно ДД.ММ. Скрытый год виден вам и директору."><DateField label="Дата рождения" partial value={data.birthday||''} onChange={e=>set({...data,birthday:e.target.value,showBirthYear:e.target.value.length===10&&!!data.showBirthYear})}/></Field>
+  <label className="row"><input type="checkbox" disabled={!full} checked={!!(full&&data.showBirthYear)} onChange={e=>set({...data,showBirthYear:e.target.checked})}/>Показывать год рождения всем</label>
+ </div>
+}
 function Department({value,onChange}){
  const {departments,me}=useApp()
  if(me.access?.scope==='department')return <Field label="Отдел" hint="Можно назначать сотрудников только в свой отдел"><input disabled value={departments.find(d=>d.id===me.departmentId)?.name||'Отдел не назначен'}/></Field>
@@ -43,19 +56,24 @@ export function Profile({id,onClose}){
   {editable&&<Button disabled={busy} type="submit" form="save-profile">Сохранить</Button>}
   {assign&&<Button disabled={busy||destination===original.departmentId} onClick={()=>act("people.assign")}>{limited?"В свой отдел":"Сохранить отдел"}</Button>}
   {(approve||admin&&archived)&&<Button disabled={busy} onClick={()=>act('people.status','active')}>{pending?'Подтвердить':'Восстановить и выдать код'}</Button>}
-  {rights.invite&&invited&&<Button disabled={busy} onClick={()=>{if(JSON.stringify(snapshot)!==JSON.stringify(v))fail('Сначала сохраните изменения и заново откройте карточку.');else act('people.code')}}>Выдать ссылку</Button>}</>}>
+  {rights.invite&&invited&&(admin||!v.positionId)&&<Button disabled={busy} onClick={()=>{if(JSON.stringify(snapshot)!==JSON.stringify(v))fail('Сначала сохраните изменения и заново откройте карточку.');else act('people.code')}}>Выдать ссылку</Button>}</>}>
   <form className="stack" id="save-profile" onSubmit={e=>{e.preventDefault();if(editable)act('profile.save')}}>
    <div className="row wrap"><Avatar user={v} size={52}/><div style={{minWidth:0,overflowWrap:"anywhere"}}><h3>{v.name}</h3><span className="note">{v.position||'Должность не указана'}{archived&&' · В архиве с '+fmtDate(v.archivedAt)}</span></div>
     {delegate&&<Button style={{marginLeft:'auto',flexShrink:0}} variant="secondary" size="sm" icon={ShieldCheck} onClick={()=>{if(JSON.stringify(snapshot)!==JSON.stringify(v))fail("Сначала сохраните изменения в карточке. Затем снова откройте её для настройки прав.");else show('access')}}>Права доступа</Button>}</div>
    {active&&v.role==='employee'&&(delegate||self||rights.manageRights)&&<div className="note">Набор прав · {accessLabel(original.access)}</div>}
    {pending&&<p className="note">Сверьте имя с сотрудником. При повторном входе попросите директора выдать код из действующей карточки.</p>}
    {editable?<><Field label="Имя и фамилия"><input {...edit('name')} maxLength={100} required/></Field>
-    <div className="two-cols"><Field label="Должность"><input {...edit('position')} maxLength={100}/></Field><Field label="В должности с"><DateField label="В должности с" {...edit('started')}/></Field>
-    <Field label="Дата рождения" hint="В календаре видны день и месяц"><DateField label="Дата рождения" {...edit('birthday')}/></Field>
-    {admin?<Department value={v.departmentId} onChange={departmentId=>set({...v,departmentId})}/>:<Field label="Отдел"><input disabled value={departments.find(d=>d.id===v.departmentId)?.name||'Без отдела'}/></Field>}
+    <div className="two-cols"><Position data={v} set={set} locked={!admin&&!!v.positionId}/><Field label="В должности с"><DateField label="В должности с" {...edit('started')}/></Field>
+    <Birthday data={v} set={set}/>
+    {admin?<Department value={v.departmentId} onChange={departmentId=>set({...v,departmentId})}/>:<Field label="Отдел"><input disabled value={departments.find(d=>d.id===v.departmentId)?.name||(v.departmentId?'Другой отдел':'Без отдела')}/></Field>}
+    {admin&&!self&&v.position?.trim()&&<div className="job-hint">
+      {v.position!==original.position?<small>Сохранение назначит права выбранной должности вместо личных прав. Новая должность получит обычные права.</small>:
+      !v.positionId?<label className="row"><input type="checkbox" checked={!!v.confirmPosition} onChange={e=>set({...v,confirmPosition:e.target.checked})}/>Подтвердить должность и назначить её права</label>:
+      <small>{v.personalRights?'Действуют личные права.':'Действуют права должности.'} {v.canReschedule?'Можно переносить сроки.':'Перенос сроков запрещён.'}</small>}
+    </div>}
     <Field label="Телефон"><input {...edit('phone')} type="tel" maxLength={40}/></Field><Field label="Электронная почта"><input type="email" {...edit('email')} maxLength={160}/></Field></div></>:
-    <>{(approve||admin&&archived||assign)?<Department value={v.departmentId} onChange={departmentId=>set({...v,departmentId})}/>:<p>{departments.find(d=>d.id===v.departmentId)?.name||'Без отдела'}</p>}
-    {(active||archived)&&<div className="two-cols">{[['В должности с',fmtDate(v.started)],['День рождения',v.birthday?(archived?fmtDate(v.birthday):shortDate('2000-'+v.birthday.slice(-5))):'—'],['Телефон',v.phone],['Электронная почта',v.email]].map(([label,value])=><div key={label} style={{overflowWrap:'anywhere'}}><small>{label}</small><div>{value||'—'}</div></div>)}</div>}</>}
+    <>{(approve||admin&&archived||assign)?<Department value={v.departmentId} onChange={departmentId=>set({...v,departmentId})}/>:<p>{departments.find(d=>d.id===v.departmentId)?.name||(v.departmentId?'Другой отдел':'Без отдела')}</p>}
+    {(active||archived)&&<div className="two-cols">{[['В должности с',fmtDate(v.started)],['День рождения',v.birthday?(v.birthday.length===10?fmtDate(v.birthday):shortDate('2000-'+v.birthday.slice(-5))):'—'],['Телефон',v.phone],['Электронная почта',v.email]].map(([label,value])=><div key={label} style={{overflowWrap:'anywhere'}}><small>{label}</small><div>{value||'—'}</div></div>)}</div>}</>}
    {(self||admin)&&(active||archived)&&<div className="row wrap"><Button size="sm" variant="secondary" icon={FileText} onClick={()=>navigate('reports',{userId:id})}>Отчёты</Button><Button variant="secondary" size="sm" icon={Clock3} onClick={()=>navigate('time',{userId:id})}>Рабочее время</Button></div>}
    {!self&&(admin&&active||rights.manageRights&&pending||invited&&rights.invite)&&<div className="team-admin row wrap between">
     {active?<><button type="button" className="text-link" onClick={()=>act('people.code')}><KeyRound size={15}/> Код для нового входа</button><button type="button" className="text-link text-error" style={{color:'var(--danger)'}} onClick={()=>show('archived')}><Archive size={15}/> Уволить</button></>:<button type="button" className="text-link" style={{color:'var(--danger)'}} onClick={()=>show('delete')}>{invited?'Отозвать приглашение':'Отклонить заявку'}</button>}</div>}
@@ -74,7 +92,7 @@ function InviteCode({code:result,name,onClose}){
   <h3>{name||'Новый сотрудник'}</h3>
   {onlineLink&&!info.peer&&<div className="join-tabs row"><button type="button" aria-pressed={!local} onClick={()=>setLocal(false)}>Через интернет</button><button type="button" aria-pressed={local} onClick={()=>setLocal(true)}>В локальной сети</button></div>}
   {onlineLink&&!local?<><div className="join-detail"><ShieldCheck size={24}/><div><b>Одно подключение · 24 часа</b>
-    <p>На другом ПК нужно установить Орбиту 1.2 и открыть эту ссылку. Пароль, VPN и ввод адреса не нужны.</p></div></div>
+    <p>На другом ПК нужно установить Орбиту 1.3 и открыть эту ссылку. Пароль, VPN и ввод адреса не нужны.</p></div></div>
     <input className="join-url" aria-label="Интернет-ссылка" value={onlineLink} readOnly onClick={e=>e.target.select()}/>
     <Button icon={Copy} onClick={()=>copy(onlineLink,toast)}>Копировать интернет-ссылку</Button>
     <Button variant="secondary" icon={FileText} onClick={()=>window.orbit.saveInvitation(onlineLink).then(ok=>ok&&toast('Файл приглашения сохранён')).catch(()=>toast('Не удалось сохранить приглашение','error'))}>Сохранить приглашение в файл</Button>
@@ -121,12 +139,12 @@ function Editor({mode,initial,onClose,done}){
   {remove?<p>Отдел «{initial.name}» будет удалён. Сотрудники останутся в списке без отдела, отчёты сохранятся.</p>:<Field label={invite?'Имя и фамилия':'Название отдела'}><input autoFocus required={!invite||prepare} placeholder={invite&&!prepare?'Сотрудник может указать имя сам':''} value={name} maxLength={90} onChange={e=>set(e.target.value)}/></Field>}
   {invite&&<><Department value={departmentId} onChange={dept}/> {me.role==='admin'&&<label className="row"><input type="checkbox" checked={prepare} onChange={e=>prepareCard(e.target.checked)}/>Заполнить карточку заранее</label>}
   {prepare?<div className="two-cols">
-    <Field label="Должность"><input {...bind('position')} maxLength={100}/></Field>
+    <Position data={extra} set={details}/>
     <Field label="В должности с"><DateField label="В должности с" {...bind('started')}/></Field>
-    <Field label="Дата рождения"><DateField label="Дата рождения" {...bind('birthday')}/></Field>
+    <Birthday data={extra} set={details}/>
     <Field label="Телефон"><input {...bind('phone')} type="tel" maxLength={40}/></Field>
     <Field label="Электронная почта"><input type="email" {...bind('email')} maxLength={160}/></Field>
-  </div>:<p className="note">Вы получите одноразовую ссылку. Сотрудник заполнит свою карточку после подключения.</p>}</>}
+  <small className="job-hint">Права выбранной должности будут назначены сотруднику при подключении.</small></div>:<p className="note">Вы получите одноразовую ссылку. Сотрудник заполнит свою карточку после подключения.</p>}</>}
   {error&&<p className="text-error">{error}</p>}
  </form></Modal>
 }
@@ -151,7 +169,7 @@ export default function Team(){
  },[people,filter,query])
  React.useEffect(()=>more(50),[filter,query])
  const tab=(id,name,Icon=Building2)=><button key={id||'any'} className={'row '+(filter===id?'selected':'')} onClick={()=>{choose(id);search('')}}><Icon size={17}/><span className="clamp">{name}</span><small>{counts.get(id)||0}</small></button>
- return <div className="page"><PageHeader title="Сотрудники" actions={<>{manage&&<Button variant="secondary" icon={Plus} onClick={()=>edit({mode:'dept'})}>Новый отдел</Button>}{invite&&<Button icon={UserPlus} onClick={()=>edit({mode:'invite',departmentId:dept?.id})}>Пригласить</Button>}</>}/>
+ return <div className="page"><PageHeader title="Сотрудники" actions={<>{admin&&<Button variant="secondary" icon={ShieldCheck} onClick={()=>edit({mode:'rights'})}>Права</Button>}{manage&&<Button variant="secondary" icon={Plus} onClick={()=>edit({mode:'dept'})}>Новый отдел</Button>}{invite&&<Button icon={UserPlus} onClick={()=>edit({mode:'invite',departmentId:dept?.id})}>Пригласить</Button>}</>}/>
   <div className="team-layout"><div className="panel team-menu">
    {tab(null,'Все сотрудники',Users)}
    {invite&&tab('invite','Подключения',UserRoundCheck)}
@@ -169,13 +187,13 @@ export default function Team(){
    </div>
    {rows.slice(0,limit).map(v=><div key={v.id} className="team-person row">
     <button className="row" onClick={()=>openProfile(v.id)}><Avatar user={v} size={40}/><div className="clamp"><b>{v.name}</b><div className="note clamp">{v.position||'Должность не указана'}</div></div></button>
-    <span className="note clamp">{departments.find(d=>d.id===v.departmentId)?.name||'Без отдела'}</span>
+    <span className="note clamp">{departments.find(d=>d.id===v.departmentId)?.name||(v.departmentId?'Другой отдел':'Без отдела')}</span>
     {v.status==='active'||v.status==='archived'?admin||me.id===v.id?<IconButton icon={FolderOpen} label={'Отчёты · '+v.name} onClick={()=>navigate('reports',{userId:v.id})}/>:null:<button onClick={()=>openProfile(v.id)}><Badge tone={v.status==='pending'?'orange':'blue'}>{v.status==='pending'?'Новая заявка':'Приглашён'}</Badge></button>}
     <IconButton icon={ChevronRight} label={'Карточка · '+v.name} onClick={()=>openProfile(v.id)}/>
    </div>)}
    {rows.length>limit&&<div className="team-more"><Button variant="ghost" onClick={()=>more(n=>n+50)}>Показать ещё · {limit} из {rows.length}</Button></div>}
    {!rows.length&&<Empty icon={filter==='archive'?Archive:Users} title={query?'Никого не нашли':filter==='invite'?'Новых заявок нет':filter==='archive'?'Архив пуст':'Здесь пока нет сотрудников'} text={filter==='invite'?'Здесь появятся приглашения и запросы с других компьютеров.':filter==='archive'?'После увольнения здесь останутся карточки сотрудников и их отчёты.':null}/>}
   </div></div>
-  {modal&&(modal.mode==="invite"?invite:manage)&&<Editor mode={modal.mode} initial={modal} done={choose} onClose={()=>edit(null)}/>}
+  {modal?.mode==='rights'&&admin?<Positions onClose={()=>edit(null)}/>:modal&&(modal.mode==="invite"?invite:manage)&&<Editor mode={modal.mode} initial={modal} done={choose} onClose={()=>edit(null)}/>}
  </div>
 }

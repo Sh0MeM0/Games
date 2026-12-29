@@ -66,7 +66,7 @@ b{color:#4056df}h1{font-size:28px;line-height:1.2}a{display:inline-block;backgro
 input{display:block;width:100%;margin-top:12px;color:#25355f;background:#f4f6ff;padding:11px;border:1px solid #c5cfee;border-radius:8px}small{display:block;margin-top:24px;color:#53658a}
 </style><main><b>Орбита · Личное приглашение</b>
 <h1>Присоединяйтесь к команде</h1>
-<p>Установите «Орбиту» версии 1.2.0 или новее. Нажмите кнопку и выберите «Принять приглашение» в программе. При первом входе основной компьютер должен быть на связи.</p>
+<p>Установите «Орбиту» версии 1.3.0 или новее. Нажмите кнопку и выберите «Принять приглашение» в программе. При первом входе основной компьютер должен быть на связи.</p>
 <a href="${link}">Открыть Орбиту</a>
 <p>Ссылка действует 24 часа с момента выдачи и подходит для одного входа. Никому её не пересылайте.</p>
 <small><label>Если программа не открылась, скопируйте всю ссылку и вставьте её в первое поле на экране «Второстепенный компьютер».
@@ -105,7 +105,7 @@ async function listen(config,key,handler,options={}){
     return validPeer({...config,id:ep.id().toString(),hint:config.mode==='test'?ep.addr().relayUrl()||'':''})
   }
   async function serve(bi,session){
-    const raw=await bi.recv.readToEnd(MAX)
+    const raw=await bi.recv.readToEnd(8*MAX)
     if(stopped)return
     let response,sensitive=false
     try{
@@ -201,7 +201,7 @@ function createClient(value,options={}){
   async function send(action,payload={},token){
     check(!closed,lost)
     const body=Buffer.from(JSON.stringify({action,payload,token}))
-    check(body.length<=MAX,'Слишком большой запрос')
+    check(body.length<=(action==='sync.push'||action==='chat.send'?8:1)*MAX,'Слишком большой запрос')
     let reply,c
     try{
       c=await channel()

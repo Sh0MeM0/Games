@@ -74,7 +74,7 @@ async function request(host, action, payload={}, port=PORT) {
   const {ip,pin,token} = host
   if (typeof pin!=='string'||!pin) throw Error('Отпечаток сервера не подтверждён')
   const body = JSON.stringify({action,payload,token})
-  if (Buffer.byteLength(body) > 1024*1024) throw Error('Слишком большой запрос')
+  if (Buffer.byteLength(body) > (action==='sync.push'||action==='chat.send'?8:1)*1024*1024) throw Error('Слишком большой запрос')
   const agent=pooled(validate(ip),port,pin)
   try {
     return await new Promise((resolve, reject) => {

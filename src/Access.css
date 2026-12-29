@@ -16,3 +16,10 @@
 .access-info{color:#405299;background:var(--soft)}
 .access-warning{color:#905414;background:#fff3dc}
 @media(max-width:540px){.access-selects{grid-template-columns:minmax(0,1fr)}.access-option{padding:10px}}
+.job-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px}
+.job-list{display:flex;flex-direction:column;align-self:start;gap:6px;max-height:54vh;overflow:auto}
+.job-link{text-align:left;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:550;overflow-wrap:anywhere}
+.job-link:hover{background:var(--bg)}
+.job-link[aria-pressed=true]{color:var(--primary);background:var(--soft)}
+.job-list>.ui-btn{margin-bottom:5px}
+@media(max-width:670px){.job-layout{grid-template-columns:1fr}.job-list{max-height:145px}}

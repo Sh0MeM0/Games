@@ -1,9 +1,10 @@
 'use strict'
 const {DatabaseSync}=require('node:sqlite')
 const {randomUUID}=require('node:crypto')
+const {parseMessage}=require('../server/chat.cjs')
 const {profile}=require('../server/profile.cjs')
 const threshold=1_000_000_000_000
-const writes=new Set(['tasks.save','tasks.send','tasks.status','tasks.archive','tasks.section','profile.save','reports.save',
+const writes=new Set(['tasks.save','tasks.reschedule','tasks.send','tasks.status','tasks.archive','tasks.section','profile.save','reports.save',
   'time.heartbeat','time.pause','time.resume','time.stop'])
 const reads=new Set(['reports.month','tasks.get','tasks.list','tasks.search','tasks.revision','tasks.news'])
 const check=(ok,message='Недостаточно прав')=>{if(!ok)throw Error(message)}
@@ -14,6 +15,8 @@ function createReplica({file,send,auto=true}){
   const db=new DatabaseSync(file)
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, status TEXT DEFAULT 'active');
+    CREATE TABLE IF NOT EXISTS chat_cache(id INTEGER PRIMARY KEY, room INTEGER NOT NULL, data TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS chat_by_room ON chat_cache(room,id);
     CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, value TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS queue(seq INTEGER PRIMARY KEY AUTOINCREMENT, op TEXT UNIQUE, entity TEXT, action TEXT, payload TEXT, localId INTEGER);
     CREATE INDEX IF NOT EXISTS by_entity ON queue(entity);
@@ -56,7 +59,7 @@ function createReplica({file,send,auto=true}){
   }
   function enqueue(entity,action,payload,localId=null){
     const json=JSON.stringify(payload)
-    check(Buffer.byteLength(json)<950000,'Слишком большой запрос')
+    check(Buffer.byteLength(json)<(action==='chat.send'?7500000:950000),'Слишком большой запрос')
     sql('INSERT INTO queue(op,entity,action,payload,localId) VALUES(?,?,?,?,?)').run(randomUUID(),entity,action,json,localId)
     if(!cycle&&(!failure||retry<=2000))schedule(40)
   }
@@ -78,6 +81,7 @@ function createReplica({file,send,auto=true}){
     if(action==='profile.save'){
       check(p.id===u.id)
       const v=profile(p),me={...u,...v}
+      check(!u.positionId||v.position===u.position,'Изменить назначенную должность может только директор')
       enqueue('profile',action,{...v,previous:profile(u)})
       storeDirectory({...directory,me,people:directory.people.map(x=>x.id===u.id?me:x)})
       return null
@@ -112,12 +116,62 @@ function createReplica({file,send,auto=true}){
     }
     return result
   }
+  function cacheMessage(item){
+    sql('INSERT OR REPLACE INTO chat_cache VALUES(?,?,?)').run(item.id,item.room,JSON.stringify(item))
+  }
+  function messageAction(action,p){
+    const rooms=get('rooms')||[]
+    if(action==='chat.list')return rooms
+    const room=rooms.find(r=>r.id===p.room)
+    check(room,'Чат недоступен. Дождитесь синхронизации.')
+    if(action==='chat.messages'){
+      const rows=sql('SELECT data FROM chat_cache WHERE room=? AND id<? ORDER BY id DESC LIMIT 81').all(room.id,p.before||Number.MAX_SAFE_INTEGER)
+      return {items:rows.slice(0,80).reverse().map(r=>JSON.parse(r.data)),more:rows.length>80}
+    }
+    if(action==='chat.read'){
+      if(p.lastId>=threshold||p.lastId<=room.seen)return
+      room.seen=p.lastId;room.unread=0
+      set('rooms',rooms)
+      enqueue('read:'+room.id,action,p)
+      return
+    }
+    check(action==='chat.send')
+    const {text,name,file}=parseMessage(p)
+    const m={room:room.id,id:register.localIds(),author:directory.me.id,at:Date.now(),text,name,size:file?.length||0,pending:true}
+    enqueue('message:'+m.id,action,{...p,since:room.since},m.id)
+    cacheMessage(m)
+    room.latest=m
+    set('rooms',[room,...rooms.filter(r=>r!==room)])
+    return m
+  }
+  async function pullChats(result,next){
+    const rooms=result.rooms
+    if(!rooms)return
+    const ids=new Set(rooms.map(r=>r.id))
+    atomic(()=>{
+      for(const row of get('rooms')||[])if(!ids.has(row.id))sql('DELETE FROM chat_cache WHERE room=?').run(row.id)
+      for(const r of rooms)sql('DELETE FROM chat_cache WHERE room=? AND id<=?').run(r.id,r.since)
+      set('rooms',rooms)
+    })
+    for(const r of rooms){
+      let after=sql('SELECT coalesce(max(id),0) last FROM chat_cache WHERE room=? AND id<?').get(r.id,threshold).last
+      while(after<(r.latest?.id||0)){
+        const page=await send('chat.messages',{room:r.id,after})
+        if(stopped)return
+        if(!page.items.length)break
+        atomic(()=>page.items.forEach(cacheMessage))
+        after=page.items.at(-1).id
+        if(!page.more)break
+      }
+    }
+    next.chatVersion=result.chatVersion
+  }
   async function call(action,payload={}){
     check(!stopped&&!revoked,'Сеанс завершён')
     if(action==='state'){
       if(!active()){
         try{await sync()}catch(error){
-          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите Орбиту на основном ПК до версии 1.2.0.')
+          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите Орбиту на основном ПК до версии 1.3.0.')
           if(error.message.includes('Сеанс завершён'))throw error
           throw Error('Для первой синхронизации включите основной ПК и запустите на нём Орбиту. '+error.message)
         }
@@ -127,6 +181,7 @@ function createReplica({file,send,auto=true}){
     }
     check(active(),'Дождитесь первого подключения к основному ПК')
     const p={...payload}
+    if(['chat.messages','chat.list','chat.send','chat.read'].includes(action))return atomic(()=>messageAction(action,p))
     if(action.startsWith('tasks.')&&p.id)p.id=resolve('task',p.id)
     if(action==='tasks.send'&&p.replyId&&!sql('SELECT 1 FROM task_messages WHERE id=?').get(p.replyId))p.replyId=resolve('message',p.replyId)
     if(reads.has(action))return read(action,p)
@@ -135,7 +190,7 @@ function createReplica({file,send,auto=true}){
     if(!online)throw Error('Для этой операции нужен включённый основной ПК')
     if(action==='calls.join'&&p.taskId)p.taskId=resolve('task',p.taskId)
     const result=await send(action,p)
-    if(/^(people|department)\./.test(action)){
+    if(/^(people|department)\./.test(action)||['chat.start','chat.members'].includes(action)){
       // The server already committed the command. Do not lose a one-use
       // invitation if the follow-up directory refresh encounters an outage.
       if(cycle)await cycle.catch(()=>{})
@@ -169,6 +224,10 @@ function createReplica({file,send,auto=true}){
   }
   function acknowledge(entry,reply){
     const {op,action,localId,entity}=entry
+    if(action==='chat.send'){
+      sql('DELETE FROM chat_cache WHERE id=?').run(localId)
+      if(!reply.error&&reply.message)cacheMessage(reply.message)
+    }
     if(reply.error){
       // Keep dependent edits together. Never silently overwrite a newer version.
       sql(`INSERT OR IGNORE INTO problems SELECT op,action,payload,?,? FROM queue WHERE entity=? AND (op=? OR ?)`)
@@ -225,8 +284,8 @@ function createReplica({file,send,auto=true}){
     const next={...cursor,revision:result.revision}
     atomic(()=>{
       if(state.me){
-        const {me,people,departments}=state
-        storeDirectory({me,people,departments})
+        const {me,people,departments,positions}=state
+        storeDirectory({me,people,departments,positions})
       }
       if(state.version)Object.assign(next,{version:state.version,rosterVersion:state.rosterVersion})
       if(result.history)history(result.history)
@@ -262,6 +321,7 @@ function createReplica({file,send,auto=true}){
         })
       }
     }
+    if(!stopped&&!queueSize())await pullChats(result,next)
     if(!stopped&&!queueSize()&&JSON.stringify(next)!==JSON.stringify(cursor))set('cursor',next)
   }
   function sync(){

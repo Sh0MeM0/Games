@@ -1,0 +1,167 @@
+'use strict'
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const path=require('node:path')
+const fs=require('node:fs')
+const {createServer}=require('../server/index.cjs')
+const {createReplica}=require('../desktop/replica.cjs')
+const {request}=require('../desktop/transport.cjs')
+async function fixture(t){
+ const base=path.resolve(__dirname,'../../scratch')
+ fs.mkdirSync(base,{recursive:true})
+ const dir=fs.mkdtempSync(path.join(base,'team13-')),port=47977
+ const server=await createServer({dir,port})
+ await server.start()
+ const password='sample-only-123'
+ const {token}=await server.local('host.setup',{password})
+ const host=(a,p={})=>server.local(a,p,token)
+ async function join(name,extra={}){
+   const {id,code}=await host('people.invite',{name,...extra})
+   const connection={ip:'127.0.0.1',pin:server.fingerprint}
+   const auth=await request(connection,'join',{code,password},port)
+   const call=(a,p={})=>request({...connection,...auth},a,p,port)
+   return {id,call,me:async()=>(await call('state')).me}
+ }
+ t.after(async()=>{await server.close();fs.rmSync(dir,{recursive:true,force:true})})
+ return {dir,join,host}
+}
+test('День без года, високосная дата и отзыв публикации года при синхронизации',async t=>{
+ const {dir,host,join}=await fixture(t)
+ const a=await join('Анна',{prepare:true,birthday:'02-29'}),b=await join('Олег')
+ const view=async()=>((await b.call('sync.pull')).state.people.find(p=>p.id===a.id)).birthday
+ assert.equal(await view(),'02-29')
+ await assert.rejects(a.call('profile.save',{...await a.me(),birthday:'02-30'}))
+ const replica=createReplica({file:path.join(dir,'client.db'),auto:false,send:a.call})
+ t.after(()=>replica.close())
+ await replica.sync()
+ await replica.call('profile.save',{...await a.me(),birthday:'1996-02-29',showBirthYear:true})
+ await replica.sync()
+ assert.equal(await view(),'1996-02-29')
+ await replica.call('profile.save',{...await a.me(),showBirthYear:false})
+ await replica.sync()
+ assert.equal(await view(),'02-29')
+ assert.equal((await a.me()).birthday,'1996-02-29')
+ assert.equal((await host('state')).people.find(p=>p.id===a.id).showBirthYear,false)
+})
+test('Подтверждённая должность, запрет самоназначения, чужая задача только для чтения и отзыв полномочий',async t=>{
+ const {dir,host,join}=await fixture(t)
+ const a=await join('Анна'),b=await join('Олег')
+ const {id}=await host('tasks.save',{title:'Расчёт',due:'2028-04-04',sections:[{title:'План',due:'2028-04-02'}],responsibleId:a.id})
+ await host('tasks.send',{id,text:'Внутреннее обсуждение'})
+ const due='2028-05-01',job=(await host('state')).positions.find(row=>row.name==='Главный инженер проекта')
+ await a.call('profile.save',{...await a.me(),position:job.name,positionId:job.id,canReschedule:true,viewAll:true})
+ assert.equal((await a.me()).canReschedule,false)
+ const task=(await a.call('tasks.get',{id})).task
+ await assert.rejects(a.call('tasks.save',{...task,due}))
+ await assert.rejects(a.call('tasks.save',{...task,sections:[]}))
+ await assert.rejects(a.call('tasks.save',{...task,due:null}))
+ await assert.rejects(a.call('positions.save',job))
+ assert.equal((await b.call('tasks.list')).length,0)
+ assert.equal((await b.call('tasks.browse')).items[0].preview,true)
+ const preview=await b.call('tasks.preview',{id})
+ assert.equal(preview.messages,undefined)
+ assert.equal(preview.title,'Расчёт')
+ await assert.rejects(b.call('tasks.send',{id,text:'обход'}))
+ await assert.rejects(b.call('tasks.get',{id}))
+ await assert.rejects(b.call('tasks.reschedule',{...task,due}))
+ await host('positions.save',{...job,confirm:[a.id]})
+ assert.equal((await a.me()).canReschedule,true)
+ assert.equal((await a.me()).viewAll,true)
+ const other=await host('tasks.save',{title:'Чужой проект',due:'2028-04-15'})
+ await a.call('tasks.reschedule',{id:other.id,version:other.version,due})
+ await assert.rejects(a.call('tasks.save',{...other,title:'Другое название',version:2}))
+ const replica=createReplica({file:path.join(dir,'client.db'),auto:false,send:a.call})
+ t.after(()=>replica.close())
+ await replica.sync()
+ await replica.call('tasks.reschedule',{...task,due})
+ await host('positions.save',{...job,version:2,reschedule:false,viewAll:false})
+ await replica.sync()
+ assert.equal(replica.status().conflicts,1)
+ await assert.rejects(replica.call('tasks.get',{id:other.id}))
+ assert.equal((await host('tasks.get',{id})).task.due,'2028-04-04')
+})
+test('Группы и личные сообщения, передача файла через TLS, автономная очередь и проверка доступа к истории',async t=>{
+ const {dir,host,join}=await fixture(t)
+ const a=await join('Анна'),b=await join('Олег'),c=await join('Иван')
+ const file={name:'Документы.zip',data:Buffer.alloc(5*1024*1024,27).toString('base64')}
+ const direct=await a.call('chat.start',{direct:true,members:[b.id]})
+ assert.equal((await b.call('chat.start',{direct:true,members:[a.id]})).id,direct.id)
+ await assert.rejects(host('chat.messages',{room:direct.id}))
+ const {id:room}=await a.call('chat.start',{members:[b.id],title:'Отдел'})
+ await assert.rejects(b.call('chat.members',{room,members:[c.id]}))
+ await assert.rejects(a.call('chat.send',{room,file:{name:'bad.exe',data:'QQ=='}}))
+ const sent=await a.call('chat.send',{room,file,text:'Вложение'})
+ assert.equal((await b.call('chat.file',{room,id:sent.id})).data,file.data)
+ await assert.rejects(c.call('chat.file',{room,id:sent.id}))
+ const memberIds=async()=>(await a.call('chat.list')).find(r=>r.id===room).members
+ await a.call('chat.members',{room,previous:await memberIds(),members:[b.id,c.id]})
+ assert.equal((await c.call('chat.messages',{room})).items.length,0)
+ await assert.rejects(c.call('chat.file',{room,id:sent.id}))
+ let lost=false
+ const reopen=()=>createReplica({file:path.join(dir,'employee.db'),auto:false,send:async(action,p)=>{
+   const data=await b.call(action,p)
+   if(lost&&action==='sync.push'){lost=false;throw Error('Сеть недоступна')}
+   return data
+ }})
+ let replica=reopen()
+ t.after(()=>replica.close())
+ await replica.sync()
+ assert.equal((await replica.call('chat.messages',{room})).items[0].text,'Вложение')
+ await replica.call('chat.send',{room,text:'Без сети',file:{name:'Отчёт.pdf',data:'QQ=='}})
+ replica.close();replica=reopen()
+ lost=true
+ await assert.rejects(replica.sync())
+ await replica.sync()
+ assert.equal((await a.call('chat.messages',{room})).items.length,2)
+ assert.equal((await c.call('chat.messages',{room})).items[0].text,'Без сети')
+ await a.call('chat.members',{room,previous:await memberIds(),members:[c.id]})
+ await assert.rejects(b.call('chat.file',{room,id:sent.id}))
+ await assert.rejects(b.call('chat.messages',{room}))
+ await replica.call('chat.send',{room,text:'Отзыв'})
+ await replica.sync()
+ assert.equal(replica.status().conflicts,1)
+ await assert.rejects(replica.call('chat.messages',{room}))
+ assert.equal((await a.call('chat.messages',{room})).items.length,2)
+})
+test('Уведомления для участников и директора, без чужих отчётов и закрытых чатов',async t=>{
+ const {join,host}=await fixture(t)
+ const a=await join('Анна'),b=await join('Олег'),c=await join('Денис')
+ const {last:after}=await host('notices.poll')
+ const {id}=await host('tasks.save',{title:'Работа',executorId:a.id})
+ await a.call('tasks.send',{id,text:'Сообщение задачи'})
+ const {id:room}=await a.call('chat.start',{direct:true,members:[b.id]})
+ await a.call('chat.send',{room,text:'Закрытое сообщение'})
+ await a.call('reports.save',{day:'2026-03-05',body:'Сегодня',updatedAt:0})
+ const notices=async call=>(await call('notices.poll',{after})).items.map(i=>i.kind)
+ assert.deepEqual(await notices(host),['taskChat','reports'])
+ assert.deepEqual(await notices(a.call),['created'])
+ assert.deepEqual(await notices(b.call),['messages'])
+ assert.deepEqual(await notices(c.call),[])
+})
+test('Уведомления в фоне, группировка и независимое отключение видов',async t=>{
+ const {EventEmitter}=require('node:events')
+ const received=[]
+ class Notice extends EventEmitter{
+   static isSupported(){return true}
+   constructor(options){super();this.options=options}
+   show(){received.push(this)}
+ }
+ const root=fs.mkdtempSync(path.resolve(__dirname,'../../scratch')+'/notice-')
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+ let events=[],background=false,clicked,active=true
+ const rpc=async action=>action==='notices.poll'?{items:events,last:0}:action==='state'?{people:[],news:[]}:[]
+ const create=()=>require('../desktop/notifications.cjs')({root,Notification:Notice,rpc,active:()=>active,online:()=>true,background:()=>background,open:item=>{clicked=item}})
+ const notes=create()
+ events=[{kind:'reports',body:'Отчёт'},{kind:'tasks',body:'Задача'},{kind:'tasks',body:'Срок'}]
+ await notes.poll()
+ assert.equal(received.length,0)
+ background=true
+ notes.change('reports',false)
+ await notes.poll()
+ assert.equal(received.length,1)
+ assert.match(received[0].options.body,/2 событий/)
+ received[0].emit('click')
+ assert.equal(clicked.kind,'tasks')
+ assert.equal(create().settings().find(v=>v.key==='reports').enabled,false)
+ active=false
+})

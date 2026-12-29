@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react'
-import {Server,Monitor,Check,LockKeyhole,ArrowRight,Copy,ShieldCheck,HardDriveDownload,FolderOpen,LogOut,KeyRound,RefreshCw,UserRound,Wifi,Clock3} from 'lucide-react'
+import {Bell,Server,Monitor,Check,LockKeyhole,ArrowRight,Copy,ShieldCheck,HardDriveDownload,FolderOpen,LogOut,KeyRound,RefreshCw,UserRound,Wifi,Clock3} from 'lucide-react'
 import {api,useApp,Avatar,Badge,Modal,PageHeader,Field,Button,IconButton,copy,demo,errorText} from './ui'
 export function Logo(){
  return <div className="brand">
@@ -105,8 +105,8 @@ function Conflicts({close}){
   <div className="stack"><p>На основном ПК сохранена другая версия. Скопируйте нужные данные и внесите их в действующую карточку, задачу или отчёт. Кнопка «Убрать» удалит эту локальную запись.</p>
    {items.map(item=>{
     const p=JSON.parse(item.payload)
-    const title=({'reports.save':'Отчёт за '+p.day,'profile.save':'Моя карточка','tasks.send':'Сообщение','tasks.save':'Задача','tasks.section':'Раздел','tasks.status':'Статус задачи','tasks.archive':'Архив'})[item.action]||'Учёт времени'
-    const content=p.body||p.text||JSON.stringify(p,null,2)
+    const title=({'chat.send':'Сообщение в мессенджере','chat.read':'Прочтение','tasks.reschedule':'Перенос сроков','reports.save':'Отчёт за '+p.day,'profile.save':'Моя карточка','tasks.send':'Сообщение','tasks.save':'Задача','tasks.section':'Раздел','tasks.status':'Статус задачи','tasks.archive':'Архив'})[item.action]||'Учёт времени'
+    const content=p.file?[p.text,p.file.name].filter(Boolean).join(' · '):p.body||p.text||JSON.stringify(p,null,2)
     return <section key={item.op} className="panel stack">
      <h3>{title}{item.action.startsWith('tasks.')&&p.id?' № '+p.id:''}</h3>
      <small>{new Date(item.at).toLocaleString('ru-RU')} · {item.reason}</small>
@@ -191,13 +191,24 @@ export function Settings(){
  <div className="settings-grid"><div className="stack">
   <div className="panel stack"><h3>Личные данные</h3><div className="row"><Avatar user={me} size={44}/><div><b>{me.name}</b><div className="note">{me.position}</div></div></div><div><Button icon={UserRound} variant="secondary" onClick={()=>openProfile(me.id)}>Моя карточка</Button></div></div>
   <div className="panel stack"><h3 className="row"><Clock3 size={18}/>Учёт времени</h3>
-   <p className="note">Отсчёт начинается, когда открывается приложение. Для перерыва нажмите паузу рядом с таймером. При закрытии окна отсчёт останавливается. Сворачивание на панель задач сохраняет отсчёт.</p>
+   <p className="note">Отсчёт начинается, когда открывается приложение. Для перерыва нажмите паузу рядом с таймером. Кнопка «Свернуть» оставляет окно на панели задач и сохраняет отсчёт. Крестик останавливает отсчёт и прячет окно в трей. Синхронизация продолжается. Для полного выхода нажмите правой кнопкой на значок у часов → «Выйти из Орбиты».</p>
    {!demo&&<label className="row"><input type="checkbox" disabled={changing} checked={!!info.autostart} onChange={e=>{
     const enabled=e.target.checked
     lock(true)
     run(async()=>{updateInfo(await window.orbit.autostart(enabled));toast(enabled?'Автозапуск включён':'Автозапуск выключен')}).finally(()=>lock(false))
    }}/>Запускать при входе в Windows</label>}
   </div>
+  {info.notifications&&<div className="panel stack">
+    <h3 className="row"><Bell size={18}/>Уведомления Windows</h3>
+    <p className="note">Когда окно в трее, свёрнуто или не в фокусе, Орбита показывает выбранные уведомления. После полного выхода они не приходят.</p>
+    <div className="access-options">{info.notifications.filter(v=>v.key!=='reports'||host).map(({key,title,enabled})=>
+      <label className="access-option" key={key}><input type="checkbox" checked={enabled} onChange={e=>{
+        const on=e.target.checked
+        run(async()=>updateInfo(await window.orbit.notification(key,on)))
+      }}/>{title}</label>)}</div>
+    <div><Button variant="secondary" size="sm" onClick={()=>run(()=>window.orbit.testNotification())}>Проверить уведомления</Button></div>
+    <small>Если уведомления не появляются, проверьте разрешения Windows и режим «Не беспокоить».</small>
+  </div>}
   {info.data&&<div className="panel stack"><h3 className="row"><FolderOpen size={18}/>Папка данных</h3>
    <div className="pin data-path">{info.data}</div><p className="note">Выберите локальный диск. Орбита скопирует данные, проверит копию и перезапустится. Прежняя папка сохранится.</p>
    <div><Button variant="secondary" onClick={()=>run(()=>window.orbit.moveData())}>Изменить папку</Button></div>

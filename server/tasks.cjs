@@ -82,14 +82,16 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     const had=new Set(previous)
     return [...new Set(values)].map(k => member(k, had.has(k) ? k : null))
   }
+  const broad=u=>u.role==='admin'||u.viewAll===true
+  const canMove=u=>u.role==='admin'||u.canReschedule===true||u.access?.manageRights===true
   function rights(user, task) {
     const uid = user.id
     const owner = user.role === 'admin' || task.creatorId === uid
     const edit = owner || task.responsibleId === uid
     const manage = edit || task.executorId === uid
-    const view = manage || task.coexecutors.includes(uid) || task.observers.includes(uid)
+    const discuss = manage || task.coexecutors.includes(uid) || task.observers.includes(uid)
       || task.sections.some(s => s.assigneeId === uid)
-    return {owner, edit, manage, view}
+    return {owner, edit, manage, discuss, view:discuss||broad(user)}
   }
   function read(row) {
     const t=JSON.parse(row.data)
@@ -102,7 +104,7 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
   const cards=new Map(), byUser=new Map(), changes=new Map()
   const boot=randomUUID()
   let counter=0, globalChange=0
-  const revision=u=>[boot,u.id,u.role==='admin'?globalChange:0,changes.get(u.id)||0].join(':')
+  const revision=u=>[boot,u.id,broad(u)?'all'+globalChange:0,changes.get(u.id)||0].join(':')
   function indexTask(t,changed){
     const old=cards.get(t.id)
     const mine=new Set([t.responsibleId,t.executorId,...t.coexecutors,...t.sections.map(s=>s.assigneeId)])
@@ -129,7 +131,7 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
   }
   for(const row of all.iterate())indexTask(read(row),false)
   function visibleIds(user){
-    const ids=user.role==='admin'?cards.keys():byUser.get(user.id)
+    const ids=broad(user)?cards.keys():byUser.get(user.id)
     return ids?[...ids].sort((a,b)=>b-a):[]
   }
   function search(user,{query}){
@@ -211,6 +213,11 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
       return {id:sectionId,title,due:sectionDue,assigneeId:member(item.assigneeId ?? executorId,prev?.assigneeId),
         done,doneAt:done ? prev?.doneAt || eventTime() : null,doneBy:done ? prev?.doneBy || user.id : null}
     })
+    if(old&&!canMove(user)){
+      check(!old.due||old.due===due,'Нет права менять крайний срок задачи')
+      for(const s of old.sections)if(s.due)
+        check(sections.some(v=>v.id===s.id&&v.due===s.due),'Нет права менять срок или удалять раздел со сроком')
+    }
     check(status !== 'done' || sections.every(s=>s.done), 'Сначала возобновите задачу или отметьте все разделы')
     const task = {
       ...old, title:text(p.title,220,true),description:text(p.description ?? '',8000),
@@ -274,6 +281,8 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     return p.compact?{items,revision:version}:items
   }
   // Only for the replication layer, never exposed in the RPC action map.
+  internals.taskVisible=(u,id)=>broad(u)||!!byUser.get(u.id)?.has(id)
+  internals.taskSummary=id=>cards.get(id)?.summary
   internals.taskManifest=u=>visibleIds(u).map(id=>[id,latest.get(id)?.id||0])
   internals.taskForSync=(u,id)=>load(u,{id},'view',true)
   internals.markSeen=(u,id,last)=>{
@@ -297,13 +306,25 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
   return {
     'tasks.save': (u,p)=>transaction(()=>save(u,p)),
     'tasks.list': list,
+    'tasks.browse':(u,p)=>{
+      const stamp=boot+':browse:'+globalChange
+      if(p.revision===stamp)return {revision:stamp,unchanged:true}
+      return {revision:stamp,items:[...cards.values()].filter(c=>!c.summary.archived&&!c.members.has(u.id)&&!broad(u)).map(c=>({...c.summary,preview:true}))}
+    },
+    'tasks.preview':(u,p)=>{
+      const row=byId.get(id(p.id)),t=row&&read(row)
+      check(t&&!t.archived,'Задача недоступна')
+      return {id:t.id,title:t.title,description:t.description,start:t.start,due:t.due,status:t.status,
+        responsibleId:t.responsibleId,executorId:t.executorId,creatorId:t.creatorId,
+        sections:t.sections.map(({title,due,done,assigneeId})=>({title,due,done,assigneeId}))}
+    },
     'tasks.search': search,
     'tasks.revision': revision,
     'tasks.news': news,
     'tasks.get': (u,p)=>{
       if(!p.beforeId && p.lastId){
         const taskId=id(p.id)
-        check(u.role==='admin'||byUser.get(u.id)?.has(taskId),'Нет доступа к задаче')
+        check(broad(u)||byUser.get(u.id)?.has(taskId),'Нет доступа к задаче')
         if(latest.get(taskId)?.id===p.lastId)return {unchanged:true}
       }
       const t=load(u,p,'view',true)
@@ -312,7 +333,7 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
       return {task:{...t,permissions:rights(u,t)},messages:rows.slice(0,80).reverse(),hasOlder:rows.length>80}
     },
     'tasks.send': (u,p)=>{
-      const t=load(u,p)
+      const t=load(u,p,'discuss')
       if (p.replyId) check(findReply.get(t.id,id(p.replyId)),'Сообщение не найдено')
       const message=post(u,t,text(p.text,4000,true),false,p.replyId || null)
       globalChange=++counter
@@ -321,6 +342,25 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
       for(const uid of card.members)changes.set(uid,counter)
       return message
     },
+    'tasks.reschedule':change('reschedule','view',(t,u,p)=>{
+      check(canMove(u),'Нет права переносить сроки')
+      const due=deadline(p.due)
+      const start=deadline(t.start)
+      check(!due||!start||due>=start,'Крайний срок раньше начала работ')
+      const changes=[]
+      if(t.due!==due)changes.push('Крайний срок изменён — '+formatDate(due))
+      t.due=due
+      check(Array.isArray(p.sections??[]))
+      for(const section of t.sections){
+        const patch=p.sections?.find(item=>item.id===section.id)
+        const next=patch?deadline(patch.due):section.due
+        check(!next||(!due||next<=due)&&(!start||next>=start),'Срок раздела выходит за период задачи')
+        if(next!==section.due)changes.push('Срок раздела «'+section.title+'» — '+formatDate(next))
+        section.due=next
+      }
+      check(changes.length,'Укажите новый срок')
+      return changes.join('\n')
+    }),
     'tasks.section':change('section','view',(t,u,p)=>{
       const section=t.sections.find(s=>s.id===p.sectionId)
       check(section && (rights(u,t).manage || section.assigneeId===u.id), 'Изменить раздел может его исполнитель или руководитель задачи')

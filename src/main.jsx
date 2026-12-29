@@ -9,6 +9,7 @@ import {Logo,Connect,Settings} from './Connection'
 import Team,{Profile} from './Team'
 import Calendar from './Calendar'
 import Tasks from './Tasks'
+import Messenger from './Messenger'
 import Calls from './Calls'
 import {Reports,TimePage} from './Reports'
 
@@ -18,6 +19,7 @@ const pages={
  time:['Рабочее время',Clock3,TimePage],
  team:['Сотрудники',UsersRound,Team],
  calendar:['Календарь',CalendarDays,Calendar],
+ messages:['Мессенджер',MessagesSquare,Messenger],
  calls:['Видеовстречи',Video,Calls],
  settings:['Настройки',Settings2,Settings]
 }
@@ -33,7 +35,7 @@ function Timer(){
  <button disabled={offline} className="toggle-work" onClick={pauseTime} aria-label={time.paused?'Продолжить работу':'Начать перерыв'} title={time.paused?'Продолжить работу':'Начать перерыв'}>{time.paused?<Play size={13} fill="currentColor"/>:<Pause size={13} fill="currentColor"/>}</button></div>
 }
 function Workspace(){
- const {info,route,navigate,me,people,news,openProfile,toast,time,offline}=useApp()
+ const {info,route,navigate,me,people,rooms,news,openProfile,toast,time,offline}=useApp()
  const [menu,toggle]=useState(false),[compact,collapse]=useState(false),[alerts,show]=useState(false)
  const Page=pages[route.page][2]
  const ip=info.ips?.[0]||info.ip
@@ -46,7 +48,7 @@ function Workspace(){
  const [alertLimit,moreAlerts]=useState(40)
  const nav=(page)=>{
   const [label,Icon]=pages[page]
-  const count=page==='team'?pending.length:page==='tasks'?news.filter(t=>t.unread).length:0
+  const count=page==='messages'?rooms.reduce((n,r)=>n+r.unread,0):page==='team'?pending.length:page==='tasks'?news.filter(t=>t.unread).length:0
   return <button key={page} className={'side-link '+(page===route.page?'current':'')} title={label} onClick={()=>{toggle(false);navigate(page)}}><Icon size={20} strokeWidth={1.8}/><span>{label}</span>{!!count&&<b>{count}</b>}</button>
  }
  const extras=info.mode==='host'
@@ -55,7 +57,7 @@ function Workspace(){
  {menu&&<button className="side-overlay" aria-label="Закрыть меню" onClick={()=>toggle(false)}/>}
  <aside className="sidebar">
  <Logo/>
- <nav><h4>Работа</h4>{['tasks','reports','time'].map(nav)}<h4>Команда</h4>{['team','calendar','calls'].map(nav)}</nav>
+ <nav><h4>Работа</h4>{['tasks','reports','time'].map(nav)}<h4>Команда</h4>{['team','messages','calendar','calls'].map(nav)}</nav>
  <div className="side-bottom">{nav('settings')}
  <div className="server-block">
  <button className="row" onClick={()=>{toggle(false);navigate('settings')}} title="Параметры подключения">{extras?<Server size={18}/>:<Monitor size={18}/>}<span>{demo?'Демоверсия':extras?'Основной ПК':sync&&!sync.online?'Автономно':'Сервер'}</span><i className={offline||sync&&!sync.online?'disconnected':''}/></button>
@@ -112,7 +114,25 @@ function App(){
   }catch(e){issue(errorText(e))}
  }
  useEffect(()=>{init()},[])
+ useEffect(()=>window.orbit?.onNotification?.(item=>{
+   const {page,id,userId,room}=item
+   if(page&&Object.hasOwn(pages,page)){navigate(page,{id,userId,room});refresh()}
+ }),[refresh,navigate])
  const status=state?.me?.status
+ const [rooms,setRooms]=useState([]),chatSeq=useRef(0)
+ const reloadRooms=useCallback(async()=>{
+   const seq=++chatSeq.current
+   try{
+     const data=await api('chat.list')
+     if(seq===chatSeq.current&&Array.isArray(data))setRooms(old=>JSON.stringify(data)===JSON.stringify(old)?old:data)
+   }catch{}
+ },[])
+ useEffect(()=>{
+   if(status!=='active')return
+   reloadRooms()
+   const timer=setInterval(()=>{if(shown.current)reloadRooms()},route.page==='messages'?2300:6500)
+   return ()=>{++chatSeq.current;clearInterval(timer)}
+ },[status,reloadRooms,route.page])
  useEffect(()=>{
   if(!info?.connected||problem.includes('Сеанс завершён'))return
   let stopped=false,timer
@@ -150,7 +170,7 @@ function App(){
  const pauseTime=useCallback(()=>track(time?.paused?'resume':'pause'),[track,time?.paused])
  if(problem||info&&!info.connected||status==='pending')return <Connect info={info} onReady={init} problem={problem} pending={status==='pending'?state.me:null}/>
  if(!state)return <Spinner/>
- return <Context.Provider value={{...state,refresh,route,navigate,openProfile,info,updateInfo,time,pauseTime,toast,offline}}>
+ return <Context.Provider value={{...state,rooms,reloadRooms,refresh,route,navigate,openProfile,info,updateInfo,time,pauseTime,toast,offline}}>
   <Workspace/>
   {profile&&<Profile key={profile} id={profile} onClose={()=>openProfile(null)}/>}
   {message&&<div role="status" className={'toast row '+(message.tone==='error'?'err':'')}>{message.tone==='error'?<AlertCircle size={18}/>:<CheckCircle2 size={18}/>}{message.text}</div>}

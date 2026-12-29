@@ -226,3 +226,7 @@
 .tk-picklist>button:not(.ui-btn){width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:8px;border-radius:10px;overflow-wrap:anywhere}
 .tk-picklist>button:hover{background:var(--bg)}
 .tk-picklist small{display:block}
+.tk-visibility{font-size:13px;font-weight:500;gap:12px 24px;color:#425274}
+.tk-visibility label{cursor:pointer;gap:8px}
+.tk-visibility label:has(:disabled){color:var(--muted)}
+.tk-footer{flex-wrap:wrap}
