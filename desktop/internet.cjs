@@ -9,8 +9,8 @@ const {validate}=require('./transport.cjs')
 const PORT=47632
 const ALPN=Buffer.from('orbita/sync/1')
 const MAX=1024*1024
-const bad='Некорректная ссылка Орбиты. Запросите новое приглашение.'
-const lost='Нет связи с основным ПК. Проверьте интернет и запуск Орбиты на основном ПК.'
+const bad='Некорректная ссылка ЭкоВодПроект. Запросите новое приглашение.'
+const lost='Нет связи с основным ПК. Проверьте интернет и запуск ЭкоВодПроект на основном ПК.'
 const check=(ok,message=bad)=>{if(!ok)throw Error(message)}
 function binding(){
   // Electron loads the Windows addon from resources, outside the ASAR.
@@ -58,16 +58,16 @@ function invitePage(link){
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Приглашение в Орбиту</title>
+<title>Приглашение в ЭкоВодПроект</title>
 <style>
 *{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;background:#f3f5fc;color:#182344;margin:0;padding:7vh 16px}
 main{max-width:570px;margin:auto;border:1px solid #dfe4f4;background:white;padding:clamp(20px,5vw,42px);border-radius:24px}
 b{color:#4056df}h1{font-size:28px;line-height:1.2}a{display:inline-block;background:#4056df;padding:12px 23px;color:white;text-decoration:none;border-radius:10px;font-weight:600}
 input{display:block;width:100%;margin-top:12px;color:#25355f;background:#f4f6ff;padding:11px;border:1px solid #c5cfee;border-radius:8px}small{display:block;margin-top:24px;color:#53658a}
-</style><main><b>Орбита · Личное приглашение</b>
+</style><main><b>ЭкоВодПроект · Личное приглашение</b>
 <h1>Присоединяйтесь к команде</h1>
-<p>Установите «Орбиту» версии 1.3.0 или новее. Нажмите кнопку и выберите «Принять приглашение» в программе. При первом входе основной компьютер должен быть на связи.</p>
-<a href="${link}">Открыть Орбиту</a>
+<p>Установите «ЭкоВодПроект» версии 1.4.0 или новее. Нажмите кнопку и выберите «Принять приглашение» в программе. При первом входе основной компьютер должен быть на связи.</p>
+<a href="${link}">Открыть ЭкоВодПроект</a>
 <p>Ссылка действует 24 часа с момента выдачи и подходит для одного входа. Никому её не пересылайте.</p>
 <small><label>Если программа не открылась, скопируйте всю ссылку и вставьте её в первое поле на экране «Второстепенный компьютер».
 <input readonly value="${link}"></label></small></main></html>`
@@ -226,7 +226,7 @@ async function startHost(input,key,handler,options={}){
   const config=settings(input)
   const file=join(__dirname,'internet-worker.cjs')
   const electron=!!process.versions.electron
-  const child=electron?require('electron').utilityProcess.fork(file,[],{serviceName:'Орбита · Связь',stdio:'ignore'}):
+  const child=electron?require('electron').utilityProcess.fork(file,[],{serviceName:'ЭкоВодПроект · Связь',stdio:'ignore'}):
     require('node:child_process').fork(file,[],{stdio:['ignore','ignore','inherit','ipc']})
   let current,peer,closing=false,ended=false,failed,ready,spawned=false
   const started=new Promise((ok,fail)=>{ready=ok;failed=fail})

@@ -1,4 +1,5 @@
 import React,{useState} from 'react'
+import AvatarPicker from './AvatarPicker'
 import Access,{accessLabel,Positions} from "./Access"
 import {ShieldCheck,Building2,Plus,Users,ChevronRight,Pencil,Trash2,UserPlus,Archive,KeyRound,Search,Copy,FileText,Clock3,FolderOpen,UserRoundCheck} from 'lucide-react'
 import {api,useApp,Avatar,Badge,Modal,PageHeader,Empty,Field,Button,IconButton,fmtDate,shortDate,copy,demo} from './ui'
@@ -62,7 +63,7 @@ export function Profile({id,onClose}){
     {delegate&&<Button style={{marginLeft:'auto',flexShrink:0}} variant="secondary" size="sm" icon={ShieldCheck} onClick={()=>{if(JSON.stringify(snapshot)!==JSON.stringify(v))fail("Сначала сохраните изменения в карточке. Затем снова откройте её для настройки прав.");else show('access')}}>Права доступа</Button>}</div>
    {active&&v.role==='employee'&&(delegate||self||rights.manageRights)&&<div className="note">Набор прав · {accessLabel(original.access)}</div>}
    {pending&&<p className="note">Сверьте имя с сотрудником. При повторном входе попросите директора выдать код из действующей карточки.</p>}
-   {editable?<><Field label="Имя и фамилия"><input {...edit('name')} maxLength={100} required/></Field>
+   {editable?<><AvatarPicker data={v} set={set} lock={lock}/><Field label="Имя и фамилия"><input {...edit('name')} maxLength={100} required/></Field>
     <div className="two-cols"><Position data={v} set={set} locked={!admin&&!!v.positionId}/><Field label="В должности с"><DateField label="В должности с" {...edit('started')}/></Field>
     <Birthday data={v} set={set}/>
     {admin?<Department value={v.departmentId} onChange={departmentId=>set({...v,departmentId})}/>:<Field label="Отдел"><input disabled value={departments.find(d=>d.id===v.departmentId)?.name||(v.departmentId?'Другой отдел':'Без отдела')}/></Field>}
@@ -92,10 +93,10 @@ function InviteCode({code:result,name,onClose}){
   <h3>{name||'Новый сотрудник'}</h3>
   {onlineLink&&!info.peer&&<div className="join-tabs row"><button type="button" aria-pressed={!local} onClick={()=>setLocal(false)}>Через интернет</button><button type="button" aria-pressed={local} onClick={()=>setLocal(true)}>В локальной сети</button></div>}
   {onlineLink&&!local?<><div className="join-detail"><ShieldCheck size={24}/><div><b>Одно подключение · 24 часа</b>
-    <p>На другом ПК нужно установить Орбиту 1.3 и открыть эту ссылку. Пароль, VPN и ввод адреса не нужны.</p></div></div>
+    <p>На другом ПК нужно установить ЭкоВодПроект 1.4 и открыть эту ссылку. Пароль, VPN и ввод адреса не нужны.</p></div></div>
     <input className="join-url" aria-label="Интернет-ссылка" value={onlineLink} readOnly onClick={e=>e.target.select()}/>
     <Button icon={Copy} onClick={()=>copy(onlineLink,toast)}>Копировать интернет-ссылку</Button>
-    <Button variant="secondary" icon={FileText} onClick={()=>window.orbit.saveInvitation(onlineLink).then(ok=>ok&&toast('Файл приглашения сохранён')).catch(()=>toast('Не удалось сохранить приглашение','error'))}>Сохранить приглашение в файл</Button>
+    <Button variant="secondary" icon={FileText} onClick={()=>window.orbit.saveInvitation(onlineLink).then(file=>file&&toast('Сохранён файл «'+file+'»')).catch(()=>toast('Не удалось сохранить приглашение','error'))}>Сохранить приглашение в файл</Button>
     <p className="note">Отправьте ссылку или файл лично сотруднику. Кто откроет приглашение первым, получит доступ к этой карточке. Повторный вход отключит старое устройство.</p>
    </>:<>
   {!onlineLink&&info.internet&&<p className="note">{info.internet.mode==='off'?'Для другого города включите «Доступ через интернет» в настройках и выдайте новую ссылку.':'Сервер-посредник пока недоступен. Когда соединение восстановится, выдайте новую ссылку.'}</p>}
@@ -110,7 +111,7 @@ function InviteCode({code:result,name,onClose}){
   </>}
   <div className="team-code row between"><strong>{code}</strong><IconButton label="Копировать код" icon={Copy} onClick={()=>copy(code,toast)}/></div>
   <p>Передайте ссылку или код сотруднику, а пароль — отдельно. Ссылка и код действуют один раз в течение 24 часов.</p>
-  <p className="note">Установите Орбиту на втором ПК и откройте ссылку. Её также можно вставить в поле адреса. Повторный вход отключит предыдущее устройство этой карточки.</p>
+  <p className="note">Установите ЭкоВодПроект на втором ПК и откройте ссылку. Её также можно вставить в поле адреса. Повторный вход отключит предыдущее устройство этой карточки.</p>
   {demo&&<Badge tone="orange">Учебные данные · Подключение только в приложении</Badge>}
   </>}
  </div></Modal>
@@ -138,6 +139,7 @@ function Editor({mode,initial,onClose,done}){
  return <Modal width={prepare?600:520} onClose={onClose} title={invite?'Пригласить сотрудника':remove?'Удалить отдел?':initial.id?'Изменить отдел':'Новый отдел'} footer={<><Button variant="secondary" onClick={onClose}>Отмена</Button>{prepare&&<Button type="submit" form="team-add" value="later" variant="secondary" disabled={busy}>Сохранить без ссылки</Button>}<Button type="submit" form="team-add" disabled={busy} variant={remove?'danger':'primary'}>{invite?'Создать приглашение':remove?'Удалить':'Сохранить'}</Button></>}><form id="team-add" className="stack" onSubmit={submit}>
   {remove?<p>Отдел «{initial.name}» будет удалён. Сотрудники останутся в списке без отдела, отчёты сохранятся.</p>:<Field label={invite?'Имя и фамилия':'Название отдела'}><input autoFocus required={!invite||prepare} placeholder={invite&&!prepare?'Сотрудник может указать имя сам':''} value={name} maxLength={90} onChange={e=>set(e.target.value)}/></Field>}
   {invite&&<><Department value={departmentId} onChange={dept}/> {me.role==='admin'&&<label className="row"><input type="checkbox" checked={prepare} onChange={e=>prepareCard(e.target.checked)}/>Заполнить карточку заранее</label>}
+  {prepare&&<AvatarPicker data={extra} set={details} lock={lock}/>}
   {prepare?<div className="two-cols">
     <Position data={extra} set={details}/>
     <Field label="В должности с"><DateField label="В должности с" {...bind('started')}/></Field>
@@ -147,6 +149,11 @@ function Editor({mode,initial,onClose,done}){
   <small className="job-hint">Права выбранной должности будут назначены сотруднику при подключении.</small></div>:<p className="note">Вы получите одноразовую ссылку. Сотрудник заполнит свою карточку после подключения.</p>}</>}
   {error&&<p className="text-error">{error}</p>}
  </form></Modal>
+}
+const words=str=>str.toLowerCase().replaceAll('ё','е').match(/[\p{L}\d]+/gu)||[]
+function tags(value){
+ const tokens=words(value)
+ return [...tokens,tokens.map(t=>t[0]).join('')].join(' ')
 }
 export default function Team(){
  const {people,me,departments,openProfile,route,navigate}=useApp()
@@ -163,10 +170,16 @@ export default function Team(){
   }
   return counts
  },[people])
+ const deptNames=React.useMemo(()=>new Map(departments.map(d=>[d.id,d.name])),[departments])
+ const index=React.useMemo(()=>{
+  const teams=new Map(departments.map(d=>[d.id,tags(d.name)]))
+  return people.map(v=>tags(v.name)+' '+tags(v.position||'')+' '+(teams.get(v.departmentId)||(v.departmentId?'':'без отдела')))
+ },[people,departments])
  const rows=React.useMemo(()=>{
-  const q=query.toLowerCase().trim()
-  return people.filter(v=>(filter==='archive'?v.status==='archived':filter==='invite'?['invited','pending'].includes(v.status):v.status==='active'&&(!filter||(filter==='none'?!v.departmentId:v.departmentId===filter)))&&(!q||(v.name+' '+v.position).toLowerCase().includes(q)))
- },[people,filter,query])
+  const terms=words(query).map(s=>s.length>=6?s.replace(/(иями|ами|ого|ия|ии|ию|ие|ая|ой|ый|ые|ов|ам|ах)$/,''):s)
+  return people.filter((v,i)=>(filter==='archive'?v.status==='archived':filter==='invite'?['invited','pending'].includes(v.status):
+    (v.status==='active'&&(!filter||(filter==='none'?!v.departmentId:v.departmentId===filter))||!filter&&terms.length&&invite&&['invited','pending'].includes(v.status)))&&terms.every(word=>index[i].includes(word)))
+ },[people,index,filter,query,invite])
  React.useEffect(()=>more(50),[filter,query])
  const tab=(id,name,Icon=Building2)=><button key={id||'any'} className={'row '+(filter===id?'selected':'')} onClick={()=>{choose(id);search('')}}><Icon size={17}/><span className="clamp">{name}</span><small>{counts.get(id)||0}</small></button>
  return <div className="page"><PageHeader title="Сотрудники" actions={<>{admin&&<Button variant="secondary" icon={ShieldCheck} onClick={()=>edit({mode:'rights'})}>Права</Button>}{manage&&<Button variant="secondary" icon={Plus} onClick={()=>edit({mode:'dept'})}>Новый отдел</Button>}{invite&&<Button icon={UserPlus} onClick={()=>edit({mode:'invite',departmentId:dept?.id})}>Пригласить</Button>}</>}/>
@@ -183,11 +196,11 @@ export default function Team(){
     <div className="row"><h3>{dept?.name||({invite:'Подключения',archive:'Архив',none:'Без отдела'}[filter]||'Все сотрудники')}</h3>
      {dept&&manage&&<><IconButton label="Переименовать" icon={Pencil} onClick={()=>edit({mode:'dept',...dept})}/>{admin&&<IconButton label="Удалить отдел" icon={Trash2} onClick={()=>edit({mode:'remove',...dept})}/>}</>}
     </div>
-    <div className="team-search"><Search size={16}/><input placeholder="Найти сотрудника" value={query} onChange={e=>search(e.target.value)}/></div>
+    <div className="team-search"><Search size={16}/><input type="search" aria-label="Поиск по имени, должности или отделу" placeholder="Найти сотрудника, должность или отдел" maxLength={120} value={query} onChange={e=>search(e.target.value)}/>{query.trim()&&<small aria-live="polite">Найдено · {rows.length}</small>}</div>
    </div>
    {rows.slice(0,limit).map(v=><div key={v.id} className="team-person row">
-    <button className="row" onClick={()=>openProfile(v.id)}><Avatar user={v} size={40}/><div className="clamp"><b>{v.name}</b><div className="note clamp">{v.position||'Должность не указана'}</div></div></button>
-    <span className="note clamp">{departments.find(d=>d.id===v.departmentId)?.name||(v.departmentId?'Другой отдел':'Без отдела')}</span>
+    <button className="row" onClick={()=>openProfile(v.id)}><Avatar user={v} size={30}/><div className="clamp"><b>{v.name}</b><div className="note clamp">{v.position||'Должность не указана'}</div></div></button>
+    <span className="note clamp">{deptNames.get(v.departmentId)||(v.departmentId?'Другой отдел':'Без отдела')}</span>
     {v.status==='active'||v.status==='archived'?admin||me.id===v.id?<IconButton icon={FolderOpen} label={'Отчёты · '+v.name} onClick={()=>navigate('reports',{userId:v.id})}/>:null:<button onClick={()=>openProfile(v.id)}><Badge tone={v.status==='pending'?'orange':'blue'}>{v.status==='pending'?'Новая заявка':'Приглашён'}</Badge></button>}
     <IconButton icon={ChevronRight} label={'Карточка · '+v.name} onClick={()=>openProfile(v.id)}/>
    </div>)}

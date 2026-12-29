@@ -383,7 +383,10 @@ function Document({user,timeView}){
     if(printing||!data)return
     setPrinting(pdf?'pdf':'paper')
     try{
-      if(window.orbit?.print)await window.orbit.print({...sheet(user,data,timeView),total:duration(data.total.work)},pdf)
+      if(window.orbit?.print){
+        const file=await window.orbit.print({...sheet(user,data,timeView),total:duration(data.total.work)},pdf)
+        if(pdf&&file)toast('Сохранён файл «'+file+'»')
+      }
       else {await document.fonts.ready;window.print()}
     }catch(e){toast(errorText(e),'error')}
     finally{setPrinting('')}

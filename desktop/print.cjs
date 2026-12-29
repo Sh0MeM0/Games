@@ -1,6 +1,6 @@
 'use strict'
 const {BrowserWindow,dialog}=require('electron')
-const fs=require('node:fs/promises')
+const {saveUnique}=require('./storage.cjs')
 let printing=false
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function render({title,subtitle,headers,rows,total}){
@@ -10,7 +10,7 @@ function render({title,subtitle,headers,rows,total}){
   const time=headers.length===7
   return `<!doctype html><html lang="ru"><meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
-  <title>Орбита — отчёт</title><style>
+  <title>ЭкоВодПроект — отчёт</title><style>
   @page{size:A4 ${time?'landscape':'portrait'};margin:12mm}
   body{margin:0;color:black;font:${time?9:10}pt 'Times New Roman',serif}
   h1,p{text-align:center;margin:0 0 6pt}h1{font-size:16pt}p{font-size:12pt}
@@ -37,11 +37,10 @@ async function printReport(parent,sheet,pdf){
     await wc.executeJavaScript('document.fonts.ready.then(()=>document.querySelector("table").offsetHeight)')
     const landscape=sheet.headers.length===7
     if(pdf){
-      const choice=await dialog.showSaveDialog(parent,{title:'Сохранить отчёт',defaultPath:'Орбита — отчёт.pdf',filters:[{name:'PDF',extensions:['pdf']}]})
+      const choice=await dialog.showSaveDialog(parent,{title:'Сохранить отчёт',defaultPath:'ЭкоВодПроект — отчёт.pdf',filters:[{name:'PDF',extensions:['pdf']}]})
       if(choice.canceled)return
       const bytes=await wc.printToPDF({pageSize:'A4',landscape,preferCSSPageSize:true,printBackground:true})
-      await fs.writeFile(choice.filePath,bytes)
-      return
+      return require('node:path').basename(await saveUnique(choice.filePath,bytes))
     }
     await new Promise((ok,fail)=>{
       timer=setTimeout(()=>fail(Error('Нет ответа от принтера. Проверьте очередь печати или сохраните PDF.')),120000)

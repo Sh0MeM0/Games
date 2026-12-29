@@ -1,6 +1,7 @@
 'use strict'
-const {randomUUID}=require('node:crypto')
+const {createHash,randomUUID}=require('node:crypto')
 const {clean}=require('./profile.cjs')
+const hash=file=>createHash('sha256').update(file).digest('hex')
 const limit=5*1024*1024
 function parseMessage(p){
   const text=clean(p.text||'',4000)
@@ -13,7 +14,9 @@ function parseMessage(p){
     if(!file.length||file.length>limit||file.toString('base64')!==p.file.data)throw Error('Файл пуст или повреждён')
   }
   if(!text&&!file)throw Error('Введите сообщение или прикрепите файл')
-  return {text,name,file}
+  const digest=file?hash(file):''
+  if(p.file?.digest!=null&&digest!==p.file.digest)throw Error('Контрольная сумма файла не совпадает. Повторите отправку.')
+  return {text,name,file,digest}
 }
 function chat({db,check,sql,person,transaction,internals}){
   db.exec(`
@@ -23,6 +26,7 @@ function chat({db,check,sql,person,transaction,internals}){
     CREATE TABLE IF NOT EXISTS chat_messages(id INTEGER PRIMARY KEY AUTOINCREMENT, room INTEGER NOT NULL REFERENCES chats(id), author INTEGER NOT NULL REFERENCES users(id), at INTEGER NOT NULL, text TEXT NOT NULL, name TEXT NOT NULL, size INTEGER NOT NULL, file BLOB);
     CREATE INDEX IF NOT EXISTS chat_history ON chat_messages(room,id);
   `)
+  if(!sql('PRAGMA table_info(chat_messages)').all().some(c=>c.name==='digest'))db.exec("ALTER TABLE chat_messages ADD COLUMN digest TEXT NOT NULL DEFAULT ''")
   const epoch=randomUUID()
   let counter=0
   const changes=new Map()
@@ -53,7 +57,7 @@ function chat({db,check,sql,person,transaction,internals}){
       if(r.owner===uid)sql('UPDATE chats SET owner=? WHERE id=?').run(members(r.id)[0]||null,r.id)
     }
   }
-  const columns='id,room,author,at,text,name,size'
+  const columns='id,room,author,at,text,name,size,digest'
   function list(u){
     const rows=sql('SELECT c.*,m.seen,m.since FROM chats c JOIN chat_members m ON c.id=m.room WHERE m.userId=?').all(u.id)
     return rows.map(({id,title,owner,pair,created,seen,since})=>{
@@ -74,11 +78,11 @@ function chat({db,check,sql,person,transaction,internals}){
     const r=room(u,p.room)
     if(r.pair)check(members(r.id).every(id=>person(id)?.status==='active'),'Сотрудник больше не работает')
     if(p.since!=null)check(p.since===r.since,'Изменился состав группы. Отправьте сообщение заново.')
-    const {text,name,file}=parseMessage(p)
+    const {text,name,file,digest}=parseMessage(p)
     const at=Date.now(),size=file?.length||0
-    const id=sql('INSERT INTO chat_messages(room,author,at,text,name,size,file) VALUES(?,?,?,?,?,?,?)').run(r.id,u.id,at,text,name,size,file).lastInsertRowid
+    const id=sql('INSERT INTO chat_messages(room,author,at,text,name,size,file,digest) VALUES(?,?,?,?,?,?,?,?)').run(r.id,u.id,at,text,name,size,file,digest).lastInsertRowid
     refresh(r.id)
-    return {id,room:r.id,author:u.id,at,text,name,size}
+    return {id,room:r.id,author:u.id,at,text,name,size,digest}
   }
   internals.chatVersion=version
   internals.chatList=list
@@ -120,9 +124,12 @@ function chat({db,check,sql,person,transaction,internals}){
     'chat.file'(u,p){
       const r=room(u,p.room)
       check(Number.isSafeInteger(p.id)&&p.id>r.since,'Нет доступа к файлу')
-      const row=sql('SELECT name,file FROM chat_messages WHERE room=? AND id=?').get(r.id,p.id)
+      const row=sql('SELECT name,file,digest,size FROM chat_messages WHERE room=? AND id=?').get(r.id,p.id)
       check(row?.file,'Файл недоступен')
-      return {name:row.name,data:Buffer.from(row.file).toString('base64')}
+      const digest=hash(row.file)
+      check(row.file.length===row.size&&(!row.digest||digest===row.digest),'Вложение повреждено. Восстановите файл из копии.')
+      if(!row.digest)sql('UPDATE chat_messages SET digest=? WHERE id=?').run(digest,p.id)
+      return {name:row.name,digest,data:Buffer.from(row.file).toString('base64')}
     }
   }
 }

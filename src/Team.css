@@ -25,3 +25,19 @@
 .birthday-input>.row:has(:disabled){color:var(--muted)}
 .job-hint{grid-column:1/-1;color:var(--muted)}
 .birthday-input input[type=checkbox],.job-hint input[type=checkbox]{flex-shrink:0}
+.team-tools{padding:12px 16px}
+.team-person{padding:7px 16px;font-size:13px;gap:9px}
+.team-person b{font-weight:570;line-height:18px}
+.team-person .note,.team-person>span{font-size:12px;line-height:16px}
+.team-person .ui-icon{height:30px;width:30px}
+.team-menu button{padding:9px 10px;font-size:12.5px}
+.team-search{width:min(440px,100%);display:flex;align-items:center;gap:8px}
+.team-search input{min-width:0;flex:1}
+.team-search small{flex:none;color:var(--primary)}
+.portrait-picker summary{display:flex;align-items:center;gap:6px;color:var(--primary);cursor:pointer;font-size:13px;font-weight:550;width:fit-content}
+.portrait-picker[open] summary svg{transform:rotate(180deg)}
+.portrait-picker[open]{background:#f7f9fd;padding:12px;border-radius:12px}
+.portrait-picker .row{margin-top:12px}
+.portrait-animals{gap:7px}
+.portrait-animals button{height:34px;width:34px;border-radius:50%;font:21px 'Segoe UI Emoji',sans-serif}
+.portrait-animals button:is([aria-pressed=true],:hover){outline:2px solid var(--primary);outline-offset:1px}

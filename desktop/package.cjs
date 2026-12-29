@@ -8,7 +8,7 @@ const pngToIco=require('png-to-ico').default
 const {ensure,sha256}=require('./assets.cjs')
 const {version}=require('./package.json')
 const root=path.resolve(__dirname,'..')
-const output=path.resolve(root,process.env.ORBIT_INSTALLER||'../Orbita-Setup.exe')
+const output=path.resolve(root,process.env.ORBIT_INSTALLER||'../EcoVodProekt-Setup.exe')
 const {nsis,compiler,work,path7za,archive}=ensure()
 
 // Generate an isolated app.asar. Test and demo files are never part of a release.
@@ -19,7 +19,7 @@ async function bundle(dir){
     'server/index.cjs','server/tls.cjs','server/tasks.cjs','server/reports.cjs','server/calls.cjs',
     'dist','node_modules/node-forge/lib','node_modules/node-forge/package.json','node_modules/node-forge/LICENSE']
   for(const name of files)fs.cpSync(path.join(root,name),path.join(app,name),{recursive:true})
-  const meta={name:'orbita',productName:'Orbita',version,main:'desktop/main.cjs'}
+  const meta={name:'orbita',productName:'ЭкоВодПроект',version,main:'desktop/main.cjs'}
   fs.writeFileSync(path.join(app,'package.json'),JSON.stringify(meta))
   const file=path.join(dir,'app.asar')
   await asar.createPackage(app,file)
@@ -49,8 +49,8 @@ function branded(src,out,ico){
     v.setFileVersion(...version.split('.').map(Number),0,1033)
     v.setProductVersion(...version.split('.').map(Number),0,1033)
     for(const lang of v.getAllLanguagesForStringValues())
-      v.setStringValues(lang,{CompanyName:'Orbita',FileDescription:'Орбита',InternalName:'Orbita',
-        OriginalFilename:'Orbita.exe',ProductName:'Орбита',LegalCopyright:'Орбита'})
+      v.setStringValues(lang,{CompanyName:'ЭкоВодПроект',FileDescription:'ЭкоВодПроект',InternalName:'Orbita',
+        OriginalFilename:'Orbita.exe',ProductName:'ЭкоВодПроект',LegalCopyright:'ЭкоВодПроект'})
     v.outputToResourceEntries(res.entries)
   }
   res.outputResource(exe)
@@ -105,7 +105,7 @@ async function main(){
   const manifest=uninstaller(dir)
   const panel=path.join(work,'wizard.bmp')
   require('./wizard.cjs')(path.join(root,'public/icon.png'),panel)
-  const partial=path.join(work,'Orbita-'+process.pid+'.exe')
+  const partial=path.join(work,'EcoVodProekt-'+process.pid+'.exe')
   const cmd=['-V2','-DPANEL='+panel,'-DOUT='+partial,'-DVER='+version,'-DSTAGE='+dir,'-DMANIFEST='+manifest,'-DICO='+ico,path.join(__dirname,'setup.nsi')]
   if(process.argv.includes('--compact'))cmd.splice(1,0,'-DCOMPACT')
   execFileSync(compiler,cmd,{stdio:'inherit',env:{...process.env,NSISDIR:nsis}})

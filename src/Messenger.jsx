@@ -108,7 +108,8 @@ function Thread({room,who,back,manage,update,online}){
    try{
      const p={room:room.id,id:m.id}
      if(!demo){
-       if(await window.orbit.saveAttachment(p))toast('Файл сохранён')
+       const filename=await window.orbit.saveAttachment(p)
+       if(filename)toast('Сохранён файл «'+filename+'»')
        return
      }
      const data=await api('chat.file',p)
@@ -139,7 +140,7 @@ function Thread({room,who,back,manage,update,online}){
            <div className="msg-bubble">
              {!mine&&!direct&&<b>{author.name}</b>}
              {!!m.text&&<p>{m.text}</p>}
-             {m.name&&<button className="msg-attachment row" disabled={m.pending||!online} title={m.pending?'Ожидает отправки':!online?'Нужна связь с основным ПК':'Сохранить файл'} onClick={()=>save(m)}><FileText size={23}/><span>{m.name}<small>{sizeLabel(m.size)}</small></span><Download size={16}/></button>}
+             {m.name&&<button className="msg-attachment row" title={online?'Сохранить файл':'Сохранить локальную копию'} onClick={()=>save(m)}><FileText size={23}/><span>{m.name}<small>{sizeLabel(m.size)}</small></span><Download size={16}/></button>}
              <small title={m.pending?'Ожидает отправки':'Отправлено'}>{clock(m.at)} {mine&&(m.pending?<Clock3 size={12}/>:<Check size={14}/>)}</small>
            </div>
          </div>

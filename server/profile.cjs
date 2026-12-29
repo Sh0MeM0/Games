@@ -1,5 +1,5 @@
 'use strict'
-const fields=['name','position','started','birthday','showBirthYear','phone','email']
+const fields=['name','position','started','birthday','showBirthYear','phone','email','avatar']
 function clean(s,max=100,required=false){
   if(typeof s!=='string'||s.trim().length>max||(required&&!s.trim()))throw Error('Проверьте длину и заполнение полей')
   return s.trim()
@@ -14,7 +14,22 @@ function profile(p){
   const birthday=partial?isoDate('2000-'+p.birthday).slice(5):isoDate(p.birthday)
   const showBirthYear=!!(birthday.length===10&&p.showBirthYear===true)
   if(!partial&&birthday&&Date.parse(birthday)>Date.now()+864e5)throw Error('Дата рождения в будущем')
-  return {name:clean(p.name,100,true),position:clean(p.position??''),started:isoDate(p.started),birthday,showBirthYear,
+  return {avatar:avatarKey(p.avatar),name:clean(p.name,100,true),position:clean(p.position??''),started:isoDate(p.started),birthday,showBirthYear,
     phone:clean(p.phone??'',40),email:clean(p.email??'',160)}
 }
 module.exports={fields,clean,profile}
+
+// Keep photographs out of the roster and sync cursors. The same image is stored
+// once, and only the reference travels with ordinary contact changes.
+function avatarKey(key=''){
+  if(typeof key!=='string'||!/^$|^animal:(fox|panda|koala|cat|dog|bear|frog|owl|rabbit|lion|penguin|tiger)$|^photo:[0-9a-f]{64}$/.test(key))
+    throw Error('Выберите другую аватарку')
+  return key
+}
+function savePhoto(sql,key,data){
+  if(typeof data!=='string'||data.length>65000||!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(data)||
+     key!=='photo:'+require('node:crypto').createHash('sha256').update(data).digest('hex'))
+    throw Error('Фото повреждено. Выберите его заново.')
+  sql('INSERT OR IGNORE INTO avatars(avatar,data) VALUES(?,?)').run(key,data)
+}
+module.exports.savePhoto=savePhoto

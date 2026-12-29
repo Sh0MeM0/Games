@@ -30,7 +30,7 @@ async function startInternet(){
     internetHost=await internet.startHost(config,Buffer.from(saved.key,'hex'),server.remote)
     internetError=''
   }catch(e){
-    internetError='Интернет-подключение не запущено. Проверьте настройки и перезапустите Орбиту. '+e.message
+    internetError='Интернет-подключение не запущено. Проверьте настройки и перезапустите ЭкоВодПроект. '+e.message
   }
 }
 async function configure(input){
@@ -54,8 +54,8 @@ async function configure(input){
 }
 let replica,moving=false
 const win32 = process.platform==='win32'
-const TITLE='Орбита'
-app.setName('Orbita')
+const TITLE='ЭкоВодПроект'
+app.setName(TITLE)
 app.commandLine.appendSwitch('lang','ru-RU')
 if (win32) app.setAppUserModelId('ru.orbita.workspace')
 if (!app.commandLine.hasSwitch('user-data-dir'))
@@ -104,7 +104,7 @@ function toggleStartup(enable){
   const file=startupLink()
   if(enable){
     fs.mkdirSync(path.dirname(file),{recursive:true})
-    if(!shell.writeShortcutLink(file,'create',{target:process.execPath,cwd:path.dirname(process.execPath),description:'Орбита',appUserModelId:'ru.orbita.workspace'}))
+    if(!shell.writeShortcutLink(file,'create',{target:process.execPath,cwd:path.dirname(process.execPath),description:'ЭкоВодПроект',appUserModelId:'ru.orbita.workspace'}))
       throw Error('Windows не разрешила создать ярлык в папке автозагрузки')
   }else if(fs.existsSync(file))fs.unlinkSync(file)
   app.setLoginItemSettings({...loginItem,openAtLogin:false})
@@ -199,7 +199,7 @@ async function connect(ip,password,code,name){
   const {response} = await dialog.showMessageBox(win,{
     type:'question',title:TITLE,buttons:['Подключиться','Отмена'],defaultId:1,cancelId:1,
     message:'Сверьте отпечаток сервера '+ip,
-    detail:'На основном компьютере откройте настройки «Орбиты». Убедитесь, что все символы совпадают.\n\nSHA-256\n'+pin
+    detail:'На основном компьютере откройте настройки «ЭкоВодПроект». Убедитесь, что все символы совпадают.\n\nSHA-256\n'+pin
   })
   if(response!==0)throw Error('Подключение отменено')
   const conn = {ip,pin}
@@ -239,23 +239,22 @@ ipcMain.handle('orbita',async(e,name,...args)=>{
       return status()
     case 'testNotification':return notices.test()
     case 'saveAttachment': {
-      const file=await rpc('chat.file',args[0])
+      const file=args[0]?.op?replica?.failedAttachment(args[0].op):await rpc('chat.file',args[0])
       require('../server/chat.cjs').parseMessage({file})
       const ext=path.extname(file.name).toLowerCase()
       const result=await dialog.showSaveDialog(win,{title:'Сохранить вложение',defaultPath:file.name,filters:[{name:'Файл из чата',extensions:[ext.slice(1)]}]})
       if(!result.filePath||result.canceled)return false
       if(path.extname(result.filePath).toLowerCase()!==ext)throw Error('Сохраните исходное расширение файла')
-      await fs.promises.writeFile(result.filePath,Buffer.from(file.data,'base64'),{mode:0o600})
-      return true
+      const saved=await storage.saveUnique(result.filePath,Buffer.from(file.data,'base64'))
+      return path.basename(saved)
     }
     case 'saveInvitation': {
       if(!mode())throw Error('Компьютер не подключён')
       const html=internet.invitePage(args[0])
-      const {filePath,canceled}=await dialog.showSaveDialog(win,{title:'Сохранить приглашение',defaultPath:'Приглашение в Орбиту.html',filters:[{name:'Приглашение',extensions:['html']}]})
+      const {filePath,canceled}=await dialog.showSaveDialog(win,{title:'Сохранить приглашение',defaultPath:'Приглашение в ЭкоВодПроект.html',filters:[{name:'Приглашение',extensions:['html']}]})
       if(!filePath||canceled)return false
       if(path.extname(filePath).toLowerCase()!=='.html')throw Error('Выберите файл .html')
-      await fs.promises.writeFile(filePath,html,{mode:0o600})
-      return true
+      return path.basename(await storage.saveUnique(filePath,Buffer.from(html)))
     }
     case 'configure':return exclusive(()=>configure(args[0]))
     case 'joinLink':return exclusive(async()=>{
@@ -337,11 +336,11 @@ function showWindow(){
 function setupTray(){
   if(tray)return
   tray=new Tray(nativeImage.createFromPath(icon).resize({width:32,height:32}))
-  tray.setToolTip('Орбита')
+  tray.setToolTip('ЭкоВодПроект')
   tray.setContextMenu(Menu.buildFromTemplate([
-    {label:'Открыть Орбиту',click:showWindow},
+    {label:'Открыть ЭкоВодПроект',click:showWindow},
     {type:'separator'},
-    {label:'Выйти из Орбиты',click:()=>app.quit()}
+    {label:'Выйти из ЭкоВодПроект',click:()=>app.quit()}
   ]))
   tray.on('click',showWindow)
 }
@@ -373,13 +372,14 @@ function secureContents(wc){
 async function ready(){
   Menu.setApplicationMenu(null)
   if(win32){
-    const shortcut=path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs','Орбита.lnk')
+    const shortcut=path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs','ЭкоВодПроект.lnk')
     try{
       if(fs.existsSync(shortcut)&&shell.readShortcutLink(shortcut).target.toLowerCase()===process.execPath.toLowerCase())
         shell.writeShortcutLink(shortcut,'update',{appUserModelId:'ru.orbita.workspace'})
     }catch{}
   }
   data=storage.locate(root)
+  await storage.protectUpgrade(root,data,require('../package.json').version)
   cfgFile=path.join(data===path.join(root,'data')?root:data,'client.json')
   await openServer(false)
   if(!server){await restore();attach()}
@@ -439,7 +439,7 @@ else{
     })
   })
   app.whenReady().then(ready).catch(e=>{
-    dialog.showErrorBox('Не удалось запустить Орбиту',e.message)
+    dialog.showErrorBox('Не удалось запустить ЭкоВодПроект',e.message)
     app.exit(1)
   })
 }

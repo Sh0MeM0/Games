@@ -230,3 +230,39 @@
 .tk-visibility label{cursor:pointer;gap:8px}
 .tk-visibility label:has(:disabled){color:var(--muted)}
 .tk-footer{flex-wrap:wrap}
+.view-switch{display:inline-flex;gap:3px;padding:3px;background:#fff;border:1px solid #dce3f2;border-radius:10px}
+.view-switch button,.tk-tile-sort button{display:inline-flex;align-items:center;gap:7px;color:#586781;font-weight:510}
+.view-switch button{font-size:13px;border-radius:7px;padding:6px 11px}
+.view-switch button[aria-pressed=true],.view-switch button:hover{color:#344ed6;background:#eaf0ff}
+.wall-themes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.wall-themes button{display:grid;gap:7px;font-size:13px;font-weight:520}
+.wall-themes span,.wall-preview{height:68px;border-radius:11px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #1923390b}
+.wall-themes button[aria-pressed=true] span{outline:2px solid var(--primary);outline-offset:2px}
+.wall-themes svg{background:white;border-radius:50%;padding:3px;color:var(--primary)}
+.wall-preview{width:100%;height:auto;max-height:255px}
+.tk-painted>.page-header,.tk-painted>.tk-visibility{background:#fffffff5;border-radius:13px;padding:12px 16px}
+.tk-painted.tk-list{gap:14px}
+.tk-tiles .tk-table{background:transparent;overflow:visible;border:none;box-shadow:none}
+.tk-tiles :is(.tk-tools,.tk-tile-sort,.tk-options,.tk-more,.ui-empty){background:#fff}
+.tk-tiles .tk-tools{border-radius:14px 14px 0 0}
+.tk-tiles .tk-tabs{height:60px}
+.tk-tiles .tk-more,.tk-tiles .ui-empty{border-radius:13px;margin-top:12px}
+.tk-tiles .tk-tile-sort{display:flex;gap:10px 24px;flex-wrap:wrap;border-top:1px solid var(--line);border-radius:0 0 14px 14px;padding:10px var(--pad)}
+.tk-tile-sort button{font-size:12px;color:#687895}
+.tk-tile-sort button:hover,.tk-tile-sort .sorted{color:var(--primary)}
+.tk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr));gap:16px;margin-top:16px}
+.tk-card{min-width:0;background:#fff;text-align:left;display:flex;flex-direction:column;gap:12px;border:1px solid #e3e9f2;border-radius:16px;box-shadow:0 3px 10px #17396008;padding:17px 18px 14px}
+.tk-card:hover{border-color:#aab8f6;box-shadow:0 5px 16px #2c477515;background:white}
+.tk-card .tk-art{width:34px;height:34px;display:grid}
+.tk-card strong{color:var(--ink);font-weight:620;letter-spacing:-.25px;font-size:15px;line-height:1.38;min-height:2.76em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tk-card .tk-meter{margin:0;gap:12px}
+.tk-card .tk-meter i{flex:1;height:5px}
+.tk-card .tk-person{border-top:1px solid var(--line);padding-top:12px;font-size:12.5px}
+.tk-card .tk-person svg{margin-left:auto;color:#94a3bb}
+.tk-card .tk-date svg,.tk-card .ui-avatar{display:inline-flex}
+.tk-card .tk-unread{padding:3px 8px;background:var(--soft);border-radius:9px}
+.tk-card-info{margin-top:auto;min-height:23px}
+.tk-card.tile-overdue{border-color:#f4cdd2}
+.tk-card.tile-overdue .tk-meter b{background:#e76d76}
+@media(max-width:1180px){.sidebar .brand{font-size:15.5px;margin-inline:1px}}
+.tk-visibility .tk-team{width:auto;max-width:min(280px,100%);height:34px;font-size:13px}

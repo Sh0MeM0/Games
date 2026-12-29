@@ -4,7 +4,7 @@ import {api,useApp,Avatar,Badge,Modal,PageHeader,Field,Button,IconButton,copy,de
 export function Logo(){
  return <div className="brand">
   <img src="./logo.svg" width={38} height={38} alt=""/>
-  <span className="brand-name">Орбита
+  <span className="brand-name">ЭкоВодПроект
    <small className="brand-credit"><img src="./gena.png" width={18} height={18} alt=""/><span lang="en">Made by Gena</span></small>
   </span>
  </div>
@@ -58,7 +58,7 @@ export function Connect({info,onReady,problem,pending}){
  <Button disabled={busy} type="submit" icon={RefreshCw}>Повторить подключение</Button>
  {(demo||info?.mode==='client')&&<Button variant="secondary" onClick={disconnect}>{demo?'Вернуться к директору':'Выйти и подключиться заново'}</Button>}</>:<>
  {link?<><div className="join-emblem"><ShieldCheck size={30}/></div>
- <h1>Приглашение в Орбиту</h1>
+ <h1>Приглашение в ЭкоВодПроект</h1>
  <p>Подключитесь к команде через интернет. Адрес и ключ основного компьютера уже указаны в ссылке.</p>
  <p className="note">Принимайте приглашения только от своего руководителя. После подключения на этом ПК будут храниться доступные вам данные. Время работы учитывается автоматически.</p>
  <Button type="submit" disabled={busy}>{busy?'Подключение…':'Принять приглашение'}</Button>
@@ -97,6 +97,7 @@ function Conflicts({close}){
  const [items,set]=useState([])
  useEffect(()=>{window.orbit.problems().then(set).catch(e=>toast(errorText(e),'error'))},[])
  async function dismiss(op){
+  if(!window.confirm('Убрать изменение с этого компьютера? Сначала сохраните нужные данные и вложения.'))return
   updateInfo(await window.orbit.dismiss(op))
   set(items.filter(v=>v.op!==op))
   if(items.length===1)close()
@@ -106,12 +107,13 @@ function Conflicts({close}){
    {items.map(item=>{
     const p=JSON.parse(item.payload)
     const title=({'chat.send':'Сообщение в мессенджере','chat.read':'Прочтение','tasks.reschedule':'Перенос сроков','reports.save':'Отчёт за '+p.day,'profile.save':'Моя карточка','tasks.send':'Сообщение','tasks.save':'Задача','tasks.section':'Раздел','tasks.status':'Статус задачи','tasks.archive':'Архив'})[item.action]||'Учёт времени'
-    const content=p.file?[p.text,p.file.name].filter(Boolean).join(' · '):p.body||p.text||JSON.stringify(p,null,2)
+    const content=p.file?[p.text,p.file.name].filter(Boolean).join(' · '):p.body||p.text||JSON.stringify(p,(key,value)=>key==='avatarData'?undefined:value,2)
     return <section key={item.op} className="panel stack">
      <h3>{title}{item.action.startsWith('tasks.')&&p.id?' № '+p.id:''}</h3>
      <small>{new Date(item.at).toLocaleString('ru-RU')} · {item.reason}</small>
      <textarea readOnly value={content} rows={5}/>
      <div className="row"><Button size="sm" icon={Copy} onClick={()=>copy(content,toast)}>Копировать</Button>
+     {p.file&&<Button variant="secondary" size="sm" onClick={async()=>{try{const file=await window.orbit.saveAttachment({op:item.op});if(file)toast('Сохранён файл «'+file+'»')}catch(e){toast(errorText(e),'error')}}}>Сохранить вложение</Button>}
      <Button variant="secondary" size="sm" onClick={()=>dismiss(item.op)}>Убрать</Button></div>
     </section>
    })}
@@ -134,7 +136,7 @@ function SyncPanel({show}){
   <div>Ожидают отправки · {sync.pending}</div>
   <div className="note">Последняя связь · {sync.lastSync?new Date(sync.lastSync).toLocaleString('ru-RU'):'пока не установлена'}</div>
   {sync.failure&&<p className="note">{sync.failure}</p>}
-  <p className="note">Задачи, сообщения, отчёт, ваша карточка и время сохраняются на этом ПК. Когда связь восстановится, Орбита отправит изменения автоматически. Для приглашений, управления правами и встреч нужен сервер.</p>
+  <p className="note">Задачи, сообщения, отчёт, ваша карточка и время сохраняются на этом ПК. Когда связь восстановится, ЭкоВодПроект отправит изменения автоматически. Для приглашений, управления правами и встреч нужен сервер.</p>
   {sync.conflicts>0&&<Button variant="secondary" onClick={()=>show('conflicts')}>Проверить изменения · {sync.conflicts}</Button>}
   {info.peer?<small>Защищённое подключение · {info.peer.id}</small>:<Field label="IP или DNS-имя того же сервера"><input value={host} onChange={e=>set(e.target.value)}/></Field>}
   <div><Button disabled={busy||!host.trim()} onClick={()=>run(host.trim()!==info.ip)}>{busy?'Подключение…':host.trim()!==info.ip?'Проверить и сменить адрес':'Синхронизировать сейчас'}</Button></div>
@@ -163,7 +165,7 @@ function InternetSettings(){
   <div className="row between wrap"><h3 className="row"><Wifi size={18}/>Доступ через интернет</h3>
    <Badge tone={ready?'green':current.mode==='off'?'gray':'orange'}>{ready?current.mode==='direct'?'Порт открыт на ПК':'Соединение установлено':current.mode==='off'?'Выключен':'Ожидание сети'}</Badge>
   </div>
-  <p className="note">Сотрудникам достаточно Орбиты и персональной ссылки. Подключение зашифровано. VPN на рабочих местах не нужен.</p>
+  <p className="note">Сотрудникам достаточно приложения «ЭкоВодПроект» и персональной ссылки. Подключение зашифровано. VPN на рабочих местах не нужен.</p>
   <Field label="Способ подключения"><select value={mode} onChange={e=>{choose(e.target.value);change(e.target.value===current.mode?current.address:'')}}>
    <option value="off">Только локальная сеть</option>
    <option value="direct">Напрямую по внешнему адресу</option>
@@ -177,7 +179,7 @@ function InternetSettings(){
   {changed&&current.mode!=='off'&&<small>Выданные интернет-ссылки перестанут действовать. При смене адреса или способа подключения может потребоваться новая ссылка для каждого удалённого сотрудника.</small>}
   {changed||current.error?<div><Button onClick={apply} disabled={busy||(['relay','direct'].includes(mode)&&!address.trim())}>{busy?'Сохранение…':mode==='off'?'Отключить доступ':'Применить'}</Button></div>:
    ready?<p className="note">Откройте «Сотрудники» → «Пригласить». Выберите «Копировать интернет-ссылку» и передайте её лично сотруднику.</p>:
-    mode!=='off'&&<p className="note">Орбита ждёт соединения с узлом. Проверьте адрес и исходящий доступ по HTTPS.</p>}
+    mode!=='off'&&<p className="note">ЭкоВодПроект ждёт соединения с узлом. Проверьте адрес и исходящий доступ по HTTPS.</p>}
  </div>
 }
 export function Settings(){
@@ -191,7 +193,7 @@ export function Settings(){
  <div className="settings-grid"><div className="stack">
   <div className="panel stack"><h3>Личные данные</h3><div className="row"><Avatar user={me} size={44}/><div><b>{me.name}</b><div className="note">{me.position}</div></div></div><div><Button icon={UserRound} variant="secondary" onClick={()=>openProfile(me.id)}>Моя карточка</Button></div></div>
   <div className="panel stack"><h3 className="row"><Clock3 size={18}/>Учёт времени</h3>
-   <p className="note">Отсчёт начинается, когда открывается приложение. Для перерыва нажмите паузу рядом с таймером. Кнопка «Свернуть» оставляет окно на панели задач и сохраняет отсчёт. Крестик останавливает отсчёт и прячет окно в трей. Синхронизация продолжается. Для полного выхода нажмите правой кнопкой на значок у часов → «Выйти из Орбиты».</p>
+   <p className="note">Отсчёт начинается, когда открывается приложение. Для перерыва нажмите паузу рядом с таймером. Кнопка «Свернуть» оставляет окно на панели задач и сохраняет отсчёт. Крестик останавливает отсчёт и прячет окно в трей. Синхронизация продолжается. Для полного выхода нажмите правой кнопкой на значок у часов → «Выйти из ЭкоВодПроект».</p>
    {!demo&&<label className="row"><input type="checkbox" disabled={changing} checked={!!info.autostart} onChange={e=>{
     const enabled=e.target.checked
     lock(true)
@@ -200,7 +202,7 @@ export function Settings(){
   </div>
   {info.notifications&&<div className="panel stack">
     <h3 className="row"><Bell size={18}/>Уведомления Windows</h3>
-    <p className="note">Когда окно в трее, свёрнуто или не в фокусе, Орбита показывает выбранные уведомления. После полного выхода они не приходят.</p>
+    <p className="note">Когда окно в трее, свёрнуто или не в фокусе, ЭкоВодПроект показывает выбранные уведомления. После полного выхода они не приходят.</p>
     <div className="access-options">{info.notifications.filter(v=>v.key!=='reports'||host).map(({key,title,enabled})=>
       <label className="access-option" key={key}><input type="checkbox" checked={enabled} onChange={e=>{
         const on=e.target.checked
@@ -210,7 +212,7 @@ export function Settings(){
     <small>Если уведомления не появляются, проверьте разрешения Windows и режим «Не беспокоить».</small>
   </div>}
   {info.data&&<div className="panel stack"><h3 className="row"><FolderOpen size={18}/>Папка данных</h3>
-   <div className="pin data-path">{info.data}</div><p className="note">Выберите локальный диск. Орбита скопирует данные, проверит копию и перезапустится. Прежняя папка сохранится.</p>
+   <div className="pin data-path">{info.data}</div><p className="note">Выберите локальный диск. ЭкоВодПроект скопирует данные, проверит копию и перезапустится. Прежняя папка сохранится.</p>
    <div><Button variant="secondary" onClick={()=>run(()=>window.orbit.moveData())}>Изменить папку</Button></div>
   </div>}
  </div>

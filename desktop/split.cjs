@@ -4,7 +4,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const {createHash}=require('node:crypto')
 const {version}=require('./package.json')
-const filename='Orbita-'+version+'-Windows-x64.zip'
+const filename='EcoVodProekt-'+version+'-Windows-x64.zip'
 const source=path.resolve(process.argv[2]||filename)
 const dest=path.resolve(process.argv[3]||path.dirname(source))
 const size=19*1024*1024
@@ -15,7 +15,7 @@ fs.mkdirSync(dest,{recursive:true})
 for(let offset=0;offset<zip.length;offset+=size){
   const piece=zip.subarray(offset,offset+size)
   const number=String(parts.length+1).padStart(3,'0')
-  const name='Orbita-'+version+'.zip.'+number
+  const name='EcoVodProekt-'+version+'.zip.'+number
   const hash=createHash('sha256').update(piece).digest('hex')
   parts.push({number,name,hash,length:piece.length})
   fs.writeFileSync(path.join(dest,name),piece)
@@ -24,4 +24,4 @@ for(let offset=0;offset<zip.length;offset+=size){
 const html=fs.readFileSync(path.join(__dirname,'assemble.html'),'utf8')
   .replaceAll('__VERSION__',version).replaceAll('__PARTS_COUNT__',String(parts.length))
   .replace('__OUTPUT__',filename).replace('__MANIFEST__',JSON.stringify(parts))
-fs.writeFileSync(path.join(dest,'Sobrat-Orbitu.html'),html)
+fs.writeFileSync(path.join(dest,'Sobrat-EcoVodProekt.html'),html)

@@ -43,7 +43,7 @@ module.exports=({db,check,person,internals,actions})=>{
         check(current[field]===previous[field]||current[field]===next[field],'Карточка уже изменена на основном ПК')
         merged[field]=next[field]
       }
-      actions[action](u,merged)
+      actions[action](u,{...merged,avatarData:p.avatarData})
     }else throw Error('Эту операцию нельзя отправить из очереди')
     return {}
   }

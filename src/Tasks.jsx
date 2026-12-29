@@ -5,6 +5,7 @@ import {UserPlus, Archive, ArchiveRestore, ArrowDown, ArrowLeft, ArrowUp, ArrowU
   Pencil, Play, Plus, Reply, RotateCcw, Search, SendHorizontal, SlidersHorizontal, Video, Warehouse, X} from 'lucide-react'
 import {api, useApp, Modal, Avatar, Button, IconButton, Empty, Spinner, PageHeader, Field} from './ui'
 import './Tasks.css'
+import {useTaskStyle} from './TaskStyle'
 import {DateField,endOfDay} from './DateField'
 
 const STATUS = {active:'В работе',new:'Новая',overdue:'Просрочена',done:'Завершена',archived:'В архиве'}
@@ -54,12 +55,23 @@ function SectionMeter({task}) {
 }
 
 export default function Tasks(){
-  const {route,me,people,navigate,refresh}=useApp()
+  const {route,me,people,departments,navigate,refresh,toast,info}=useApp()
   const [results,setResults]=useState(null)
   const [browse,showOthers]=useState(false),[extra,setExtra]=useState([]),[preview,peek]=useState(null)
   const [completed,toggleDone]=useState(()=>localStorage.getItem('orbita.done.'+me.id)!=='hide')
+  const appearance=useTaskStyle(me.id,toast)
   const allowBrowse=me.role!=='admin'&&!me.viewAll
-  const {toast,info}=useApp()
+  const [outside,includeOutside]=useState(()=>localStorage.getItem('eco.teams.'+me.id)!=='mine')
+  const [specific,chooseTeam]=useState('')
+  const byPerson=React.useMemo(()=>new Map(people.map(p=>[p.id,p.departmentId||0])),[people])
+  const team=allowBrowse?'':!outside?String(me.departmentId||0):specific==='0'||departments.some(d=>String(d.id)===specific)?specific:''
+  function teamMatch(task){
+    return !team||(task.workers||[task.responsibleId]).some(uid=>(byPerson.get(uid)||0)===Number(team))
+  }
+  function teams(on,id=''){
+    includeOutside(on);chooseTeam(id);setTab('all');setResponsible('');setStatus('');setTerm('')
+    localStorage.setItem('eco.teams.'+me.id,on?'all':'mine')
+  }
   const online=!info.sync||info.sync.online
   const showAll=browse&&allowBrowse&&online
   useEffect(()=>{
@@ -115,7 +127,7 @@ export default function Tasks(){
     document.addEventListener('visibilitychange',load)
     return ()=>{clearInterval(timer);cancelled=true;unsub?.();document.removeEventListener('visibilitychange',load)}
   },[id, me.id])
-  useEffect(()=>{setLimit(40)},[tab,term,status,responsible,sort])
+  useEffect(()=>{setLimit(40)},[tab,term,status,responsible,sort,team])
   const q=term.trim().toLowerCase()
   useEffect(()=>{
     if(!q||id)return
@@ -131,16 +143,16 @@ export default function Tasks(){
   const responsibleIds=React.useMemo(()=>new Set([...(results||[]),...extra].map(t=>t.responsibleId)),[results,extra])
   if(id) return <Details key={id} id={id}/>
   const ownIds=new Set(results?.map(t=>t.id))
-  const live=[...(results||[]),...(showAll?extra.filter(t=>!ownIds.has(t.id)):[])].filter(t=>!t.archived)
+  const live=[...(results||[]),...(showAll?extra.filter(t=>!ownIds.has(t.id)):[])].filter(t=>!t.archived&&teamMatch(t))
   const open=live.filter(t=>t.status!=='done')
   const tabs=[
     ['all',allowBrowse&&!showAll?'С моим участием':'Все задачи',completed?live:open],
     ['mine','Мои задачи',open.filter(t=>t.mine)],
     ['given','Поручил',open.filter(t=>!t.preview&&t.creatorId===me.id)],
     ['completed','Завершённые',live.filter(t=>t.status==='done')],
-    ['archive','Архив',(results||[]).filter(t=>t.archived)]
+    ['archive','Архив',(results||[]).filter(t=>t.archived&&teamMatch(t))]
   ].filter(([key])=>key!=='completed'||completed)
-  function reset(){setStatus('');setResponsible('');setTerm('');setFilters(false)}
+  function reset(){chooseTeam('');setStatus('');setResponsible('');setTerm('');setFilters(false)}
   function changeTab(key){setTab(key);setStatus('')}
   const group=tabs.find(([key])=>key===tab)[2]
   const displayed=group.filter(t=>
@@ -167,11 +179,19 @@ export default function Tasks(){
   const options=<div className="row wrap tk-visibility">
     {allowBrowse&&<label className="row" title={online?'Чужие задачи доступны без переписки и редактирования':'Для общего просмотра нужен основной ПК'}><input type="checkbox" checked={showAll} disabled={!online} onChange={e=>{showOthers(e.target.checked);changeTab('all');reset()}}/>Показать все задачи, даже без моего участия</label>}
     <label className="row"><input type="checkbox" checked={completed} onChange={e=>{const on=e.target.checked;toggleDone(on);localStorage.setItem('orbita.done.'+me.id,on?'show':'hide');if(!on&&(tab==='completed'||status==='done'))changeTab('all')}}/>Показывать завершённые</label>
+    {!allowBrowse&&<>
+     <label className="row" title="По ответственному, исполнителю, соисполнителям и исполнителям разделов"><input type="checkbox" checked={outside} onChange={e=>teams(e.target.checked)}/>Показывать проекты других отделов</label>
+     <select className="tk-team" aria-label="Отдел проекта" value={team} disabled={!outside} onChange={e=>teams(true,e.target.value)}>
+       <option value="">Все отделы</option>
+       {departments.map(d=><option key={d.id} value={d.id}>{d.name}{me.departmentId===d.id?' · мой отдел':''}</option>)}
+       <option value="0">Без отдела</option>
+     </select>
+    </>}
   </div>
   if(results?.length===0&&!error&&!showAll){
     const alone=me.role==='admin'&&people.filter(p=>p.status==='active').length===1
-    return <div className="page tk-list">
-      <PageHeader title="Задачи"/>{options}
+    return <div {...appearance.page}>
+      <PageHeader title="Задачи" actions={appearance.tools}/>{options}
       <section className="panel tk-welcome">
         <div className="tk-picture" aria-hidden="true">
           <div className="tk-paper"/>
@@ -188,8 +208,8 @@ export default function Tasks(){
       {canCreate&&newTask&&<Editor onClose={()=>setNewTask(false)} onSaved={t=>{setNewTask(false);refresh();navigate('tasks',{id:t.id})}}/>}
     </div>
   }
-  return <div className="page tk-list">
-    <PageHeader title="Задачи" actions={action}/>
+  return <div {...appearance.page}>
+    <PageHeader title="Задачи" actions={<>{appearance.tools}{(results||error)&&action}</>}/>
     {options}
     {preview&&<Modal title="Только просмотр" onClose={()=>peek(null)} width={610} footer={<Button variant="secondary" onClick={()=>peek(null)}>Закрыть</Button>}>
       <div className="stack" style={{overflowWrap:'anywhere'}}><h2>{preview.title}</h2><Status task={preview}/>
@@ -233,16 +253,30 @@ export default function Tasks(){
       </div>}
       {error&&<div className="tk-alert">{error}</div>}
       {(!results||q&&!displayed.length&&matches?.q!==q)&&!error?<Spinner/>:!displayed.length?<Empty icon={tab==='archive'?Archive:ClipboardList}
-        title={q||hasFilters?'Ничего не найдено':tab==='archive'?'Архив пуст':tab==='completed'?'Пока нет завершённых задач':'Здесь пока нет задач'}
-        text={q||hasFilters?'Измените запрос или сбросьте фильтры.':tab==='all'&&canCreate?'Создайте задачу, назначьте исполнителя и укажите сроки по разделам.':undefined}
-        action={q||hasFilters?<Button variant="secondary" onClick={reset}>Сбросить поиск и фильтры</Button>:undefined}
+        title={team&&!q&&!hasFilters?'В выбранном отделе таких задач нет':q||hasFilters?'Ничего не найдено':tab==='archive'?'Архив пуст':tab==='completed'?'Пока нет завершённых задач':'Здесь пока нет задач'}
+        text={team?'Выберите другой отдел или покажите проекты всех отделов.':q||hasFilters?'Измените запрос или сбросьте фильтры.':tab==='all'&&canCreate?'Создайте задачу, назначьте исполнителя и укажите сроки по разделам.':undefined}
+        action={team?<Button variant="secondary" onClick={()=>teams(true)}>Показать все отделы</Button>:q||hasFilters?<Button variant="secondary" onClick={reset}>Сбросить поиск и фильтры</Button>:undefined}
       />:<>
-        <div className="tk-grid tk-columns">
+        <div className={appearance.grid?"tk-tile-sort":"tk-grid tk-columns"}>
           {heading('title','Задача')}{heading('responsibleId','Ответственный')}{heading('due','Крайний срок')}{heading('status','Статус')}
-          <span>Чат</span>
+          {!appearance.grid&&<span>Чат</span>}
         </div>
+        <div className={appearance.grid?'tk-cards':'tk-rows'}>
         {displayed.slice(0,limit).map(t=>{
           const p=who(people,t.responsibleId)
+          if(appearance.grid)return <button key={t.id} type="button" className={'tk-card tk-task tile-'+stateOf(t)} onClick={()=>openTaskRow(t)}>
+            <span className="row between"><ProjectIcon task={t}/><Status task={t}/></span>
+            <strong title={t.title}>{t.title}</strong>
+            <SectionMeter task={t}/>
+            <span className="row between tk-card-info">
+              <span className={'tk-date '+(stateOf(t)==='overdue'?'tk-late':'')} title={fullDate(t.due)}>
+                <CalendarDays size={15}/>{t.due?dateShort(t.due):'Без срока'}
+              </span>
+              {t.preview?<span className="tk-comments"><Monitor size={14}/> Просмотр</span>:
+                <span className={'tk-comments '+(t.unread?'tk-unread':'')} title={t.unread?'Непрочитанные события':'Сообщения'}><MessageCircle size={15}/>{t.unread||t.messages||0}</span>}
+            </span>
+            <span className="tk-person" title={'Ответственный · '+p.name}><Avatar user={p} size={26}/><span className="clamp">{p.name}</span><ChevronRight size={15}/></span>
+          </button>
           return <button key={t.id} className="tk-grid tk-task" type="button" onClick={()=>openTaskRow(t)}>
             <span className="tk-info"><ProjectIcon task={t}/><span className="tk-body">
               <strong title={t.title}>{t.title}</strong><SectionMeter task={t}/></span></span>
@@ -255,6 +289,7 @@ export default function Tasks(){
             <ChevronRight className="tk-arrow" size={17}/>
           </button>
         })}
+        </div>
         {displayed.length>limit&&<div className="tk-more"><Button variant="ghost" icon={ChevronDown} onClick={()=>setLimit(n=>n+40)}>Показать ещё</Button></div>}
       </>}
     </div>

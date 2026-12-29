@@ -53,3 +53,80 @@ async function migrate(root,source,folder){
   write(path.join(root,'storage.json'),{folder})
 }
 module.exports={write,locate,destination,migrate}
+
+// Called before opening either the host or a replica. Copy a live WAL database
+// through SQLite's backup API. Never copy a .sqlite file independently of its WAL.
+async function protectUpgrade(root,folder,version){
+  const {DatabaseSync,backup}=require('node:sqlite')
+  const f=fs.promises
+  if(!/^\d+\.\d+\.\d+$/.test(version))throw Error('Неизвестная версия программы')
+  const marker=path.join(folder,'.last-version')
+  if(fs.existsSync(marker)){
+    const last=JSON.parse(await f.readFile(marker,'utf8')).version
+    if(last===version)return
+    if(last.localeCompare(version,'en',{numeric:true})>0)throw Error('Эти данные уже открывались в более новой версии '+last+'. Установите её или более новую.')
+  }
+  await f.mkdir(folder,{recursive:true})
+  const list=(await f.readdir(folder)).filter(n=>/^(orbita|employee-[a-f0-9]+)\.sqlite$|^(identity|client|internet)\.json$/i.test(n))
+  const files=list.map(n=>path.join(folder,n))
+  if(files.length)for(const name of ['storage.json','notifications.json']){
+    const file=path.join(root,name)
+    if(fs.existsSync(file))files.push(file)
+  }
+  const legacy=path.join(root,'client.json')
+  if(folder===path.join(root,'data')&&fs.existsSync(legacy)&&!list.includes('client.json'))files.push(legacy)
+  if(files.length){
+    const base=path.join(folder,'backups')
+    await f.mkdir(base,{recursive:true,mode:0o700})
+    const dest=await f.mkdtemp(path.join(base,'before-'+version+'-'))
+    const hashes={}
+    try{
+      for(const src of files){
+        const name=path.basename(src),dst=path.join(dest,name)
+        if(name.endsWith('.sqlite')){
+          const db=new DatabaseSync(src,{readOnly:true})
+          try{await backup(db,dst)}finally{db.close()}
+          const copy=new DatabaseSync(dst,{readOnly:true})
+          try{
+            if(copy.prepare('PRAGMA integrity_check').get().integrity_check!=='ok')throw Error('Нарушена целостность базы '+name)
+          }finally{copy.close()}
+        }else{
+          await f.copyFile(src,dst,fs.constants.COPYFILE_EXCL)
+          if(await checksum(src)!==await checksum(dst))throw Error('Ошибка проверки '+name)
+        }
+        hashes[name]=await checksum(dst)
+      }
+      write(path.join(dest,'verified.json'),{version,hashes})
+    }catch(error){throw Error('Не удалось проверить резервную копию. Обновление базы остановлено. Проверьте свободное место и доступ к папке '+folder+'. '+error.message)}
+  }
+  write(marker,{version})
+}
+
+// Publish only a verified file. Creating a hard link is atomic and never replaces
+// a user's file. Volumes without hard links use an exclusive copy instead.
+async function saveUnique(target,bytes){
+  const f=fs.promises
+  const hash=createHash('sha256').update(bytes).digest('hex')
+  const {dir,name,ext}=path.parse(target)
+  const tmp=path.join(dir,'.eco-'+require('node:crypto').randomUUID()+'.partial')
+  const out=await f.open(tmp,'wx',0o600)
+  try{
+    try{await out.writeFile(bytes);await out.sync()}finally{await out.close()}
+    if(await checksum(tmp)!==hash)throw Error('Ошибка проверки сохранённого файла')
+    for(let i=1;i<=10000;i++){
+      const dst=i===1?target:path.join(dir,name+' ('+i+')'+ext)
+      try{
+        try{await f.link(tmp,dst)}
+        catch(e){
+          if(!['ENOTSUP','ENOSYS','EPERM','EINVAL','EXDEV','EACCES','UNKNOWN'].includes(e.code))throw e
+          await f.copyFile(tmp,dst,fs.constants.COPYFILE_EXCL)
+          if(await checksum(dst)!==hash)throw Error('Ошибка копирования. Выберите другой диск.')
+        }
+        return dst
+      }catch(e){if(e.code!=='EEXIST')throw e}
+    }
+    throw Error('Выберите другое имя')
+  }finally{await f.unlink(tmp).catch(()=>{})}
+}
+module.exports.protectUpgrade=protectUpgrade
+module.exports.saveUnique=saveUnique

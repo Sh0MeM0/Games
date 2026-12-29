@@ -2,7 +2,7 @@
 const {DatabaseSync}=require('node:sqlite')
 const {randomUUID}=require('node:crypto')
 const {parseMessage}=require('../server/chat.cjs')
-const {profile}=require('../server/profile.cjs')
+const {profile,savePhoto}=require('../server/profile.cjs')
 const threshold=1_000_000_000_000
 const writes=new Set(['tasks.save','tasks.reschedule','tasks.send','tasks.status','tasks.archive','tasks.section','profile.save','reports.save',
   'time.heartbeat','time.pause','time.resume','time.stop'])
@@ -15,6 +15,8 @@ function createReplica({file,send,auto=true}){
   const db=new DatabaseSync(file)
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, status TEXT DEFAULT 'active');
+    CREATE TABLE IF NOT EXISTS avatars(avatar TEXT PRIMARY KEY,data TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS attachments(digest TEXT PRIMARY KEY,bytes BLOB NOT NULL);
     CREATE TABLE IF NOT EXISTS chat_cache(id INTEGER PRIMARY KEY, room INTEGER NOT NULL, data TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS chat_by_room ON chat_cache(room,id);
     CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -80,9 +82,13 @@ function createReplica({file,send,auto=true}){
     const u=directory.me
     if(action==='profile.save'){
       check(p.id===u.id)
-      const v=profile(p),me={...u,...v}
+      const v=profile({avatar:u.avatar,...p}),me={...u,...v}
+      if(v.avatar!==(u.avatar||'')){
+        check(u.avatar!==undefined,'Для аватарок обновите основной ПК и дождитесь синхронизации')
+        if(v.avatar.startsWith('photo:'))savePhoto(sql,v.avatar,p.avatarData)
+      }
       check(!u.positionId||v.position===u.position,'Изменить назначенную должность может только директор')
-      enqueue('profile',action,{...v,previous:profile(u)})
+      enqueue('profile',action,{...v,previous:profile(u),avatarData:p.avatarData})
       storeDirectory({...directory,me,people:directory.people.map(x=>x.id===u.id?me:x)})
       return null
     }
@@ -116,6 +122,37 @@ function createReplica({file,send,auto=true}){
     }
     return result
   }
+  function storeFile(input){
+    const {digest,file}=parseMessage({file:input})
+    sql('INSERT OR IGNORE INTO attachments VALUES(?,?)').run(digest,file)
+    return digest
+  }
+  async function attachment(p){
+    function current(){
+      check(!stopped&&!revoked,'Сеанс завершён')
+      const r=get('rooms')?.find(r=>r.id===p.room)
+      check(r&&Number.isSafeInteger(p.id)&&p.id>r.since,'Нет доступа к файлу')
+      const item=JSON.parse(sql('SELECT data FROM chat_cache WHERE room=? AND id=?').get(p.room,p.id)?.data||'null')
+      check(item?.name,'Файл недоступен')
+      return item
+    }
+    const item=current()
+    if(item.digest){
+      const local=sql('SELECT bytes FROM attachments WHERE digest=?').get(item.digest)
+      if(local){
+        const copy={name:item.name,data:Buffer.from(local.bytes).toString('base64'),digest:item.digest}
+        parseMessage({file:copy})
+        return copy
+      }
+    }
+    check(online,'Чтобы впервые скачать это вложение, нужен основной ПК')
+    const result=await send('chat.file',p)
+    const now=current()
+    const {file,digest}=parseMessage({file:result})
+    check(now.name===result.name&&now.size===file?.length&&(!now.digest||digest===now.digest),'Вложение изменилось. Повторите синхронизацию.')
+    atomic(()=>{storeFile(result);cacheMessage({...now,digest})})
+    return result
+  }
   function cacheMessage(item){
     sql('INSERT OR REPLACE INTO chat_cache VALUES(?,?,?)').run(item.id,item.room,JSON.stringify(item))
   }
@@ -136,8 +173,12 @@ function createReplica({file,send,auto=true}){
       return
     }
     check(action==='chat.send')
-    const {text,name,file}=parseMessage(p)
-    const m={room:room.id,id:register.localIds(),author:directory.me.id,at:Date.now(),text,name,size:file?.length||0,pending:true}
+    const {text,name,file,digest}=parseMessage(p)
+    if(file){
+      p.file={name,data:p.file.data,digest}
+      sql('INSERT OR IGNORE INTO attachments VALUES(?,?)').run(digest,file)
+    }
+    const m={room:room.id,id:register.localIds(),author:directory.me.id,at:Date.now(),text,name,digest,size:file?.length||0,pending:true}
     enqueue('message:'+m.id,action,{...p,since:room.since},m.id)
     cacheMessage(m)
     room.latest=m
@@ -154,13 +195,24 @@ function createReplica({file,send,auto=true}){
       set('rooms',rooms)
     })
     for(const r of rooms){
-      let after=sql('SELECT coalesce(max(id),0) last FROM chat_cache WHERE room=? AND id<?').get(r.id,threshold).last
+      // A receipt can have a higher ID than messages received during an outage.
+      // Only a fully downloaded page can advance the inbound cursor.
+      let after=Math.max(r.since,get('chatAfter:'+r.id)||0)
       while(after<(r.latest?.id||0)){
         const page=await send('chat.messages',{room:r.id,after})
         if(stopped)return
         if(!page.items.length)break
-        atomic(()=>page.items.forEach(cacheMessage))
-        after=page.items.at(-1).id
+        atomic(()=>{
+          for(const item of page.items){
+            if(!item.digest&&item.name){
+              const prior=sql('SELECT data FROM chat_cache WHERE room=? AND id=?').get(r.id,item.id)
+              if(prior)item.digest=JSON.parse(prior.data).digest||''
+            }
+            cacheMessage(item)
+          }
+          after=page.items.at(-1).id
+          set('chatAfter:'+r.id,after)
+        })
         if(!page.more)break
       }
     }
@@ -171,9 +223,9 @@ function createReplica({file,send,auto=true}){
     if(action==='state'){
       if(!active()){
         try{await sync()}catch(error){
-          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите Орбиту на основном ПК до версии 1.3.0.')
+          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите ЭкоВодПроект на основном ПК до версии 1.4.0.')
           if(error.message.includes('Сеанс завершён'))throw error
-          throw Error('Для первой синхронизации включите основной ПК и запустите на нём Орбиту. '+error.message)
+          throw Error('Для первой синхронизации включите основной ПК и запустите на нём ЭкоВодПроект. '+error.message)
         }
       }
       check(!revoked,'Сеанс завершён')
@@ -181,6 +233,27 @@ function createReplica({file,send,auto=true}){
     }
     check(active(),'Дождитесь первого подключения к основному ПК')
     const p={...payload}
+    if(action==='chat.file')return attachment(p)
+    if(action==='avatars.get'){
+      check(Array.isArray(p.keys)&&p.keys.length<=24)
+      const rows={},missing=[]
+      const allowed=new Set(directory.people.map(v=>v.avatar).filter(Boolean))
+      for(const key of p.keys){
+        if(!allowed.has(key))continue
+        const local=sql('SELECT data FROM avatars WHERE avatar=?').get(key)
+        if(local)rows[key]=local.data
+        else missing.push(key)
+      }
+      if(online&&missing.length){
+        const remote=await send(action,{keys:missing})
+        check(!stopped&&!revoked,'Сеанс завершён')
+        atomic(()=>{for(const key of missing)if(remote[key]){
+          savePhoto(sql,key,remote[key])
+          rows[key]=remote[key]
+        }})
+      }
+      return rows
+    }
     if(['chat.messages','chat.list','chat.send','chat.read'].includes(action))return atomic(()=>messageAction(action,p))
     if(action.startsWith('tasks.')&&p.id)p.id=resolve('task',p.id)
     if(action==='tasks.send'&&p.replyId&&!sql('SELECT 1 FROM task_messages WHERE id=?').get(p.replyId))p.replyId=resolve('message',p.replyId)
@@ -225,8 +298,17 @@ function createReplica({file,send,auto=true}){
   function acknowledge(entry,reply){
     const {op,action,localId,entity}=entry
     if(action==='chat.send'){
+      if(!reply.error){
+        const {room,file}=JSON.parse(entry.payload),m=reply.message
+        check(m&&m.room===room&&m.author===directory.me.id&&Number.isSafeInteger(m.id)&&m.id>0,'Сервер не подтвердил сообщение')
+        if(file){
+          const digest=storeFile(file)
+          check(m.name===file.name&&m.size===Buffer.byteLength(file.data,'base64')&&(!m.digest||digest===m.digest),'Сервер не подтвердил файл. Копия осталась на этом ПК.')
+          m.digest=digest
+        }
+        cacheMessage(m)
+      }
       sql('DELETE FROM chat_cache WHERE id=?').run(localId)
-      if(!reply.error&&reply.message)cacheMessage(reply.message)
     }
     if(reply.error){
       // Keep dependent edits together. Never silently overwrite a newer version.
@@ -279,7 +361,7 @@ function createReplica({file,send,auto=true}){
     if(stopped)return
     if(result.me?.status==='pending'){storeDirectory(result);return}
     const {state,tasks,plans}=result
-    check(state&&result.revision,'Обновите Орбиту на основном ПК')
+    check(state&&result.revision,'Обновите ЭкоВодПроект на основном ПК')
     if(queueSize())return
     const next={...cursor,revision:result.revision}
     atomic(()=>{
@@ -352,6 +434,12 @@ function createReplica({file,send,auto=true}){
   function close(){if(!stopped){stopped=true;clearTimeout(timer);db.close()}}
   schedule(0)
   return {call,sync,status,close,problems:()=>sql('SELECT * FROM problems ORDER BY at DESC LIMIT 100').all(),
+    failedAttachment:op=>{
+      check(!revoked&&!stopped)
+      const row=sql("SELECT payload FROM problems WHERE op=? AND action='chat.send'").get(op)
+      check(row,'Вложение недоступно')
+      return JSON.parse(row.payload).file
+    },
     dismiss:op=>sql('DELETE FROM problems WHERE op=?').run(op)}
 }
 module.exports={createReplica}

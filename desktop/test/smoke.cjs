@@ -112,8 +112,9 @@ async function test(win){
     assert(updated.internet.ready)
     const invited=await rpc('people.invite',{name:'Дмитрий',prepare:true,position:'Инженер'})
     assert(invited.link?.startsWith('orbita://join/v2#'))
-    await call('saveInvitation',invited.link)
-    assert(fs.readFileSync(path.join(dir,'invite.html'),'utf8').includes('href="'+invited.link+'"'))
+    const name=await call('saveInvitation',invited.link)
+    if(built)assert.equal(name,'invite (2).html')
+    assert(fs.readFileSync(path.join(dir,name),'utf8').includes('href="'+invited.link+'"'))
     const remoteProfile=fs.mkdtempSync(path.join(work,'smoke-client-'))
     await worker(remoteProfile,'remote',{ORBIT_LINK:invited.link})
     await worker(remoteProfile,'remote-restart',{})
@@ -214,7 +215,13 @@ async function test(win){
       for(let i=0;i<60&&!fs.existsSync(output);i++)await new Promise(ok=>setTimeout(ok,100))
       assert.equal(fs.readFileSync(output).toString('ascii',0,4),'%PDF')
       console.log('PDF OK',output)
-      await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Печать').click()`)
+      // A file can appear before the PDF request has resolved over IPC.
+      // Wait until printing is enabled, then click exactly once.
+      const printButton="Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Печать')"
+      for(let i=0;i<60&&!await ev('!!('+printButton+')&&!('+printButton+').disabled');i++)
+        await new Promise(ok=>setTimeout(ok,50))
+      assert.equal(await ev('('+printButton+').disabled'),false)
+      await ev('('+printButton+').click()')
       for(let i=0;i<50&&!printCalls;i++)await new Promise(ok=>setTimeout(ok,100))
       assert.equal(printCalls,1)
       console.log('print dialog requested on first click')

@@ -22,7 +22,7 @@ module.exports=function notifications({root,icon,rpc,active,background,open,onli
   function show(item,test=false){
     if(!test&&(!background()||prefs[item.kind]===false))return
     if(!Notification.isSupported()){if(test)throw Error('Уведомления Windows недоступны');return}
-    const note=new Notification({title:'Орбита · '+(labels[item.kind]||'Проверка уведомлений'),body:item.body.slice(0,200),icon})
+    const note=new Notification({title:'ЭкоВодПроект · '+(labels[item.kind]||'Проверка уведомлений'),body:item.body.slice(0,200),icon})
     live.add(note)
     note.on('click',()=>open(item))
     note.once('close',()=>live.delete(note))

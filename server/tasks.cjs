@@ -274,7 +274,8 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
       const card=cards.get(id)
       card.messages??=count.get(id).n
       const extra={unread:current.get(id)??unread.get(id,id,u.id,u.id).n,messages:card.messages}
-      if(p.compact)return {...card.summary,...extra,mine:card.mine.has(u.id)}
+      if(p.compact)return {...card.summary,...extra,mine:card.mine.has(u.id),
+        ...(broad(u)?{workers:[...card.mine]}:{})}
       const t=read(byId.get(id))
       return {...t,...extra,permissions:rights(u,t),activityAt:latest.get(id)?.createdAt||t.updatedAt}
     })

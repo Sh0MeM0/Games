@@ -14,7 +14,7 @@ function passwordHash(password,salt=bytes(16)) {
   check(typeof password==='string' && password.length<=256 && password.trim().length>=8,'Пароль должен содержать от 8 до 256 символов')
   return salt+'.'+scryptSync(password,salt,64).toString('hex')
 }
-const {clean,profile}=require('./profile.cjs')
+const {clean,profile,savePhoto}=require('./profile.cjs')
 // The director is bound to the primary computer. A delegated administrator
 // remains an employee on the network, without authority over the host.
 const basic=Object.freeze({manageRights:false,invite:false,assign:false,createTasks:false,scope:'all'})
@@ -51,6 +51,8 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
   const cols=db.prepare('PRAGMA table_info(users)').all()
   if(!cols.some(c=>c.name==='access'))db.exec("ALTER TABLE users ADD COLUMN access TEXT NOT NULL DEFAULT ''")
   if(!cols.some(c=>c.name==='invitedBy'))db.exec("ALTER TABLE users ADD COLUMN invitedBy INTEGER")
+  if(!cols.some(c=>c.name==='avatar'))db.exec("ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''")
+  db.exec('CREATE TABLE IF NOT EXISTS avatars(avatar TEXT PRIMARY KEY,data TEXT NOT NULL); CREATE INDEX IF NOT EXISTS users_avatar ON users(avatar)')
   // Queries here have fixed SQL strings. Reuse prepared statements for every client.
   const statements=new Map()
   const sql=s=>{if(!statements.has(s))statements.set(s,db.prepare(s));return statements.get(s)}
@@ -155,17 +157,30 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
       const news=p.skipNews?undefined:actions['tasks.news'](u,{})
       return {...directory,version,rosterVersion,news}
     },
+    'avatars.get'(u,{keys}){
+      check(Array.isArray(keys)&&keys.length<=24)
+      const rows={}
+      for(const key of new Set(keys)){
+        check(typeof key==='string'&&/^photo:[a-f0-9]{64}$/.test(key))
+        const owners=sql('SELECT id,status,departmentId,invitedBy FROM users WHERE avatar=?').all(key)
+        if(owners.some(v=>v.status==='active'||u.role==='admin'||v.status==='invited'&&u.access.invite&&
+          (u.access.manageRights||v.invitedBy===u.id&&within(u,v.departmentId))))
+          rows[key]=sql('SELECT data FROM avatars WHERE avatar=?').get(key)?.data
+      }
+      return rows
+    },
     'profile.save'(u,p){
       check(p.id===u.id||u.role==='admin')
       const target=person(p.id)
       check(target&&(target.status==='active'||u.role==='admin'&&target.status==='invited'),'Сотрудник недоступен')
-      const v=profile(p)
+      const v=profile({avatar:target.avatar,...p})
       const group=u.role==='admin'?dept(p.departmentId):target.departmentId
       db.exec('SAVEPOINT profile_change')
       try{
+        if(v.avatar!==target.avatar&&v.avatar.startsWith('photo:'))savePhoto(sql,v.avatar,p.avatarData)
         positions.bind(u,target,p,v)
-        sql('UPDATE users SET name=?,position=?,birthday=?,showBirthYear=?,started=?,phone=?,email=?,departmentId=? WHERE id=?')
-          .run(v.name,v.position,v.birthday,Number(v.showBirthYear),v.started,v.phone,v.email,group,p.id)
+        sql('UPDATE users SET name=?,position=?,birthday=?,showBirthYear=?,started=?,phone=?,email=?,avatar=?,departmentId=? WHERE id=?')
+          .run(v.name,v.position,v.birthday,Number(v.showBirthYear),v.started,v.phone,v.email,v.avatar,group,p.id)
         db.exec('RELEASE profile_change')
       }catch(e){db.exec('ROLLBACK TO profile_change; RELEASE profile_change');throw e}
     },
@@ -258,7 +273,7 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
       admin(u);check(!demo)
       const folder=path.join(dir,'backups')
       fs.mkdirSync(folder,{recursive:true})
-      const name='Orbita-'+new Date().toISOString().replaceAll(':','-')+'.sqlite'
+      const name='EcoVodProekt-'+new Date().toISOString().replaceAll(':','-')+'.sqlite'
       sql('VACUUM INTO ?').run(path.join(folder,name))
       return name
     }

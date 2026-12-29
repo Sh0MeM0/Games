@@ -1,4 +1,5 @@
 import React,{createContext,useContext,useEffect,useRef} from 'react'
+import {animals} from './pictures'
 import {createPortal} from 'react-dom'
 import {X,LoaderCircle,Inbox} from 'lucide-react'
 export const Context=createContext(null)
@@ -27,7 +28,48 @@ export function Badge({tone='gray',children,className=''}){
  return <span className={'ui-badge tone-'+tone+' '+className}>{children}</span>
 }
 const palettes=[['#d7f0e9','#14866c'],['#e1e6ff','#4b5bc7'],['#ffead9','#c56b2b'],['#d5edff','#256eaf'],['#f5e1fc','#9849b3'],['#fee1eb','#b7406a'],['#e2f1d7','#61833c'],['#d6f1f5','#197d8b']]
+const photos=new Map(),loading=new Map(),pending=new Set()
+function loadPhoto(key){
+ if(photos.has(key))return Promise.resolve(photos.get(key))
+ if(!loading.has(key)){
+  let resolve
+  const promise=new Promise(done=>{resolve=done})
+  loading.set(key,{promise,resolve})
+  pending.add(key)
+  if(pending.size===1)queueMicrotask(async()=>{
+   const all=[...pending];pending.clear()
+   while(all.length){
+    const keys=all.splice(0,24)
+    let rows={}
+    try{rows=await api('avatars.get',{keys})}catch{}
+    for(const id of keys){
+     const src=rows?.[id]
+     if(src?.startsWith('data:image/jpeg;base64,')){
+      photos.set(id,src)
+      if(photos.size>256)photos.delete(photos.keys().next().value)
+     }
+     loading.get(id).resolve(photos.get(id))
+     loading.delete(id)
+    }
+   }
+  })
+ }
+ return loading.get(key).promise
+}
 export function Avatar({user,size=36,className=''}){
+ const key=user?.avatar||''
+ const [loaded,setLoaded]=React.useState(null)
+ const connected=useApp()?.info?.sync?.online
+ useEffect(()=>{
+  if(!key.startsWith('photo:')||user.avatarData)return
+  let active=true
+  loadPhoto(key).then(src=>{if(active&&src)setLoaded({key,src})})
+  return ()=>{active=false}
+ },[key,user?.avatarData,connected])
+ const image=user?.avatarData||(loaded?.key===key&&loaded.src)||photos.get(key)
+ const animal=key.startsWith('animal:')&&animals[key.slice(7)]
+ if(animal)return <span className={'ui-avatar '+className} title={user.name} style={{width:size,height:size,fontSize:size*.64,background:animal[2]}}>{animal[1]}</span>
+ if(image)return <img className={'ui-avatar '+className} title={user.name} alt="" width={size} height={size} src={image}/>
  const [background,color]=palettes[(user?.id||0)%palettes.length]
  return <span className={'ui-avatar '+className} title={user?.name} style={{width:size,height:size,fontSize:size*.36,background,color}}>{(user?.name||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase()}</span>
 }
