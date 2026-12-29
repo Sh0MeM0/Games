@@ -5,6 +5,12 @@ ManifestDPIAware true
 !include "x64.nsh"
 !include "nsDialogs.nsh"
 !include "WordFunc.nsh"
+!include "FileFunc.nsh"
+Var Stage
+Var AutoPID
+Var TrayStart
+Var NoRestart
+AllowSkipFiles off
 Var Existing
 Var OldVersion
 Var Upgrade
@@ -17,7 +23,7 @@ InstallDir "$LOCALAPPDATA\Programs\Orbita"
   SetCompressor /SOLID lzma
   SetCompressorDictSize 16
 !else
-  SetCompressor /SOLID zlib
+  SetCompressor zlib
 !endif
 VIProductVersion "${VER}.0"
 VIAddVersionKey /LANG=1049 "ProductName" "ЭкоВодПроект"
@@ -115,6 +121,37 @@ Function .onInit
     StrCpy $Existing "$INSTDIR"
     ReadRegStr $OldVersion HKCU "${APPKEY}" "DisplayVersion"
   noInstall:
+  StrCpy $AutoPID ""
+  StrCpy $TrayStart ""
+  StrCpy $NoRestart ""
+  IfSilent 0 normalStart
+  ${GetParameters} $2
+  ClearErrors
+  ${GetOptions} $2 "/ECOAUTO=" $AutoPID
+  IfErrors normalStart
+  ${If} $Existing == ""
+    SetErrorLevel 2
+    Abort
+  ${EndIf}
+  ClearErrors
+  ${GetOptions} $2 "/ECOTRAY" $3
+  IfErrors +2
+  StrCpy $TrayStart "--eco-tray"
+  ClearErrors
+  ${GetOptions} $2 "/ECOEXIT" $3
+  IfErrors +2
+  StrCpy $NoRestart "1"
+  System::Call 'kernel32::OpenProcess(i 0x100000, i 0, i $AutoPID) p.r1'
+  ${If} $1 != 0
+    System::Call 'kernel32::WaitForSingleObject(p r1,i 45000)i.r2'
+    System::Call 'kernel32::CloseHandle(p r1)'
+    ${If} $2 != 0
+      SetErrorLevel 3
+      Abort
+    ${EndIf}
+  ${EndIf}
+  normalStart:
+  ClearErrors
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "Нужна 64-разрядная версия Windows 10 или Windows 11."
     Abort
@@ -138,8 +175,30 @@ Section "ЭкоВодПроект"
     ${EndIf}
   ${EndIf}
   !insertmacro RequireClosed
-  SetOutPath "$INSTDIR"
+  ; Stage on the installation volume. Never swap a directory containing user data.
+  ClearErrors
+  CreateDirectory "$INSTDIR"
+  GetTempFileName $Stage "$INSTDIR"
+  IfErrors stageFailed
+  Delete "$Stage"
+  CreateDirectory "$Stage"
+  IfErrors stageFailed
+  SetOutPath "$Stage"
   File /r "${STAGE}/*"
+  IfErrors stageFailed
+  CreateDirectory "$Stage\resources\distribution"
+  System::Call 'kernel32::CopyFileW(w "$EXEPATH", w "$Stage\resources\distribution\EcoUpdate.exe", i 1)i.r0'
+  StrCmp $0 0 stageFailed
+  System::Call 'kernel32::CopyFileW(w "$EXEDIR\release.json", w "$Stage\resources\distribution\release.json", i 1)i.r0'
+  StrCmp $0 0 stageFailed
+  SetOutPath "$INSTDIR"
+  !include "${SWAP}"
+  Goto filesReady
+  stageFailed:
+    MessageBox MB_ICONSTOP "Не удалось подготовить обновление. Проверьте свободное место и права на папку программы. Данные не удалены." /SD IDOK
+    SetErrorLevel 4
+    Abort
+  filesReady:
   WriteRegStr HKCU "Software\Classes\orbita" "" "URL:ЭкоВодПроект"
   WriteRegStr HKCU "Software\Classes\orbita\DefaultIcon" "" "$INSTDIR\resources\EcoVodProekt.ico,0"
   WriteRegStr HKCU "Software\Classes\orbita" "URL Protocol" ""
@@ -158,6 +217,10 @@ Section "ЭкоВодПроект"
   WriteRegStr HKCU "${APPKEY}" "UninstallString" '"$INSTDIR\Удалить.exe"'
   WriteRegDWORD HKCU "${APPKEY}" "NoRepair" 1
   WriteRegDWORD HKCU "${APPKEY}" "NoModify" 1
+  ${If} $AutoPID != ""
+  ${AndIf} $NoRestart == ""
+    Exec '"$INSTDIR\Orbita.exe" $TrayStart'
+  ${EndIf}
 SectionEnd
 
 Section "Uninstall"

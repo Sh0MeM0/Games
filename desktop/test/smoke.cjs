@@ -21,7 +21,7 @@ if(!built && role==='host'){
   fs.cpSync(path.join(root,'server'),path.join(source,'server'),{recursive:true})
   fs.cpSync(path.join(root,'node_modules/node-forge'),path.join(source,'node_modules/node-forge'),{recursive:true})
   fs.cpSync(path.join(root,'public/icon.png'),path.join(source,'dist/icon.png'))
-  for(const name of ['main.cjs','diagnostics.cjs','windows-icon.cjs','transport.cjs','preload.cjs','replica.cjs','internet.cjs','internet-worker.cjs','storage.cjs','print.cjs','notifications.cjs'])
+  for(const name of ['main.cjs','release.cjs','updates.cjs','publisher.cjs','diagnostics.cjs','windows-icon.cjs','transport.cjs','preload.cjs','replica.cjs','internet.cjs','internet-worker.cjs','storage.cjs','print.cjs','notifications.cjs'])
     fs.cpSync(path.join(root,'desktop',name),path.join(source,'desktop',name))
   fs.writeFileSync(path.join(source,'dist/index.html'),'<html><body>test</body></html>')
 }

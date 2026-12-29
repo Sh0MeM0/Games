@@ -21,7 +21,18 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm --prefix desktop ci
-      - run: npm --prefix desktop run dist
+      - name: Build signed update package
+        env:
+          RELEASE_PEM: ${{ secrets.ECOVOD_SIGNING_KEY }}
+        run: |
+          set -eu
+          test -n "$RELEASE_PEM" || { echo "Configure a protected release key or build the installer locally."; exit 1; }
+          umask 077
+          export ECOVOD_SIGNING_KEY="$(mktemp "$RUNNER_TEMP/eco-signing.XXXXXX")"
+          trap 'rm -f -- "$ECOVOD_SIGNING_KEY"' EXIT
+          printf '%s\n' "$RELEASE_PEM" > "$ECOVOD_SIGNING_KEY"
+          unset RELEASE_PEM
+          npm --prefix desktop run dist
       - name: Prepare files
         run: |
           VERSION=$(node -p "require('./desktop/package.json').version")
@@ -42,5 +53,5 @@ jobs:
         run: |
           gh release create "ecovodproekt-v$VERSION" --target "$GITHUB_SHA" --draft \
             --title "ЭкоВодПроект $VERSION · Windows x64" \
-            --notes "Windows 10 и 11 x64. Сначала обновите основной ПК, затем рабочие места. Порядок обновления описан в INSTALL-RU.txt." \
+            --notes "Windows 10 и 11 x64. Установите 1.4.3 один раз на всех ПК, затем обновляйте основной ПК. Порядок обновления описан в INSTALL-RU.txt." \
             release/*

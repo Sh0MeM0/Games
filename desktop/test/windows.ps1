@@ -1,5 +1,5 @@
 # Only for a fresh, disposable GitHub-hosted Windows runner.
-# Input: an already verified 1.4.2 release EXE and the 1.4.1 setup.
+# Input: an already verified 1.4.3 release EXE and the 1.4.2 setup.
 param([Parameter(Mandatory)][string]$Previous, [Parameter(Mandatory)][string]$Installer)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') {
@@ -21,10 +21,36 @@ $testData = New-Item -ItemType Directory -Force -Path (Join-Path $data 'data')
 $marker = Join-Path $testData.FullName 'keep-test.txt'
 Set-Content -LiteralPath $marker -Value 'Preserve during upgrade'
 $before = (Get-FileHash $marker).Hash
+# Test the new update mechanism against an actual 1.4.2 installation.
+# The separate test harness supplies the code missing from pre-1.4.3 clients.
+$payload = Join-Path $env:RUNNER_TEMP 'eco-delivery'
+& 7z.exe x -y "-o$payload" $Installer | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Extract failed' }
+$dist = (Get-ChildItem -LiteralPath $payload -Filter 'EcoUpdate.exe' -Recurse | Select-Object -First 1).DirectoryName
+if (!$dist) { throw 'Missing update payload' }
+& node ./source/EcoVodProekt/desktop/test/windows-update.cjs $dist $data $base
+if ($LASTEXITCODE -ne 0) { throw 'Automatic delivery failed' }
+$automatic = $null
+for ($i=0; $i -lt 180; $i++) {
+  Start-Sleep -Milliseconds 500
+  $automatic = Get-Process -Name Orbita -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -eq $exe } | Select-Object -First 1
+  if ($automatic) { break }
+}
+if (!$automatic) { throw 'Automatic restart failed' }
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.3*') { throw 'Automatic upgrade failed' }
+if ((Get-FileHash $marker).Hash -ne $before) { throw 'Data changed during automatic maintenance' }
+Write-Host "Automatic restart OK. Preserved marker and verified backup."
+Start-Sleep -Seconds 2
+Stop-Process -InputObject $automatic
+Start-Sleep -Seconds 3
+# Also test the hand-installed public wrapper in silent maintenance mode.
 Install-EcoPackage $Installer
+foreach ($file in 'EcoUpdate.exe','release.json') {
+  if ((Get-FileHash (Join-Path $dist $file)).Hash -ne (Get-FileHash (Join-Path $base "resources\distribution\$file")).Hash) { throw "Missing or damaged $file" }
+}
 if ((Get-FileHash $marker).Hash -ne $before) { throw 'Profile changed during setup' }
 if (!(Test-Path $icon)) { throw 'Missing Windows icon' }
-if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.2*') { throw 'Wrong version' }
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.3*') { throw 'Wrong version' }
 $shell = New-Object -ComObject WScript.Shell
 function Test-EcoLinks {
   foreach ($folder in 'Programs','DesktopDirectory') {

@@ -1,3 +1,4 @@
+import {UpdatePrompt} from './Updates'
 import React,{useState,useEffect,useRef,useCallback} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ListChecks,FileChartColumn,UsersRound,Clock3,Video,CalendarDays,Settings2,Bell,ChevronDown,ChevronRight,Pause,Play,Copy,PanelLeft,Menu,Server,Monitor,CheckCircle2,AlertCircle,Cake,UserRoundPlus,MessagesSquare,CalendarClock,WifiOff,PanelLeftClose} from 'lucide-react'
@@ -71,6 +72,7 @@ function Workspace(){
  <button className="alerts ui-icon" title="Уведомления" aria-label="Уведомления" onClick={()=>show(true)}><Bell size={20}/>{notes.length>0&&<i/>}</button>
  <button className="top-user row" title="Моя карточка" onClick={()=>openProfile(me.id)}><Avatar user={me} size={37}/><div className="clamp"><b>{me.name}</b><small>{me.position===me.name?'Моя карточка':me.position||(me.role==='admin'?'Директор':'Сотрудник')}</small></div></button>
  </header>
+ {info.mode==='client'&&info.updates&&<UpdatePrompt/>}
  {sync&&(!sync.online||sync.conflicts>0)&&<div className="lost row wrap">
  <WifiOff size={16}/>{sync.conflicts?'Есть несогласованные изменения ('+sync.conflicts+'). Ваша копия сохранена.':'Автономный режим. Данные хранятся на этом ПК. Ожидают отправки — '+sync.pending}
  <button className="text-link" onClick={()=>navigate('settings')}>{sync.conflicts?'Проверить изменения':'Синхронизация'}</button></div>}
@@ -137,8 +139,8 @@ function App(){
   if(!info?.connected||problem.includes('Сеанс завершён'))return
   let stopped=false,timer
   const schedule=()=>{timer=setTimeout(async()=>{
-    if(!reading.current&&shown.current){
-     await refresh()
+    if(!reading.current&&(shown.current||info.mode==='client')){
+     if(shown.current)await refresh()
      if(!demo&&!stopped){
       const updated=await window.orbit.status()
       updateInfo(old=>JSON.stringify(old)===JSON.stringify(updated)?old:updated)

@@ -11,7 +11,7 @@ const check=(ok,message='Недостаточно прав')=>{if(!ok)throw Erro
 
 // An employee's cache contains only their authorised rows. No server tokens,
 // certificate keys, other employees' reports or administrative tables are copied.
-function createReplica({file,send,auto=true,report=()=>{}}){
+function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
   const db=new DatabaseSync(file)
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, status TEXT DEFAULT 'active');
@@ -223,7 +223,7 @@ function createReplica({file,send,auto=true,report=()=>{}}){
     if(action==='state'){
       if(!active()){
         try{await sync()}catch(error){
-          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите ЭкоВодПроект на основном ПК до версии 1.4.2.')
+          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите ЭкоВодПроект на основном ПК до версии 1.4.3.')
           if(error.message.includes('Сеанс завершён'))throw error
           throw Error('Для первой синхронизации включите основной ПК и запустите на нём ЭкоВодПроект. '+error.message)
         }
@@ -355,10 +355,12 @@ function createReplica({file,send,auto=true,report=()=>{}}){
     sql('INSERT OR REPLACE INTO task_reads VALUES(?,?,?)').run(id,directory.me.id,Math.max(read,get('seen:'+id)||0))
     internals.reindex(id)
   }
+  let offered
   async function pull(){
     const cursor=get('cursor')||{}
     const result=await send('sync.pull',cursor)
     if(stopped)return
+    offered=result.release
     if(result.me?.status==='pending'){storeDirectory(result);return}
     const {state,tasks,plans}=result
     check(state&&result.revision,'Обновите ЭкоВодПроект на основном ПК')
@@ -418,6 +420,8 @@ function createReplica({file,send,auto=true,report=()=>{}}){
         online=true;retry=1000;failure=''
         lastSync=Date.now()
         if(lastSync-(get('lastSync')||0)>60000)set('lastSync',lastSync)
+        // Update failures must never delay or fail normal replication.
+        if(active())Promise.resolve().then(()=>{if(!stopped)return onRelease(offered)}).catch(e=>report('update',e))
       }catch(e){
         if(stopped)return
         report('sync',e)

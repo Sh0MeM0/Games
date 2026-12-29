@@ -55,9 +55,16 @@ test('Parse only supported internet routes and exact tickets',()=>{
 })
 async function exercise(t,route,options){
   const dir=dirFor(t)
+  const {publicKey,privateKey}=require('node:crypto').generateKeyPairSync('ed25519')
+  const release=require('../desktop/release.cjs')
+  const raw=randomBytes(800000)
+  const file=path.join(dir,'sample.bin')
+  fs.writeFileSync(file,raw)
+  const envelope=require('../desktop/sign-release.cjs')(raw,'1.4.4',privateKey)
+  const updates=release.serve({file,envelope,info:release.parse(envelope,publicKey)})
   let host,server,client,replica,admin
   async function start(){
-    server=await createServer({dir,internetLink:ticket=>host?.link(ticket)})
+    server=await createServer({dir,updates,internetLink:ticket=>host?.link(ticket)})
     admin=await server.local(server.initialized()?'host.login':'host.setup',{password})
     host=await net.startHost(route,key,server.remote,options)
     await host.online()
@@ -79,6 +86,9 @@ async function exercise(t,route,options){
   await replica.sync()
   assert.equal((await replica.call('state')).me.id,id)
   assert.equal((await replica.call('tasks.get',{id:task})).task.description.length,4399)
+  const packageInfo=await send('updates.manifest',{})
+  const candidate=await release.download({folder:path.join(dir,'updates'),target:'1.4.4',version:'1.4.3',envelope:packageInfo,key:publicKey,send})
+  assert.deepEqual(fs.readFileSync(await release.verifiedFile(candidate,'1.4.3',publicKey)),raw)
   await host.close();host=null
   await server.close();server=null
   await replica.call('tasks.send',{id:task,text:'Сообщение без сети'})

@@ -1,3 +1,4 @@
+import {UpdateInfo} from './Updates'
 import React,{useState,useEffect} from 'react'
 import {Bell,Server,Monitor,Check,LockKeyhole,ArrowRight,Copy,ShieldCheck,HardDriveDownload,FolderOpen,LogOut,KeyRound,RefreshCw,UserRound,Wifi,Clock3} from 'lucide-react'
 import {api,useApp,Avatar,Badge,Modal,PageHeader,Field,Button,IconButton,copy,demo,errorText} from './ui'
@@ -226,6 +227,7 @@ export function Settings(){
     <div><Button variant="secondary" size="sm" onClick={()=>run(()=>window.orbit.testNotification())}>Проверить уведомления</Button></div>
     <small>Если уведомления не появляются, проверьте разрешения Windows и режим «Не беспокоить».</small>
   </div>}
+  <UpdateInfo/>
   {info.data&&<div className="panel stack"><h3 className="row"><FolderOpen size={18}/>Папка данных</h3>
    <div className="pin data-path">{info.data}</div><p className="note">Выберите локальный диск. ЭкоВодПроект скопирует данные, проверит копию и перезапустится. Прежняя папка сохранится.</p>
    <div className="row wrap"><Button variant="secondary" onClick={()=>run(()=>window.orbit.moveData())}>Изменить папку</Button>

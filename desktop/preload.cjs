@@ -32,6 +32,7 @@ if (process.isMainFrame) {
     disconnect:()=>invoke('disconnect'),
     openBackups:()=>invoke('openBackups'),
     openLogs:()=>invoke('openLogs'),
+    applyUpdate:()=>invoke('applyUpdate'),
     uiError:(name,stack)=>invoke('renderer',typeof name==='string'?name.slice(0,40):'',typeof stack==='string'?stack.slice(0,8192):'').catch(()=>{}),
     rebind:ip=>invoke('rebind',ip),
     onVisibility:callback=>{

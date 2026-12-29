@@ -10,6 +10,10 @@ const {createHash,randomBytes}=require('node:crypto')
 const internet=require('./internet.cjs')
 const {createReplica}=require('./replica.cjs')
 const storage=require('./storage.cjs')
+const release=require('./release.cjs')
+const {clientUpdates,launchInstaller}=require('./updates.cjs')
+const version=require('../package.json').version
+let source,updater,applying=false,inFlight=0
 const {printReport}=require('./print.cjs')
 function fromArg(value){
   if(internet.parse(value))return {link:value}
@@ -87,7 +91,7 @@ let client = {}
 const mode = ()=>server ? 'host' : client.token ? 'client' : null
 
 const notices=require('./notifications.cjs')({root,icon,rpc,report,
-  active:()=>!moving&&!quitting&&win&&(server?token:client.token),
+  active:()=>!moving&&!quitting&&!applying&&win&&(server?token:client.token),
   online:()=>!!server||!!replica?.status().online,
   background:()=>!!win&&(hidden||win.isMinimized()||!win.isFocused()),
   open:item=>{
@@ -101,7 +105,11 @@ function attach(){
   fs.mkdirSync(data,{recursive:true})
   const key=createHash('sha256').update(client.pin+client.token).digest('hex')
   if(client.peer&&!remoteClient)remoteClient=internet.createClient(client.peer)
-  replica=createReplica({report,file:path.join(data,'employee-'+key+'.sqlite'),send:(action,p)=>remoteClient?remoteClient.send(action,p,client.token):request(client,action,p)})
+  const send=(action,p)=>remoteClient?remoteClient.send(action,p,client.token):request(client,action,p)
+  if(win32&&app.isPackaged){
+    updater=clientUpdates({version,folder:path.join(root,'updates'),source,send,status:()=>replica.status(),report})
+  }
+  replica=createReplica({report,file:path.join(data,'employee-'+key+'.sqlite'),send,onRelease:v=>updater?.observe(v)})
 }
 function startupLink(){
   return path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs','Startup','Orbita.lnk')
@@ -175,7 +183,7 @@ async function restore(){
 }
 async function openServer(setup,password) {
   if(!setup && !fs.existsSync(path.join(data,'orbita.sqlite')))return
-  const host=await createServer({dir:data,report,internetLink:ticket=>internetHost?.link(ticket)})
+  const host=await createServer({dir:data,report,updates:source&&release.serve(source),internetLink:ticket=>internetHost?.link(ticket)})
   try{
     if(!setup && !host.initialized()){await host.close();return}
     await host.start()
@@ -235,6 +243,7 @@ async function stopTime(){
 function status(){
   return {
     mode:mode(),connected:Boolean(mode()),initialized:Boolean(server),
+    version,updates:server?{phase:source?'sharing':'unavailable'}:updater?.state(),
     ip:client.peer?'Интернет':client.ip||'',ips:server?.ips()||[],
     internet:server?activeSettings():null,peer:client.peer?{mode:client.peer.mode,id:client.peer.id.slice(0,12)}:null,
     fingerprint:server?.fingerprint||client.pin||'',
@@ -246,14 +255,38 @@ async function exclusive(fn){
   configuring=true
   try{return await fn()}finally{configuring=false}
 }
+async function applyUpdate(onExit=false){
+  if(moving||quitting||configuring||applying||inFlight||!updater?.canApply()||BrowserWindow.getAllWindows().length>1)return false
+  applying=true
+  let started=false
+  try{
+    await rpc('time.stop')
+    await drain()
+    if(!updater.canApply())return false
+    started=await updater.install({root,data,installation:path.dirname(process.execPath),launch:file=>launchInstaller(file,hidden,onExit)})
+    if(started){
+      quitting=true
+      updater.close()
+      replica.close()
+      tray?.destroy()
+      app.exit(0)
+    }
+    return started
+  }catch(error){report('update',error);return false}
+  finally{if(!started)applying=false}
+}
 ipcMain.handle('orbita',async(e,name,...args)=>{
   if(!win || e.sender!==win.webContents || e.senderFrame!==win.webContents.mainFrame || !trusted(e.senderFrame?.url))throw Error('Запрос отклонён')
   if(moving)throw Error('Идёт перенос данных')
+  if(applying&&name==='status')return status()
+  if(applying)throw Error('Идёт установка обновления')
+  if(name==='applyUpdate')return applyUpdate()
+  inFlight++
   try{return await dispatch(name,args)}
   catch(error){
     if(error.message!=='Отсчёт остановлен'&&error.message!=='Подключение отменено')report(name,error)
     throw error
-  }
+  }finally{inFlight--}
 })
 async function dispatch(name,args){
   switch(name){
@@ -332,6 +365,7 @@ async function dispatch(name,args){
       }
       const old=client
       configWrite({ip:old.ip})
+      updater?.close();updater=null
       replica?.close();replica=null
       client={ip:old.ip}
       const oldRemote=remoteClient
@@ -369,7 +403,9 @@ function setupTray(){
   tray.setContextMenu(Menu.buildFromTemplate([
     {label:'Открыть ЭкоВодПроект',click:showWindow},
     {type:'separator'},
-    {label:'Выйти из ЭкоВодПроект',click:()=>app.quit()}
+    {label:'Выйти из ЭкоВодПроект',click:async()=>{
+      if(!applying&&!(await applyUpdate(true)))app.quit()
+    }}
   ]))
   tray.on('click',showWindow)
 }
@@ -404,7 +440,14 @@ async function ready(){
     startup:startupLink(),exe:process.execPath,file:icoFile})
   data=storage.locate(root)
   journal=require('./diagnostics.cjs').diagnostics(data,mode)
-  await storage.protectUpgrade(root,data,require('../package.json').version)
+  await storage.protectUpgrade(root,data,version)
+  if(win32&&app.isPackaged){
+    try{
+      source=release.installed(path.join(process.resourcesPath,'distribution'),version)
+      void release.clearInstalled(path.join(root,'updates'),source).catch(e=>report('update',e))
+    }
+    catch(e){report('update',e)}
+  }
   cfgFile=path.join(data===path.join(root,'data')?root:data,'client.json')
   await openServer(false)
   if(!server){await restore();attach()}
@@ -423,7 +466,7 @@ async function ready(){
   })
   secureContents(win.webContents)
   win.on('close',event=>{
-    if(moving){event.preventDefault();return}
+    if(moving||applying){event.preventDefault();return}
     if(quitting)return
     if(tray){
       event.preventDefault()
@@ -437,9 +480,10 @@ async function ready(){
   win.on('query-session-end',()=>{void stopTime()})
   win.on('closed',()=>{win=undefined})
   powerMonitor.on('suspend',()=>{void stopTime()})
+  hidden=!!client.token&&process.argv.includes('--eco-tray')
   await win.loadFile(index)
   void notices.poll()
-  showWindow()
+  if(hidden){visibility(false);void stopTime()}else showWindow()
 }
 if(!app.requestSingleInstanceLock())app.exit(0)
 else{
@@ -456,7 +500,8 @@ else{
   app.on('window-all-closed',()=>app.quit())
   app.on('before-quit',e=>{
     if(quitting)return
-    if(moving){e.preventDefault();return}
+    if(moving||applying){e.preventDefault();return}
+    updater?.close()
     quitting=true
     e.preventDefault()
     visibility(false)

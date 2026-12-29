@@ -33,7 +33,7 @@ function ips(){
   return [...new Set(Object.values(os.networkInterfaces()).flat().filter(a=>a&&!a.internal&&a.family==='IPv4'&&!a.address.startsWith('169.254.')).map(a=>a.address))]
 }
 
-async function createServer({dir,port=47631,demo=false,internetLink,report=()=>{}}) {
+async function createServer({dir,port=47631,demo=false,internetLink,updates,report=()=>{}}) {
   fs.mkdirSync(dir,{recursive:true})
   const db=new DatabaseSync(path.join(dir,'orbita.sqlite'))
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
@@ -330,8 +330,12 @@ async function createServer({dir,port=47631,demo=false,internetLink,report=()=>{
     }
     if(u.status==='pending'&&['state','sync.pull'].includes(action))return {me:u,people:[],departments:[],news:[]}
     check(u.status==='active','Дождитесь подтверждения подключения')
+    if(updates&&!local&&action==='updates.manifest')return updates.manifest()
+    if(updates&&!local&&action==='updates.block')return updates.block(payload)
     check(Object.hasOwn(actions,action),'Команда недоступна')
-    return (await actors.run(u.id,()=>actions[action](u,payload)))??null
+    const response=await actors.run(u.id,()=>actions[action](u,payload))
+    if(action==='sync.pull'&&updates)response.release=updates.version
+    return response??null
   }
   const credentials=demo?null:identity(dir)
   const attempts=new Map()

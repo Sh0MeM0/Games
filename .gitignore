@@ -9,3 +9,5 @@ identity.json
 *.asar
 .env
 .env.*
+*.pem
+*.key

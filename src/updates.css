@@ -1,0 +1,5 @@
+.eco-progress{flex:1;min-width:0;height:9px;accent-color:#147d6c}
+.eco-update{padding:10px 24px;background:#e6f7f2;color:#116854;border-bottom:1px solid #cfe7df;font-size:13px}
+.eco-update .text-link{font-weight:600;margin-left:6px}
+.eco-busy{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:rgba(15,27,51,.42)}
+.eco-busy .panel{padding:24px;box-shadow:0 12px 40px #14254521}

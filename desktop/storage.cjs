@@ -56,7 +56,7 @@ module.exports={write,locate,destination,migrate}
 
 // Called before opening either the host or a replica. Copy a live WAL database
 // through SQLite's backup API. Never copy a .sqlite file independently of its WAL.
-async function protectUpgrade(root,folder,version){
+async function protectUpgrade(root,folder,version,{snapshotOnly=false}={}){
   const {DatabaseSync,backup}=require('node:sqlite')
   const f=fs.promises
   if(!/^\d+\.\d+\.\d+$/.test(version))throw Error('Неизвестная версия программы')
@@ -99,7 +99,7 @@ async function protectUpgrade(root,folder,version){
       write(path.join(dest,'verified.json'),{version,hashes})
     }catch(error){throw Error('Не удалось проверить резервную копию. Обновление базы остановлено. Проверьте свободное место и доступ к папке '+folder+'. '+error.message)}
   }
-  write(marker,{version})
+  if(!snapshotOnly)write(marker,{version})
 }
 
 // Publish only a verified file. Creating a hard link is atomic and never replaces

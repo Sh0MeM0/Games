@@ -14,7 +14,7 @@ const {nsis,compiler,work,path7za,archive}=ensure()
 // Generate an isolated app.asar. Test and demo files are never part of a release.
 async function bundle(dir){
   const app=fs.mkdtempSync(path.join(work,'bundle-'))
-  const files=['desktop/main.cjs','desktop/diagnostics.cjs','desktop/internet.cjs','desktop/internet-worker.cjs','desktop/preload.cjs','desktop/transport.cjs','desktop/replica.cjs','desktop/storage.cjs','desktop/print.cjs','desktop/notifications.cjs',
+  const files=['desktop/main.cjs','desktop/publisher.cjs','desktop/release.cjs','desktop/updates.cjs','desktop/diagnostics.cjs','desktop/internet.cjs','desktop/internet-worker.cjs','desktop/preload.cjs','desktop/transport.cjs','desktop/replica.cjs','desktop/storage.cjs','desktop/print.cjs','desktop/notifications.cjs',
     'desktop/windows-icon.cjs','server/avatars.json','server/profile.cjs','server/sync.cjs','server/positions.cjs','server/chat.cjs','server/notices.cjs',
     'server/index.cjs','server/tls.cjs','server/tasks.cjs','server/reports.cjs','server/calls.cjs',
     'dist','node_modules/node-forge/lib','node_modules/node-forge/package.json','node_modules/node-forge/LICENSE']
@@ -74,13 +74,44 @@ function runtime(ico){
   }
   return runtime
 }
-function uninstaller(dir){
-  const files=fs.readdirSync(dir,{recursive:true}).map(s=>s.replaceAll('\\','/'))
-  const lines=files.filter(f=>fs.statSync(path.join(dir,f)).isFile()).map(f=>'Delete "$INSTDIR\\'+f.replaceAll('/','\\')+'"')
-  for(const sub of ['resources','locales'])lines.push('RMDir "$INSTDIR\\'+sub+'"')
-  const file=path.join(work,'uninstall.nsh')
+// Only names from this build may be replaced or removed, including on rollback.
+function swaps(files){
+  const list=files.map(s=>s.replaceAll('/','\\'))
+  const dirs=['resources','resources\\distribution','locales']
+  const lines=dirs.map(d=>'CreateDirectory "$INSTDIR\\'+d+'"')
+  lines.push('IfErrors stageFailed')
+  for(const [i,name] of list.entries()){
+    const dst='$INSTDIR\\'+name
+    lines.push('ClearErrors',
+      'IfFileExists "'+dst+'" 0 swap'+i,
+      'Rename "'+dst+'" "$Stage\\old'+i+'"',
+      'IfErrors undo'+(i-1<0?'None':i-1),
+      'swap'+i+':',
+      'Rename "$Stage\\'+name+'" "'+dst+'"',
+      'IfErrors restore'+i)
+  }
+  lines.push('Goto swapDone')
+  for(let i=list.length-1;i>=0;i--){
+    const dst='$INSTDIR\\'+list[i]
+    if(i<list.length-1)lines.push('undo'+i+':','Rename "'+dst+'" "$Stage\\'+list[i]+'"')
+    lines.push('restore'+i+':','IfFileExists "$Stage\\old'+i+'" 0 +2','Rename "$Stage\\old'+i+'" "'+dst+'"')
+  }
+  lines.push('undoNone:','Goto stageFailed','swapDone:')
+  list.forEach((name,i)=>lines.push('Delete "$Stage\\old'+i+'"'))
+  for(const d of dirs.reverse())lines.push('RMDir "$Stage\\'+d+'"')
+  lines.push('RMDir "$Stage"')
+  const file=path.join(work,'swap.nsh')
   fs.writeFileSync(file,lines.join('\n')+'\n')
   return file
+}
+function uninstaller(dir){
+  const files=fs.readdirSync(dir,{recursive:true}).map(s=>s.replaceAll('\\','/'))
+  const owned=files.filter(f=>fs.statSync(path.join(dir,f)).isFile()).concat('resources/distribution/EcoUpdate.exe','resources/distribution/release.json')
+  const lines=owned.map(f=>'Delete "$INSTDIR\\'+f.replaceAll('/','\\')+'"')
+  for(const sub of ['resources\\distribution','resources','locales'])lines.push('RMDir "$INSTDIR\\'+sub+'"')
+  const file=path.join(work,'uninstall.nsh')
+  fs.writeFileSync(file,lines.join('\n')+'\n')
+  return {manifest:file,swap:swaps(owned)}
 }
 async function main(){
   const ico=path.join(work,'orbita.ico')
@@ -103,13 +134,21 @@ async function main(){
   fs.appendFileSync(path.join(dir,'ThirdPartyNotices.txt'),'\n\n'+fs.readFileSync(path.join(__dirname,'INTERNET-NOTICES.txt'),'utf8'))
   await bundle(path.join(dir,'resources'))
   if(process.argv.includes('--app'))return
-  const manifest=uninstaller(dir)
+  const {manifest,swap}=uninstaller(dir)
   const panel=path.join(work,'wizard.bmp')
   require('./wizard.cjs')(path.join(root,'public/icon.png'),panel)
   const partial=path.join(work,'EcoVodProekt-'+process.pid+'.exe')
-  const cmd=['-V2','-DPANEL='+panel,'-DOUT='+partial,'-DVER='+version,'-DSTAGE='+dir,'-DMANIFEST='+manifest,'-DICO='+ico,path.join(__dirname,'setup.nsi')]
+  const inner=path.join(work,'EcoUpdate.exe'),metadata=path.join(work,'release.json')
+  const key=process.env.ECOVOD_SIGNING_KEY
+  if(!key)throw Error('Для выпуска нужен путь ECOVOD_SIGNING_KEY. Для теста приложения используйте --app.')
+  const privateKey=fs.readFileSync(key)
+  const cmd=['-V2','-DPANEL='+panel,'-DOUT='+inner,'-DSWAP='+swap,'-DVER='+version,'-DSTAGE='+dir,'-DMANIFEST='+manifest,'-DICO='+ico,path.join(__dirname,'setup.nsi')]
   if(process.argv.includes('--compact'))cmd.splice(1,0,'-DCOMPACT')
   execFileSync(compiler,cmd,{stdio:'inherit',env:{...process.env,NSISDIR:nsis}})
+  const envelope=require('./sign-release.cjs')(fs.readFileSync(inner),version,privateKey)
+  require('./release.cjs').parse(envelope)
+  fs.writeFileSync(metadata,JSON.stringify(envelope))
+  execFileSync(compiler,['-V2','-DOUT='+partial,'-DVER='+version,'-DICO='+ico,'-DINNER='+inner,'-DMETA='+metadata,path.join(__dirname,'distribute.nsi')],{stdio:'inherit',env:{...process.env,NSISDIR:nsis}})
   fs.renameSync(partial,output)
   console.log(output,'SHA-256',sha256(output))
 }
