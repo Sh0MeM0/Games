@@ -1,0 +1,43 @@
+name: Orbita Windows release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm --prefix desktop ci
+      - run: npm --prefix desktop run dist
+      - name: Prepare files
+        run: |
+          VERSION=$(node -p "require('./desktop/package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir release
+          git archive --prefix=Orbit/ --format=zip -o release/Orbita-Source.zip HEAD
+          cp ../Orbita-Setup.exe INSTALL-RU.txt release/
+          cd release
+          sha256sum Orbita-Setup.exe INSTALL-RU.txt Orbita-Source.zip > SHA256.txt
+          zip -0 "Orbita-$VERSION-Windows-x64.zip" Orbita-Setup.exe INSTALL-RU.txt Orbita-Source.zip SHA256.txt
+          node ../desktop/split.cjs "Orbita-$VERSION-Windows-x64.zip" .
+      - name: Create a draft for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --draft \
+            --title "Орбита $VERSION · Windows x64" \
+            --notes "Windows 10 и 11 x64. Сначала обновите основной ПК, затем рабочие места. Порядок обновления описан в INSTALL-RU.txt." \
+            release/*

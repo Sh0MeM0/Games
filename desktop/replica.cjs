@@ -1,0 +1,297 @@
+'use strict'
+const {DatabaseSync}=require('node:sqlite')
+const {randomUUID}=require('node:crypto')
+const {profile}=require('../server/profile.cjs')
+const threshold=1_000_000_000_000
+const writes=new Set(['tasks.save','tasks.send','tasks.status','tasks.archive','tasks.section','profile.save','reports.save',
+  'time.heartbeat','time.pause','time.resume','time.stop'])
+const reads=new Set(['reports.month','tasks.get','tasks.list','tasks.search','tasks.revision','tasks.news'])
+const check=(ok,message='Недостаточно прав')=>{if(!ok)throw Error(message)}
+
+// An employee's cache contains only their authorised rows. No server tokens,
+// certificate keys, other employees' reports or administrative tables are copied.
+function createReplica({file,send,auto=true}){
+  const db=new DatabaseSync(file)
+  db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;
+    CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, status TEXT DEFAULT 'active');
+    CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS queue(seq INTEGER PRIMARY KEY AUTOINCREMENT, op TEXT UNIQUE, entity TEXT, action TEXT, payload TEXT, localId INTEGER);
+    CREATE INDEX IF NOT EXISTS by_entity ON queue(entity);
+    CREATE TABLE IF NOT EXISTS problems(op TEXT PRIMARY KEY, action TEXT, payload TEXT, reason TEXT, at INTEGER);
+    CREATE TABLE IF NOT EXISTS aliases(kind TEXT,localId INTEGER,remoteId INTEGER,PRIMARY KEY(kind,localId));
+    CREATE TABLE IF NOT EXISTS ids(n INTEGER); INSERT INTO ids SELECT ${threshold} WHERE NOT EXISTS(SELECT 1 FROM ids);`)
+  const statements=new Map()
+  function sql(q){if(!statements.has(q))statements.set(q,db.prepare(q));return statements.get(q)}
+  const get=k=>JSON.parse(sql('SELECT value FROM meta WHERE k=?').get(k)?.value??'null')
+  const set=(k,v)=>sql('INSERT OR REPLACE INTO meta VALUES(?,?)').run(k,JSON.stringify(v))
+  const pending=entity=>!!sql('SELECT 1 FROM queue WHERE entity=? LIMIT 1').get(entity)
+  const resolve=(kind,id)=>sql('SELECT remoteId FROM aliases WHERE kind=? AND localId=?').get(kind,id)?.remoteId??id
+  const link=(kind,id,remote)=>sql('INSERT OR REPLACE INTO aliases VALUES(?,?,?)').run(kind,id,remote)
+  function atomic(fn){
+    db.exec('BEGIN IMMEDIATE')
+    try{const result=fn();db.exec('COMMIT');return result}
+    catch(e){db.exec('ROLLBACK');throw e}
+  }
+  if(!get('source'))set('source',randomUUID())
+  const source=get('source')
+  let directory=get('directory'), people
+  function resetPeople(){people=new Map(directory?.people.map(p=>[p.id,p]))}
+  resetPeople()
+  const internals={}
+  const register={db,check,person:id=>people.get(id),internals,localIds:()=>sql('UPDATE ids SET n=n+1 RETURNING n').get().n}
+  const actions={...require('../server/tasks.cjs')(register),...require('../server/reports.cjs')(register)}
+  let timer,cycle,stopped=false,online=false,failure='',retry=1000,revoked=get('revoked')
+  let lastSync=get('lastSync'),roster=randomUUID()
+  const active=()=>directory?.me.status==='active'
+  const queueSize=()=>sql('SELECT count(*) n FROM queue').get().n
+  function status(){
+    return {online,failure,lastSync,pending:queueSize(),revoked:!!revoked,
+      conflicts:sql('SELECT count(*) n FROM problems').get().n}
+  }
+  function schedule(ms){
+    if(!auto||stopped||revoked)return
+    clearTimeout(timer)
+    timer=setTimeout(()=>sync().catch(()=>{}),ms)
+    timer.unref()
+  }
+  function enqueue(entity,action,payload,localId=null){
+    const json=JSON.stringify(payload)
+    check(Buffer.byteLength(json)<950000,'Слишком большой запрос')
+    sql('INSERT INTO queue(op,entity,action,payload,localId) VALUES(?,?,?,?,?)').run(randomUUID(),entity,action,json,localId)
+    if(!cycle&&(!failure||retry<=2000))schedule(40)
+  }
+  function storeDirectory(next){
+    set('directory',next)
+    sql('INSERT OR IGNORE INTO users(id) VALUES(?)').run(next.me.id)
+    directory=next
+    resetPeople()
+    roster=randomUUID()
+  }
+  function localState(p){
+    if(!active())return directory
+    const version=roster+actions['tasks.revision'](directory.me)
+    if(p.version===version)return {unchanged:true}
+    return {...(p.rosterVersion===roster?{}:directory),version,rosterVersion:roster,news:actions['tasks.news'](directory.me)}
+  }
+  function change(action,p){
+    const u=directory.me
+    if(action==='profile.save'){
+      check(p.id===u.id)
+      const v=profile(p),me={...u,...v}
+      enqueue('profile',action,{...v,previous:profile(u)})
+      storeDirectory({...directory,me,people:directory.people.map(x=>x.id===u.id?me:x)})
+      return null
+    }
+    if(action.startsWith('time.')){
+      const result=actions[action](u,p)
+      enqueue('time',action,{paused:p.paused===true,at:result.now})
+      return result
+    }
+    if(action==='reports.save'){
+      const result=actions[action](u,p)
+      enqueue('report:'+p.day,action,p,result.updatedAt)
+      return result
+    }
+    if(action==='tasks.save'&&p.sections)p.sections=p.sections.map(s=>s.id?s:{...s,newId:randomUUID()})
+    const result=actions[action](u,p)
+    p.occurredAt=action==='tasks.send'?result.createdAt:result.updatedAt
+    enqueue('task:'+(p.id||result.id),action,p,result.id)
+    return result
+  }
+  function read(action,p){
+    const u=directory.me
+    if(action!=='tasks.get'||p.beforeId)return actions[action](u,p)
+    const result=actions[action](u,p)
+    if(!result.unchanged){
+      const last=result.messages.filter(m=>m.id<threshold).at(-1)?.id
+      const k='seen:'+p.id
+      if(last&&(get(k)||0)<last){
+        set(k,last)
+        enqueue(k,'tasks.seen',{id:p.id,last})
+      }
+    }
+    return result
+  }
+  async function call(action,payload={}){
+    check(!stopped&&!revoked,'Сеанс завершён')
+    if(action==='state'){
+      if(!active()){
+        try{await sync()}catch(error){
+          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите Орбиту на основном ПК до версии 1.2.0.')
+          if(error.message.includes('Сеанс завершён'))throw error
+          throw Error('Для первой синхронизации включите основной ПК и запустите на нём Орбиту. '+error.message)
+        }
+      }
+      check(!revoked,'Сеанс завершён')
+      return localState(payload)
+    }
+    check(active(),'Дождитесь первого подключения к основному ПК')
+    const p={...payload}
+    if(action.startsWith('tasks.')&&p.id)p.id=resolve('task',p.id)
+    if(action==='tasks.send'&&p.replyId&&!sql('SELECT 1 FROM task_messages WHERE id=?').get(p.replyId))p.replyId=resolve('message',p.replyId)
+    if(reads.has(action))return read(action,p)
+    if(writes.has(action))return atomic(()=>change(action,p))
+    check(!action.startsWith('sync.'))
+    if(!online)throw Error('Для этой операции нужен включённый основной ПК')
+    if(action==='calls.join'&&p.taskId)p.taskId=resolve('task',p.taskId)
+    const result=await send(action,p)
+    if(/^(people|department)\./.test(action)){
+      // The server already committed the command. Do not lose a one-use
+      // invitation if the follow-up directory refresh encounters an outage.
+      if(cycle)await cycle.catch(()=>{})
+      await sync().catch(()=>{})
+    }
+    return result
+  }
+  function renameTask(old,id){
+    db.exec('PRAGMA defer_foreign_keys=ON')
+    sql('UPDATE tasks SET id=? WHERE id=?').run(id,old)
+    sql('UPDATE task_messages SET taskId=? WHERE taskId=?').run(id,old)
+    sql('UPDATE task_reads SET taskId=? WHERE taskId=?').run(id,old)
+    sql('UPDATE queue SET entity=? WHERE entity=?').run('task:'+id,'task:'+old)
+    link('task',old,id)
+    internals.reindex(old)
+    internals.reindex(id)
+  }
+  function discardTask(id){
+    sql('DELETE FROM task_reads WHERE taskId=?').run(id)
+    sql('DELETE FROM task_messages WHERE taskId=?').run(id)
+    sql('DELETE FROM tasks WHERE id=?').run(id)
+    internals.reindex(id)
+  }
+  function deliver(entry){
+    const {action,op,entity}=entry
+    const payload=JSON.parse(entry.payload)
+    if(action.startsWith('tasks.')&&payload.id)payload.id=resolve('task',payload.id)
+    if(action==='tasks.send'&&payload.replyId)payload.replyId=resolve('message',payload.replyId)
+    if(action==='reports.save'&&payload.updatedAt)payload.updatedAt=resolve(entity,payload.updatedAt)
+    return {action,op,payload,...(entity==='time'?{source,seq:entry.seq}:{})}
+  }
+  function acknowledge(entry,reply){
+    const {op,action,localId,entity}=entry
+    if(reply.error){
+      // Keep dependent edits together. Never silently overwrite a newer version.
+      sql(`INSERT OR IGNORE INTO problems SELECT op,action,payload,?,? FROM queue WHERE entity=? AND (op=? OR ?)`)
+        .run(reply.error,Date.now(),entity,op,Number(entity!=='time'))
+      if(entity!=='time')sql('DELETE FROM queue WHERE entity=?').run(entity)
+      set('cursor',{})
+    }else if(action==='tasks.save'&&!JSON.parse(entry.payload).id)renameTask(localId,reply.id)
+    else if(action==='tasks.send')link('message',localId,reply.id)
+    else if(action==='reports.save')link(entity,localId,reply.stamp)
+    sql('DELETE FROM queue WHERE op=?').run(op)
+  }
+  async function flush(){
+    while(!stopped){
+      const head=sql('SELECT * FROM queue ORDER BY seq LIMIT 1').get()
+      if(!head)break
+      // Only clock events are independent of newly assigned object numbers.
+      const batch=head.entity==='time'?sql('SELECT * FROM queue ORDER BY seq LIMIT 60').all():[head]
+      const stop=batch.findIndex(e=>e.entity!=='time')
+      if(stop>0)batch.length=stop
+      const replies=await send('sync.push',{ops:batch.map(deliver)})
+      if(stopped)return
+      check(Array.isArray(replies)&&replies.length>0&&replies.length<=batch.length,'Неверный ответ при синхронизации')
+      atomic(()=>replies.forEach((reply,i)=>acknowledge(batch[i],reply)))
+    }
+  }
+  function replace(table,columns,rows){
+    db.exec('DELETE FROM '+table)
+    const insert=sql('INSERT INTO '+table+'('+columns.join(',')+') VALUES('+columns.map(()=>'?').join(',')+')')
+    for(const row of rows)insert.run(...columns.map(c=>row[c]))
+  }
+  function history(data){
+    replace('work_live',['userId','spanId'],[])
+    replace('work_spans',['id','userId','started','ended','kind','reason'],data.work_spans)
+    replace('work_live',['userId','spanId'],data.work_live)
+    replace('report_entries',['userId','day','body','updatedAt'],data.report_entries)
+  }
+  function installPage({task,read,rows}){
+    const {id}=task
+    sql('INSERT INTO tasks VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(id,JSON.stringify(task))
+    sql('DELETE FROM task_messages WHERE taskId=? AND id>=?').run(id,threshold)
+    const insert=sql('INSERT OR IGNORE INTO task_messages(id,taskId,authorId,createdAt,text,system,replyId) VALUES(?,?,?,?,?,?,?)')
+    for(const m of rows)insert.run(m.id,id,m.authorId,m.createdAt,m.text,m.system,m.replyId)
+    sql('INSERT OR REPLACE INTO task_reads VALUES(?,?,?)').run(id,directory.me.id,Math.max(read,get('seen:'+id)||0))
+    internals.reindex(id)
+  }
+  async function pull(){
+    const cursor=get('cursor')||{}
+    const result=await send('sync.pull',cursor)
+    if(stopped)return
+    if(result.me?.status==='pending'){storeDirectory(result);return}
+    const {state,tasks,plans}=result
+    check(state&&result.revision,'Обновите Орбиту на основном ПК')
+    if(queueSize())return
+    const next={...cursor,revision:result.revision}
+    atomic(()=>{
+      if(state.me){
+        const {me,people,departments}=state
+        storeDirectory({me,people,departments})
+      }
+      if(state.version)Object.assign(next,{version:state.version,rosterVersion:state.rosterVersion})
+      if(result.history)history(result.history)
+      if(JSON.stringify(plans)!==JSON.stringify(get('plans'))){
+        replace('work_plan',['userId','effective','start','end'],plans)
+        set('plans',plans)
+      }
+    })
+    if(tasks){
+      const known=new Map(sql(`SELECT t.id, (SELECT max(id) FROM task_messages WHERE taskId=t.id AND id<?) AS last,
+          (SELECT max(id) FROM task_messages WHERE taskId=t.id) AS top FROM tasks t`).all(threshold).map(r=>[r.id,r]))
+      const need=[]
+      for(const [id,last] of tasks){
+        const old=known.get(id)
+        known.delete(id)
+        if(old?.last>last){
+          atomic(()=>discardTask(id))
+          need.push({id,after:0})
+        }else if(old?.top!==last||!cursor.revision)need.push({id,after:old?.last||0})
+      }
+      if(known.size)atomic(()=>{for(const id of known.keys())discardTask(id)})
+      while(need.length&&!stopped){
+        const pages=await send('sync.pages',{items:need.slice(0,30)})
+        if(stopped||queueSize())return
+        check(pages.length,'Не удалось получить историю задач')
+        atomic(()=>{
+          for(const page of pages){
+            const item=need.shift()
+            check(page.task.id===item.id,'Неверный порядок задач')
+            installPage(page)
+            if(page.more)need.push({id:item.id,after:page.rows.at(-1).id})
+          }
+        })
+      }
+    }
+    if(!stopped&&!queueSize()&&JSON.stringify(next)!==JSON.stringify(cursor))set('cursor',next)
+  }
+  function sync(){
+    if(stopped||revoked)return Promise.reject(Error('Сеанс завершён'))
+    if(cycle)return cycle
+    clearTimeout(timer)
+    cycle=(async()=>{
+      try{
+        await flush()
+        if(!stopped)await pull()
+        if(stopped)return
+        online=true;retry=1000;failure=''
+        lastSync=Date.now()
+        if(lastSync-(get('lastSync')||0)>60000)set('lastSync',lastSync)
+      }catch(e){
+        if(stopped)return
+        failure=e.message;online=false
+        if(e.message.includes('Сеанс завершён')){revoked=true;set('revoked',true)}
+        retry=Math.min(15000,retry*2)
+        throw e
+      }finally{
+        cycle=null
+        if(!stopped)schedule(failure?retry:queueSize()?30:3500)
+      }
+    })()
+    return cycle
+  }
+  function close(){if(!stopped){stopped=true;clearTimeout(timer);db.close()}}
+  schedule(0)
+  return {call,sync,status,close,problems:()=>sql('SELECT * FROM problems ORDER BY at DESC LIMIT 100').all(),
+    dismiss:op=>sql('DELETE FROM problems WHERE op=?').run(op)}
+}
+module.exports={createReplica}

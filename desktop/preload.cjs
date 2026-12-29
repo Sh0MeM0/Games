@@ -1,0 +1,33 @@
+'use strict'
+const {contextBridge, ipcRenderer} = require('electron')
+if (process.isMainFrame) {
+  const invoke = (name,...args)=>ipcRenderer.invoke('orbita',name,...args)
+  contextBridge.exposeInMainWorld('orbit',{
+    status:()=>invoke('status'),
+    saveInvitation:value=>invoke('saveInvitation',value),
+    joinLink:value=>invoke('joinLink',value),
+    configure:value=>invoke('configure',value),
+    moveData:()=>invoke('moveData'),
+    print:(sheet,pdf)=>invoke('print',sheet,pdf),
+    sync:()=>invoke('sync'),
+    problems:()=>invoke('problems'),
+    dismiss:op=>invoke('dismiss',op),
+    onInvite:callback=>{
+      const fn=(_,invite)=>callback(invite)
+      ipcRenderer.on('orbita:invite',fn)
+      return ()=>ipcRenderer.removeListener('orbita:invite',fn)
+    },
+    host:password=>invoke('host',password),
+    connect:(ip,password,code,name)=>invoke('connect',ip,password,code,name),
+    call:(action,payload={})=>invoke('call',action,payload),
+    autostart:enabled=>invoke('autostart',enabled),
+    disconnect:()=>invoke('disconnect'),
+    openBackups:()=>invoke('openBackups'),
+    rebind:ip=>invoke('rebind',ip),
+    onVisibility:callback=>{
+      const fn = (_,shown)=>callback(shown)
+      ipcRenderer.on('orbita:visibility',fn)
+      return ()=>ipcRenderer.removeListener('orbita:visibility',fn)
+    }
+  })
+}

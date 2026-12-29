@@ -1,0 +1,227 @@
+'use strict'
+// Separate, isolated profiles only. Example command in desktop/README.md.
+const {app,dialog}=require('electron')
+const {execFile}=require('node:child_process')
+const path=require('node:path')
+const fs=require('node:fs')
+const assert=require('node:assert/strict')
+const work=path.resolve(__dirname,'../../../scratch')
+const dir=app.getPath('userData')
+if(!dir.startsWith(path.join(work,'smoke-')))throw Error('Use an isolated smoke-test profile')
+const role=process.env.ORBIT_ROLE||'host'
+let printCalls=0
+dialog.showSaveDialog=async(_,opt)=>({filePath:path.join(dir,opt.defaultPath?.endsWith('.html')?'invite.html':'report.pdf')})
+const built=process.env.ORBIT_APP
+const password='тестовый-пароль'
+const root=path.resolve(__dirname,'../..')
+const source=built || path.join(work,'mock-app')
+if(!built && role==='host'){
+  fs.mkdirSync(path.join(source,'dist'),{recursive:true})
+  fs.cpSync(path.join(root,'server'),path.join(source,'server'),{recursive:true})
+  fs.cpSync(path.join(root,'node_modules/node-forge'),path.join(source,'node_modules/node-forge'),{recursive:true})
+  fs.cpSync(path.join(root,'public/icon.png'),path.join(source,'dist/icon.png'))
+  for(const name of ['main.cjs','transport.cjs','preload.cjs','replica.cjs','internet.cjs','internet-worker.cjs','storage.cjs','print.cjs'])
+    fs.cpSync(path.join(root,'desktop',name),path.join(source,'desktop',name))
+  fs.writeFileSync(path.join(source,'dist/index.html'),'<html><body>test</body></html>')
+}
+function fail(e){
+  console.error(e)
+  app.exit(1)
+}
+dialog.showErrorBox=(title,body)=>fail(Error(title+' '+body))
+dialog.showMessageBox=async(_,args)=>{
+  assert(args.detail.includes(process.env.ORBIT_PIN))
+  return {response:0}
+}
+function worker(profile,role,env){
+  const flags=['--disable-gpu','--use-fake-device-for-media-stream',
+    '--user-data-dir='+profile,__filename,...(env.ORBIT_LINK?['--',env.ORBIT_LINK]:[])]
+  return new Promise((ok,fail)=>{
+    execFile(process.execPath,flags,{timeout:35000,env:{...process.env,...env,ORBIT_ROLE:role}},(e,out,err)=>{
+      console.log(out)
+      if(e){ console.error(err);fail(e) }
+      else ok()
+    })
+  })
+}
+async function test(win){
+  const ev=code=>win.webContents.executeJavaScript(code,true)
+  const call=(name,...args)=>ev('window.orbit.'+name+'(...'+JSON.stringify(args)+')')
+  const rpc=(...args)=>call('call',...args)
+  const initial=await call('status')
+  const snap=async name=>{
+    if(!built)return
+    await new Promise(ok=>setTimeout(ok,800))
+    const png=(await win.webContents.capturePage()).toPNG()
+    fs.writeFileSync(path.join(work,name+'.png'),png)
+    console.log('body:',(await ev('document.body.innerText')).slice(0,320))
+  }
+  console.log('initial',role,initial.mode)
+  if(role==='host'){
+    assert.equal(initial.mode,null)
+    await snap('startup')
+    if(built){
+      await ev(`(() => {
+        const input=document.querySelector('input[type=password]')
+        input.value=${JSON.stringify(password)}
+        input.form.requestSubmit()
+      })()`)
+      await new Promise(ok=>setTimeout(ok,1600))
+    } else await call('host',password)
+    const status=await call('status')
+    await snap('desktop')
+    assert.equal(status.mode,'host')
+    assert(status.fingerprint)
+    if(built)await ev("navigator.clipboard.writeText('Тест')")
+    assert.equal((await rpc('state')).me.role,'admin')
+    await assert.rejects(rpc('host.login'))
+    const invite=await rpc('people.invite',{name:'Ирина'})
+    const profile=fs.mkdtempSync(path.join(work,'smoke-client-'))
+    await worker(profile,'register',{ORBIT_PIN:status.fingerprint, ORBIT_CODE:invite.code})
+    const cfg=fs.readFileSync(path.join(profile,'client.json'),'utf8')
+    assert(!cfg.includes(password)&&!cfg.includes(invite.code))
+    await worker(profile,'restart',{ORBIT_PIN:status.fingerprint})
+    if(built){
+      const click=label=>ev('Array.from(document.querySelectorAll("button")).find(b=>b.innerText.trim()==='+JSON.stringify(label)+').click()')
+      await ev(`document.querySelector('.side-link[title="Настройки"]').click()`)
+      await new Promise(ok=>setTimeout(ok,300))
+      await ev("(()=>{const s=document.querySelector('option[value=direct]').parentElement;s.value='direct';s.dispatchEvent(new Event('change',{bubbles:true}))})()")
+      await new Promise(ok=>setTimeout(ok,250))
+      await ev(`(()=>{const field=document.querySelector('input[placeholder="office.example.org"]')
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(field,'127.0.0.1')
+        field.dispatchEvent(new Event('input',{bubbles:true}))
+      })()`)
+      await new Promise(ok=>setTimeout(ok,250))
+      await click('Применить')
+      for(let i=0;i<60&&!(await call('status')).internet.ready;i++)await new Promise(ok=>setTimeout(ok,150))
+      await snap('internet-admin')
+      await ev(`document.querySelector('.side-link[title="Сотрудники"]').click()`)
+      await new Promise(ok=>setTimeout(ok,250))
+      await click('Пригласить')
+      await new Promise(ok=>setTimeout(ok,250))
+      await click('Создать приглашение')
+      await snap('internet-send')
+      const url=await ev('document.querySelector(".join-url").value')
+      assert(url.startsWith('orbita://join/v2#'))
+      await click('Сохранить приглашение в файл')
+      await new Promise(ok=>setTimeout(ok,300))
+      assert(fs.readFileSync(path.join(dir,'invite.html'),'utf8').includes('href="'+url+'"'))
+      await click('Готово')
+    }else await call('configure',{mode:'direct',address:'127.0.0.1'})
+    const updated=await call('status')
+    assert(updated.internet.ready)
+    const invited=await rpc('people.invite',{name:'Дмитрий',prepare:true,position:'Инженер'})
+    assert(invited.link?.startsWith('orbita://join/v2#'))
+    await call('saveInvitation',invited.link)
+    assert(fs.readFileSync(path.join(dir,'invite.html'),'utf8').includes('href="'+invited.link+'"'))
+    const remoteProfile=fs.mkdtempSync(path.join(work,'smoke-client-'))
+    await worker(remoteProfile,'remote',{ORBIT_LINK:invited.link})
+    await worker(remoteProfile,'remote-restart',{})
+    await call('configure',{mode:'off'})
+    const month=await rpc('reports.month',{userId:invite.id})
+    assert.equal(month.status,'off')
+    await rpc('time.heartbeat')
+    win.close()
+    await new Promise(ok=>setTimeout(ok,400))
+    assert(!win.isVisible())
+    assert.equal((await rpc('reports.month')).status,'off')
+    app.emit('second-instance')
+    assert(win.isVisible())
+    await new Promise(ok=>setTimeout(ok,600))
+    if(built)assert.equal((await rpc('reports.month')).status,'work')
+  } else if(role==='remote'||role==='remote-restart'){
+    if(role==='remote'){
+      assert.equal(initial.mode,null)
+      assert(initial.invite?.link===process.env.ORBIT_LINK)
+      if(built){
+        await snap('internet-invite')
+        await ev('Array.from(document.querySelectorAll("button")).find(b=>b.innerText.trim()==="Принять приглашение").click()')
+        for(let i=0;i<60&&!(await call('status')).peer;i++)await new Promise(ok=>setTimeout(ok,150))
+      }else await call('joinLink',initial.invite.link)
+    }
+    assert.equal((await call('status')).peer?.mode,'direct')
+    await call('sync')
+    assert.equal((await rpc('state')).me.name,'Дмитрий')
+  } else if(role==='register'){
+    assert.equal(initial.mode,null)
+    if(built){
+      await ev('document.querySelectorAll("button.choice")[1].click()')
+      await new Promise(ok=>setTimeout(ok,300))
+      await ev(`(() => {
+        const input=(selector,value)=>{
+          const field=document.querySelector(selector)
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(field,value)
+          field.dispatchEvent(new Event('input',{bubbles:true}))
+        }
+        input('input[placeholder="192.168.1.10"]','127.0.0.1')
+        input('input[name=password]',${JSON.stringify(password)})
+        input('input[placeholder="Необязательно"]',${JSON.stringify(process.env.ORBIT_CODE)})
+      })()`)
+      await new Promise(ok=>setTimeout(ok,300))
+      await ev('document.querySelector("form").requestSubmit()')
+      await new Promise(ok=>setTimeout(ok,1000))
+      assert.equal((await call('status')).mode,'client')
+    } else await call('connect','127.0.0.1',password,process.env.ORBIT_CODE,'')
+    assert.equal((await rpc('state')).me.name,'Ирина')
+    assert((await rpc('time.heartbeat')).active)
+    await call('rebind','127.0.0.1')
+    const tracks=await ev(`navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(s=>{
+      const result=s.getTracks().map(t=>t.kind)
+      s.getTracks().forEach(t=>t.stop())
+      return result
+    })`)
+    assert.equal(tracks.length,2)
+  } else {
+    assert.equal(initial.mode,'client')
+    assert.equal((await rpc('state')).me.name,'Ирина')
+    await snap('client')
+    if(built) {
+      await ev('document.querySelector("dialog header button")?.click()')
+      await ev(`document.querySelector('.side-link[title="Отчёты"]').click()`)
+      await new Promise(ok=>setTimeout(ok,600))
+      const report=path.join(dir,'report.xlsx')
+      const download=new Promise((ok,fail)=>{
+        const id=setTimeout(()=>fail(Error('No XLSX export')),7000)
+        win.webContents.session.once('will-download',(_,item)=>{
+          item.setSavePath(report)
+          item.once('done',(_,state)=>{
+            clearTimeout(id)
+            if(state==='completed')ok(); else fail(Error(state))
+          })
+        })
+      })
+      await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Excel').click()`)
+      await download
+      assert.equal(fs.readFileSync(report).toString('ascii',0,2),'PK')
+      console.log('XLSX OK',report)
+      await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='PDF').click()`)
+      const output=path.join(dir,'report.pdf')
+      for(let i=0;i<60&&!fs.existsSync(output);i++)await new Promise(ok=>setTimeout(ok,100))
+      assert.equal(fs.readFileSync(output).toString('ascii',0,4),'%PDF')
+      console.log('PDF OK',output)
+      await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Печать').click()`)
+      for(let i=0;i<50&&!printCalls;i++)await new Promise(ok=>setTimeout(ok,100))
+      assert.equal(printCalls,1)
+      console.log('print dialog requested on first click')
+    }
+    await call('disconnect')
+    assert.equal((await call('status')).mode,null)
+  }
+  console.log('passed',role)
+  app.quit()
+}
+app.on('browser-window-created',(_,win)=>{
+  if(win.getParentWindow()){
+    win.webContents.print=(args,callback)=>{
+      assert.equal(args.silent,false)
+      printCalls++
+      callback(true,'')
+    }
+    return
+  }
+  win.webContents.on('console-message',({level,message})=>{
+    if(level==='error')console.error('web:',message)
+  })
+  win.webContents.once('did-finish-load',()=>{setTimeout(()=>test(win).catch(fail),500)})
+})
+require(path.join(source,'desktop/main.cjs'))

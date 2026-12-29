@@ -1,0 +1,115 @@
+'use strict'
+const fs=require('node:fs')
+const path=require('node:path')
+const {execFileSync}=require('node:child_process')
+const asar=require('@electron/asar')
+const RE=require('resedit')
+const pngToIco=require('png-to-ico').default
+const {ensure,sha256}=require('./assets.cjs')
+const {version}=require('./package.json')
+const root=path.resolve(__dirname,'..')
+const output=path.resolve(root,process.env.ORBIT_INSTALLER||'../Orbita-Setup.exe')
+const {nsis,compiler,work,path7za,archive}=ensure()
+
+// Generate an isolated app.asar. Test and demo files are never part of a release.
+async function bundle(dir){
+  const app=fs.mkdtempSync(path.join(work,'bundle-'))
+  const files=['desktop/main.cjs','desktop/internet.cjs','desktop/internet-worker.cjs','desktop/preload.cjs','desktop/transport.cjs','desktop/replica.cjs','desktop/storage.cjs','desktop/print.cjs',
+    'server/profile.cjs','server/sync.cjs',
+    'server/index.cjs','server/tls.cjs','server/tasks.cjs','server/reports.cjs','server/calls.cjs',
+    'dist','node_modules/node-forge/lib','node_modules/node-forge/package.json','node_modules/node-forge/LICENSE']
+  for(const name of files)fs.cpSync(path.join(root,name),path.join(app,name),{recursive:true})
+  const meta={name:'orbita',productName:'Orbita',version,main:'desktop/main.cjs'}
+  fs.writeFileSync(path.join(app,'package.json'),JSON.stringify(meta))
+  const file=path.join(dir,'app.asar')
+  await asar.createPackage(app,file)
+  const packed=asar.listPackage(file).map(s=>s.replaceAll('\\','/'))
+  for(const req of ['/dist/index.html','/dist/icon.png','/desktop/main.cjs','/desktop/internet.cjs','/desktop/internet-worker.cjs','/server/index.cjs','/node_modules/node-forge/lib/index.js'])
+    if(!packed.includes(req))throw Error('Не упакован файл '+req)
+  console.log('Готово:',file,sha256(file))
+}
+function notices(dest){
+  const list=[]
+  for(const [name,info] of Object.entries(require('../package-lock.json').packages)){
+    if(!name||info.dev)continue
+    const dir=path.join(root,name)
+    if(!fs.existsSync(dir))continue
+    const license=fs.readdirSync(dir).find(f=>/^licen[cs]e(?:\..*)?$/i.test(f))
+    if(license)list.push(name.slice(13)+' '+info.version+'\n\n'+fs.readFileSync(path.join(dir,license),'utf8'))
+  }
+  fs.writeFileSync(path.join(dest,'ThirdPartyNotices.txt'),list.join('\n\n-----------------------------------\n\n'))
+}
+function branded(src,out,ico){
+  const exe=RE.NtExecutable.from(fs.readFileSync(src),{ignoreCert:true})
+  const res=RE.NtExecutableResource.from(exe)
+  const g=RE.Resource.IconGroupEntry.fromEntries(res.entries)[0]
+  RE.Resource.IconGroupEntry.replaceIconsForResource(res.entries,g.id,g.lang,
+    RE.Data.IconFile.from(ico).icons.map(item=>item.data))
+  for(const v of RE.Resource.VersionInfo.fromEntries(res.entries)){
+    v.setFileVersion(...version.split('.').map(Number),0,1033)
+    v.setProductVersion(...version.split('.').map(Number),0,1033)
+    for(const lang of v.getAllLanguagesForStringValues())
+      v.setStringValues(lang,{CompanyName:'Orbita',FileDescription:'Орбита',InternalName:'Orbita',
+        OriginalFilename:'Orbita.exe',ProductName:'Орбита',LegalCopyright:'Орбита'})
+    v.outputToResourceEntries(res.entries)
+  }
+  res.outputResource(exe)
+  fs.writeFileSync(out,Buffer.from(exe.generate()))
+}
+function runtime(ico){
+  // Reuse a verified, branded runtime when only application code changes.
+  const key=sha256(archive).slice(0,12)+'-'+sha256(ico).slice(0,16)+'-'+version
+  const base=path.join(work,'win64-'+key)
+  const runtime=path.join(base,'runtime')
+  if(!fs.existsSync(path.join(base,'complete'))){
+    const source=path.join(base,'source')
+    execFileSync(path7za,['x','-y','-o'+source,archive])
+    fs.mkdirSync(path.join(runtime,'resources'),{recursive:true})
+    fs.mkdirSync(path.join(runtime,'locales'),{recursive:true})
+    for(const entry of fs.readdirSync(source,{withFileTypes:true}))
+      if(entry.isFile() && entry.name!=='electron.exe') fs.copyFileSync(path.join(source,entry.name),path.join(runtime,entry.name))
+    for(const loc of ['ru.pak','en-US.pak']) fs.copyFileSync(path.join(source,'locales',loc),path.join(runtime,'locales',loc))
+    branded(path.join(source,'electron.exe'),path.join(runtime,'Orbita.exe'),fs.readFileSync(ico))
+    fs.writeFileSync(path.join(base,'complete'),key)
+  }
+  return runtime
+}
+function uninstaller(dir){
+  const files=fs.readdirSync(dir,{recursive:true}).map(s=>s.replaceAll('\\','/'))
+  const lines=files.filter(f=>fs.statSync(path.join(dir,f)).isFile()).map(f=>'Delete "$INSTDIR\\'+f.replaceAll('/','\\')+'"')
+  for(const sub of ['resources','locales'])lines.push('RMDir "$INSTDIR\\'+sub+'"')
+  const file=path.join(work,'uninstall.nsh')
+  fs.writeFileSync(file,lines.join('\n')+'\n')
+  return file
+}
+async function main(){
+  const ico=path.join(work,'orbita.ico')
+  fs.writeFileSync(ico,await pngToIco(path.join(root,'public/icon.png')))
+  const dir=runtime(ico)
+  console.log('Runtime:',dir)
+  if(process.argv.includes('--runtime'))return
+  const assets=path.join(work,'assets')
+  const dll=execFileSync('unzip',['-p',path.join(assets,'vclibs.zip'),'vcruntime140.dll'])
+  fs.writeFileSync(path.join(dir,'vcruntime140.dll'),dll)
+  const tar=execFileSync(path7za,['e','-so',path.join(assets,'iroh.tgz')],{maxBuffer:24*1024*1024})
+  fs.writeFileSync(path.join(work,'iroh.tar'),tar)
+  const addon=execFileSync(path7za,['e','-so',path.join(work,'iroh.tar'),'package/iroh.win32-x64-msvc.node'],{maxBuffer:24*1024*1024})
+  fs.writeFileSync(path.join(dir,'resources','iroh.win32-x64-msvc.node'),addon)
+  if(sha256(path.join(dir,'vcruntime140.dll'))!=='d5a99b38807c3df803876ce5f1e71dc43cd7ac2c882582387e550941bc99cd00'||
+     sha256(path.join(dir,'resources','iroh.win32-x64-msvc.node'))!=='745b21a3b3679c0bab6d04fc8c024f3d2898a5b4b0bb0358eecef41a217aa62f')
+    throw Error('Ошибка проверки компонентов подключения')
+  notices(dir)
+  fs.appendFileSync(path.join(dir,'ThirdPartyNotices.txt'),'\n\n'+fs.readFileSync(path.join(__dirname,'INTERNET-NOTICES.txt'),'utf8'))
+  await bundle(path.join(dir,'resources'))
+  if(process.argv.includes('--app'))return
+  const manifest=uninstaller(dir)
+  const panel=path.join(work,'wizard.bmp')
+  require('./wizard.cjs')(path.join(root,'public/icon.png'),panel)
+  const partial=path.join(work,'Orbita-'+process.pid+'.exe')
+  const cmd=['-V2','-DPANEL='+panel,'-DOUT='+partial,'-DVER='+version,'-DSTAGE='+dir,'-DMANIFEST='+manifest,'-DICO='+ico,path.join(__dirname,'setup.nsi')]
+  if(process.argv.includes('--compact'))cmd.splice(1,0,'-DCOMPACT')
+  execFileSync(compiler,cmd,{stdio:'inherit',env:{...process.env,NSISDIR:nsis}})
+  fs.renameSync(partial,output)
+  console.log(output,'SHA-256',sha256(output))
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

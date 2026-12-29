@@ -1,0 +1,159 @@
+import React,{useState,useEffect,useRef,useCallback} from 'react'
+import {createRoot} from 'react-dom/client'
+import {ListChecks,FileChartColumn,UsersRound,Clock3,Video,CalendarDays,Settings2,Bell,ChevronDown,ChevronRight,Pause,Play,Copy,PanelLeft,Menu,Server,Monitor,CheckCircle2,AlertCircle,Cake,UserRoundPlus,MessagesSquare,CalendarClock,WifiOff,PanelLeftClose} from 'lucide-react'
+import './base.css'
+import {endOfDay} from './DateField'
+import './shell.css'
+import {demo,errorText,Context,api,Avatar,IconButton,useApp,Modal,Empty,Spinner,Button,copy,shortDate} from './ui'
+import {Logo,Connect,Settings} from './Connection'
+import Team,{Profile} from './Team'
+import Calendar from './Calendar'
+import Tasks from './Tasks'
+import Calls from './Calls'
+import {Reports,TimePage} from './Reports'
+
+const pages={
+ tasks:['Задачи',ListChecks,Tasks],
+ reports:['Отчёты',FileChartColumn,Reports],
+ time:['Рабочее время',Clock3,TimePage],
+ team:['Сотрудники',UsersRound,Team],
+ calendar:['Календарь',CalendarDays,Calendar],
+ calls:['Видеовстречи',Video,Calls],
+ settings:['Настройки',Settings2,Settings]
+}
+const pad=v=>String(v).padStart(2,'0')
+function Timer(){
+ const {time,pauseTime,offline,navigate}=useApp()
+ const [,tick]=useState(0)
+ useEffect(()=>{const t=setInterval(()=>tick(x=>x+1),1000);return ()=>clearInterval(t)},[])
+ if(!time)return null
+ const s=time.seconds+(!time.paused&&!offline?Math.max(0,Math.floor((Date.now()-time.received)/1000)):0)
+ return <div className={'shell-timer row '+(time.paused?'paused':'')}>
+ <button className="row" onClick={()=>navigate('time')} title="Учёт времени"><i/><span>{time.paused?'Перерыв':'Рабочий день'}</span><b>{[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(pad).join(':')}</b></button>
+ <button disabled={offline} className="toggle-work" onClick={pauseTime} aria-label={time.paused?'Продолжить работу':'Начать перерыв'} title={time.paused?'Продолжить работу':'Начать перерыв'}>{time.paused?<Play size={13} fill="currentColor"/>:<Pause size={13} fill="currentColor"/>}</button></div>
+}
+function Workspace(){
+ const {info,route,navigate,me,people,news,openProfile,toast,time,offline}=useApp()
+ const [menu,toggle]=useState(false),[compact,collapse]=useState(false),[alerts,show]=useState(false)
+ const Page=pages[route.page][2]
+ const ip=info.ips?.[0]||info.ip
+ const pending=React.useMemo(()=>people.filter(p=>p.status==='pending'),[people])
+ const notes=React.useMemo(()=>[
+ ...pending.map(p=>[UserRoundPlus,p.name,'Заявка на подключение',()=>openProfile(p.id)]),
+ ...people.filter(p=>p.status==='active'&&p.birthday&&p.birthday.slice(-5)===time?.today?.slice(-5)).map(p=>[Cake,p.name,'Сегодня день рождения',()=>navigate('calendar')]),
+ ...news.filter(t=>t.unread).map(t=>[MessagesSquare,t.title,'Новые сообщения и события · '+t.unread,()=>navigate('tasks',{id:t.id})]),
+ ...news.filter(t=>t.due&&endOfDay(t.due)<Date.now()+86400000).map(t=>[CalendarClock,t.title,(endOfDay(t.due)<Date.now()?'Срок прошёл':'Срок подходит')+' · '+shortDate(t.due),()=>navigate('tasks',{id:t.id})])],[news,people,navigate,openProfile,pending,time?.today,Math.floor(Date.now()/60000)])
+ const [alertLimit,moreAlerts]=useState(40)
+ const nav=(page)=>{
+  const [label,Icon]=pages[page]
+  const count=page==='team'?pending.length:page==='tasks'?news.filter(t=>t.unread).length:0
+  return <button key={page} className={'side-link '+(page===route.page?'current':'')} title={label} onClick={()=>{toggle(false);navigate(page)}}><Icon size={20} strokeWidth={1.8}/><span>{label}</span>{!!count&&<b>{count}</b>}</button>
+ }
+ const extras=info.mode==='host'
+ const sync=info.sync
+ return <div className={'workspace '+(compact?'compact ':'')+(menu?'nav-open':'')}>
+ {menu&&<button className="side-overlay" aria-label="Закрыть меню" onClick={()=>toggle(false)}/>}
+ <aside className="sidebar">
+ <Logo/>
+ <nav><h4>Работа</h4>{['tasks','reports','time'].map(nav)}<h4>Команда</h4>{['team','calendar','calls'].map(nav)}</nav>
+ <div className="side-bottom">{nav('settings')}
+ <div className="server-block">
+ <button className="row" onClick={()=>{toggle(false);navigate('settings')}} title="Параметры подключения">{extras?<Server size={18}/>:<Monitor size={18}/>}<span>{demo?'Демоверсия':extras?'Основной ПК':sync&&!sync.online?'Автономно':'Сервер'}</span><i className={offline||sync&&!sync.online?'disconnected':''}/></button>
+ {info.peer?<small>Через интернет</small>:ip?<div className="row between"><span>{ip}</span><IconButton icon={Copy} label="Копировать IP" size={14} onClick={()=>copy(ip,toast)}/></div>:<small>{demo?'Учебные данные':'Нет IP-адреса'}</small>}
+ </div></div></aside>
+ <div className="workarea"><header className="topline">
+ <IconButton className="desktop-nav" icon={compact?PanelLeft:PanelLeftClose} label="Свернуть или развернуть меню" onClick={()=>collapse(!compact)}/>
+ <IconButton className="mobile-nav" icon={Menu} label="Меню" onClick={()=>toggle(true)}/>
+ <div className="crumbs row">{(time?.today?new Date(time.today+'T12:00:00'):new Date()).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,s=>s.toUpperCase())}</div>
+ <div style={{flex:1}}/><Timer/>
+ <button className="alerts ui-icon" title="Уведомления" aria-label="Уведомления" onClick={()=>show(true)}><Bell size={20}/>{notes.length>0&&<i/>}</button>
+ <button className="top-user row" title="Моя карточка" onClick={()=>openProfile(me.id)}><Avatar user={me} size={37}/><div className="clamp"><b>{me.name}</b><small>{me.position===me.name?'Моя карточка':me.position||(me.role==='admin'?'Директор':'Сотрудник')}</small></div></button>
+ </header>
+ {sync&&(!sync.online||sync.conflicts>0)&&<div className="lost row wrap">
+ <WifiOff size={16}/>{sync.conflicts?'Есть несогласованные изменения ('+sync.conflicts+'). Ваша копия сохранена.':'Автономный режим. Данные хранятся на этом ПК. Ожидают отправки — '+sync.pending}
+ <button className="text-link" onClick={()=>navigate('settings')}>{sync.conflicts?'Проверить изменения':'Синхронизация'}</button></div>}
+ {offline&&<div className="lost row"><WifiOff size={16}/>Связь с сервером потеряна. Время и изменения могут не сохраниться. Пробуем подключиться… <button className="text-link" onClick={()=>location.reload()}>Повторить вход</button></div>}
+ <main key={route.page}><Page key={route.page==='team'?route.filter||'all':route.page==='calls'?route.taskId||'calls':undefined}/></main></div>
+ {alerts&&<Modal title="Уведомления" onClose={()=>show(false)}>{notes.length?<>{notes.slice(0,alertLimit).map(([Icon,title,text,click],i)=><button key={i} className="news-line row" onClick={()=>{show(false);click()}}><Icon size={19}/><div><b>{title}</b><div className="note">{text}</div></div><ChevronRight size={16}/></button>)}{notes.length> alertLimit&&<Button variant="ghost" onClick={()=>moreAlerts(n=>n+40)}>Показать ещё</Button>}</>:<Empty icon={Bell} title="Новых уведомлений нет"/>}</Modal>}
+ </div>
+}
+function App(){
+ const [info,updateInfo]=useState(null),[state,setState]=useState(null),[problem,issue]=useState(''),[offline,lost]=useState(false)
+ const [route,go]=useState({page:'tasks'}),[profile,openProfile]=useState(null),[time,clock]=useState(null),[message,say]=useState(null)
+ const versions=useRef({}),first=useRef(true),shown=useRef(true),toastRef=useRef(),version=useRef(0),reading=useRef(false),paused=useRef(false)
+ const navigate=useCallback((page,props={})=>{go({page,...props});openProfile(null)},[])
+ const toast=useCallback((text,tone)=>{say({text,tone});clearTimeout(toastRef.current);toastRef.current=setTimeout(()=>say(null),3400)},[])
+ const refresh=useCallback(async()=>{
+  reading.current=true
+  const seq=++version.current
+  try{
+   const next=await api('state',versions.current)
+   if(seq!==version.current)return
+   lost(false);issue('')
+   if(next.unchanged)return
+   versions.current={version:next.version,rosterVersion:next.rosterVersion}
+   if(!next.me){setState(old=>({...old,...next}));return}
+   setState(next)
+   if(next.me.status==='active'&&first.current){
+    first.current=false
+    if(!demo&&next.me.role==='employee'&&!next.me.position)openProfile(next.me.id)
+   }
+  }catch(e){
+   if(seq!==version.current)return
+   if(e.message.includes('Сеанс завершён')){issue('Сеанс завершён. Если вы меняли устройство, получите новый код у директора.');setState(null);openProfile(null)}
+   else {lost(true);if(!state)issue(e.message)}
+  }finally{if(seq===version.current)reading.current=false}
+ },[!!state])
+ async function init(){
+  try{
+   const current=demo?{mode:'demo',connected:true,ips:[]}:await window.orbit.status()
+   updateInfo(current)
+   if(current.connected)await refresh()
+  }catch(e){issue(errorText(e))}
+ }
+ useEffect(()=>{init()},[])
+ const status=state?.me?.status
+ useEffect(()=>{
+  if(!info?.connected||problem.includes('Сеанс завершён'))return
+  let stopped=false,timer
+  const schedule=()=>{timer=setTimeout(async()=>{
+    if(!reading.current&&shown.current){
+     await refresh()
+     if(!demo&&!stopped){
+      const updated=await window.orbit.status()
+      updateInfo(old=>JSON.stringify(old)===JSON.stringify(updated)?old:updated)
+     }
+    }
+    if(!stopped)schedule()
+  },info?.mode==='client'?3000:status==='active'?12000:4500)}
+  schedule()
+  return ()=>{stopped=true;clearTimeout(timer)}
+ },[status,info?.mode,info?.connected,problem,refresh])
+ const stamp=useRef(0)
+ const track=useCallback(async(action='heartbeat')=>{
+  if(!shown.current)return
+  const seq=++stamp.current
+  try{
+   const data=await api('time.'+action,action==='heartbeat'?{paused:paused.current}:{})
+   if(seq===stamp.current){paused.current=data.paused;clock({...data,received:Date.now()})}
+  }catch(e){if(shown.current){lost(true);if(action!=='heartbeat')toast(e.message,'error')}}
+ },[toast])
+ useEffect(()=>{
+  if(status!=='active')return
+  track()
+  const timer=setInterval(()=>track(),20000)
+  const unsub=window.orbit?.onVisibility(v=>{shown.current=v;if(v){refresh();track()}else{stamp.current++;paused.current=false}})
+  function stop(){if(demo)api('time.stop').catch(()=>{})}
+  window.addEventListener('pagehide',stop)
+  return ()=>{clearInterval(timer);unsub?.();window.removeEventListener('pagehide',stop)}
+ },[status,track,refresh])
+ const pauseTime=useCallback(()=>track(time?.paused?'resume':'pause'),[track,time?.paused])
+ if(problem||info&&!info.connected||status==='pending')return <Connect info={info} onReady={init} problem={problem} pending={status==='pending'?state.me:null}/>
+ if(!state)return <Spinner/>
+ return <Context.Provider value={{...state,refresh,route,navigate,openProfile,info,updateInfo,time,pauseTime,toast,offline}}>
+  <Workspace/>
+  {profile&&<Profile key={profile} id={profile} onClose={()=>openProfile(null)}/>}
+  {message&&<div role="status" className={'toast row '+(message.tone==='error'?'err':'')}>{message.tone==='error'?<AlertCircle size={18}/>:<CheckCircle2 size={18}/>}{message.text}</div>}
+ </Context.Provider>
+}
+createRoot(document.getElementById('root')).render(<App/>)

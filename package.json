@@ -1,0 +1,28 @@
+{
+  "name": "orbit",
+  "version": "1.2.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "build": "vite build",
+    "demo": "node demo.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@number0/iroh": "2.0.0",
+    "lucide-react": "^1.96.0",
+    "node-forge": "^1.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "write-excel-file": "^4.1.24"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.2.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "vite": "^7.3.8"
+  }
+}

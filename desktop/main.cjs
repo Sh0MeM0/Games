@@ -1,0 +1,410 @@
+'use strict'
+const {app, BrowserWindow, Menu, Tray, nativeImage, ipcMain, dialog, shell, safeStorage, powerMonitor} = require('electron')
+const {pathToFileURL} = require('node:url')
+const fs = require('node:fs')
+const path = require('node:path')
+const {createServer} = require('../server/index.cjs')
+const {request,fingerprint,validate,PORT,invitation} = require('./transport.cjs')
+
+const {createHash,randomBytes}=require('node:crypto')
+const internet=require('./internet.cjs')
+const {createReplica}=require('./replica.cjs')
+const storage=require('./storage.cjs')
+const {printReport}=require('./print.cjs')
+function fromArg(value){
+  if(internet.parse(value))return {link:value}
+  return invitation(value)
+}
+let invite=process.argv.map(fromArg).find(Boolean)
+let internetHost,remoteClient,internetError='',config={mode:'off',address:''}
+const activeSettings=()=>internetHost?.status()||{...config,ready:false,error:internetError}
+function internetFile(){return path.join(data,'internet.json')}
+async function startInternet(){
+  const file=internetFile()
+  if(!fs.existsSync(file))return
+  try{
+    const saved=JSON.parse(fs.readFileSync(file,'utf8'))
+    config=internet.settings(saved)
+    if(config.mode==='off')return
+    if(!/^[a-f0-9]{64}$/.test(saved.key))throw Error('Не найден ключ интернет-подключения')
+    internetHost=await internet.startHost(config,Buffer.from(saved.key,'hex'),server.remote)
+    internetError=''
+  }catch(e){
+    internetError='Интернет-подключение не запущено. Проверьте настройки и перезапустите Орбиту. '+e.message
+  }
+}
+async function configure(input){
+  if(!server)throw Error('Настройки доступны только на основном ПК')
+  const next=internet.settings(input)
+  const file=internetFile()
+  const saved=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):null
+  const key=saved?.key||randomBytes(32).toString('hex')
+  if(!/^[a-f0-9]{64}$/.test(key))throw Error('Неверный ключ интернет-подключения')
+  if(internetHost&&JSON.stringify(next)===JSON.stringify(config)&&!internetHost.status().error)return status()
+  const replace=next.mode==='direct'&&config.mode==='direct'&&internetHost?.status().ready
+  const newHost=next.mode==='off'?null:replace?internetHost:await internet.startHost(next,Buffer.from(key,'hex'),server.remote)
+  try{
+    storage.write(file,{...next,key})
+    server.revokeLinks()
+  }catch(e){if(!replace)await newHost?.close();throw e}
+  if(replace)internetHost.setAddress(next.address)
+  else await internetHost?.close()
+  internetHost=newHost;config=next;internetError=''
+  return status()
+}
+let replica,moving=false
+const win32 = process.platform==='win32'
+const TITLE='Орбита'
+app.setName('Orbita')
+app.commandLine.appendSwitch('lang','ru-RU')
+if (win32) app.setAppUserModelId('ru.orbita.workspace')
+if (!app.commandLine.hasSwitch('user-data-dir'))
+  app.setPath('userData',path.join(app.getPath('appData'),'Orbita'))
+const root = app.getPath('userData')
+let cfgFile,data
+const index = path.join(__dirname,'../dist/index.html')
+const indexURL = pathToFileURL(index).href
+const trusted = url=>typeof url==='string' && url.split('#')[0]===indexURL
+const icon = path.join(__dirname,'../dist/icon.png')
+
+const loginItem = {name:'Orbita',path:process.execPath}
+let win, tray, server, token, hidden=false, quitting=false, configuring=false
+let client = {}
+const mode = ()=>server ? 'host' : client.token ? 'client' : null
+
+function configWrite(obj){storage.write(cfgFile,obj)}
+function attach(){
+  if(!client.token)return
+  fs.mkdirSync(data,{recursive:true})
+  const key=createHash('sha256').update(client.pin+client.token).digest('hex')
+  if(client.peer&&!remoteClient)remoteClient=internet.createClient(client.peer)
+  replica=createReplica({file:path.join(data,'employee-'+key+'.sqlite'),send:(action,p)=>remoteClient?remoteClient.send(action,p,client.token):request(client,action,p)})
+}
+function startupLink(){
+  return path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs','Startup','Orbita.lnk')
+}
+function autostart(){
+  if(!win32)return false
+  try{
+    if(fs.existsSync(startupLink())&&shell.readShortcutLink(startupLink()).target.toLowerCase()===process.execPath.toLowerCase())return true
+    return app.getLoginItemSettings(loginItem).openAtLogin
+  }catch{return false}
+}
+function toggleStartup(enable){
+  if(!win32)throw Error('Автозапуск доступен в Windows')
+  const file=startupLink()
+  if(enable){
+    fs.mkdirSync(path.dirname(file),{recursive:true})
+    if(!shell.writeShortcutLink(file,'create',{target:process.execPath,cwd:path.dirname(process.execPath),description:'Орбита',appUserModelId:'ru.orbita.workspace'}))
+      throw Error('Windows не разрешила создать ярлык в папке автозагрузки')
+  }else if(fs.existsSync(file))fs.unlinkSync(file)
+  app.setLoginItemSettings({...loginItem,openAtLogin:false})
+  if(autostart()!==enable)throw Error('Проверьте разрешение на автозапуск в параметрах Windows')
+  return status()
+}
+async function moveData(){
+  const result=await dialog.showOpenDialog(win,{title:'Где создать папку OrbitaData?',properties:['openDirectory','createDirectory']})
+  if(result.canceled)return
+  const folder=storage.destination(data,result.filePaths[0])
+  if((await dialog.showMessageBox(win,{type:'question',title:TITLE,buttons:['Скопировать и перезапустить','Отмена'],defaultId:1,cancelId:1,
+    message:'Использовать новую папку данных?',detail:folder+'\nЗакройте несохранённые документы. Исходная папка останется на диске как резервная копия.'})).response!==0)return
+  moving=true
+  try{
+    await stopTime()
+    replica?.close()
+    await Promise.all([internetHost?.close(),remoteClient?.close()])
+    await server?.close()
+    await storage.migrate(root,data,folder)
+  }catch(e){dialog.showErrorBox(TITLE,'Не удалось перенести данные. Сохраняется предыдущая папка. '+e.message)}
+  app.relaunch()
+  app.exit(0)
+}
+async function drain(){
+  if(!replica||replica.status().revoked)return
+  const end=Date.now()+1800
+  while(replica.status().pending&&Date.now()<end){
+    try{await Promise.race([replica.sync(),new Promise(resolve=>setTimeout(resolve,Math.max(1,end-Date.now())))])}
+    catch{return}
+  }
+}
+async function remember(conn){
+  const encrypted=await safeStorage.encryptStringAsync(JSON.stringify(conn))
+  configWrite({ip:conn.ip,protected:encrypted.toString('base64')})
+  client=conn
+}
+async function restore(){
+  if(!fs.existsSync(cfgFile))return
+  try{
+    const cfg=JSON.parse(fs.readFileSync(cfgFile,'utf8'))
+    client={ip:cfg.ip}
+    if(!cfg.protected)return
+    const saved=await safeStorage.decryptStringAsync(Buffer.from(cfg.protected,'base64'))
+    const conn=JSON.parse(saved.result)
+    if(conn.peer)conn.peer=internet.validPeer(conn.peer)
+    else validate(conn.ip)
+    if(!conn.token || !conn.pin)throw Error('missing token')
+    client=conn
+    if(saved.shouldReEncrypt)await remember(conn)
+  } catch {
+    dialog.showErrorBox(TITLE,'Не удалось прочитать данные подключения. При необходимости получите новый код приглашения на основном компьютере.')
+  }
+}
+async function openServer(setup,password) {
+  if(!setup && !fs.existsSync(path.join(data,'orbita.sqlite')))return
+  const host=await createServer({dir:data,internetLink:ticket=>internetHost?.link(ticket)})
+  try{
+    if(!setup && !host.initialized()){await host.close();return}
+    await host.start()
+    const auth = await host.local(setup ? 'host.setup':'host.login',{password},null)
+    token=auth.token
+    server=host
+  } catch(e) {
+    await host.close().catch(()=>{})
+    if(['EADDRINUSE','EACCES'].includes(e.code))
+      throw Error('Порт '+PORT+' недоступен. Проверьте, не запущена ли ещё одна копия сервера.')
+    throw e
+  }
+  setupTray()
+  await startInternet()
+}
+async function joinLink(value){
+  const found=internet.parse(value)
+  if(!found)throw Error('Ссылка повреждена. Скопируйте её целиком.')
+  if(!await safeStorage.isAsyncEncryptionAvailable())throw Error('Не удалось открыть хранилище Windows')
+  const remote=internet.createClient(found.peer)
+  try{
+    const auth=await remote.send('join.link',{ticket:found.ticket})
+    if(!/^[a-f0-9]{64}$/.test(auth?.token)||!auth?.pin)throw Error('Не получен ключ подключения')
+    await remember({ip:'',peer:found.peer,pin:auth.pin,token:auth.token})
+    invite=null
+    remoteClient=remote
+    attach()
+  }catch(e){await remote.close();throw e}
+}
+async function connect(ip,password,code,name){
+  ip=validate(ip)
+  if(!await safeStorage.isAsyncEncryptionAvailable())
+    throw Error('Не удалось открыть защищённое хранилище Windows')
+  const pin = await fingerprint(ip)
+  const {response} = await dialog.showMessageBox(win,{
+    type:'question',title:TITLE,buttons:['Подключиться','Отмена'],defaultId:1,cancelId:1,
+    message:'Сверьте отпечаток сервера '+ip,
+    detail:'На основном компьютере откройте настройки «Орбиты». Убедитесь, что все символы совпадают.\n\nSHA-256\n'+pin
+  })
+  if(response!==0)throw Error('Подключение отменено')
+  const conn = {ip,pin}
+  const auth = await request(conn,'join',{password,code,name})
+  if(typeof auth?.token !== 'string'||!auth.token)throw Error('Не получен ключ подключения')
+  await remember({...conn,token:auth.token})
+  invite=null
+  attach()
+}
+async function rpc(action,payload={}){
+  if(!mode())throw Error('Сеанс завершён')
+  return server ? server.local(action,payload,token) : replica.call(action,payload)
+}
+async function stopTime(){
+  if(mode())await rpc('time.stop').catch(()=>{})
+}
+function status(){
+  return {
+    mode:mode(),connected:Boolean(mode()),initialized:Boolean(server),
+    ip:client.peer?'Интернет':client.ip||'',ips:server?.ips()||[],
+    internet:server?activeSettings():null,peer:client.peer?{mode:client.peer.mode,id:client.peer.id.slice(0,12)}:null,
+    fingerprint:server?.fingerprint||client.pin||'',
+    autostart:autostart(),data,invite:mode()?null:invite,sync:replica?.status()
+  }
+}
+async function exclusive(fn){
+  if(configuring)throw Error('Дождитесь завершения предыдущей операции')
+  configuring=true
+  try{return await fn()}finally{configuring=false}
+}
+ipcMain.handle('orbita',async(e,name,...args)=>{
+  if(!win || e.sender!==win.webContents || e.senderFrame!==win.webContents.mainFrame || !trusted(e.senderFrame?.url))throw Error('Запрос отклонён')
+  if(moving)throw Error('Идёт перенос данных')
+  switch(name){
+    case 'saveInvitation': {
+      if(!mode())throw Error('Компьютер не подключён')
+      const html=internet.invitePage(args[0])
+      const {filePath,canceled}=await dialog.showSaveDialog(win,{title:'Сохранить приглашение',defaultPath:'Приглашение в Орбиту.html',filters:[{name:'Приглашение',extensions:['html']}]})
+      if(!filePath||canceled)return false
+      if(path.extname(filePath).toLowerCase()!=='.html')throw Error('Выберите файл .html')
+      await fs.promises.writeFile(filePath,html,{mode:0o600})
+      return true
+    }
+    case 'configure':return exclusive(()=>configure(args[0]))
+    case 'joinLink':return exclusive(async()=>{
+      if(mode())throw Error('Компьютер уже подключён')
+      await joinLink(args[0])
+      return status()
+    })
+    case 'moveData':return exclusive(moveData)
+    case 'print':return printReport(win,args[0],args[1]===true)
+    case 'sync':
+      await replica?.sync()
+      return status()
+    case 'problems':return replica&&!replica.status().revoked?replica.problems():[]
+    case 'dismiss':
+      replica?.dismiss(args[0])
+      return status()
+    case 'status':return status()
+    case 'host':
+    case 'connect':
+      return exclusive(async()=>{
+        if(mode())throw Error('Подключение уже настроено')
+        if(name==='host')await openServer(true,args[0])
+        else await connect(...args)
+        return status()
+      })
+    case 'call': {
+      const [action,payload]=args
+      if(typeof action!=='string'||['host.login','host.setup','join','logout'].includes(action))throw Error('Команда недоступна')
+      if((hidden||quitting) && ['time.heartbeat','time.pause','time.resume'].includes(action))throw Error('Отсчёт остановлен')
+      return rpc(action,payload)
+    }
+    case 'rebind':return exclusive(async()=>{
+      if(mode()!=='client'||client.peer)throw Error('Для этого подключения смена IP недоступна')
+      const next={...client,ip:validate(args[0])}
+      await request(next,'state')
+      await remember(next)
+      await replica.sync()
+      return status()
+    })
+    case 'disconnect':return exclusive(async()=>{
+      if(server)throw Error('Остановить сервер можно через значок в области уведомлений')
+      if(replica&&!replica.status().revoked){
+        await stopTime()
+        await drain()
+        if(replica.status().pending||replica.status().conflicts)throw Error('Перед отключением синхронизируйте изменения и проверьте конфликты')
+      }
+      const old=client
+      configWrite({ip:old.ip})
+      replica?.close();replica=null
+      client={ip:old.ip}
+      const oldRemote=remoteClient
+      remoteClient=null
+      if(old.token)await Promise.race([
+        (oldRemote?oldRemote.send('logout',{},old.token):request(old,'logout')).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,2000))
+      ])
+      await oldRemote?.close()
+    })
+    case 'autostart':return toggleStartup(args[0]===true)
+    case 'openBackups':
+      const directory=path.join(data,'backups')
+      if(!server)throw Error('Резервные копии доступны только на основном компьютере')
+      fs.mkdirSync(directory,{recursive:true})
+      if(await shell.openPath(directory))throw Error('Не удаётся открыть папку резервных копий')
+      return
+    default:throw Error('Неизвестный запрос')
+  }
+})
+
+function visibility(shown) {
+  if(win && !win.isDestroyed())win.webContents.send('orbita:visibility',shown)
+}
+function showWindow(){
+  if(!win || win.isDestroyed())return
+  if(win.isMinimized())win.restore()
+  win.show()
+  win.focus()
+  if(hidden){hidden=false;visibility(true)}
+}
+function setupTray(){
+  if(!server||tray)return
+  tray=new Tray(nativeImage.createFromPath(icon).resize({width:32,height:32}))
+  tray.setToolTip('Орбита · Сервер работает')
+  tray.setContextMenu(Menu.buildFromTemplate([
+    {label:'Открыть Орбиту',click:showWindow},
+    {type:'separator'},
+    {label:'Выйти и остановить сервер',click:()=>app.quit()}
+  ]))
+  tray.on('click',showWindow)
+}
+function secureContents(wc){
+  wc.setWindowOpenHandler(()=>({action:'deny'}))
+  wc.on('will-navigate',e=>e.preventDefault())
+  wc.on('will-attach-webview',e=>e.preventDefault())
+  const allowed=(contents,permission)=>contents===wc && trusted(wc.getURL()) &&
+    ['media','clipboard-sanitized-write'].includes(permission)
+  wc.session.setPermissionRequestHandler((contents,permission,done)=>done(allowed(contents,permission)))
+  wc.session.setPermissionCheckHandler((contents,permission)=>allowed(contents,permission))
+  wc.session.webRequest.onBeforeRequest((d,done)=>done({cancel:/^(https?|wss?|ftp):/i.test(d.url)}))
+  wc.session.on('will-download',(event,item)=>{
+    const ext=path.extname(item.getFilename()).toLowerCase()
+    if(!item.getURL().startsWith('blob:') || !['.xlsx','.csv','.pdf'].includes(ext)) {
+      event.preventDefault()
+      return
+    }
+    item.setSaveDialogOptions({title:'Сохранить отчёт',filters:[{name:'Отчёт',extensions:[ext.slice(1)]}]})
+  })
+  wc.on('context-menu',(_,params)=>{
+    const items=[]
+    if(params.isEditable)items.push({label:'Вырезать',role:'cut',enabled:params.editFlags.canCut})
+    if(params.isEditable||params.selectionText)items.push({label:'Копировать',role:'copy',enabled:params.editFlags.canCopy})
+    if(params.isEditable)items.push({label:'Вставить',role:'paste'},{label:'Выделить всё',role:'selectAll'})
+    if(items.length)Menu.buildFromTemplate(items).popup({window:win})
+  })
+}
+async function ready(){
+  Menu.setApplicationMenu(null)
+  data=storage.locate(root)
+  cfgFile=path.join(data===path.join(root,'data')?root:data,'client.json')
+  await openServer(false)
+  if(!server){await restore();attach()}
+  win = new BrowserWindow({
+    title:TITLE,show:false,width:1440,height:940,minWidth:900,minHeight:620,
+    backgroundColor:'#f5f7fb',autoHideMenuBar:true,icon,
+    webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,
+      nodeIntegration:false,webSecurity:true,webviewTag:false,backgroundThrottling:false,devTools:false}
+  })
+  secureContents(win.webContents)
+  win.on('close',event=>{
+    if(moving){event.preventDefault();return}
+    if(quitting)return
+    if(server && tray){
+      event.preventDefault()
+      hidden=true
+      visibility(false)
+      win.hide()
+      void stopTime()
+    }
+  })
+  win.on('query-session-end',()=>{void stopTime()})
+  win.on('closed',()=>{win=undefined})
+  powerMonitor.on('suspend',()=>{void stopTime()})
+  await win.loadFile(index)
+  showWindow()
+}
+if(!app.requestSingleInstanceLock())app.exit(0)
+else{
+  app.on('second-instance',(_,argv=[])=>{
+    const incoming=argv.map(fromArg).find(Boolean)
+    if(incoming&&!mode()){
+      invite=incoming
+      win?.webContents.send('orbita:invite',invite)
+    }else if(incoming&&win){
+      void dialog.showMessageBox(win,{message:'Этот компьютер уже настроен. Откройте ссылку на свободном компьютере или сначала отключите старую карточку в настройках.'})
+    }
+    showWindow()
+  })
+  app.on('window-all-closed',()=>app.quit())
+  app.on('before-quit',e=>{
+    if(quitting)return
+    if(moving){e.preventDefault();return}
+    quitting=true
+    e.preventDefault()
+    visibility(false)
+    const timeout=setTimeout(()=>app.exit(0),3000)
+    void stopTime().then(drain).then(()=>Promise.all([internetHost?.close(),remoteClient?.close()])).then(()=>server?.close()).catch(()=>{}).finally(()=>{
+      clearTimeout(timeout)
+      replica?.close()
+      tray?.destroy()
+      app.exit(0)
+    })
+  })
+  app.whenReady().then(ready).catch(e=>{
+    dialog.showErrorBox('Не удалось запустить Орбиту',e.message)
+    app.exit(1)
+  })
+}

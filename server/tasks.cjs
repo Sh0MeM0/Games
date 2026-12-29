@@ -1,0 +1,351 @@
+'use strict'
+const {randomUUID} = require('node:crypto')
+
+module.exports = ({db, check, person, internals={}, localIds}) => {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS tasks (
+      id INTEGER PRIMARY KEY,
+      data TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS task_messages (
+      id INTEGER PRIMARY KEY, taskId INTEGER NOT NULL REFERENCES tasks(id),
+      authorId INTEGER NOT NULL, createdAt INTEGER NOT NULL, text TEXT NOT NULL,
+      system INTEGER NOT NULL DEFAULT 0, replyId INTEGER REFERENCES task_messages(id)
+    );
+    CREATE INDEX IF NOT EXISTS messages_by_task ON task_messages(taskId,id);
+    CREATE TABLE IF NOT EXISTS task_reads (
+      taskId INTEGER NOT NULL REFERENCES tasks(id), userId INTEGER NOT NULL,
+      lastId INTEGER NOT NULL, PRIMARY KEY (taskId,userId)
+    );
+  `)
+  const all = db.prepare('SELECT * FROM tasks ORDER BY id DESC')
+  const byId = db.prepare('SELECT * FROM tasks WHERE id=?')
+  const create = db.prepare('INSERT INTO tasks(data,id) VALUES (?,?)')
+  const update = db.prepare('UPDATE tasks SET data=? WHERE id=?')
+  const addMessage = db.prepare(`INSERT INTO task_messages
+      (taskId,authorId,createdAt,text,system,replyId,id) VALUES (?,?,?,?,?,?,?)`)
+  const messages = db.prepare(`SELECT m.*, r.authorId AS replyAuthorId, r.text AS replyText
+      FROM task_messages m LEFT JOIN task_messages r ON r.id=m.replyId
+      WHERE m.taskId=? AND m.id<? ORDER BY m.id DESC LIMIT 81`)
+  const findReply = db.prepare('SELECT id FROM task_messages WHERE taskId=? AND id=? AND system=0')
+  const seen = db.prepare(`INSERT INTO task_reads(taskId,userId,lastId) VALUES (?,?,?)
+      ON CONFLICT(taskId,userId) DO UPDATE SET lastId=excluded.lastId WHERE lastId<excluded.lastId`)
+  const unread = db.prepare(`SELECT count(*) AS n FROM task_messages
+      WHERE taskId=? AND id>coalesce((SELECT lastId FROM task_reads WHERE taskId=? AND userId=?),0)
+      AND authorId!=?`)
+  const count = db.prepare('SELECT count(*) AS n FROM task_messages WHERE taskId=? AND system=0')
+  const latest = db.prepare('SELECT id,createdAt FROM task_messages WHERE taskId=? ORDER BY id DESC LIMIT 1')
+  function transaction(fn) {
+    db.exec('SAVEPOINT task_change')
+    try {
+      const result = fn()
+      db.exec('RELEASE task_change')
+      indexTask(result,true)
+      return result
+    } catch (e) {
+      db.exec('ROLLBACK TO task_change; RELEASE task_change')
+      throw e
+    }
+  }
+  function text(value, max, required = false) {
+    check(typeof value === 'string' && value.trim().length <= max, 'Допустимо до ' + max + ' символов')
+    const s = value.trim()
+    check(!required || s, 'Заполните обязательные поля')
+    return s
+  }
+  function deadline(value) {
+    if(!value)return null
+    if(typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)){
+      check(Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value,'Укажите существующую дату')
+      return value
+    }
+    const d=new Date(date(value))
+    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+  }
+  function date(value) {
+    if (!value) return null
+    check(typeof value === 'string' && value.length < 60 && Number.isFinite(Date.parse(value)), 'Укажите дату и время')
+    return new Date(value).toISOString()
+  }
+  function id(value) {
+    check(Number.isSafeInteger(value) && value > 0, 'Некорректный номер')
+    return value
+  }
+  function member(value, previous) {
+    const p = person(id(value))
+    check(p && (p.status === 'active' || (p.status === 'archived' && previous === value)),
+      'Выберите действующего сотрудника')
+    return value
+  }
+  function members(values, previous = []) {
+    check(Array.isArray(values), 'Проверьте список участников')
+    const had=new Set(previous)
+    return [...new Set(values)].map(k => member(k, had.has(k) ? k : null))
+  }
+  function rights(user, task) {
+    const uid = user.id
+    const owner = user.role === 'admin' || task.creatorId === uid
+    const edit = owner || task.responsibleId === uid
+    const manage = edit || task.executorId === uid
+    const view = manage || task.coexecutors.includes(uid) || task.observers.includes(uid)
+      || task.sections.some(s => s.assigneeId === uid)
+    return {owner, edit, manage, view}
+  }
+  function read(row) {
+    const t=JSON.parse(row.data)
+    t.due=deadline(t.due)
+    for(const s of t.sections)s.due=deadline(s.due)
+    return {...t,id:row.id}
+  }
+  // Keep only small summaries and a reverse membership index in memory.
+  // Task bodies, messages and the authoritative ACL stay in SQLite.
+  const cards=new Map(), byUser=new Map(), changes=new Map()
+  const boot=randomUUID()
+  let counter=0, globalChange=0
+  const revision=u=>[boot,u.id,u.role==='admin'?globalChange:0,changes.get(u.id)||0].join(':')
+  function indexTask(t,changed){
+    const old=cards.get(t.id)
+    const mine=new Set([t.responsibleId,t.executorId,...t.coexecutors,...t.sections.map(s=>s.assigneeId)])
+    const members=new Set([...mine,t.creatorId,...t.observers])
+    const {id,title,creatorId,responsibleId,due,status,archived}=t
+    if(changed)globalChange=++counter
+    if(old)for(const uid of old.members){
+      if(!members.has(uid)){
+        const ids=byUser.get(uid)
+        ids.delete(id)
+        if(!ids.size)byUser.delete(uid)
+        changes.set(uid,counter)
+      }
+    }
+    for(const uid of members){
+      if(!byUser.has(uid))byUser.set(uid,new Set())
+      byUser.get(uid).add(id)
+      if(changed)changes.set(uid,counter)
+    }
+    cards.set(id,{members,mine,messages:old?.messages,summary:{
+      id,title,creatorId,responsibleId,due,status,archived,
+      sectionCount:t.sections.length,doneCount:t.sections.filter(s=>s.done).length
+    }})
+  }
+  for(const row of all.iterate())indexTask(read(row),false)
+  function visibleIds(user){
+    const ids=user.role==='admin'?cards.keys():byUser.get(user.id)
+    return ids?[...ids].sort((a,b)=>b-a):[]
+  }
+  function search(user,{query}){
+    const term=text(query,500,true).toLowerCase()
+    const matches=new Map()
+    return visibleIds(user).filter(id=>{
+      const {members,summary}=cards.get(id)
+      if(summary.title.toLowerCase().includes(term)||String(id).includes(term))return true
+      for(const uid of members){
+        if(!matches.has(uid))matches.set(uid,!!person(uid)?.name.toLowerCase().includes(term))
+        if(matches.get(uid))return true
+      }
+      const t=read(byId.get(id))
+      return t.description.toLowerCase().includes(term)||t.sections.some(s=>s.title.toLowerCase().includes(term))
+    })
+  }
+  function load(user, p, right='view', allowArchived=false) {
+    const row = byId.get(id(p.id))
+    const task = row && read(row)
+    check(task && rights(user, task)[right], 'Нет доступа к задаче')
+    check(allowArchived || !task.archived, 'Задача в архиве')
+    return task
+  }
+  function checkVersion(task,p) {
+    check(task.version === p.version, 'Задача изменилась. Откройте её заново и проверьте данные')
+  }
+  // During a synchronous queue replay, timestamps describe work on the employee PC.
+  const eventTime=()=>internals.occurredAt??Date.now()
+  function post(user, task, text, isEvent = true, replyId = null) {
+    const item = {taskId:task.id,authorId:user.id,createdAt:eventTime(),text,system:+isEvent,replyId}
+    item.id = Number(addMessage.run(task.id,user.id,item.createdAt,text,+isEvent,replyId,localIds?.()??null).lastInsertRowid)
+    return item
+  }
+  function write(user, task, event) {
+    task.updatedAt = eventTime()
+    task.version++
+    if (task.id) update.run(JSON.stringify(task), task.id)
+    else task.id = Number(create.run(JSON.stringify(task),localIds?.()??null).lastInsertRowid)
+    post(user,task,event)
+    return task
+  }
+  function formatDate(s) {
+    if(s?.length===10)return new Date(s+'T12:00:00').toLocaleDateString('ru-RU',{dateStyle:'long'})
+    return s ? new Date(s).toLocaleString('ru-RU',{dateStyle:'long', timeStyle:'short'}) : 'без срока'
+  }
+  const statuses=['new','active','done']
+  function save(user, p) {
+    const old = p.id != null ? load(user,p,'edit') : null
+    if (old) checkVersion(old,p)
+    else check(user.role==='admin'||user.access?.createTasks===true,'Нет права создавать задачи')
+    const creatorId = old?.creatorId ?? (user.role === 'admin' && p.creatorId ? member(p.creatorId) : user.id)
+    const responsibleId = member(p.responsibleId ?? creatorId,old?.responsibleId)
+    const executorId = member(p.executorId ?? responsibleId,old?.executorId)
+    const status = old?.status ?? p.status ?? 'new'
+    check(statuses.includes(status),'Неизвестный статус')
+    const start = date(p.start)
+    const due = deadline(p.due)
+    const startDay = deadline(start)
+    check(!start || !due || startDay <= due,'Крайний срок раньше начала работ')
+    const coexecutors = members(p.coexecutors ?? [],old?.coexecutors)
+    const observers = members(p.observers ?? [],old?.observers)
+    const watching=new Set(observers)
+    check(!coexecutors.some(k=>watching.has(k)), 'Сотрудник уже указан как соисполнитель')
+    const list = p.sections ?? []
+    check(Array.isArray(list) && list.length <= 150, 'Добавьте не более 150 разделов')
+    const existing = new Set()
+    const sections = list.map((item, index)=>{
+      check(item && typeof item==='object','Проверьте раздел №'+(index+1))
+      const prev = item.id && old?.sections.find(s=>s.id===item.id)
+      check(!item.id || (prev && !existing.has(item.id)), 'Проверьте список разделов')
+      const sectionId = prev?.id || (typeof item.newId==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(item.newId)?item.newId:randomUUID())
+      check(!existing.has(sectionId)&&(!old?.sections.some(v=>v.id===sectionId)||prev),'Повтор номера раздела')
+      existing.add(sectionId)
+      const title = text(item.title,180,true)
+      const sectionDue = deadline(item.due)
+      check(!sectionDue || ((!due || sectionDue <= due) && (!start || sectionDue >= startDay)),
+        'Срок раздела №' + (index+1) + ' выходит за период задачи')
+      const done = !!item.done
+      return {id:sectionId,title,due:sectionDue,assigneeId:member(item.assigneeId ?? executorId,prev?.assigneeId),
+        done,doneAt:done ? prev?.doneAt || eventTime() : null,doneBy:done ? prev?.doneBy || user.id : null}
+    })
+    check(status !== 'done' || sections.every(s=>s.done), 'Сначала возобновите задачу или отметьте все разделы')
+    const task = {
+      ...old, title:text(p.title,220,true),description:text(p.description ?? '',8000),
+      creatorId,executorId,responsibleId,coexecutors,observers,start,due,sections,status,
+      version:old?.version || 0,createdAt:old?.createdAt || eventTime(),archived:false,
+      doneAt:status==='done' ? old?.doneAt || eventTime() : null
+    }
+    const event = []
+    if (!old) event.push('Задача создана')
+    else {
+      if (due!==old.due) event.push('Крайний срок изменён — '+formatDate(due))
+      if (start!==old.start) event.push('Дата начала изменена — '+formatDate(start))
+      if (old.responsibleId!==responsibleId) event.push('Ответственный — '+person(responsibleId).name)
+      if (old.executorId!==executorId) event.push('Исполнитель — '+person(executorId).name)
+      if (JSON.stringify(sections)!==JSON.stringify(old.sections)) event.push('Список разделов обновлён')
+      if (!event.length) event.push('Задача обновлена')
+    }
+    return write(user,task,event.join('\n'))
+  }
+  function change(action,right,fn) {
+    return (user,p)=>transaction(()=>{
+      const task = load(user,p,right,action==='archive')
+      checkVersion(task,p)
+      const message = fn(task,user,p)
+      return write(user,task,message)
+    })
+  }
+  // Bound cached rows rather than imposing a limit on employees or projects.
+  const newsCache=new Map()
+  let cachedRows=0
+  function news(u){
+    const version=revision(u), previous=newsCache.get(u.id)
+    if(previous?.version===version)return previous.items
+    if(previous){newsCache.delete(u.id);cachedRows-=previous.items.length+1}
+    const items=[]
+    for(const id of visibleIds(u)){
+      const t=cards.get(id).summary
+      if(!t.archived)items.push({id,title:t.title,unread:unread.get(id,id,u.id,u.id).n,due:t.status!=='done'?t.due:null})
+    }
+    newsCache.set(u.id,{version,items})
+    cachedRows+=items.length+1
+    while(cachedRows>30000){
+      const uid=newsCache.keys().next().value
+      cachedRows-=newsCache.get(uid).items.length+1
+      newsCache.delete(uid)
+    }
+    return items
+  }
+  function list(u,p={}){
+    const version=revision(u)
+    if(p.compact&&p.revision===version)return {unchanged:true,revision:version}
+    const current=new Map(news(u).map(v=>[v.id,v.unread]))
+    const items=visibleIds(u).map(id=>{
+      const card=cards.get(id)
+      card.messages??=count.get(id).n
+      const extra={unread:current.get(id)??unread.get(id,id,u.id,u.id).n,messages:card.messages}
+      if(p.compact)return {...card.summary,...extra,mine:card.mine.has(u.id)}
+      const t=read(byId.get(id))
+      return {...t,...extra,permissions:rights(u,t),activityAt:latest.get(id)?.createdAt||t.updatedAt}
+    })
+    return p.compact?{items,revision:version}:items
+  }
+  // Only for the replication layer, never exposed in the RPC action map.
+  internals.taskManifest=u=>visibleIds(u).map(id=>[id,latest.get(id)?.id||0])
+  internals.taskForSync=(u,id)=>load(u,{id},'view',true)
+  internals.markSeen=(u,id,last)=>{
+    load(u,{id},'view',true)
+    check(Number.isSafeInteger(last)&&last>0&&last<=(latest.get(id)?.id||0),'Неверный номер сообщения')
+    if(seen.run(id,u.id,last).changes)changes.set(u.id,++counter)
+  }
+  internals.reindex=id=>{
+    const row=byId.get(id)
+    if(row){
+      indexTask(read(row),true)
+      cards.get(id).messages=undefined
+    }else{
+      const card=cards.get(id)
+      if(!card)return
+      globalChange=++counter
+      for(const uid of card.members){byUser.get(uid)?.delete(id);changes.set(uid,counter)}
+      cards.delete(id)
+    }
+  }
+  return {
+    'tasks.save': (u,p)=>transaction(()=>save(u,p)),
+    'tasks.list': list,
+    'tasks.search': search,
+    'tasks.revision': revision,
+    'tasks.news': news,
+    'tasks.get': (u,p)=>{
+      if(!p.beforeId && p.lastId){
+        const taskId=id(p.id)
+        check(u.role==='admin'||byUser.get(u.id)?.has(taskId),'Нет доступа к задаче')
+        if(latest.get(taskId)?.id===p.lastId)return {unchanged:true}
+      }
+      const t=load(u,p,'view',true)
+      const rows=messages.all(t.id,p.beforeId ? id(p.beforeId) : Number.MAX_SAFE_INTEGER)
+      if (!p.beforeId && rows.length && seen.run(t.id,u.id,rows[0].id).changes) changes.set(u.id,++counter)
+      return {task:{...t,permissions:rights(u,t)},messages:rows.slice(0,80).reverse(),hasOlder:rows.length>80}
+    },
+    'tasks.send': (u,p)=>{
+      const t=load(u,p)
+      if (p.replyId) check(findReply.get(t.id,id(p.replyId)),'Сообщение не найдено')
+      const message=post(u,t,text(p.text,4000,true),false,p.replyId || null)
+      globalChange=++counter
+      const card=cards.get(t.id)
+      if(card.messages!=null)card.messages++
+      for(const uid of card.members)changes.set(uid,counter)
+      return message
+    },
+    'tasks.section':change('section','view',(t,u,p)=>{
+      const section=t.sections.find(s=>s.id===p.sectionId)
+      check(section && (rights(u,t).manage || section.assigneeId===u.id), 'Изменить раздел может его исполнитель или руководитель задачи')
+      check(t.status!=='done','Сначала возобновите задачу')
+      check(typeof p.done==='boolean','Укажите состояние раздела')
+      check(section.done!==p.done,'Этот раздел уже обновлён')
+      section.done=p.done
+      section.doneAt=p.done ? eventTime() : null
+      section.doneBy=p.done ? u.id : null
+      if (t.status==='new') t.status='active'
+      return (p.done ? 'Раздел готов' : 'Раздел возвращён в работу')+' — '+section.title
+    }),
+    'tasks.status':change('status','manage',(t,u,p)=>{
+      check(statuses.includes(p.status),'Неизвестный статус')
+      check(p.status!=='done' || t.sections.every(s=>s.done),'Завершите все разделы задачи')
+      const previous=t.status
+      t.status=p.status
+      t.doneAt=p.status==='done' ? eventTime() : null
+      return p.status==='done' ? 'Задача завершена' : p.status==='new' ? 'Новая задача' :
+        previous==='done' ? 'Задача возобновлена' : 'Задача взята в работу'
+    }),
+    'tasks.archive':change('archive','owner',(t,u,p)=>{
+      check(typeof p.archived==='boolean' && t.archived!==p.archived, 'Проверьте состояние задачи')
+      t.archived=p.archived
+      return p.archived ? 'Задача перенесена в архив' : 'Задача восстановлена'
+    })
+  }
+}

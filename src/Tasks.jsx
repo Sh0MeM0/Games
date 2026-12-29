@@ -1,0 +1,569 @@
+import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react'
+import {UserPlus, Archive, ArchiveRestore, ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Building2,
+  CalendarDays, CalendarClock, Check, ChevronDown, ChevronRight, ClipboardList, Clock3,
+  Factory, FileCheck2, FlaskConical, HardHat, House, Landmark, Leaf, MapPin, MessageCircle, MessagesSquare,
+  Pencil, Play, Plus, Reply, RotateCcw, Search, SendHorizontal, SlidersHorizontal, Video, Warehouse, X} from 'lucide-react'
+import {api, useApp, Modal, Avatar, Button, IconButton, Empty, Spinner, PageHeader, Field} from './ui'
+import './Tasks.css'
+import {DateField,endOfDay} from './DateField'
+
+const STATUS = {active:'В работе',new:'Новая',overdue:'Просрочена',done:'Завершена',archived:'В архиве'}
+const expired = (date)=>date && endOfDay(date)<Date.now()
+const stateOf = t=>t.archived?'archived':t.status==='done'?'done':expired(t.due)?'overdue':t.status
+const D = date=>new Date(typeof date==='string'&&date.length===10?date+'T12:00:00':date)
+const dateShort = date=>D(date).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:D(date).getFullYear()===new Date().getFullYear()?undefined:'numeric'}).replace(' г.','').replace('.','')
+const timeShort = date=>D(date).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
+const fullDate = date=>date?.length===10?D(date).toLocaleDateString('ru-RU',{dateStyle:'long'}):date ? D(date).toLocaleString('ru-RU',{dateStyle:'long',timeStyle:'short'}) : 'Не указан'
+const toInput = value=>value ? new Date(+D(value)-D(value).getTimezoneOffset()*60000).toISOString().slice(0,16) : ''
+const fromInput = value=>value ? D(value).toISOString() : null
+const doneCount = t=>t.sections.filter(s=>s.done).length
+const identities = t=>[...new Set([t.creatorId,t.responsibleId,t.executorId,...t.coexecutors,...t.observers,...t.sections.map(s=>s.assigneeId)])]
+const directories=new WeakMap()
+function who(people,id){
+  if(!directories.has(people))directories.set(people,new Map(people.map(p=>[p.id,p])))
+  return directories.get(people).get(id)||{name:'Сотрудник',id}
+}
+const plural = (n,one,two,many)=>n%100>=11 && n%100<=14?many:n%10===1?one:n%10>=2 && n%10<=4?two:many
+
+function Status({task}) {
+  const name=stateOf(task)
+  return <span className={'tk-state is-'+name}>{STATUS[name]}</span>
+}
+const art=[
+  [/завод|абз|промышл|котельн/i,Factory,'blue'],
+  [/реконстр|ремонт/i,HardHat,'orange'],
+  [/замер|генплан/i,MapPin,'cyan'],
+  [/анализ|лаборатор|проб|измерен|исследован/i,FlaskConical,'violet'],
+  [/эколог|выброс|охран[аы]|воздух|озелен/i,Leaf,'mint'],
+  [/склад|ангар|логист|терминал/i,Warehouse,'orange'],
+  [/строит|монтаж|ремонт|возведен/i,HardHat,'orange'],
+  [/жил|дом|застрой|квартир/i,House,'cyan'],
+  [/акт|документ|согласован|отч[её]т|смет|эксперт/i,FileCheck2,'violet'],
+  [/площадк|трасс|дорог|план|геодез/i,MapPin,'mint'],
+  [/школ|культур|бан[к]|театр|музе/i,Landmark,'cyan'],
+  [/центр|корпус|проект|офис|здан/i,Building2,'blue']
+]
+function ProjectIcon({task}) {
+  const [,Icon,tone]=art.find(([re])=>re.test(task.title))||[null,ClipboardList,['blue','mint','orange','violet','cyan'][task.id%5]]
+  return <span className={'tk-art tk-'+tone}><Icon size={20} strokeWidth={1.8}/></span>
+}
+function SectionMeter({task}) {
+  const n=task.sectionCount??task.sections.length, done=task.doneCount??doneCount(task)
+  return n ? <span className="tk-meter"><i><b style={{width:100*done/n+'%',background:done===n?'var(--green)':undefined}}/></i>
+    {done} из {n} {plural(n,'раздела','разделов','разделов')}</span> : <span className="tk-meter">{task.id>=1e12?'На этом ПК':'Задача № '+task.id}</span>
+}
+
+export default function Tasks(){
+  const {route,me,people,navigate,refresh}=useApp()
+  const [results,setResults]=useState(null)
+  const [matches,setMatches]=useState(null)
+  const revision=useRef('')
+  const [error,setError]=useState('')
+  const canCreate=me.role==='admin'||me.access?.createTasks===true
+  const [newTask,setNewTask]=useState(false)
+  useEffect(()=>{if(!canCreate)setNewTask(false)},[canCreate])
+  const [tab,setTab]=useState('all')
+  const [term,setTerm]=useState('')
+  const [filters,setFilters]=useState(false)
+  const [status,setStatus]=useState('')
+  const [responsible,setResponsible]=useState('')
+  const [sort,setSort]=useState({})
+  const [limit,setLimit]=useState(40)
+  const search=useRef()
+  const id=route.id
+  useEffect(()=>{
+    if (id) return
+    let cancelled=false, pending=false,shown=true
+    async function load(){
+      if (pending||cancelled||document.hidden||!shown) return
+      pending=true
+      try {
+        const data=await api('tasks.list',{compact:true,revision:revision.current})
+        if(!cancelled){
+          if(!data.unchanged){revision.current=data.revision;setResults(data.items)}
+          setError('')
+        }
+      } catch(e) {if(!cancelled)setError(e.message)}
+      finally{pending=false}
+    }
+    load()
+    const timer=setInterval(load,7000)
+    const unsub=window.orbit?.onVisibility(v=>{shown=v;load()})
+    document.addEventListener('visibilitychange',load)
+    return ()=>{clearInterval(timer);cancelled=true;unsub?.();document.removeEventListener('visibilitychange',load)}
+  },[id, me.id])
+  useEffect(()=>{setLimit(40)},[tab,term,status,responsible,sort])
+  const q=term.trim().toLowerCase()
+  useEffect(()=>{
+    if(!q||id)return
+    let cancelled=false
+    const timer=setTimeout(async()=>{
+      try{
+        const ids=await api('tasks.search',{query:q})
+        if(!cancelled)setMatches({q,ids:new Set(ids)})
+      }catch(e){if(!cancelled)setError(e.message)}
+    },230)
+    return ()=>{cancelled=true;clearTimeout(timer)}
+  },[q,id,results,people])
+  const responsibleIds=React.useMemo(()=>new Set(results?.map(t=>t.responsibleId)),[results])
+  if(id) return <Details key={id} id={id}/>
+  const live=(results||[]).filter(t=>!t.archived)
+  const open=live.filter(t=>t.status!=='done')
+  const tabs=[
+    ['all','Все задачи',live],
+    ['mine','Мои задачи',open.filter(t=>t.mine)],
+    ['given','Поручил',open.filter(t=>t.creatorId===me.id)],
+    ['completed','Завершённые',live.filter(t=>t.status==='done')],
+    ['archive','Архив',(results||[]).filter(t=>t.archived)]
+  ]
+  function reset(){setStatus('');setResponsible('');setTerm('');setFilters(false)}
+  function changeTab(key){setTab(key);setStatus('')}
+  const group=tabs.find(([key])=>key===tab)[2]
+  const displayed=group.filter(t=>
+    (!q||t.title.toLowerCase().includes(q)||(matches?.q===q&&matches.ids.has(t.id))) &&
+    (!status||stateOf(t)===status) && (!responsible||t.responsibleId===+responsible))
+  function order(key) {
+    setSort(prev=>prev.key!==key?{key,dir:1}:prev.dir===1?{key,dir:-1}:{})
+  }
+  if(sort.key) displayed.sort((a,b)=>{
+    const {key,dir}=sort
+    if(key==='due'){
+      if(!a.due||!b.due)return Number(!!b.due)-Number(!!a.due)
+      return (Date.parse(a.due)-Date.parse(b.due))*dir
+    }
+    const label=t=>key==='responsibleId'?who(people,t.responsibleId).name:key==='status'?STATUS[stateOf(t)]:t.title
+    return label(a).localeCompare(label(b),'ru',{numeric:true})*dir
+  })
+  function heading(key,title) {
+    const Icon=sort.key!==key?ArrowUpDown:sort.dir===1?ArrowUp:ArrowDown
+    return <button onClick={()=>order(key)} className={sort.key===key?'sorted':''} title="Сортировать">{title}<Icon size={13}/></button>
+  }
+  const action=canCreate&&<Button icon={Plus} onClick={()=>setNewTask(true)}>Новая задача</Button>
+  const hasFilters=Number(!!status)+Number(!!responsible)
+  if(results?.length===0&&!error){
+    const alone=me.role==='admin'&&people.filter(p=>p.status==='active').length===1
+    return <div className="page tk-list">
+      <PageHeader title="Задачи"/>
+      <section className="panel tk-welcome">
+        <div className="tk-picture" aria-hidden="true">
+          <div className="tk-paper"/>
+          <div className="tk-checklist">{[0,1,2].map(n=><div key={n}><i>{n<2&&<Check size={12} strokeWidth={3}/>}</i><b/></div>)}</div>
+          <div className="tk-done"><Check size={22} strokeWidth={3}/></div>
+        </div>
+        <h2>{alone?'С чего начать?':'Пока нет задач'}</h2>
+        <p>{alone?'Пригласите сотрудников, чтобы назначать им задачи. Вы также можете создать задачу для себя.':canCreate?'Здесь появятся ваши задачи. Создайте первую или дождитесь назначения от коллеги.':'Здесь появятся задачи, в которые вас добавят коллеги.'}</p>
+        <div className="row wrap">
+          {alone&&<Button icon={UserPlus} onClick={()=>navigate('team',{invite:true})}>Пригласить сотрудника</Button>}
+          {alone?<Button variant="secondary" icon={Plus} onClick={()=>setNewTask(true)}>Новая задача</Button>:action}
+        </div>
+      </section>
+      {canCreate&&newTask&&<Editor onClose={()=>setNewTask(false)} onSaved={t=>{setNewTask(false);refresh();navigate('tasks',{id:t.id})}}/>}
+    </div>
+  }
+  return <div className="page tk-list">
+    <PageHeader title="Задачи" actions={action}/>
+    <div className="panel tk-table">
+      <div className="tk-tools">
+        <select className="tk-mobile-tabs" aria-label="Список задач" value={tab} onChange={e=>changeTab(e.target.value)}>
+          {tabs.map(([key,label,items])=><option key={key} value={key}>{label} · {items.length}</option>)}
+        </select>
+        <div className="tk-tabs">
+          {tabs.map(([key,label,items])=>
+            <button type="button" key={key} aria-pressed={tab===key} title={key==='archive'?label:undefined}
+              aria-label={key==='archive'?label:undefined} onClick={()=>changeTab(key)}>
+              {key==='archive'?<><Archive size={16}/><span className="tk-archive-label">{label}</span></>:<>{label} {items.length>0&&<small>{items.length}</small>}</>}
+            </button>
+          )}
+        </div>
+        <div className="tk-toolbar">
+          <div className="tk-search"><Search size={17}/><input ref={search} maxLength={500} aria-label="Поиск по задачам" placeholder="Поиск по задачам" value={term} onChange={e=>setTerm(e.target.value)}/>
+          {term&&<IconButton icon={X} size={15} label="Очистить поиск" onClick={()=>{setTerm('');search.current.focus()}}/>}</div>
+          <Button icon={SlidersHorizontal} variant="secondary" aria-pressed={filters} className={filters||hasFilters?'filtered':''} onClick={()=>setFilters(!filters)}>Фильтры{hasFilters?' · '+hasFilters:''}</Button>
+        </div>
+      </div>
+      {filters&&<div className="tk-options">
+        {tab!=='archive'&&tab!=='completed'&&<select aria-label="Статус" value={status} onChange={e=>setStatus(e.target.value)}>
+          <option value="">Все статусы</option>
+          {['new','active','overdue',...(tab==='all'?['done']:[])].map(s=><option key={s} value={s}>{STATUS[s]}</option>)}
+        </select>}
+        <select aria-label="Ответственный" value={responsible} onChange={e=>setResponsible(e.target.value)}>
+          <option value="">Все ответственные</option>
+          {people.filter(p=>responsibleIds.has(p.id)).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+        <Button size="sm" variant="ghost" onClick={reset}>Сбросить</Button>
+      </div>}
+      {error&&<div className="tk-alert">{error}</div>}
+      {(!results||q&&!displayed.length&&matches?.q!==q)&&!error?<Spinner/>:!displayed.length?<Empty icon={tab==='archive'?Archive:ClipboardList}
+        title={q||hasFilters?'Ничего не найдено':tab==='archive'?'Архив пуст':tab==='completed'?'Пока нет завершённых задач':'Здесь пока нет задач'}
+        text={q||hasFilters?'Измените запрос или сбросьте фильтры.':tab==='all'&&canCreate?'Создайте задачу, назначьте исполнителя и укажите сроки по разделам.':undefined}
+        action={q||hasFilters?<Button variant="secondary" onClick={reset}>Сбросить поиск и фильтры</Button>:undefined}
+      />:<>
+        <div className="tk-grid tk-columns">
+          {heading('title','Задача')}{heading('responsibleId','Ответственный')}{heading('due','Крайний срок')}{heading('status','Статус')}
+          <span>Чат</span>
+        </div>
+        {displayed.slice(0,limit).map(t=>{
+          const p=who(people,t.responsibleId)
+          return <button key={t.id} className="tk-grid tk-task" type="button" onClick={()=>navigate('tasks',{id:t.id})}>
+            <span className="tk-info"><ProjectIcon task={t}/><span className="tk-body">
+              <strong title={t.title}>{t.title}</strong><SectionMeter task={t}/></span></span>
+            <span className="tk-person" title={'Ответственный: '+p.name}><Avatar user={p} size={31}/><span>{p.name}</span></span>
+            <span title={fullDate(t.due)} className={'tk-date '+(stateOf(t)==='overdue'?'tk-late':'')}>
+              {t.due?<><CalendarDays size={15}/><span>{dateShort(t.due)}</span></>:'Без срока'}
+            </span>
+            <Status task={t}/>
+            <span className={'tk-comments '+(t.unread?'tk-unread':'')} title={t.unread?'Непрочитанных событий: '+t.unread:'Сообщений: '+t.messages}><MessageCircle size={16}/>{t.unread||t.messages}</span>
+            <ChevronRight className="tk-arrow" size={17}/>
+          </button>
+        })}
+        {displayed.length>limit&&<div className="tk-more"><Button variant="ghost" icon={ChevronDown} onClick={()=>setLimit(n=>n+40)}>Показать ещё</Button></div>}
+      </>}
+    </div>
+    {canCreate&&newTask&&<Editor onClose={()=>setNewTask(false)} onSaved={t=>{setNewTask(false);reset();setTab('all');refresh();navigate('tasks',{id:t.id})}}/>}
+  </div>
+}
+
+// Large directories do not need a native option per employee in every row.
+function StaffPicker({value,onChange,label,disabled,excluded}){
+  const {people}=useApp()
+  const [show,setShow]=useState(false)
+  const [q,setQ]=useState('')
+  const [limit,setLimit]=useState(40)
+  const found=[]
+  if(show){
+    const search=q.trim().toLowerCase()
+    for(const p of people){
+      if(p.status!=='active'||excluded?.has(p.id))continue
+      if(search&&!(p.name+' '+p.position+' '+p.id).toLowerCase().includes(search))continue
+      found.push(p)
+      if(found.length>limit)break
+    }
+  }
+  return <div className="tk-picker">
+    <button type="button" disabled={disabled} aria-label={label} onClick={()=>{setShow(true);setLimit(40);setQ('')}}>
+      <span>{value?who(people,value).name:'Добавить сотрудника'}</span><ChevronDown size={15}/>
+    </button>
+    {show&&<Modal title={label} onClose={()=>setShow(false)}>
+      <div className="tk-picklist">
+        <input type="search" autoFocus aria-label="Поиск сотрудника" placeholder="Имя, должность или номер" value={q}
+          onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}} onChange={e=>{setQ(e.target.value);setLimit(40)}}/>
+        {!found.length&&<p>Сотрудники не найдены</p>}
+        {found.slice(0,limit).map(p=><button type="button" key={p.id} onClick={()=>{onChange(p.id);setShow(false)}}>
+          <Avatar user={p} size={32}/><span><b>{p.name}</b><small>{p.position} · № {p.id}</small></span>
+        </button>)}
+        {found.length>limit&&<Button variant="ghost" onClick={()=>setLimit(n=>n+40)}>Показать ещё</Button>}
+      </div>
+    </Modal>}
+  </div>
+}
+function PeopleSelect({value,onChange,label,disabled=false}) {
+  const {people}=useApp()
+  if(people.length>150)return <StaffPicker {...{value,onChange,label,disabled}}/>
+  return <select value={value} aria-label={label} disabled={disabled} onChange={e=>onChange(Number(e.target.value))}>
+    {people.filter(p=>p.status==='active'||p.id===value).map(p=><option value={p.id} key={p.id}>{p.name}{p.status==='archived'?' · архив':''}</option>)}
+  </select>
+}
+function PeopleTags({label,ids,excluded,onChange}){
+  const {people}=useApp()
+  const [limit,more]=useState(50)
+  return <div className="tk-tags"><Field label={label}>
+    {people.length>150?<StaffPicker label={label} excluded={new Set([...ids,...excluded])} onChange={id=>onChange([...ids,id])}/>:<select value="" onChange={e=>onChange([...ids,+e.target.value])}>
+      <option disabled value="">Добавить сотрудника</option>
+      {people.filter(p=>p.status==='active'&&!ids.includes(p.id)&&!excluded.includes(p.id)).map(p=><option value={p.id} key={p.id}>{p.name}</option>)}
+    </select>}
+  </Field>
+  {ids.slice(0,limit).map(id=><button type="button" key={id} title="Убрать из списка" onClick={()=>onChange(ids.filter(x=>x!==id))}>{who(people,id).name} <X size={14}/></button>)}{ids.length>limit&&<button type="button" onClick={()=>more(n=>n+50)}>Ещё {ids.length-limit}</button>}</div>
+}
+function Editor({initial,onSaved,onClose}){
+  const {me}=useApp()
+  const [form,setForm]=useState(()=>initial?{...initial,start:toInput(initial.start).slice(0,10),clock:toInput(initial.start).slice(11),due:initial.due||'',
+    sections:initial.sections.map(s=>({...s,due:s.due||''}))}:{title:'',description:'',start:toInput(new Date()).slice(0,10),clock:toInput(new Date()).slice(11),due:'',
+    creatorId:me.id,responsibleId:me.id,executorId:me.id,coexecutors:[],observers:[],sections:[]})
+  const [error,setError]=useState('')
+  const [busy,setBusy]=useState(false)
+  const add=useRef()
+  const change=(name,value)=>setForm(prev=>({...prev,[name]:value}))
+  const bind=name=>({value:form[name],onChange:e=>change(name,e.target.value)})
+  const role=(name,label,disabled)=> <Field label={label}><PeopleSelect label={label} value={form[name]} onChange={v=>change(name,v)} disabled={disabled}/></Field>
+  const section=(i,patch)=>change('sections',form.sections.map((s,n)=>i===n?{...s,...patch}:s))
+  function addSection(){
+    change('sections',[...form.sections,{title:'',assigneeId:form.executorId,due:'',done:false}])
+    requestAnimationFrame(()=>add.current?.focus())
+  }
+  async function submit(e){
+    e.preventDefault()
+    if(busy)return
+    setBusy(true);setError('')
+    try{
+      const data=await api('tasks.save',{...form,title:form.title.trim(),start:form.start?fromInput(form.start+'T'+(form.clock||'00:00')):null,due:form.due||null,
+        sections:form.sections.filter(s=>s.id||s.title.trim()||s.due||s.done).map(s=>({...s,due:s.due||null}))})
+      onSaved(data)
+    }catch(err){setError(err.message);setBusy(false)}
+  }
+  return <Modal width={770} title={initial?'Редактирование задачи':'Новая задача'} onClose={onClose} footer={<>
+    {error&&<div className="tk-formerror" role="alert">{error}</div>}
+    <Button variant="secondary" disabled={busy} onClick={onClose}>Отмена</Button>
+    <Button type="submit" form="tk-edit" disabled={busy}>{initial?'Сохранить':'Создать задачу'}</Button>
+  </>}>
+    <form id="tk-edit" className="tk-form" onSubmit={submit}>
+      <Field label="Название объекта или задачи"><input placeholder="Например, проектирование склада" autoFocus maxLength={220} required {...bind('title')}/></Field>
+      <Field label="Описание"><textarea rows={2} placeholder="Что нужно сделать?" maxLength={8000} {...bind('description')}/></Field>
+      <div className="tk-three">{role('creatorId','Постановщик',!!initial||me.role!=='admin')}{role('responsibleId','Ответственный')}{role('executorId','Исполнитель')}</div>
+      <div className="tk-two">
+        <Field label="Начало работ"><span className="start-fields"><DateField label="Начало работ" {...bind('start')}/><input aria-label="Время начала" type="time" {...bind('clock')}/></span></Field>
+        <Field label="Крайний срок" hint="Необязательно, до конца дня"><DateField label="Крайний срок" {...bind('due')}/></Field>
+      </div>
+      <div className="tk-subform">
+        <div className="tk-subtitle"><h3>Разделы</h3><Button icon={Plus} variant="secondary" size="sm" onClick={addSection}>Добавить раздел</Button></div>
+        {form.sections.map((s,i)=><div className="tk-editrow" key={s.id||i}>
+          <input type="checkbox" checked={s.done} aria-label={'Готовность раздела '+(i+1)} onChange={e=>section(i,{done:e.target.checked})}/>
+          <input required={!!(s.id||s.due||s.done)} maxLength={180} placeholder="Название раздела" aria-label={'Название раздела '+(i+1)} ref={i===form.sections.length-1?add:null} value={s.title} onChange={e=>section(i,{title:e.target.value})}/>
+          <PeopleSelect label={'Исполнитель раздела '+(i+1)} value={s.assigneeId} onChange={v=>section(i,{assigneeId:v})}/>
+          <DateField label={'Срок раздела '+(i+1)} value={s.due} onChange={e=>section(i,{due:e.target.value})}/>
+          <IconButton label="Удалить раздел" icon={X} size={16} onClick={()=>change('sections',form.sections.filter((_,n)=>n!==i))}/>
+        </div>)}
+      </div>
+      <details className="tk-extra" open={!!(initial?.coexecutors?.length||initial?.observers?.length)}>
+       <summary><ChevronDown size={16}/>Соисполнители и наблюдатели</summary>
+       <div className="tk-two">
+        <PeopleTags label="Соисполнители" ids={form.coexecutors} excluded={form.observers} onChange={v=>change('coexecutors',v)}/>
+        <PeopleTags label="Наблюдатели" ids={form.observers} excluded={form.coexecutors} onChange={v=>change('observers',v)}/>
+      </div>
+      </details>
+    </form>
+  </Modal>
+}
+
+function MemberGroup({ids,render}){
+  const [limit,more]=useState(40)
+  return <>{ids.slice(0,limit).map(render)}
+    {ids.length>limit&&<button type="button" className="text-link" onClick={()=>more(n=>n+40)}>Ещё {ids.length-limit}</button>}
+  </>
+}
+
+function Details({id}){
+  const {me,navigate,refresh,people,toast,openProfile}=useApp()
+  const [detail,setDetail]=useState(null)
+  const [editing,setEditing]=useState(null)
+  const [error,setError]=useState('')
+  const [busy,setBusy]=useState(false)
+  const [chat,setChat]=useState(false)
+  const [pending,setPending]=useState(null)
+  const serial=useRef(0), lastSeen=useRef(0)
+  const refreshBox=useRef(refresh)
+  refreshBox.current=refresh
+  const load=useCallback(async()=>{
+    const version=++serial.current
+    try{
+      const data=await api('tasks.get',{id,lastId:lastSeen.current})
+      if(version!==serial.current)return
+      setError('')
+      if(data.unchanged)return
+      const last=data.messages.at(-1)?.id
+      if(last!==lastSeen.current||!last){
+        setDetail(data)
+        lastSeen.current=last
+        refreshBox.current()
+      }
+    }catch(e){if(serial.current===version){
+      if(e.message.includes('Нет доступа')){setDetail(null);lastSeen.current=0}
+      setError(e.message)
+    }}
+  },[id])
+  useEffect(()=>{
+    let shown=true,timer,cycle=0
+    async function poll(id){
+      if(!shown||document.hidden||id!==cycle)return
+      await load()
+      if(id===cycle)timer=setTimeout(()=>poll(id),2600)
+    }
+    const resume=()=>{clearTimeout(timer);poll(++cycle)}
+    const unsub=window.orbit?.onVisibility(v=>{shown=v;resume()})
+    document.addEventListener('visibilitychange',resume)
+    resume()
+    return ()=>{++cycle;++serial.current;clearTimeout(timer);unsub?.();document.removeEventListener('visibilitychange',resume)}
+  },[load])
+  const back=()=>navigate('tasks')
+  const goBack=<button className="tk-back" onClick={back}><ArrowLeft size={17}/> Все задачи</button>
+  if(!detail)return error?<Empty title="Задача недоступна" text={error} action={goBack}/>:<Spinner/>
+  const {task:t}=detail
+  const {edit,owner,manage}=t.permissions
+  async function change(action,data){
+    if(busy)return
+    setBusy(true)
+    if(action==='section') setPending(data)
+    try{
+      await api('tasks.'+action,{id,version:t.version,...data})
+      await load()
+      if(action==='archive')toast(data.archived?'Задача в архиве':'Задача восстановлена')
+    }catch(e){toast(e.message,'error');load()}
+    finally{setBusy(false);setPending(null)}
+  }
+  function tag(k){
+    const p=who(people,k)
+    return <button key={k} className="tk-assignee" type="button" onClick={()=>openProfile(k)} disabled={p.status!=='active'}>
+      <Avatar user={p} size={25}/>{p.name}{p.status==='archived'?' · архив':''}
+    </button>
+  }
+  function row(title,content){
+    return <div className="tk-line"><span>{title}</span><div>{content}</div></div>
+  }
+  const done=doneCount(t)
+  const complete=t.status==='done'
+  const start=t.status==='new'&&(!t.sections.length||done<t.sections.length)
+  return <div className={'tk-layout '+(chat?'show-chat':'')}>
+    <div className="tk-mobile">
+      {goBack}
+      <Button icon={chat?ClipboardList:MessagesSquare} variant="secondary" size="sm" onClick={()=>setChat(!chat)}>{chat?'Описание':'Чат задачи'}</Button>
+    </div>
+    <div className="tk-left">
+      <div className="tk-scroll">
+        <div className="tk-controls">{goBack}<span>{t.id>=1e12?'Ожидает отправки':'№ '+t.id}</span><Status task={t}/></div>
+        <h2>{t.title}</h2>
+        {(t.description||t.sections.length>0)&&<div className="panel tk-card">
+          {t.description&&<p>{t.description}</p>}
+          {t.sections.length>0&&<>
+            <div className="tk-sectitle"><b>Разделы</b><SectionMeter task={t}/></div>
+            {t.sections.map(s=><label key={s.id} className={'tk-section '+(s.done?'is-ready':'')} title={s.done?'Готово · '+fullDate(s.doneAt):''}>
+              <input type="checkbox" checked={pending?.sectionId===s.id?pending.done:s.done} disabled={busy||t.archived||complete||!(manage||me.id===s.assigneeId)}
+                onChange={e=>change('section',{sectionId:s.id,done:e.target.checked})}/>
+              <span><span>{s.title}</span><small>{who(people,s.assigneeId).name}
+                {s.due&&<time className={!s.done&&expired(s.due)?'tk-late':''} title={fullDate(s.due)}><Clock3 size={12}/>{dateShort(s.due)}</time>}
+              </small></span>
+            </label>)}
+          </>}
+        </div>}
+        <div className="panel tk-card">
+          {row('Постановщик',tag(t.creatorId))}
+          {row('Ответственный',tag(t.responsibleId))}
+          {row('Исполнитель',tag(t.executorId))}
+          {row('Крайний срок',<span className={stateOf(t)==='overdue'?'tk-late':''}><CalendarClock size={15}/> {fullDate(t.due)}</span>)}
+          {t.start&&row('Начало',fullDate(t.start))}
+          {t.doneAt&&row('Завершена',fullDate(t.doneAt))}
+          {row('Дата создания',fullDate(t.createdAt))}
+        </div>
+        {(t.coexecutors.length>0||t.observers.length>0)&&<div className="panel tk-card">
+          {t.coexecutors.length>0&&row('Соисполнители',<MemberGroup ids={t.coexecutors} render={tag}/>)}
+          {t.observers.length>0&&row('Наблюдатели',<MemberGroup ids={t.observers} render={tag}/>)}
+        </div>}
+      </div>
+      {(owner||(!t.archived&&manage))&&<div className="tk-footer">
+        {manage&&!t.archived&&<Button disabled={busy} icon={complete?RotateCcw:start?Play:Check}
+          onClick={()=>change('status',{status:complete||start?'active':'done'})}>
+          {complete?'Возобновить':start?'Взять в работу':'Завершить'}</Button>}
+        {edit&&!t.archived&&<Button variant="secondary" disabled={busy} icon={Pencil} onClick={()=>setEditing(t)}>Изменить</Button>}
+        {owner&&(t.archived?<Button icon={ArchiveRestore} disabled={busy} onClick={()=>change('archive',{archived:false})}>Вернуть из архива</Button>:
+          <IconButton icon={Archive} label="В архив" disabled={busy} onClick={()=>change('archive',{archived:true})}/>)}
+      </div>}
+    </div>
+    <TaskChat detail={detail} load={load} error={error} mobileChat={chat}/>
+    {editing&&<Editor initial={editing} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);load()}}/>}
+  </div>
+}
+
+function TaskChat({detail,load,error,mobileChat}){
+  const {me,navigate,people,toast}=useApp()
+  const {task:t,messages,hasOlder}=detail
+  const [draft,setDraft]=useState('')
+  const [busy,setBusy]=useState(false)
+  const [reply,setReply]=useState(null)
+  const [history,setHistory]=useState({list:[],hasOlder:false})
+  const [loading,setLoading]=useState(false)
+  const [scrolled,setScrolled]=useState(false)
+  const box=useRef(), field=useRef(), sticky=useRef(true), offset=useRef(0)
+  const members=identities(t)
+  const all=[...history.list,...messages.filter(m=>m.id>(history.list.at(-1)?.id||0))]
+  // Preserve earlier messages as they leave the live page of the conversation.
+  const prev=useRef({messages,hasOlder})
+  useLayoutEffect(()=>{
+    const prior=prev.current
+    if(prior.messages.at(-1)?.id>messages.at(-1)?.id){
+      prev.current={messages,hasOlder}
+      setHistory({list:[],hasOlder})
+      return
+    }
+    const earlier=prior.messages.filter(m=>m.id<messages[0]?.id)
+    prev.current={messages,hasOlder}
+    if(earlier.length===prior.messages.length){setHistory({list:[],hasOlder});return}
+    if(earlier.length) setHistory(h=>({
+      list:[...h.list,...earlier.filter(m=>m.id>(h.list.at(-1)?.id||0))],
+      hasOlder:h.list.length?h.hasOlder:prior.hasOlder
+    }))
+  },[messages])
+  function bottom(){
+    sticky.current=true
+    box.current.scrollTop=box.current.scrollHeight
+  }
+  useLayoutEffect(()=>{
+    if(offset.current){
+      box.current.scrollTop=box.current.scrollHeight-offset.current
+      offset.current=0
+    }else if(sticky.current)bottom()
+  },[history,messages,mobileChat])
+  async function older(){
+    if(loading)return
+    setLoading(true)
+    try{
+      const more=await api('tasks.get',{id:t.id,beforeId:all[0].id})
+      offset.current=box.current.scrollHeight-box.current.scrollTop
+      setHistory(h=>({hasOlder:more.hasOlder,list:[...more.messages,...h.list]}))
+    }catch(e){toast(e.message,'error')}
+    finally{setLoading(false)}
+  }
+  async function send(e){
+    e.preventDefault()
+    if(busy||!draft.trim())return
+    setBusy(true)
+    try{
+      await api('tasks.send',{id:t.id,text:draft,replyId:reply?.id})
+      setDraft('');setReply(null)
+      if(field.current)field.current.style.height='auto'
+      sticky.current=true
+      load()
+    }catch(e){toast(e.message,'error')}
+    finally{setBusy(false);field.current?.focus()}
+  }
+  function quote(author,text){
+    return <div className="tk-quote"><strong>{who(people,author).name}</strong><span>{text}</span></div>
+  }
+  return <div className="tk-chat">
+    <div className="tk-chathead">
+      <span className="tk-bubble"><MessagesSquare size={20}/></span>
+      <div><h3>Чат задачи</h3><small>{members.length} {plural(members.length,'участник','участника','участников')}</small></div>
+      <div className="tk-faces">{members.slice(0,4).map(id=><Avatar key={id} user={who(people,id)} size={30}/>)}{members.length>4&&<span>+{members.length-4}</span>}</div>
+      {!t.archived&&<Button icon={Video} size="sm" variant="secondary" onClick={()=>navigate('calls',{taskId:t.id,title:t.title})}>Видеозвонок</Button>}
+    </div>
+    {error&&<div className="tk-alert">{error}</div>}
+    <div className="tk-messages" ref={box} onScroll={e=>{
+      const el=e.currentTarget
+      sticky.current=el.scrollHeight-el.scrollTop-el.clientHeight<70
+      setScrolled(!sticky.current)
+    }}>
+      {(history.list.length?history.hasOlder:hasOlder)&&<button className="tk-old" disabled={loading} onClick={older}>Ранние сообщения</button>}
+      {all.map((m,i)=>{
+        const mine=m.authorId===me.id, author=who(people,m.authorId)
+        const day=D(m.createdAt).toDateString()
+        return <React.Fragment key={m.id}>
+          {(!i||D(all[i-1].createdAt).toDateString()!==day)&&<div className="tk-day">{day===new Date().toDateString()?'Сегодня':D(m.createdAt).toLocaleDateString('ru-RU',{dateStyle:'long'})}</div>}
+          {m.system?<div className="tk-event"><b>{author.name}</b> · {m.text} <time>{timeShort(m.createdAt)}</time></div>:
+            <div className={'tk-message '+(mine?'mine':'')}>
+              {!mine&&<Avatar size={32} user={author}/>}
+              <div>{!mine&&<b>{author.name}</b>}
+                {m.replyId&&quote(m.replyAuthorId,m.replyText)}
+                <p>{m.text} <time title={fullDate(m.createdAt)}>{timeShort(m.createdAt)}</time></p>
+              </div>
+              {!t.archived&&<IconButton label="Ответить" icon={Reply} size={16} onClick={()=>{setReply(m);field.current.focus()}}/>}
+            </div>}
+        </React.Fragment>
+      })}
+    </div>
+    {scrolled&&<IconButton label="К последним сообщениям" className="tk-bottom" icon={ArrowDown} onClick={bottom}/>}
+    {!t.archived&&<form className="tk-composer" onSubmit={send}>
+      {reply&&<div>{quote(reply.authorId,reply.text)}<IconButton icon={X} label="Отменить ответ" onClick={()=>setReply(null)}/></div>}
+      <textarea rows={1} value={draft} maxLength={4000} placeholder="Написать сообщение…" aria-label="Сообщение" readOnly={busy}
+        ref={field} onChange={e=>{setDraft(e.target.value);e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'}}
+        onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing)send(e)}}/>
+      <IconButton label="Отправить" type="submit" icon={SendHorizontal} disabled={!draft.trim()||busy}/>
+    </form>}
+  </div>
+}

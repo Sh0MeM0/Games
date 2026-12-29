@@ -1,0 +1,11 @@
+node_modules/
+.demo/
+dist/
+data/
+*.sqlite*
+identity.json
+*.log
+*.exe
+*.asar
+.env
+.env.*
