@@ -30,7 +30,11 @@ module.exports=({db,check,person,internals,actions})=>{
     else if(action==='chat.read')actions[action](u,p)
     else if(tracking.has(action))internals.trackAt(u,action,p)
     else if(action==='tasks.seen')internals.markSeen(u,p.id,p.last)
-    else if(taskWrites.has(action)){
+    else if(taskWrites.has(action)||action==='tasks.fromMail'){
+      if(action==='tasks.fromMail'){
+        check(!p.id&&p.mail,'Не получены данные письма')
+        action='tasks.save'
+      }
       if(Number.isSafeInteger(p.occurredAt)&&p.occurredAt>0&&p.occurredAt<=Date.now()+300000)internals.occurredAt=p.occurredAt
       try{return {id:actions[action](u,p).id}}finally{delete internals.occurredAt}
     }
@@ -92,11 +96,12 @@ module.exports=({db,check,person,internals,actions})=>{
     check(Array.isArray(items)&&items.length<=30,'Неверный размер пакета')
     const pages=[]
     let size=0
-    for(const {id,after} of items){
+    for(const {id,after,mail} of items){
       check(Number.isSafeInteger(after)&&after>=0,'Некорректный номер')
       const task=internals.taskForSync(u,id)
       const rows=messages.all(id,after)
       const page={task,read:read.get(id,u.id)?.lastId||0,rows:rows.slice(0,200),more:rows.length>200}
+      if(mail===true)page.letter=internals.packet(u,{id})
       pages.push(page)
       size+=JSON.stringify(page).length
       if(size>600000)break

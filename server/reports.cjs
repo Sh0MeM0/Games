@@ -107,8 +107,9 @@ module.exports = ({db, check, person, internals={}}) => {
   }
 
   function member(user,id=user.id) {
-    check(Number.isSafeInteger(id) && (user.id===id || user.role==='admin'),'Нет доступа к данным сотрудника')
-    const p = person(id)
+    const p=Number.isSafeInteger(id)&&person(id)
+    check(p&&(user.id===id || user.role==='admin'||user.access?.reports==='all'||
+      user.access?.reports==='department'&&user.departmentId&&p.departmentId===user.departmentId),'Нет доступа к данным сотрудника')
     check(p && ['active','archived'].includes(p.status),'Сотрудник недоступен')
     return p
   }
@@ -250,7 +251,10 @@ module.exports = ({db, check, person, internals={}}) => {
       return {effective:today,start,end}
     },
     'time.team':(user,{month,userIds,afterId=0})=>{
-      check(user.role==='admin','Сводка доступна только директору')
+      if(user.role!=='admin'&&user.access?.reports!=='all'){
+        check(user.access?.reports==='department'&&Array.isArray(userIds)&&userIds.length<=50,'Нет доступа к сводке')
+        for(const id of userIds)member(user,id)
+      }
       const when=period(month,Date.now())
       const rows=teamData(userIds,afterId,when)
       return {rows,month:when.month,today:when.today,tz}

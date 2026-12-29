@@ -6,7 +6,7 @@ const {profile,savePhoto}=require('../server/profile.cjs')
 const threshold=1_000_000_000_000
 const writes=new Set(['tasks.save','tasks.reschedule','tasks.send','tasks.status','tasks.archive','tasks.section','profile.save','reports.save',
   'time.heartbeat','time.pause','time.resume','time.stop'])
-const reads=new Set(['reports.month','tasks.get','tasks.list','tasks.search','tasks.revision','tasks.news'])
+const reads=new Set(['tasks.mail','tasks.mailFile','reports.month','tasks.get','tasks.list','tasks.search','tasks.revision','tasks.news'])
 const check=(ok,message='Недостаточно прав')=>{if(!ok)throw Error(message)}
 
 // An employee's cache contains only their authorised rows. No server tokens,
@@ -61,7 +61,7 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
   }
   function enqueue(entity,action,payload,localId=null){
     const json=JSON.stringify(payload)
-    check(Buffer.byteLength(json)<(action==='chat.send'?7500000:950000),'Слишком большой запрос')
+    check(Buffer.byteLength(json)<(action==='chat.send'||action==='tasks.save'&&payload.mail?7600000:950000),'Слишком большой запрос')
     sql('INSERT INTO queue(op,entity,action,payload,localId) VALUES(?,?,?,?,?)').run(randomUUID(),entity,action,json,localId)
     if(!cycle&&(!failure||retry<=2000))schedule(40)
   }
@@ -103,6 +103,7 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
       enqueue('report:'+p.day,action,p,result.updatedAt)
       return result
     }
+    if(action==='tasks.save'&&p.mail)check(u.mailTasks,'Сначала обновите основной ПК и дождитесь синхронизации')
     if(action==='tasks.save'&&p.sections)p.sections=p.sections.map(s=>s.id?s:{...s,newId:randomUUID()})
     const result=actions[action](u,p)
     p.occurredAt=action==='tasks.send'?result.createdAt:result.updatedAt
@@ -224,7 +225,7 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
     if(action==='state'){
       if(!active()){
         try{await sync()}catch(error){
-          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите ЭкоВодПроект на основном ПК до версии 1.4.5.')
+          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите ЭкоВодПроект на основном ПК до версии 1.4.6.')
           if(error.message.includes('Сеанс завершён'))throw error
           throw Error('Для первой синхронизации включите основной ПК и запустите на нём ЭкоВодПроект. '+error.message)
         }
@@ -258,6 +259,10 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
     if(['chat.messages','chat.list','chat.send','chat.read'].includes(action))return atomic(()=>messageAction(action,p))
     if(action.startsWith('tasks.')&&p.id)p.id=resolve('task',p.id)
     if(action==='tasks.send'&&p.replyId&&!sql('SELECT 1 FROM task_messages WHERE id=?').get(p.replyId))p.replyId=resolve('message',p.replyId)
+    if(action==='reports.month'&&p.userId!==undefined&&p.userId!==directory.me.id){
+      check(online,'Нет доступа к чужим отчётам без связи с основным ПК')
+      return send(action,p)
+    }
     if(reads.has(action))return read(action,p)
     if(writes.has(action))return atomic(()=>change(action,p))
     check(!action.startsWith('sync.'))
@@ -276,6 +281,7 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
     db.exec('PRAGMA defer_foreign_keys=ON')
     sql('UPDATE tasks SET id=? WHERE id=?').run(id,old)
     sql('UPDATE task_messages SET taskId=? WHERE taskId=?').run(id,old)
+    sql('UPDATE task_mail SET taskId=? WHERE taskId=?').run(id,old)
     sql('UPDATE task_reads SET taskId=? WHERE taskId=?').run(id,old)
     sql('UPDATE queue SET entity=? WHERE entity=?').run('task:'+id,'task:'+old)
     link('task',old,id)
@@ -283,6 +289,7 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
     internals.reindex(id)
   }
   function discardTask(id){
+    sql('DELETE FROM task_mail WHERE taskId=?').run(id)
     sql('DELETE FROM task_reads WHERE taskId=?').run(id)
     sql('DELETE FROM task_messages WHERE taskId=?').run(id)
     sql('DELETE FROM tasks WHERE id=?').run(id)
@@ -294,7 +301,8 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
     if(action.startsWith('tasks.')&&payload.id)payload.id=resolve('task',payload.id)
     if(action==='tasks.send'&&payload.replyId)payload.replyId=resolve('message',payload.replyId)
     if(action==='reports.save'&&payload.updatedAt)payload.updatedAt=resolve(entity,payload.updatedAt)
-    return {action,op,payload,...(entity==='time'?{source,seq:entry.seq}:{})}
+    // Legacy hosts must reject this operation instead of silently dropping a letter.
+    return {action:action==='tasks.save'&&payload.mail?'tasks.fromMail':action,op,payload,...(entity==='time'?{source,seq:entry.seq}:{})}
   }
   function acknowledge(entry,reply){
     const {op,action,localId,entity}=entry
@@ -347,9 +355,10 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
     replace('work_live',['userId','spanId'],data.work_live)
     replace('report_entries',['userId','day','body','updatedAt'],data.report_entries)
   }
-  function installPage({task,read,rows}){
+  function installPage({task,read,rows,letter}){
     const {id}=task
     sql('INSERT INTO tasks VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').run(id,JSON.stringify(task))
+    if(letter)internals.installLetter(id,letter)
     sql('DELETE FROM task_messages WHERE taskId=? AND id>=?').run(id,threshold)
     const insert=sql('INSERT OR IGNORE INTO task_messages(id,taskId,authorId,createdAt,text,system,replyId) VALUES(?,?,?,?,?,?,?)')
     for(const m of rows)insert.run(m.id,id,m.authorId,m.createdAt,m.text,m.system,m.replyId)
@@ -360,7 +369,7 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
   async function pull(){
     const cursor=get('cursor')||{}
     const activity=signal&&Date.now()-signal.at<65000?signal.kind:'idle'
-    const result=await send('sync.pull',{...cursor,activity,updateChannel:'eco-145'})
+    const result=await send('sync.pull',{...cursor,activity,updateChannel:'eco-146'})
     if(stopped)return
     offered=result.release
     if(result.me?.status==='pending'){storeDirectory(result);return}
@@ -381,16 +390,18 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
       }
     })
     if(tasks){
-      const known=new Map(sql(`SELECT t.id, (SELECT max(id) FROM task_messages WHERE taskId=t.id AND id<?) AS last,
+      const known=new Map(sql(`SELECT t.id, EXISTS(SELECT 1 FROM task_mail WHERE taskId=t.id) AS storedMail, (SELECT max(id) FROM task_messages WHERE taskId=t.id AND id<?) AS last,
           (SELECT max(id) FROM task_messages WHERE taskId=t.id) AS top FROM tasks t`).all(threshold).map(r=>[r.id,r]))
       const need=[]
-      for(const [id,last] of tasks){
+      for(const [id,last,allowed] of tasks){
         const old=known.get(id)
         known.delete(id)
+        if(allowed===false&&old?.storedMail)sql('DELETE FROM task_mail WHERE taskId=?').run(id)
+        const mail=allowed===true&&!old?.storedMail
         if(old?.last>last){
           atomic(()=>discardTask(id))
-          need.push({id,after:0})
-        }else if(old?.top!==last||!cursor.revision)need.push({id,after:old?.last||0})
+          need.push({id,after:0,mail:allowed===true})
+        }else if(mail||old?.top!==last||!cursor.revision)need.push({id,after:old?.last||0,mail})
       }
       if(known.size)atomic(()=>{for(const id of known.keys())discardTask(id)})
       while(need.length&&!stopped){
@@ -401,6 +412,7 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
           for(const page of pages){
             const item=need.shift()
             check(page.task.id===item.id,'Неверный порядок задач')
+            check(!item.mail||page.letter,'Основной ПК не передал письмо')
             installPage(page)
             if(page.more)need.push({id:item.id,after:page.rows.at(-1).id})
           }

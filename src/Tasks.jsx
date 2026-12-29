@@ -1,3 +1,4 @@
+import {TaskLetter} from './Mailbox'
 import React, {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {UserPlus, Archive, ArchiveRestore, ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Building2,
   CalendarDays, CalendarClock, Check, ChevronDown, ChevronRight, ClipboardList, Clock3,
@@ -434,7 +435,7 @@ function MemberGroup({ids,render}){
   </>
 }
 
-// Delegated admins can also transfer ownership without gaining full edit access.
+// For a project lead with deadline permission but no general edit access.
 function DeadlineEditor({task,onClose,onSaved}){
   const [creatorId,setCreator]=useState(task.creatorId)
   const [due,change]=useState(task.due||''),[parts,update]=useState(task.sections)
@@ -485,9 +486,10 @@ function Details({id}){
       if(e.message.includes('Нет доступа')){setDetail(null);lastSeen.current=0}
       setError(e.message)
     }}
-  },[id])
+  },[id,me.viewAll,me.access?.editAll,me.access?.manageRights])
   useEffect(()=>{
     let shown=true,timer,cycle=0
+    lastSeen.current=0
     async function poll(id){
       if(!shown||document.hidden||id!==cycle)return
       await load()
@@ -537,6 +539,7 @@ function Details({id}){
       <div className="tk-scroll">
         <div className="tk-controls">{goBack}<span>{t.id>=1e12?'Ожидает отправки':'№ '+t.id}</span><Status task={t}/></div>
         <h2>{t.title}</h2>
+        {t.hasMail&&t.permissions.discuss&&<TaskLetter key={t.id} id={t.id}/>}
         {(t.description||t.sections.length>0)&&<div className="panel tk-card">
           {t.description&&<p>{t.description}</p>}
           {t.sections.length>0&&<>

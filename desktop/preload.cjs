@@ -11,6 +11,7 @@ if (process.isMainFrame) {
       return ()=>ipcRenderer.removeListener('orbita:notification',fn)
     },
     status:()=>invoke('status'),
+    mail:(action,params)=>invoke('mail',action,params),
     saveAttachment:value=>invoke('saveAttachment',value),
     saveInvitation:value=>invoke('saveInvitation',value),
     joinLink:value=>invoke('joinLink',value),

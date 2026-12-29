@@ -1,0 +1,161 @@
+import React,{useEffect,useState} from 'react'
+import {Mail,Inbox,Paperclip,RefreshCw,Search,ChevronLeft,ChevronRight,LogOut,ListPlus,LockKeyhole,Download,ArrowLeft} from 'lucide-react'
+import {api,Button,Empty,Field,IconButton,Modal,PageHeader,Spinner,errorText,useApp} from './ui'
+import './Mailbox.css'
+
+const when=(d,full=false)=>d?new Date(d).toLocaleString('ru-RU',full?{dateStyle:'long',timeStyle:'short'}:{day:'numeric',month:'short'}):''
+const size=n=>n>=1048576?(n/1048576).toFixed(1)+' МБ':Math.ceil(n/1024)+' КБ'
+const folderNames={'\\Inbox':'Входящие','\\Sent':'Отправленные','\\Drafts':'Черновики','\\Junk':'Спам','\\Trash':'Корзина','\\Archive':'Архив'}
+const mail=(action,p)=>window.orbit.mail(action,p)
+function Letter({letter:l,id}){
+ const {toast}=useApp()
+ async function save(index){
+  try{
+   const name=await window.orbit.saveAttachment(id?{mailTask:id,index}:{key:l.key,index})
+   if(name)toast('Сохранено · '+name)
+  }catch(e){toast(errorText(e),'error')}
+ }
+ return <div className="mb-letter">
+   <h3>{l.subject||'Без темы'}</h3>
+   <div className="mb-by">{l.from} <small>{when(l.date,true)}</small></div>
+   {l.files.length>0&&<div className="mb-attachments">{l.files.map((f,i)=>
+    <button type="button" key={i} disabled={!!f.blocked} onClick={()=>save(i)}>
+      <Paperclip size={15}/><span>{f.name} <small>{size(f.size)} {f.blocked}</small></span>{!f.blocked&&<Download size={15}/>}
+    </button>)}</div>}
+   <div className="mb-text">{l.text||'В письме нет текста'}</div>
+ </div>
+}
+export function TaskLetter({id}){
+ const [letter,set]=useState(null),[error,fail]=useState(''),[counter,reload]=useState(0)
+ useEffect(()=>{
+  let active=true
+  api('tasks.mail',{id}).then(value=>{if(active)set(value)}).catch(e=>{if(active)fail(e.message)})
+  return ()=>{active=false}
+ },[id,counter])
+ return <section className="panel mb-copy">
+  <h4 className="row"><Mail size={17}/> Письмо к задаче</h4>
+  {letter?<Letter letter={letter} id={id}/>:error?<Empty title={error} action={<Button onClick={()=>reload(counter+1)}>Повторить</Button>}/>:<Spinner/>}
+ </section>
+}
+function Assign({letter:l,onClose}){
+ const {people,navigate,refresh,toast,offline}=useApp()
+ const [title,name]=useState((l.subject||'Письмо без темы').slice(0,220)),[assignee,assign]=useState('')
+ const [description,describe]=useState(''),[files,choose]=useState(()=>l.files.flatMap((f,i)=>f.blocked?[]:[i]))
+ const [busy,lock]=useState(false),[error,fail]=useState('')
+ const total=files.reduce((n,i)=>n+l.files[i].size,0)
+ const excess=total>5242880||files.length>40
+ async function create(e){
+  e.preventDefault()
+  if(busy||excess)return
+  lock(true);fail('')
+  try{
+   const {id}=await mail('task',{key:l.key,title,description,assignee:Number(assignee),files})
+   navigate('tasks',{id});toast(offline?'Задача сохранена на этом ПК и ожидает синхронизации':'Задача создана')
+   refresh()
+  }catch(e){fail(errorText(e));lock(false)}
+ }
+ return <Modal title="Задача из письма" width={610} onClose={()=>{if(!busy)onClose()}} footer={<>
+   <Button variant="secondary" disabled={busy} onClick={onClose}>Отмена</Button>
+   <Button form="mb-create" type="submit" icon={ListPlus} disabled={busy||!assignee||!title.trim()||excess}>Создать задачу</Button>
+ </>}>
+  <form id="mb-create" className="stack" onSubmit={create}>
+   <Field label="Название задачи"><input value={title} onChange={e=>name(e.target.value)} maxLength={220} required/></Field>
+   <Field label="Ответственный и исполнитель"><select required value={assignee} onChange={e=>assign(e.target.value)}>
+    <option value="">Выберите сотрудника</option>
+    {people.filter(p=>p.status==='active').sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(p=>
+      <option key={p.id} value={p.id}>{p.name}{p.position?' · '+p.position:''} · № {p.id}</option>)}
+   </select></Field>
+   <Field label="Описание"><textarea rows={3} placeholder="Что нужно сделать?" value={description} onChange={e=>describe(e.target.value)} maxLength={8000}/></Field>
+   {l.files.length>0&&<div className="mb-choose">
+    <b>Вложения · {size(total)} из 5 МБ</b>
+    {l.files.map((f,i)=><label className="row" key={i}>
+     <input type="checkbox" checked={files.includes(i)} disabled={!!f.blocked} onChange={e=>choose(e.target.checked?[...files,i]:files.filter(n=>n!==i))}/>
+     {f.name} <small>{size(f.size)} {f.blocked}</small>
+    </label>)}
+    {excess&&<p className="text-error">Оставьте до 40 файлов общим размером до 5 МБ.</p>}
+   </div>}
+   <p className="mb-note">Участники задачи и руководители с правом редактирования увидят отправителя, текст письма и отмеченные вложения. Название и описание доступны при просмотре всех задач. Проверьте, нет ли в них личных данных.</p>
+   {error&&<p className="text-error" role="alert">{error}</p>}
+  </form>
+ </Modal>
+}
+export default function Mailbox(){
+ const {me}=useApp()
+ const [account,set]=useState(null),[busy,lock]=useState(true),[error,fail]=useState('')
+ const [folder,choose]=useState(''),[list,show]=useState(null),[query,type]=useState('')
+ const [letter,read]=useState(null),[creating,create]=useState(false)
+ const available=!!window.orbit?.mail
+ const allowed=me.role==='admin'||me.access?.createTasks
+ async function run(fn){
+  fail('');lock(true)
+  try{await fn()}catch(e){fail(errorText(e))}finally{lock(false)}
+ }
+ async function load(path=folder,page=0,term=query){
+  choose(path);type(term);read(null);show(null)
+  show({...await mail('list',{folder:path,page,query:term}),term})
+ }
+ async function init(credentials){
+  const a=await mail(credentials?'login':'status',credentials)
+  if(!a.user)return
+  set(a)
+  await load((a.folders.find(f=>f.path.toUpperCase()==='INBOX'||f.kind==='\\Inbox')||a.folders[0]).path,0,'')
+ }
+ useEffect(()=>{if(available)run(()=>init())},[])
+ function login(e){
+  e.preventDefault()
+  const data=new FormData(e.target)
+  e.target.elements.pass.value=''
+  run(()=>init({user:data.get('user'),pass:data.get('pass'),remember:data.has('remember')}))
+ }
+ const logout=()=>run(async()=>{await mail('logout');set(null);read(null);show(null);type('');create(false)})
+ if(!available)return <div className="page"><PageHeader title="Почта"/><Empty icon={Mail} title="Вход в Mail.ru доступен в программе для Windows"/></div>
+ const notice=error&&<p role="alert" className="mb-note text-error">{error}</p>
+ return <div className="page mb-page">
+   <PageHeader title="Почта" subtitle={account?.user} actions={account&&<>
+    <Button size="sm" variant="secondary" disabled={busy} icon={RefreshCw} onClick={()=>run(()=>init())}>Обновить</Button>
+    <Button size="sm" variant="secondary" disabled={busy} icon={LogOut} onClick={logout}>Отключить ящик</Button>
+   </>}/>
+   {!account?busy?<Spinner/>:<form className="panel mb-login stack" onSubmit={login}>
+    <h2 className="row"><span className="mb-icon"><Mail/></span>Подключить Mail.ru</h2>
+    <p className="muted">В настройках безопасности Mail.ru разрешите доступ по IMAP и создайте отдельный пароль для почтового приложения.</p>
+    <Field label="Электронная почта"><input name="user" type="email" placeholder="name@mail.ru" required autoComplete="username"/></Field>
+    <Field label="Пароль приложения Mail.ru"><input type="password" name="pass" required autoComplete="off" maxLength={256}/></Field>
+    <label className="row"><input type="checkbox" name="remember"/>Запомнить в этом профиле Windows</label>
+    {notice}
+    <Button type="submit" icon={LockKeyhole}>Войти в почту</Button>
+    <small>Письма открываются только для чтения. Чтобы поделиться письмом, создайте из него задачу.</small>
+    {error&&<button type="button" className="text-link" onClick={logout}>Удалить сохранённый вход</button>}
+   </form>:<>
+    {notice}
+    <section className={'panel mb-box '+(letter?'mb-open':'')}>
+     <aside>
+      <form className="mb-filter" onSubmit={e=>{e.preventDefault();if(!busy)run(()=>load())}}>
+       <select aria-label="Папка" value={folder} disabled={busy} onChange={e=>run(()=>load(e.target.value,0,''))}>
+        {account.folders.map(f=><option key={f.path} value={f.path}>{f.path.toUpperCase()==='INBOX'?'Входящие':folderNames[f.kind]||f.path}</option>)}
+       </select>
+       <div className="row"><input type="search" aria-label="Поиск писем" placeholder="Отправитель или тема" maxLength={120} value={query} onChange={e=>type(e.target.value)}/>
+       <IconButton type="submit" label="Найти письма" icon={Search} disabled={busy}/></div>
+      </form>
+      <div className="mb-items" key={folder+list?.page+list?.term}>
+       {list?.items.map(m=><button type="button" key={m.uid} disabled={busy} className={letter?.uid===m.uid?'selected':''}
+        onClick={()=>run(async()=>{read(null);read({...await mail('read',{folder,uid:m.uid,validity:list.validity}),uid:m.uid})})}>
+        <div className="row"><strong className="clamp">{m.from||'Без адреса'}</strong><small>{when(m.date)}</small></div>
+        <span className="clamp">{m.unseen&&<i/>}{m.subject||'Без темы'}</span>
+       </button>)}
+       {!busy&&!list?.items.length&&<Empty icon={Inbox} title={list?'Писем нет':'Обновите список'}/>}
+      </div>
+      {list&&<div className="mb-pages row">
+       <IconButton label="Новые письма" icon={ChevronLeft} disabled={busy||!list.page} onClick={()=>run(()=>load(folder,list.page-1,list.term))}/>
+       <small>Страница {list.page+1} · Писем {list.total}</small>
+       <IconButton label="Старые письма" icon={ChevronRight} disabled={busy||!list.more} onClick={()=>run(()=>load(folder,list.page+1,list.term))}/>
+      </div>}
+     </aside>
+     <article>{busy?<Spinner/>:letter?<><div className="row mb-actions">
+       <IconButton className="mb-return" label="К списку писем" icon={ArrowLeft} onClick={()=>read(null)}/>
+       {allowed?<Button size="sm" icon={ListPlus} onClick={()=>create(true)}>Создать задачу</Button>:<small>Для создания задач нужно разрешение руководителя</small>}
+      </div><Letter letter={letter}/></>:<Empty icon={Mail} title="Выберите письмо" text="Здесь появятся текст письма и вложения."/>}</article>
+    </section>
+    {creating&&<Assign letter={letter} onClose={()=>create(false)}/>}
+   </>}
+ </div>
+}

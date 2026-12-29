@@ -23,7 +23,7 @@ module.exports=({db,sql,check,permissions,basic,elevated,transaction})=>{
     const job=v.positionId&&sql('SELECT access,reschedule,viewAll FROM positions WHERE id=?').get(v.positionId)
     v.personalRights=!!v.access
     v.access=v.role==='admin'?elevated:v.access?permissions(JSON.parse(v.access)):job?permissions(JSON.parse(job.access)):basic
-    v.viewAll=!!(v.role==='admin'||v.access.manageRights||job?.viewAll)
+    v.viewAll=!!(v.role==='admin'||v.access.manageRights||v.access.editAll||job?.viewAll)
     v.canReschedule=!!(v.role==='admin'||v.access.manageRights||job?.reschedule)
     v.showBirthYear=!!v.showBirthYear
     return v
@@ -44,7 +44,7 @@ module.exports=({db,sql,check,permissions,basic,elevated,transaction})=>{
   }
   function list(full){
     return sql('SELECT * FROM positions ORDER BY id').all().map(p=>full?
-      {id:p.id,name:p.name,access:JSON.parse(p.access),reschedule:!!p.reschedule,viewAll:!!p.viewAll,version:p.version}:{id:p.id,name:p.name})
+      {id:p.id,name:p.name,access:permissions(JSON.parse(p.access)),reschedule:!!p.reschedule,viewAll:!!p.viewAll,version:p.version}:{id:p.id,name:p.name})
   }
   function save(u,p){
     check(u.role==='admin')

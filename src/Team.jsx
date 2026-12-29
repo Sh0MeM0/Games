@@ -1,3 +1,4 @@
+import {canReport} from './Reports'
 import React,{useState} from 'react'
 import AvatarPicker from './AvatarPicker'
 import Access,{accessLabel,Positions} from "./Access"
@@ -75,7 +76,7 @@ export function Profile({id,onClose}){
     <Field label="Телефон"><input {...edit('phone')} type="tel" maxLength={40}/></Field><Field label="Электронная почта"><input type="email" {...edit('email')} maxLength={160}/></Field></div></>:
     <>{(approve||admin&&archived||assign)?<Department value={v.departmentId} onChange={departmentId=>set({...v,departmentId})}/>:<p>{departments.find(d=>d.id===v.departmentId)?.name||(v.departmentId?'Другой отдел':'Без отдела')}</p>}
     {(active||archived)&&<div className="two-cols">{[['В должности с',fmtDate(v.started)],['День рождения',v.birthday?(v.birthday.length===10?fmtDate(v.birthday):shortDate('2000-'+v.birthday.slice(-5))):'—'],['Телефон',v.phone],['Электронная почта',v.email]].map(([label,value])=><div key={label} style={{overflowWrap:'anywhere'}}><small>{label}</small><div>{value||'—'}</div></div>)}</div>}</>}
-   {(self||admin)&&(active||archived)&&<div className="row wrap"><Button size="sm" variant="secondary" icon={FileText} onClick={()=>navigate('reports',{userId:id})}>Отчёты</Button><Button variant="secondary" size="sm" icon={Clock3} onClick={()=>navigate('time',{userId:id})}>Рабочее время</Button></div>}
+   {canReport(me,v)&&(active||archived)&&<div className="row wrap"><Button size="sm" variant="secondary" icon={FileText} onClick={()=>navigate('reports',{userId:id})}>Отчёты</Button><Button variant="secondary" size="sm" icon={Clock3} onClick={()=>navigate('time',{userId:id})}>Рабочее время</Button></div>}
    {!self&&(admin&&active||rights.manageRights&&pending||invited&&rights.invite)&&<div className="team-admin row wrap between">
     {active?<><button type="button" className="text-link" onClick={()=>act('people.code')}><KeyRound size={15}/> Код для нового входа</button><button type="button" className="text-link text-error" style={{color:'var(--danger)'}} onClick={()=>show('archived')}><Archive size={15}/> Уволить</button></>:<button type="button" className="text-link" style={{color:'var(--danger)'}} onClick={()=>show('delete')}>{invited?'Отозвать приглашение':'Отклонить заявку'}</button>}</div>}
    {error&&<p className="text-error">{error}</p>}
@@ -93,7 +94,7 @@ function InviteCode({code:result,name,onClose}){
   <h3>{name||'Новый сотрудник'}</h3>
   {onlineLink&&!info.peer&&<div className="join-tabs row"><button type="button" aria-pressed={!local} onClick={()=>setLocal(false)}>Через интернет</button><button type="button" aria-pressed={local} onClick={()=>setLocal(true)}>В локальной сети</button></div>}
   {onlineLink&&!local?<><div className="join-detail"><ShieldCheck size={24}/><div><b>Одно подключение · 24 часа</b>
-    <p>На другом ПК нужно установить ЭкоВодПроект 1.4.5 или новее и открыть эту ссылку. Пароль, VPN и ввод адреса не нужны.</p></div></div>
+    <p>На другом ПК нужно установить ЭкоВодПроект 1.4.6 или новее и открыть эту ссылку. Пароль, VPN и ввод адреса не нужны.</p></div></div>
     <input className="join-url" aria-label="Интернет-ссылка" value={onlineLink} readOnly onClick={e=>e.target.select()}/>
     <Button icon={Copy} onClick={()=>copy(onlineLink,toast)}>Копировать интернет-ссылку</Button>
     <Button variant="secondary" icon={FileText} onClick={()=>window.orbit.saveInvitation(onlineLink).then(file=>file&&toast('Сохранён файл «'+file+'»')).catch(()=>toast('Не удалось сохранить приглашение','error'))}>Сохранить приглашение в файл</Button>
@@ -201,7 +202,7 @@ export default function Team(){
    {rows.slice(0,limit).map(v=><div key={v.id} className="team-person row">
     <button className="row" onClick={()=>openProfile(v.id)}><Avatar user={v} size={30}/><div className="clamp"><b>{v.name}</b><div className="note clamp">{v.position||'Должность не указана'}</div></div></button>
     <span className="note clamp">{deptNames.get(v.departmentId)||(v.departmentId?'Другой отдел':'Без отдела')}</span>
-    {v.status==='active'||v.status==='archived'?admin||me.id===v.id?<IconButton icon={FolderOpen} label={'Отчёты · '+v.name} onClick={()=>navigate('reports',{userId:v.id})}/>:null:<button onClick={()=>openProfile(v.id)}><Badge tone={v.status==='pending'?'orange':'blue'}>{v.status==='pending'?'Новая заявка':'Приглашён'}</Badge></button>}
+    {v.status==='active'||v.status==='archived'?canReport(me,v)?<IconButton icon={FolderOpen} label={'Отчёты · '+v.name} onClick={()=>navigate('reports',{userId:v.id})}/>:null:<button onClick={()=>openProfile(v.id)}><Badge tone={v.status==='pending'?'orange':'blue'}>{v.status==='pending'?'Новая заявка':'Приглашён'}</Badge></button>}
     <IconButton icon={ChevronRight} label={'Карточка · '+v.name} onClick={()=>openProfile(v.id)}/>
    </div>)}
    {rows.length>limit&&<div className="team-more"><Button variant="ghost" onClick={()=>more(n=>n+50)}>Показать ещё · {limit} из {rows.length}</Button></div>}

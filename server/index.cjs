@@ -17,13 +17,14 @@ function passwordHash(password,salt=bytes(16)) {
 const {clean,profile,savePhoto}=require('./profile.cjs')
 // The director is bound to the primary computer. A delegated administrator
 // remains an employee on the network, without authority over the host.
-const basic=Object.freeze({manageRights:false,invite:false,assign:false,createTasks:false,scope:'all'})
-const elevated=Object.freeze({manageRights:true,invite:true,assign:true,createTasks:true,scope:'all'})
+const basic=Object.freeze({manageRights:false,invite:false,assign:false,createTasks:false,scope:'all',reports:'own',editAll:false})
+const elevated=Object.freeze({manageRights:true,invite:true,assign:true,createTasks:true,scope:'all',reports:'all',editAll:true})
 function permissions(value){
   check(value && ['all','department'].includes(value.scope) &&
     ['manageRights','invite','assign','createTasks'].every(k=>typeof value[k]==='boolean'),'Проверьте выбранные права')
-  const {manageRights,invite,assign,createTasks,scope}=value
-  return manageRights?elevated:{manageRights,invite,assign,createTasks,scope}
+  const {manageRights,invite,assign,createTasks,scope,reports='own',editAll=false}=value
+  check(['own','department','all'].includes(reports)&&typeof editAll==='boolean','Проверьте выбранные права')
+  return manageRights?elevated:{manageRights,invite,assign,createTasks,scope,reports,editAll}
 }
 const within=(u,departmentId)=>u.access.scope==='all'||!!u.departmentId&&u.departmentId===departmentId
 const canAssign=(u,v)=>u.access.assign&&v?.role==='employee'&&v.status==='active'&&
@@ -151,8 +152,8 @@ async function createServer({dir,port=47631,demo=false,internetLink,updates,repo
             if(v.status==='pending'?canApprove(u):u.access.manageRights||v.invitedBy===u.id&&within(u,v.departmentId))people.push(v.status==='invited'?{...v,birthday:v.birthday?.slice(-5)||''}:v)
           }
         }
-        const departments=u.viewAll||((u.access.assign||u.access.invite)&&u.access.scope==='all')?roster.departments:roster.departments.filter(d=>d.id===u.departmentId)
-        directory={me:u,people,departments,positions:positions.list(u.role==='admin')}
+        const departments=u.viewAll||u.access.reports==='all'||((u.access.assign||u.access.invite)&&u.access.scope==='all')?roster.departments:roster.departments.filter(d=>d.id===u.departmentId)
+        directory={me:{...u,mailTasks:true},people,departments,positions:positions.list(u.role==='admin')}
       }
       const news=p.skipNews?undefined:actions['tasks.news'](u,{})
       return {...directory,version,rosterVersion,news}
@@ -335,7 +336,7 @@ async function createServer({dir,port=47631,demo=false,internetLink,updates,repo
     check(Object.hasOwn(actions,action),'Команда недоступна')
     const response=await actors.run(u.id,()=>actions[action](u,payload))
     // Only advertise signed packages to clients on the matching publisher channel.
-    if(action==='sync.pull'&&updates&&payload?.updateChannel==='eco-145')response.release=updates.version
+    if(action==='sync.pull'&&updates&&payload?.updateChannel==='eco-146')response.release=updates.version
     return response??null
   }
   const credentials=demo?null:identity(dir)

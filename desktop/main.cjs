@@ -76,6 +76,20 @@ if (!app.commandLine.hasSwitch('user-data-dir'))
   app.setPath('userData',path.join(app.getPath('appData'),'Orbita'))
 const root = app.getPath('userData')
 let cfgFile,data,journal
+const mailbox=require('./mail.cjs').mailbox({root,safeStorage})
+const mailOwner=()=>createHash('sha256').update(server?'host:'+server.fingerprint:client.pin+client.token).digest('hex')
+async function mailCommand(action,p={}){
+  const who=mailOwner()
+  const {me}=await rpc('state')
+  if(me?.status!=='active'||who!==mailOwner())throw Error('Сначала войдите в рабочую учётную запись')
+  const result=await mailbox.invoke(who,action,p)
+  if(who!==mailOwner())throw Error('Изменилась рабочая учётная запись')
+  if(action!=='task')return result
+  if(!Number.isSafeInteger(p.assignee))throw Error('Выберите исполнителя')
+  const saved=await rpc('tasks.save',{mail:result,title:p.title,description:p.description,
+    start:new Date().toISOString(),executorId:p.assignee,responsibleId:p.assignee})
+  return {id:saved.id}
+}
 function report(area,error){journal?.record(area,error)}
 process.on('uncaughtExceptionMonitor',error=>report('main',error))
 process.on('unhandledRejection',error=>report('promise',error))
@@ -309,11 +323,14 @@ async function dispatch(name,args){
       notices.change(args[0],args[1])
       return status()
     case 'testNotification':return notices.test()
+    case 'mail':return mailCommand(args[0],args[1])
     case 'saveAttachment': {
-      const file=args[0]?.op?replica?.failedAttachment(args[0].op):await rpc('chat.file',args[0])
+      const file=args[0]?.key?await mailCommand('attachment',args[0]):
+        args[0]?.mailTask?await rpc('tasks.mailFile',{id:args[0].mailTask,index:args[0].index}):
+        args[0]?.op?replica?.failedAttachment(args[0].op):await rpc('chat.file',args[0])
       require('../server/chat.cjs').parseMessage({file})
       const ext=path.extname(file.name).toLowerCase()
-      const result=await dialog.showSaveDialog(win,{title:'Сохранить вложение',defaultPath:file.name,filters:[{name:'Файл из чата',extensions:[ext.slice(1)]}]})
+      const result=await dialog.showSaveDialog(win,{title:'Сохранить вложение',defaultPath:file.name,filters:[{name:'Вложение',extensions:[ext.slice(1)]}]})
       if(!result.filePath||result.canceled)return false
       if(path.extname(result.filePath).toLowerCase()!==ext)throw Error('Сохраните исходное расширение файла')
       const saved=await storage.saveUnique(result.filePath,Buffer.from(file.data,'base64'))
@@ -375,6 +392,7 @@ async function dispatch(name,args){
         if(replica.status().pending||replica.status().conflicts)throw Error('Перед отключением синхронизируйте изменения и проверьте конфликты')
       }
       const old=client
+      await mailbox.invoke(mailOwner(),'logout')
       configWrite({ip:old.ip})
       updater?.close();updater=null
       replica?.close();replica=null

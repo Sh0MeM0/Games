@@ -14,25 +14,33 @@ const {nsis,compiler,work,path7za,archive}=ensure()
 // Generate an isolated app.asar. Test and demo files are never part of a release.
 async function bundle(dir){
   const app=fs.mkdtempSync(path.join(work,'bundle-'))
-  const files=['desktop/main.cjs','desktop/invitations.cjs','desktop/publisher.cjs','desktop/release.cjs','desktop/updates.cjs','desktop/diagnostics.cjs','desktop/internet.cjs','desktop/internet-worker.cjs','desktop/preload.cjs','desktop/transport.cjs','desktop/replica.cjs','desktop/storage.cjs','desktop/print.cjs','desktop/notifications.cjs',
+  const files=['desktop/main.cjs','desktop/mail.cjs','server/letter.cjs','desktop/invitations.cjs','desktop/publisher.cjs','desktop/release.cjs','desktop/updates.cjs','desktop/diagnostics.cjs','desktop/internet.cjs','desktop/internet-worker.cjs','desktop/preload.cjs','desktop/transport.cjs','desktop/replica.cjs','desktop/storage.cjs','desktop/print.cjs','desktop/notifications.cjs',
     'desktop/windows-icon.cjs','server/avatars.json','server/profile.cjs','server/sync.cjs','server/positions.cjs','server/chat.cjs','server/notices.cjs',
     'server/index.cjs','server/tls.cjs','server/tasks.cjs','server/reports.cjs','server/calls.cjs',
     'dist','node_modules/node-forge/lib','node_modules/node-forge/package.json','node_modules/node-forge/LICENSE']
   for(const name of files)fs.cpSync(path.join(root,name),path.join(app,name),{recursive:true})
+  // Only runtime packages from the lockfile. Retain nested dependency versions.
+  for(const [name,info] of Object.entries(require('./package-lock.json').packages)){
+    if(!name||info.dev)continue
+    const src=path.join(__dirname,name)
+    if(!fs.existsSync(src)&&info.optional)continue
+    fs.cpSync(src,path.join(app,'desktop',name),{recursive:true,filter:f=>path.basename(f)!=='node_modules'})
+  }
   const meta={name:'orbita',productName:'ЭкоВодПроект',version,main:'desktop/main.cjs'}
   fs.writeFileSync(path.join(app,'package.json'),JSON.stringify(meta))
   const file=path.join(dir,'app.asar')
   await asar.createPackage(app,file)
   const packed=asar.listPackage(file).map(s=>s.replaceAll('\\','/'))
-  for(const req of ['/dist/index.html','/dist/icon.png','/desktop/main.cjs','/desktop/diagnostics.cjs','/desktop/internet.cjs','/desktop/internet-worker.cjs','/server/index.cjs','/desktop/windows-icon.cjs','/server/avatars.json','/node_modules/node-forge/lib/index.js'])
+  for(const req of ['/dist/index.html','/dist/icon.png','/desktop/main.cjs','/desktop/mail.cjs','/desktop/node_modules/imapflow/package.json','/desktop/node_modules/mailparser/package.json','/desktop/diagnostics.cjs','/desktop/internet.cjs','/desktop/internet-worker.cjs','/server/index.cjs','/desktop/windows-icon.cjs','/server/avatars.json','/node_modules/node-forge/lib/index.js'])
     if(!packed.includes(req))throw Error('Не упакован файл '+req)
   console.log('Готово:',file,sha256(file))
 }
 function notices(dest){
   const list=[]
-  for(const [name,info] of Object.entries(require('../package-lock.json').packages)){
+  for(const base of [root,__dirname])
+  for(const [name,info] of Object.entries(require(path.join(base,'package-lock.json')).packages)){
     if(!name||info.dev)continue
-    const dir=path.join(root,name)
+    const dir=path.join(base,name)
     if(!fs.existsSync(dir))continue
     const license=fs.readdirSync(dir).find(f=>/^licen[cs]e(?:\..*)?$/i.test(f))
     if(license)list.push(name.slice(13)+' '+info.version+'\n\n'+fs.readFileSync(path.join(dir,license),'utf8'))

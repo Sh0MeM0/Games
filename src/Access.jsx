@@ -3,14 +3,23 @@ import {AlertCircle,ArrowLeft,Check,ShieldCheck} from 'lucide-react'
 import {api,useApp,Avatar,Modal,Field,Button} from './ui'
 import './Access.css'
 
-const basic={manageRights:false,invite:false,assign:false,createTasks:false,scope:'all'}
+const basic={manageRights:false,invite:false,assign:false,createTasks:false,scope:'all',reports:'own',editAll:false}
 const project={...basic,invite:true,createTasks:true}
 const deputy={...project,assign:true}
-const manager={...deputy,manageRights:true}
+const manager={...deputy,manageRights:true,reports:'all',editAll:true}
+function ReportScope({value,disabled,onChange}){
+  return <Field label="Просмотр отчётов и рабочего времени">
+    <select value={value||'own'} disabled={disabled} onChange={e=>onChange(e.target.value)}>
+      <option value="own">Только свои</option>
+      <option value="department">Свой отдел</option>
+      <option value="all">Все отделы</option>
+    </select>
+  </Field>
+}
 const presets=[
   {label:'Обычный сотрудник',value:basic},
   {label:'ГИП',value:project},
-  {label:'Начальник отдела',value:{...deputy,scope:'department'}},
+  {label:'Начальник отдела',value:{...deputy,scope:'department',reports:'department'}},
   {label:'Заместитель директора',value:deputy},
   {label:'Администратор',value:manager}
 ]
@@ -19,7 +28,7 @@ const keys=Object.keys(basic)
 function normalize(value){
   if(value?.manageRights)return manager
   return {manageRights:false,invite:!!value?.invite,assign:!!value?.assign,
-    createTasks:!!value?.createTasks,scope:value?.scope==='department'?'department':'all'}
+    createTasks:!!value?.createTasks,editAll:!!value?.editAll,reports:value?.reports||'own',scope:value?.scope==='department'?'department':'all'}
 }
 export function accessLabel(access){
   const current=normalize(access)
@@ -79,19 +88,21 @@ export default function Access({person,onClose,onBack}){
           </select>
         </Field>
       </div>
-      <p className="access-tip">Выбор отдела ограничивает приглашения и переводы. Личные настройки заменяют права должности, кроме права переноса сроков.</p>
+      <ReportScope value={rights.reports} disabled={busy||locked||admin} onChange={reports=>update({...rights,reports})}/>
+      <p className="access-tip">Выбор отдела ограничивает приглашения и переводы. Личные настройки заменяют права должности, кроме просмотра всех задач и переноса сроков.</p>
       {rights.scope==='department'&&!person.departmentId&&<p role="alert" className="access-warning"><AlertCircle size={16}/>Для этих прав назначьте сотруднику отдел в карточке.</p>}
       <div className="access-options">
         {check('invite','Приглашать сотрудников')}
         {check('assign','Распределять сотрудников по отделам')}
         {check('createTasks','Создавать задачи')}
+      {check('editAll','Редактировать задачи всех отделов')}
         {check('manageRights','Управлять правами сотрудников')}
       </div>
       <p className="access-tip">{rights.invite&&rights.assign?
         'Сотрудник может подтверждать заявки на подключение без кода.':
         'Для подтверждения заявок без кода нужны права на приглашение и распределение по отделам.'}</p>
       {(admin||!director)&&<div className="access-info">
-        <ShieldCheck size={18}/><span>Только директор назначает и снимает администраторов. Администратор управляет правами сотрудников во всех отделах. Настройки сервера и чужие отчёты остаются у директора.</span>
+        <ShieldCheck size={18}/><span>Только директор назначает и снимает администраторов. Администратор управляет правами сотрудников во всех отделах. Он видит все отчёты и может редактировать все задачи. Настройки сервера остаются у директора.</span>
       </div>}
       </>}
       {error&&<div role="alert" className="text-error">{error}</div>}
@@ -116,7 +127,7 @@ export function Positions({onClose}){
  function option(k,title){
    const move=k==='reschedule'||k==='viewAll'
    return <label className="access-option">
-     <input type="checkbox" disabled={busy||(admin&&k!=='manageRights')} checked={move?admin||!!job[k]:job.access[k]} onChange={e=>{
+     <input type="checkbox" disabled={busy||(admin&&k!=='manageRights')||(k==='viewAll'&&job.access.editAll)} checked={move?admin||!!job[k]||(k==='viewAll'&&job.access.editAll):!!job.access[k]} onChange={e=>{
        const checked=e.target.checked
        if(move)change({...job,[k]:checked})
        else change({...job,access:normalize({...job.access,[k]:checked})})
@@ -145,10 +156,12 @@ export function Positions({onClose}){
       {option('viewAll','Видеть задачи всех отделов')}
       {option('reschedule','Переносить сроки задач и разделов')}
       {option('createTasks','Создавать задачи')}
+      {option('editAll','Редактировать задачи всех отделов')}
       {option('invite','Приглашать сотрудников')}
       {option('assign','Распределять сотрудников по отделам')}
       {option('manageRights','Управлять правами как администратор')}
     </div>
+    <ReportScope value={job.access.reports} disabled={busy||admin} onChange={reports=>change({...job,access:{...job.access,reports}})}/>
     <Field label="Отделы для приглашений и переводов"><select value={job.access.scope} disabled={admin} onChange={e=>change({...job,access:{...job.access,scope:e.target.value}})}><option value="all">Все отделы</option><option value="department">Только свой отдел</option></select></Field>
     <div className="access-info"><ShieldCheck size={18}/><span>Перенос доступен только в видимых задачах. Директор и администраторы всегда могут менять сроки. Права основного ПК остаются у директора.</span></div>
     {!!linked.length&&<div><b>Назначено · {linked.length}</b><p className="note">{linked.map(p=>p.name+(p.personalRights?' (личные права)':'')).join(', ')}</p>

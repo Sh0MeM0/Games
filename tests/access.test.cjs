@@ -7,8 +7,8 @@ const net=require('node:net')
 const {createServer}=require('../server/index.cjs')
 const {request,fingerprint}=require('../desktop/transport.cjs')
 
-const ordinary={manageRights:false,invite:false,assign:false,createTasks:false,scope:'all'}
-const manager={manageRights:true,invite:true,assign:true,createTasks:true,scope:'all'}
+const ordinary={manageRights:false,invite:false,assign:false,createTasks:false,scope:'all',reports:'own',editAll:false}
+const manager={manageRights:true,invite:true,assign:true,createTasks:true,scope:'all',reports:'all',editAll:true}
 const permissions=(call,id,flags={})=>call('people.access',{id,access:{...ordinary,...flags}})
 const assign=(call,id,departmentId)=>call('people.assign',{id,departmentId})
 const approve=(call,id,departmentId)=>call('people.status',{id,status:'active',departmentId})
@@ -142,7 +142,7 @@ test('Назначенный администратор управляет об�
   const entry={userId:user.id,day:today,body:'Обмеры завершены',updatedAt:0}
   await assert.rejects(lead.call('reports.save',entry))
   await user.call('reports.save',entry)
-  await assert.rejects(lead.call('reports.month',{userId:user.id}))
+  await lead.call('reports.month',{userId:user.id})
   await assert.rejects(lead.call('people.code',{id:user.id}))
   await assert.rejects(lead.call('people.status',{id:user.id,status:'archived'}))
   assert.equal((await user.me()).status,'active')

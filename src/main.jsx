@@ -10,12 +10,15 @@ import {Logo,Connect,Settings} from './Connection'
 import Team,{Profile} from './Team'
 import Calendar from './Calendar'
 import Tasks from './Tasks'
+import Mailbox from './Mailbox'
+import {Mail} from 'lucide-react'
 import Messenger from './Messenger'
 import Calls from './Calls'
 import {Reports,TimePage} from './Reports'
 
 const pages={
  tasks:['Задачи',ListChecks,Tasks],
+ mail:['Почта',Mail,Mailbox],
  reports:['Отчёты',FileChartColumn,Reports],
  time:['Рабочее время',Clock3,TimePage],
  team:['Сотрудники',UsersRound,Team],
@@ -58,7 +61,7 @@ function Workspace(){
  {menu&&<button className="side-overlay" aria-label="Закрыть меню" onClick={()=>toggle(false)}/>}
  <aside className="sidebar">
  <Logo/>
- <nav><h4>Работа</h4>{['tasks','reports'].map(nav)}<h4>Команда</h4>{['team','messages','calendar','calls'].map(nav)}</nav>
+ <nav><h4>Работа</h4>{['tasks','reports','mail'].map(nav)}<h4>Команда</h4>{['team','messages','calendar','calls'].map(nav)}</nav>
  <div className="side-bottom">{nav('settings')}
  <div className="server-block">
  <button className="row" onClick={()=>{toggle(false);navigate('settings')}} title="Параметры подключения">{extras?<Server size={18}/>:<Monitor size={18}/>}<span>{demo?'Демоверсия':extras?'Основной ПК':sync&&!sync.online?'Автономно':'Сервер'}</span><i className={offline||sync&&!sync.online?'disconnected':''}/></button>

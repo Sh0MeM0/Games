@@ -100,11 +100,12 @@ function ReportFolders({timeView}){
   const grouped=useMemo(()=>{
     const groups={active:[],archived:[]}
     for(const p of people){
+      if(!canReport(me,p))continue
       if(p.status==='active'||p.status==='archived')groups[p.status].push(p)
     }
     for(const users of Object.values(groups))users.sort((a,b)=>russianNames.compare(a.name,b.name))
     return groups
-  },[people])
+  },[people,me])
   const filtered=useMemo(()=>{
     const search=query.trim().toLowerCase()
     return !group&&!search?grouped[tab]:grouped[tab].filter(p=>
@@ -391,7 +392,7 @@ function Document({user,timeView}){
     finally{setExporting(false)}
   }
   return <div className="page rp">
-    {admin&&<button type="button" className="rp-back" onClick={back}><ArrowLeft size={16}/> {timeView?'Все сотрудники':'Все папки'}</button>}
+    {reportFolders(me)&&<button type="button" className="rp-back" onClick={back}><ArrowLeft size={16}/> {timeView?'Все сотрудники':'Все папки'}</button>}
     <PageHeader title={timeView?'Рабочее время':'Отчёт выполненных работ'}
       actions={<>
         <Button variant="secondary" icon={Printer} onClick={()=>print()} disabled={!data||!!printing}>{printing==='paper'?'Печать…':'Печать'}</Button>
@@ -437,13 +438,20 @@ function Document({user,timeView}){
   </div>
 }
 
+function reportFolders(me){
+  return me.role==='admin'||['all','department'].includes(me.access?.reports)
+}
+export function canReport(me,p){
+  return p&&(me.id===p.id||me.role==='admin'||me.access?.reports==='all'||
+    me.access?.reports==='department'&&me.departmentId&&me.departmentId===p.departmentId)
+}
 function Workspace({timeView}){
   const {people,me,route,navigate}=useApp()
-  const admin=me.role==='admin'
+  const admin=reportFolders(me)
   useEffect(()=>{document.querySelector('main')?.scrollTo(0,0)},[route.userId])
   if(admin&&!route.userId)return <ReportFolders key={route.page} timeView={timeView}/>
   const user=admin?people.find(p=>p.id===Number(route.userId)):me
-  if(!user||!['active','archived'].includes(user.status))return <Empty title="Сотрудник недоступен"
+  if(!canReport(me,user)||!['active','archived'].includes(user.status))return <Empty title="Сотрудник недоступен"
     action={<Button onClick={()=>navigate(route.page)}>Назад</Button>}/>
   return <Document key={route.page+user.id} user={user} timeView={timeView}/>
 }

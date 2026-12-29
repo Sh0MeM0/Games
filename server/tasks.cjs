@@ -1,10 +1,15 @@
 'use strict'
+const letter=require('./letter.cjs')
 const {randomUUID} = require('node:crypto')
 
 module.exports = ({db, check, person, internals={}, localIds}) => {
   db.exec(`
     CREATE TABLE IF NOT EXISTS tasks (
       id INTEGER PRIMARY KEY,
+      data TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS task_mail (
+      taskId INTEGER PRIMARY KEY REFERENCES tasks(id) ON UPDATE CASCADE ON DELETE CASCADE,
       data TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS task_messages (
@@ -85,12 +90,12 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     const had=new Set(previous)
     return [...new Set(values)].map(k => member(k, had.has(k) ? k : null,director))
   }
-  const broad=u=>u.role==='admin'||u.viewAll===true
+  const broad=u=>u.role==='admin'||u.viewAll===true||u.access?.editAll===true||u.access?.manageRights===true
   const canMove=u=>u.role==='admin'||u.canReschedule===true||u.access?.manageRights===true
   function rights(user, task) {
     const uid = user.id
     const owner = user.role === 'admin' || task.creatorId === uid
-    const edit = owner || task.responsibleId === uid
+    const edit = owner || user.access?.editAll===true || user.access?.manageRights===true || task.responsibleId === uid
     const manage = edit || task.executorId === uid
     const discuss = manage || task.coexecutors.includes(uid) || task.observers.includes(uid)
       || task.sections.some(s => s.assigneeId === uid)
@@ -127,7 +132,7 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
   const cards=new Map(), byUser=new Map(), changes=new Map()
   const boot=randomUUID()
   let counter=0, globalChange=0
-  const revision=u=>[boot,u.id,broad(u)?'all'+globalChange:0,changes.get(u.id)||0].join(':')
+  const revision=u=>[boot,u.id,broad(u)?'all'+globalChange:0,changes.get(u.id)||0,Number(!!u.access?.editAll)].join(':')
   function indexTask(t,changed){
     const old=cards.get(t.id)
     const mine=new Set([t.responsibleId,t.executorId,...t.coexecutors,...t.sections.map(s=>s.assigneeId)])
@@ -147,7 +152,7 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
       byUser.get(uid).add(id)
       if(changed)changes.set(uid,counter)
     }
-    cards.set(id,{members,mine,messages:old?.messages,summary:{
+    cards.set(id,{members,mine,hasMail:!!t.hasMail,messages:old?.messages,summary:{
       id,title,creatorId,responsibleId,due,status,archived,
       sectionCount:t.sections.length,doneCount:t.sections.filter(s=>s.done).length
     }})
@@ -265,7 +270,12 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
       if (JSON.stringify(sections)!==JSON.stringify(old.sections)) event.push('Список разделов обновлён')
       if (!event.length) event.push('Задача обновлена')
     }
-    return write(user,task,event.join('\n'))
+    const packet=p.mail==null?null:letter.normalize(p.mail)
+    check(!old||!packet,'Письмо можно добавить только при создании задачи')
+    if(packet)task.hasMail=true
+    const saved=write(user,task,event.join('\n'))
+    if(packet)storeLetter.run(saved.id,JSON.stringify(packet))
+    return saved
   }
   function change(action,right,fn) {
     return (user,p)=>transaction(()=>{
@@ -314,7 +324,21 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
   // Only for the replication layer, never exposed in the RPC action map.
   internals.taskVisible=(u,id)=>broad(u)||!!byUser.get(u.id)?.has(id)
   internals.taskSummary=id=>cards.get(id)?.summary
-  internals.taskManifest=u=>visibleIds(u).map(id=>[id,latest.get(id)?.id||0])
+  const storeLetter=db.prepare('INSERT OR REPLACE INTO task_mail(taskId,data) VALUES(?,?)')
+  const readLetter=db.prepare('SELECT data FROM task_mail WHERE taskId=?')
+  function packet(u,p){
+    const t=load(u,p,'discuss',true)
+    const row=t.hasMail&&readLetter.get(t.id)
+    check(row,'Нет письма. Дождитесь синхронизации с основным ПК.')
+    return JSON.parse(row.data)
+  }
+  internals.installLetter=(id,value)=>storeLetter.run(id,JSON.stringify(letter.normalize(value)))
+  internals.packet=packet
+  internals.taskManifest=u=>visibleIds(u).map(id=>{
+    const row=[id,latest.get(id)?.id||0], card=cards.get(id)
+    if(card.hasMail)row.push(card.members.has(u.id)||u.role==='admin'||!!u.access?.editAll||!!u.access?.manageRights)
+    return row
+  })
   internals.taskForSync=(u,id)=>load(u,{id},'view',true)
   internals.markSeen=(u,id,last)=>{
     load(u,{id},'view',true)
@@ -335,6 +359,13 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     }
   }
   return {
+    'tasks.mail':(u,p)=>letter.metadata(packet(u,p)),
+    'tasks.mailFile':(u,p)=>{
+      const file=packet(u,p).files[p.index]
+      check(Number.isSafeInteger(p.index)&&file,'Нет такого вложения')
+      require('./chat.cjs').parseMessage({file})
+      return file
+    },
     'tasks.save': (u,p)=>transaction(()=>save(u,p)),
     'tasks.list': list,
     'tasks.browse':(u,p)=>{
