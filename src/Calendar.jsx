@@ -7,14 +7,12 @@ const pad=n=>String(n).padStart(2,'0')
 const dateKey=d=>pad(d.getMonth()+1)+'-'+pad(d.getDate())
 const months=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']
 const neighbor=(d,delta)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+delta)
-function nextBirthday(key,today){
+// Starting today, stop at the first day after the next three calendar months.
+function nextBirthday(key,today,until){
   const [month,day]=key.split('-').map(Number)
-  // 29 February stays 29 February, even when the displayed year is not leap.
-  for(let y=today.getFullYear();y<=today.getFullYear()+8;y++){
-    const d=new Date(y,month-1,day)
-    if(d>=today&&dateKey(d)===key)return d
-  }
-  return null
+  const year=today.getFullYear()+Number(key<dateKey(today))
+  const d=new Date(year,month-1,day)
+  return d>=today&&d<until&&dateKey(d)===key?d:null
 }
 
 const byName=new Intl.Collator('ru',{sensitivity:'base',numeric:true})
@@ -125,8 +123,11 @@ export default function Calendar(){
     for(const rows of map.values())rows.sort((a,b)=>byName.compare(a.name,b.name))
     return map
   },[people])
-  const upcoming=useMemo(()=>[...groups].map(([key,rows])=>({rows,d:nextBirthday(key,today)}))
-    .filter(x=>x.d).sort((a,b)=>a.d-b.d).flatMap(({rows,d})=>rows.map(p=>({p,d}))),[groups,+today])
+  const upcoming=useMemo(()=>{
+    const until=new Date(today.getFullYear(),today.getMonth()+4,1)
+    return [...groups].map(([key,rows])=>({rows,d:nextBirthday(key,today,until)}))
+      .filter(x=>x.d).sort((a,b)=>a.d-b.d).flatMap(({rows,d})=>rows.map(p=>({p,d})))
+  },[groups,+today])
   const monthTasks=[...dueByDate].filter(([key])=>key.startsWith(year+'-'+pad(month+1)+'-')).sort(([a],[b])=>a.localeCompare(b)).flatMap(([,rows])=>rows)
   const pages=Math.ceil(upcoming.length/20)
   const page=all?Math.max(0,Math.min(pages-1,offset)):0
@@ -151,24 +152,24 @@ export default function Calendar(){
         <div className="bc-title"><span><CalendarClock size={19}/></span><h3>Сроки за месяц · {monthTasks.length}</h3></div>
         {!monthTasks.length?<p className="bc-empty">Нет задач со сроком в этом месяце</p>:<div className="bc-due-list">{monthTasks.map(t=><button key={t.id} className={'bc-person '+(t.late?'bc-late':'')} onClick={()=>openTask(t.id)}><b className="bc-number">{t.due.slice(-2)}</b><span><b>{t.title}</b><small>{taskStatus(t)}</small></span></button>)}</div>}
       </section>
-      <section className="panel bc-next">
-        <div className="bc-title"><span><Gift size={19}/></span><h3>Ближайшие дни рождения</h3></div>
+      <section className="panel bc-next bc-birthdays">
+        <div className="bc-title"><span><Gift size={17}/></span><div><h3>Ближайшие дни рождения</h3><small>С сегодняшнего дня по {new Date(today.getFullYear(),today.getMonth()+4,0).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</small></div></div>
         {!upcoming.length?<div className="bc-empty">
-          <p>Пока никто не указал дату рождения в профиле.</p>
+          <p>В этот период нет дней рождения.</p>
           <Button size="sm" variant="secondary" onClick={()=>openProfile(me.id)}>Мой профиль</Button>
         </div>:<div className="bc-people">
-          {upcoming.slice(page*20,all?page*20+20:7).map(({p,d})=>{
+          {upcoming.slice(page*20,all?page*20+20:10).map(({p,d})=>{
             const now=+today===+d
             const tomorrow=+neighbor(today,1)===+d
-            const label=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:d.getFullYear()>today.getFullYear()+1?'numeric':undefined})
+            const label=shortDate.format(d)
             return <button type="button" className="bc-person" key={p.id} onClick={()=>openProfile(p.id)}>
-              <Avatar user={p} size={36}/>
-              <span><b>{p.name}</b><small>{label}{birthdayLabel(p)}</small></span>
-              {(now||tomorrow)&&<Badge tone={now?'green':'blue'}>{now?'Сегодня':'Завтра'}</Badge>}
+              <Avatar user={p} size={28}/>
+              <span><b>{p.name}</b></span>
+              <small title={label+ birthdayLabel(p)}>{now||tomorrow?<Badge tone={now?'green':'blue'}>{now?'Сегодня':'Завтра'}</Badge>:label}{birthdayLabel(p)}</small>
             </button>
           })}
           {pages>1&&all&&<Pager page={page} count={pages} onPage={setOffset}/>}
-          {upcoming.length>7&&<button type="button" className="bc-toggle" onClick={()=>{setOffset(0);setAll(!all)}}>{all?'Свернуть':'Показать всех ('+upcoming.length+')'}</button>}
+          {upcoming.length>10&&<button type="button" className="bc-toggle" onClick={()=>{setOffset(0);setAll(!all)}}>{all?'Свернуть':'Показать всех ('+upcoming.length+')'}</button>}
         </div>}
       </section>
     </div>

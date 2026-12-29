@@ -334,7 +334,8 @@ async function createServer({dir,port=47631,demo=false,internetLink,updates,repo
     if(updates&&!local&&action==='updates.block')return updates.block(payload)
     check(Object.hasOwn(actions,action),'Команда недоступна')
     const response=await actors.run(u.id,()=>actions[action](u,payload))
-    if(action==='sync.pull'&&updates)response.release=updates.version
+    // Only advertise signed packages to clients on the matching publisher channel.
+    if(action==='sync.pull'&&updates&&payload?.updateChannel==='eco-145')response.release=updates.version
     return response??null
   }
   const credentials=demo?null:identity(dir)

@@ -1,8 +1,8 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
-import {Archive,ArrowLeft,CalendarDays,ChevronLeft,ChevronRight,Clock3,Coffee,
+import {Archive,ArrowLeft,CalendarDays,ChevronLeft,ChevronRight,Clock3,
   Download,FileText,Folder,FolderOpen,Pause,PenLine,Play,Printer,Search,
-  Settings2,Timer,UsersRound,WifiOff,Check,Plus} from 'lucide-react'
+  Settings2,Timer,UsersRound,Check,Plus} from 'lucide-react'
 import {api,errorText,useApp,Modal,Avatar,Button,IconButton,Empty,Spinner,PageHeader,Field,Badge} from './ui'
 import './Reports.css'
 
@@ -16,13 +16,11 @@ const dayName=day=>cap(fmt(day,{weekday:'long'}))
 const currentMonth = d=>d?d.slice(0,7):[new Date().getFullYear(),pad(new Date().getMonth()+1)].join('-')
 const duration=s=>pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))
 const dayTime=s=>s>0&&s<60?'< 1 мин':duration(s)
-const details={work:'Работа',pause:'Перерыв',closed:'Программа закрыта',disconnect:'Нет связи'}
 const titles={active:'Сотрудники',archived:'Архив'}
-const statusInfo={work:['green','Работает'],pause:['orange','Перерыв'],off:['gray','Не в сети']}
-const departure=d=>d.deviation==null?'':d.deviation===0?'По графику':(d.deviation>0?'Позже на ':'Раньше на ')+duration(60*Math.abs(d.deviation))
+const statusInfo={work:['green','В сети · идёт учёт'],pause:['blue','В сети · пауза'],idle:['green','В сети'],off:['gray','Нет свежих данных']}
 const textOf=d=>d.body||(d.weekend&&!d.first?'Выходной':'')
-const daySummary=d=>[d.lateStart?'Начало позже на '+duration(d.lateStart*60):'',departure(d)].filter(Boolean).join(' · ')
-const intervals=d=>d.parts.map(p=>p.from+'–'+p.to+'  '+details[p.kind]+(p.lost?' (связь прервалась)':'')).join('\n')
+const workParts=d=>d.parts.filter(p=>p.kind==='work')
+const intervals=d=>workParts(d).map(p=>p.from+'–'+p.to).join('\n')
 
 function useQuery(action,params){
   const [result,setResult]=useState(null)
@@ -42,7 +40,7 @@ function useQuery(action,params){
       finally{running=false}
     }
     const start=setTimeout(read,action==='time.team'?120:0)
-    const timer=setInterval(()=>{if(!document.hidden)read()},20000)
+    const timer=setInterval(()=>{if(!document.hidden)read()},action==='time.team'||action==='reports.month'?5000:20000)
     const wake=()=>{if(!document.hidden)read()}
     document.addEventListener('visibilitychange',wake)
     return ()=>{clearTimeout(start);clearInterval(timer);document.removeEventListener('visibilitychange',wake);valid=false}
@@ -77,8 +75,8 @@ function MonthPicker({month,onChange}){
   </div>
 }
 
-function StaffName({user,subtitle}){
-  return <span className="rp-identity"><Avatar user={user} size={36}/>
+function StaffName({user,subtitle,compact}){
+  return <span className="rp-identity"><Avatar user={user} size={compact?28:36}/>
     <span><b>{user.name}</b>{subtitle&&<small>{subtitle}</small>}</span>
   </span>
 }
@@ -167,8 +165,8 @@ function ReportFolders({timeView}){
               const item=seeTime&&summary.data.rows.find(it=>it.userId===p.id)
               return <tr key={p.id} onClick={()=>open(p)}>
                 <td><button type="button" className="rp-folder-link" onClick={e=>{e.stopPropagation();open(p)}}>
-                  {timeView?<StaffName user={p} subtitle={groupName(p.departmentId)}/>:
-                    <><span className={'rp-folder'+(tab==='archived'?' rp-archived':'')}><Folder size={24} strokeWidth={1.6} fill="currentColor"/></span>
+                  {timeView?<StaffName compact user={p} subtitle={groupName(p.departmentId)}/>:
+                    <><span className={'rp-folder'+(tab==='archived'?' rp-archived':'')}><Folder size={18} strokeWidth={1.6} fill="currentColor"/></span>
                     <b>{p.name}</b></>}
                 </button></td>
                 {seeTime?<><td><Presence status={item?.status}/></td>{thisMonth&&<>
@@ -181,7 +179,7 @@ function ReportFolders({timeView}){
           </table>
         </div>}
     </section>
-    {timeView&&<p className="rp-note"><Clock3 size={15}/>Время по компьютеру сервера{summary.data?.tz?' ('+summary.data.tz+')':''}. Учитывается работа программы за вычетом перерывов. Нажмите на сотрудника, чтобы посмотреть дни.</p>}
+    {timeView&&<p className="rp-note"><Clock3 size={15}/>Время по компьютеру сервера{summary.data?.tz?' ('+summary.data.tz+')':''}. «В сети» означает, что приложение подключено. Время за компьютером считается отдельно, без пауз.</p>}
   </div>
 }
 
@@ -234,7 +232,7 @@ function Schedule({user,plan,close,refresh}){
         <Field label="Начало"><input type="time" value={start} onChange={e=>setStart(e.target.value)}/></Field>
         <Field label="Окончание"><input type="time" value={end} onChange={e=>setEnd(e.target.value)}/></Field>
       </div>
-      <p className="rp-note">График действует с сегодняшнего дня по будням. По нему рассчитываются опоздания и отклонения от времени окончания. Прошлые дни останутся без изменений.</p>
+      <p className="rp-note">График указан для справки. Учитывается всё время работы за компьютером, включая часы за пределами графика.</p>
       {error&&<div role="alert" className="rp-error">{error}</div>}
     </div>
   </Modal>
@@ -246,14 +244,10 @@ function Intervals({day,close}){
       <div className="rp-dialog-info"><span>{dayName(day.day)}</span>
         <Badge tone="gray">{day.weekend?'Выходной':'График '+day.plan.start+'–'+day.plan.end}</Badge></div>
       <div className="rp-intervals">
-        {day.parts.map((p,i)=>{
-          const Icon=p.kind==='work'?Clock3:p.kind==='pause'?Coffee:WifiOff
-          return <div key={i} className={'rp-int rp-'+p.kind}><Icon size={18}/><span><b>{details[p.kind]}</b>
-            <small>{p.from} – {p.ongoing?'сейчас':p.to}{p.lost?' · потеря связи':''}</small></span><b>{dayTime(p.seconds)}</b></div>
-        })}
+        {workParts(day).map((p,i)=><div key={i} className="rp-int rp-work"><Clock3 size={18}/>
+          <span><b>За компьютером</b><small>{p.from} – {p.ongoing?'сейчас':p.to}</small></span><b>{dayTime(p.seconds)}</b></div>)}
       </div>
       <div className="rp-dialog-info"><b>Рабочее время</b><b>{dayTime(day.work)}</b></div>
-      {daySummary(day)&&<p className="rp-note">{daySummary(day)}</p>}
     </div>
   </Modal>
 }
@@ -268,7 +262,7 @@ function ReportRows({data,editable,edit,detail}){
           <button type="button" className="rp-entry" aria-label={'Изменить отчёт за '+d.day} onClick={()=>edit(d)}>
             <span>{textOf(d)||<span className="rp-entry-hint">Добавить запись</span>}</span><PenLine size={15}/>
           </button>:<span>{textOf(d)||'—'}</span>}</td>
-        <td>{d.parts.length?<button type="button" className="rp-value" onClick={()=>detail(d)} title="Посмотреть интервалы">{dayTime(d.work)}</button>:'—'}</td>
+        <td>{d.first?<button type="button" className="rp-value" onClick={()=>detail(d)} title="Посмотреть интервалы">{dayTime(d.work)}</button>:'—'}</td>
       </tr>)}</tbody>
       <tfoot><tr><td colSpan="3">Итого за месяц</td><td>{duration(data.total.work)}</td></tr></tfoot>
     </table>
@@ -277,7 +271,7 @@ function ReportRows({data,editable,edit,detail}){
 
 function TimeRows({data,detail}){
   const [mode,setMode]=useState('all')
-  const list=data.days.filter(d=>mode!=='worked'||d.parts.length)
+  const list=data.days.filter(d=>mode!=='worked'||d.first)
   return <>
     <div className="rp-tools rp-ttools">
       <div className="rp-tabs">
@@ -289,16 +283,13 @@ function TimeRows({data,detail}){
     {!list.length?<Empty icon={Timer} title="За этот месяц нет интервалов"/>:
       <div className="rp-scroll">
         <table className="rp-table rp-hours">
-          <thead><tr><th>Дата</th><th>Начало</th><th>Окончание</th><th>Перерывы</th><th>Работа</th><th>По графику</th><th/></tr></thead>
-          <tbody>{list.map(d=><tr key={d.day} className={(d.day===data.today?'rp-today':d.weekend?'rp-weekend':'')+(d.parts.length?' rp-clickable':'')}
-            onClick={()=>d.parts.length&&detail(d)}>
+          <thead><tr><th>Дата</th><th>Начало</th><th>Окончание</th><th>За компьютером</th><th/></tr></thead>
+          <tbody>{list.map(d=><tr key={d.day} className={(d.day===data.today?'rp-today':d.weekend?'rp-weekend':'')+(d.first?' rp-clickable':'')}
+            onClick={()=>d.first&&detail(d)}>
             <td>{dayLabel(d.day)} <span className="rp-short-day">{fmt(d.day,{weekday:'short'})}</span></td>
-            <td>{d.first||'—'}</td><td>{d.running?<Presence status={data.status}/>:d.last||'—'}</td>
-            <td>{d.rest?dayTime(d.rest):'—'}</td><td><b>{d.first?dayTime(d.work):'—'}</b></td>
-            <td><div className="rp-alerts">{d.lateStart>0&&<Badge tone="orange">Опоздание {duration(60*d.lateStart)}</Badge>}
-              {d.weekend?'Выходной':d.deviation!==null?<Badge tone={d.deviation<0?'orange':d.deviation>0?'blue':'green'}>{departure(d)}</Badge>:!d.lateStart?'—':null}
-              {d.parts.some(p=>p.lost)&&<Badge tone="gray">Обрыв связи</Badge>}</div></td>
-            <td>{d.parts.length>0&&<IconButton icon={ChevronRight} label={'Интервалы за '+d.day}/>}</td>
+            <td>{d.first||'—'}</td><td>{d.running&&data.status==='work'?<Presence status={data.status}/>:d.last||'—'}</td>
+            <td><b>{d.first?dayTime(d.work):'—'}</b></td>
+            <td>{d.first&&<IconButton icon={ChevronRight} label={'Интервалы за '+d.day}/>}</td>
           </tr>)}</tbody>
         </table>
       </div>}
@@ -307,7 +298,7 @@ function TimeRows({data,detail}){
 
 function Totals({data}){
   return <div className="rp-summary">
-    {[[Timer,'Рабочее время',duration(data.total.work)],[Coffee,'Перерывы и отключения',duration(data.total.rest)],
+    {[[Timer,'За компьютером',duration(data.total.work)],
       [CalendarDays,'Дней с работой',data.total.days]].map(([Icon,label,num])=>
         <div key={label}><span><Icon size={21}/></span><div><small>{label}</small><b>{num}</b></div></div>)}
   </div>
@@ -315,9 +306,9 @@ function Totals({data}){
 
 function sheet(user,data,timeView){
   const title=timeView?'Учёт рабочего времени':'Отчёт выполненных работ'
-  const headers=timeView?['Дата','Начало','Окончание','Перерывы','Работа','По графику','Интервалы']:['Дата','День недели','Выполнение','Время']
+  const headers=timeView?['Дата','Начало','Окончание','За компьютером','Интервалы работы']:['Дата','День недели','Выполнение','Время']
   const rows=data.days.map(d=>timeView?
-    [dayLabel(d.day),d.first||'',d.last||'',d.rest?duration(d.rest):'',d.first?duration(d.work):'',d.weekend?'Выходной':daySummary(d),intervals(d)]:
+    [dayLabel(d.day),d.first||'',d.last||'',d.first?duration(d.work):'',intervals(d)]:
     [dayLabel(d.day),dayName(d.day),textOf(d),d.first?duration(d.work):''])
   return {title,headers,rows,subtitle:user.name+' · '+titleMonth(data.month)}
 }
@@ -329,7 +320,7 @@ function Printable({user,data,timeView}){
     <p>{subtitle}</p>
     <table><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead>
       <tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j}>{v}</td>)}</tr>)}
-        <tr><th colSpan={timeView?4:3}>Итого рабочего времени</th><th colSpan={timeView?3:1}>{duration(data.total.work)}</th></tr>
+        <tr><th colSpan={3}>Итого рабочего времени</th><th colSpan={timeView?2:1}>{duration(data.total.work)}</th></tr>
       </tbody>
     </table>
   </article>,document.body)
@@ -339,7 +330,7 @@ async function download(user,data){
   const {default:write}=await import('write-excel-file/universal-single-thread')
   const sheets=[false,true].map(timeView=>{
     const {title,headers,rows,subtitle}=sheet(user,data,timeView)
-    const widths=timeView?[14,12,16,14,12,28,44]:[14,21,62,13]
+    const widths=timeView?[14,12,16,21,52]:[14,21,62,13]
     const full=(value,style)=>[{value,columnSpan:headers.length,align:'center',alignVertical:'center',fontWeight:'bold',...style},...Array(headers.length-1).fill(null)]
     const standard={alignVertical:'center',borderColor:'#CED5DF',borderStyle:'thin',align:'center',wrap:true}
     const bold={...standard,fontWeight:'bold',backgroundColor:'#DFE9FF',height:25}
@@ -348,15 +339,14 @@ async function download(user,data){
       const day=data.days[i]
       const lines=Math.max(...row.map((v,j)=>v.split('\n').reduce((n,s)=>n+Math.max(1,Math.ceil(s.length/(widths[j]*.78))),0)))
       return row.map((value,j)=>{
-        const numeric=j===(timeView?4:3)&&day.first?cellTime(day.work):timeView&&j===3&&day.rest?cellTime(day.rest):null
+        const numeric=j===3&&day.first?cellTime(day.work):null
         return {...standard,value,type:String,...numeric,height:Math.min(408,lines*16+8),
-          align:(!timeView&&j===2)||(timeView&&j>4)?'left':'center',
+          align:(!timeView&&j===2)||(timeView&&j===4)?'left':'center',
           ...(day.weekend?{backgroundColor:'#F3F5F9',fontWeight:'bold'}:{})}
       })
     })
     const last=headers.map((_,j)=>({...bold,value:j===0?'Итого':''}))
-    if(timeView)last[3]={...bold,...cellTime(data.total.rest)}
-    last[timeView?4:3]={...bold,...cellTime(data.total.work)}
+    last[3]={...bold,...cellTime(data.total.work)}
     return {sheet:timeView?'Рабочее время':titleMonth(data.month),orientation:timeView?'landscape':'portrait',
       columns:widths.map(width=>({width})),stickyRowsCount:3,
       data:[full(title,{fontSize:18,height:33}),full(subtitle,{fontSize:13,height:26}),
@@ -423,7 +413,7 @@ function Document({user,timeView}){
       {!data?pending:<>
         {timeView?<><Totals data={data}/>
           <div className="rp-schedule">
-            <div><Clock3 size={16}/> График с понедельника по пятницу <b>{data.plan.start} – {data.plan.end}</b></div>
+            <div><Clock3 size={16}/> График по будням для справки <b>{data.plan.start} – {data.plan.end}</b></div>
             {admin&&!archived&&<Button icon={Settings2} variant="ghost" size="sm" onClick={()=>setPlan(true)}>Изменить график</Button>}
           </div>
           <TimeRows data={data} detail={setDetail}/>
@@ -439,7 +429,7 @@ function Document({user,timeView}){
       </>}
     </section>
     <p className="rp-note"><Clock3 size={15}/>{timeView?
-      'Время рассчитывается по работе программы. Последнее окончание сравнивается с графиком по будням. Выберите день, чтобы увидеть перерывы и отключения.':
+      'Учтено время работы программы за вычетом пауз. Выберите день, чтобы увидеть интервалы работы за компьютером.':
       'Часы заполняются автоматически по данным учёта времени. Нажмите на значение, чтобы посмотреть интервалы.'}</p>
     {edit&&<DayEdit user={user} row={edit} close={()=>setEdit(null)} refresh={reload}/>}
     {detail&&<Intervals day={detail} close={()=>setDetail(null)}/>}

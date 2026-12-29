@@ -4,7 +4,7 @@ const {pathToFileURL} = require('node:url')
 const fs = require('node:fs')
 const path = require('node:path')
 const {createServer} = require('../server/index.cjs')
-const {request,fingerprint,validate,PORT,invitation} = require('./transport.cjs')
+const {request,fingerprint,validate,PORT} = require('./transport.cjs')
 
 const {createHash,randomBytes}=require('node:crypto')
 const internet=require('./internet.cjs')
@@ -15,11 +15,20 @@ const {clientUpdates,launchInstaller}=require('./updates.cjs')
 const version=require('../package.json').version
 let source,updater,applying=false,inFlight=0
 const {printReport}=require('./print.cjs')
-function fromArg(value){
-  if(internet.parse(value))return {link:value}
-  return invitation(value)
+const {rawInvitation,parseInvitation}=require('./invitations.cjs')
+const launchURL=rawInvitation(process.argv)
+let invite=parseInvitation(launchURL),loaded=false
+function deliverInvitation(){
+  if(!invite||!loaded||!win||win.isDestroyed())return
+  showWindow()
+  if(mode()){
+    const message=invite.error||(mode()==='host'
+      ?'На этом ПК уже работает основной сервер. Откройте приглашение на компьютере сотрудника.'
+      :'Рабочее место уже подключено. Для смены карточки сначала завершите синхронизацию, отключите старую карточку в настройках и снова откройте ссылку.')
+    invite=null
+    void dialog.showMessageBox(win,{title:'Приглашение в ЭкоВодПроект',message})
+  }else win.webContents.send('orbita:invite',invite)
 }
-let invite=process.argv.map(fromArg).find(Boolean)
 let internetHost,remoteClient,internetError='',config={mode:'off',address:''}
 const activeSettings=()=>internetHost?.status()||{...config,ready:false,error:internetError}
 function internetFile(){return path.join(data,'internet.json')}
@@ -333,6 +342,8 @@ async function dispatch(name,args){
     case 'dismiss':
       replica?.dismiss(args[0])
       return status()
+    case 'pendingInvite':return mode()?null:invite
+    case 'parseInvitation':return parseInvitation(args[0])
     case 'status':return status()
     case 'host':
     case 'connect':
@@ -482,20 +493,19 @@ async function ready(){
   powerMonitor.on('suspend',()=>{void stopTime()})
   hidden=!!client.token&&process.argv.includes('--eco-tray')
   await win.loadFile(index)
+  loaded=true
+  deliverInvitation()
   void notices.poll()
   if(hidden){visibility(false);void stopTime()}else showWindow()
 }
-if(!app.requestSingleInstanceLock())app.exit(0)
+// Chromium can reorder or discard argv when activating an existing process.
+// Keep a validated, bounded URL in the additional data as well as an argv fallback.
+if(!app.requestSingleInstanceLock({launchURL}))app.exit(0)
 else{
-  app.on('second-instance',(_,argv=[])=>{
-    const incoming=argv.map(fromArg).find(Boolean)
-    if(incoming&&!mode()){
-      invite=incoming
-      win?.webContents.send('orbita:invite',invite)
-    }else if(incoming&&win){
-      void dialog.showMessageBox(win,{message:'Этот компьютер уже настроен. Откройте ссылку на свободном компьютере или сначала отключите старую карточку в настройках.'})
-    }
-    showWindow()
+  app.on('second-instance',(_,argv=[],cwd,extra)=>{
+    const incoming=parseInvitation(extra?.launchURL)||parseInvitation(rawInvitation(argv))
+    if(incoming){invite=incoming;deliverInvitation()}
+    else if(loaded)showWindow()
   })
   app.on('window-all-closed',()=>app.quit())
   app.on('before-quit',e=>{

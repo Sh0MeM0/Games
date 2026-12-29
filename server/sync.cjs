@@ -72,7 +72,8 @@ module.exports=({db,check,person,internals,actions})=>{
     }
     return replies
   }
-  function pull(u,{version,rosterVersion,revision,history,chatVersion}){
+  function pull(u,{version,rosterVersion,revision,history,chatVersion,activity}){
+    internals.synced(u.id,activity)
     const state=actions.state(u,{version,rosterVersion,skipNews:true})
     const stamp=actions['tasks.revision'](u)
     const result={state,revision:stamp,plans:plans.all(u.id)}

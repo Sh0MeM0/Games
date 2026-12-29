@@ -47,11 +47,12 @@ test('Month boundary, historical schedule changes and leap day',t=>{
   assert.equal(get('2024-02').days.at(-1).work,20)
   assert.equal(get('2024-02').days.at(-1).last,'24:00')
   assert.equal(get().days[0].work,20)
-  assert.equal(get().days[0].deviation,null)
+  assert.equal('deviation' in get().days[0],false)
   api['time.plan'](boss,{userId:2,start:'08:15',end:'16:30'})
   tick(45);action('stop')
-  assert.equal(get().days[0].deviation,1-16*60-30)
-  assert.equal(get('2024-02').days.at(-1).plan.end,'18:00')
+  assert.equal('lateStart' in get().days[0],false)
+  assert.equal(get().days[0].plan.end,'16:30')
+  assert.equal(get('2024-02').days.at(-1).plan.end,'17:00')
   assert.equal(get().days[1].weekend,true)
 })
 
@@ -113,4 +114,30 @@ test('Visible-page summaries handle ten thousand employees, midnight splits and 
   assert.equal(b.total.work,14400)
   assert.throws(()=>api['time.team'](alice,{userIds:[2]}))
   assert.throws(()=>list({userIds:Array(51).fill(2)}))
+})
+
+test('График справочный, время на выезде не оценивается и часы после 17 сохраняются',t=>{
+  const {tick,action,get}=setup(t,'2026-12-01T16:59:30')
+  action('heartbeat')
+  tick(60);action('stop')
+  const d=get().days[0]
+  assert.deepEqual(d.plan,{start:'08:30',end:'17:00'})
+  assert.equal(d.work,60)
+  assert.equal(d.last,'17:00')
+  assert.equal(Object.hasOwn(d,'lateStart'),false)
+  assert.equal(Object.hasOwn(d,'deviation'),false)
+})
+
+test('Сетевой статус использует часы основного ПК и не продлевает полученное время',t=>{
+ const {db,boss,alice,tick}=setup(t)
+ const internals={}
+ const api=reports({db,internals,check:assert,person:()=>alice})
+ const state=()=>api['time.team'](boss,{userIds:[2]}).rows[0]
+ internals.trackAt(alice,'time.heartbeat',{at:Date.now()+90000})
+ internals.synced(alice.id,'work')
+ assert.equal(state().status,'work')
+ assert.equal(api['reports.month'](boss,{userId:2}).status,'work')
+ tick(40)
+ assert.equal(state().status,'off')
+ assert.equal(state().total.work,0)
 })

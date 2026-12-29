@@ -93,7 +93,7 @@ function InviteCode({code:result,name,onClose}){
   <h3>{name||'Новый сотрудник'}</h3>
   {onlineLink&&!info.peer&&<div className="join-tabs row"><button type="button" aria-pressed={!local} onClick={()=>setLocal(false)}>Через интернет</button><button type="button" aria-pressed={local} onClick={()=>setLocal(true)}>В локальной сети</button></div>}
   {onlineLink&&!local?<><div className="join-detail"><ShieldCheck size={24}/><div><b>Одно подключение · 24 часа</b>
-    <p>На другом ПК нужно установить ЭкоВодПроект 1.4 и открыть эту ссылку. Пароль, VPN и ввод адреса не нужны.</p></div></div>
+    <p>На другом ПК нужно установить ЭкоВодПроект 1.4.5 или новее и открыть эту ссылку. Пароль, VPN и ввод адреса не нужны.</p></div></div>
     <input className="join-url" aria-label="Интернет-ссылка" value={onlineLink} readOnly onClick={e=>e.target.select()}/>
     <Button icon={Copy} onClick={()=>copy(onlineLink,toast)}>Копировать интернет-ссылку</Button>
     <Button variant="secondary" icon={FileText} onClick={()=>window.orbit.saveInvitation(onlineLink).then(file=>file&&toast('Сохранён файл «'+file+'»')).catch(()=>toast('Не удалось сохранить приглашение','error'))}>Сохранить приглашение в файл</Button>

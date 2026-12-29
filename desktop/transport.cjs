@@ -109,9 +109,10 @@ async function request(host, action, payload={}, port=PORT) {
   } catch(e) { throw friendly(e,ip) }
 }
 function invitation(value){
-  if(typeof value!=='string'||value.length>600||!/^orbita:\/\/join\?/i.test(value))return null
+  if(typeof value!=='string'||value.length>600||!/^orbita:\/\/join\/?\?/i.test(value))return null
   try{
     const u=new URL(value)
+    if(u.hash||u.searchParams.getAll('host').length!==1||u.searchParams.getAll('code').length!==1)return null
     const ip=validate(u.searchParams.get('host')||'')
     const code=u.searchParams.get('code')||''
     if(!/^[A-F0-9]{12}$/i.test(code))return null

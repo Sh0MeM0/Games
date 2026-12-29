@@ -20,10 +20,14 @@ if (process.isMainFrame) {
     sync:()=>invoke('sync'),
     problems:()=>invoke('problems'),
     dismiss:op=>invoke('dismiss',op),
+    parseInvitation:value=>invoke('parseInvitation',value),
     onInvite:callback=>{
-      const fn=(_,invite)=>callback(invite)
+      let current=true
+      const fn=(_,invite)=>{current=false;callback(invite)}
       ipcRenderer.on('orbita:invite',fn)
-      return ()=>ipcRenderer.removeListener('orbita:invite',fn)
+      // Close the gap between the initial status read and React mounting.
+      invoke('pendingInvite').then(item=>{if(current&&item)callback(item)}).catch(()=>{})
+      return ()=>{current=false;ipcRenderer.removeListener('orbita:invite',fn)}
     },
     host:password=>invoke('host',password),
     connect:(ip,password,code,name)=>invoke('connect',ip,password,code,name),

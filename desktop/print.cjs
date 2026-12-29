@@ -4,10 +4,10 @@ const {saveUnique}=require('./storage.cjs')
 let printing=false
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function render({title,subtitle,headers,rows,total}){
-  if(![4,7].includes(headers.length)||rows.length>31||!rows.every(r=>r.length===headers.length))
+  if(![4,5].includes(headers.length)||rows.length>31||!rows.every(r=>r.length===headers.length))
     throw Error('Проверьте данные отчёта')
   const row=(items,tag)=>'<tr>'+items.map(x=>'<'+tag+'>'+escape(x)+'</'+tag+'>').join('')+'</tr>'
-  const time=headers.length===7
+  const time=headers.length===5
   return `<!doctype html><html lang="ru"><meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
   <title>ЭкоВодПроект — отчёт</title><style>
@@ -17,7 +17,7 @@ function render({title,subtitle,headers,rows,total}){
   table{width:100%;border-collapse:collapse;table-layout:fixed}
   th,td{border:.5pt solid black;white-space:pre-wrap;overflow-wrap:anywhere;padding:3pt;text-align:center}
   tr{break-inside:avoid}thead{display:table-header-group}
-  ${time?'th:last-child{width:26%}':'thead th:nth-child(3){width:53%}td:nth-child(3){text-align:left}'}
+  ${time?'th:last-child{width:35%}':'thead th:nth-child(3){width:53%}td:nth-child(3){text-align:left}'}
   </style><body><h1>${escape(title)}</h1><p>${escape(subtitle)}</p>
   <table><thead>${row(headers,'th')}</thead><tbody>${rows.map(r=>row(r,'td')).join('')}
   <tr><th colspan="${headers.length-1}">Итого рабочего времени</th><th>${escape(total)}</th></tr></tbody></table></body></html>`
@@ -35,7 +35,7 @@ async function printReport(parent,sheet,pdf){
     wc.setWindowOpenHandler(()=>({action:'deny'}))
     await dialogWindow.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html))
     await wc.executeJavaScript('document.fonts.ready.then(()=>document.querySelector("table").offsetHeight)')
-    const landscape=sheet.headers.length===7
+    const landscape=sheet.headers.length===5
     if(pdf){
       const choice=await dialog.showSaveDialog(parent,{title:'Сохранить отчёт',defaultPath:'ЭкоВодПроект — отчёт.pdf',filters:[{name:'PDF',extensions:['pdf']}]})
       if(choice.canceled)return

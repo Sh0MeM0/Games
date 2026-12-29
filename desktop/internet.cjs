@@ -40,19 +40,19 @@ function invitation(peer,ticket){
   const {mode,address,id,hint}=validPeer(peer)
   check(typeof ticket==='string'&&/^[a-f0-9]{64}$/.test(ticket))
   const route=Buffer.from(JSON.stringify([mode,address,id,hint,ticket])).toString('base64url')
-  return 'orbita://join/v2#'+route
+  return 'orbita://join/v2/'+route
 }
 function parse(value){
-  if(typeof value!=='string'||value.length>950||!/^orbita:\/\/join\/v2#[A-Za-z0-9_-]+$/.test(value))return null
+  if(typeof value!=='string'||value.length>950||!/^orbita:\/\/join\/v2[#/][A-Za-z0-9_-]+$/.test(value))return null
   try{
-    const [mode,address,id,hint,ticket]=JSON.parse(Buffer.from(value.split('#')[1],'base64url').toString('utf8'))
+    const [mode,address,id,hint,ticket]=JSON.parse(Buffer.from(value.slice('orbita://join/v2/'.length),'base64url').toString('utf8'))
     const peer=validPeer({mode,address,id,hint})
-    if(invitation(peer,ticket)===value)return {peer,ticket}
+    if(invitation(peer,ticket)===value.replace('/v2#','/v2/'))return {peer,ticket}
   }catch{}
   return null
 }
 function invitePage(link){
-  // parse accepts only the canonical orbita URL and a base64url fragment.
+  // parse accepts only the canonical orbita URL and a base64url token.
   check(parse(link))
   return `<!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -66,7 +66,7 @@ b{color:#4056df}h1{font-size:28px;line-height:1.2}a{display:inline-block;backgro
 input{display:block;width:100%;margin-top:12px;color:#25355f;background:#f4f6ff;padding:11px;border:1px solid #c5cfee;border-radius:8px}small{display:block;margin-top:24px;color:#53658a}
 </style><main><b>ЭкоВодПроект · Личное приглашение</b>
 <h1>Присоединяйтесь к команде</h1>
-<p>Установите «ЭкоВодПроект» версии 1.4.4 или новее. Нажмите кнопку и выберите «Принять приглашение» в программе. При первом входе основной компьютер должен быть на связи.</p>
+<p>Установите «ЭкоВодПроект» версии 1.4.5 или новее. Нажмите кнопку и выберите «Принять приглашение» в программе. При первом входе основной компьютер должен быть на связи.</p>
 <a href="${link}">Открыть ЭкоВодПроект</a>
 <p>Ссылка действует 24 часа с момента выдачи и подходит для одного входа. Никому её не пересылайте.</p>
 <small><label>Если программа не открылась, скопируйте всю ссылку и вставьте её в первое поле на экране «Второстепенный компьютер».

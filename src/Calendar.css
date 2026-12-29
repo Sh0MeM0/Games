@@ -68,3 +68,10 @@
 .bc-late .bc-number{background:#ffe2e6;color:#ae1d33}
 .date-entry input:disabled{background:#f4f6fb;color:#65728d}
 .bc-due-list{max-height:350px}
+.bc-birthdays .bc-title{padding:10px 14px;gap:9px}
+.bc-birthdays .bc-title>span{width:29px;height:29px;border-radius:8px}
+.bc-birthdays .bc-title h3{font-size:14px;line-height:1.35}
+.bc-birthdays .bc-title small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.bc-birthdays .bc-person{gap:9px;padding:7px 14px;line-height:1.35}
+.bc-birthdays .bc-person b{font-size:12.5px}
+.bc-birthdays .bc-person>small{margin-left:auto;text-align:right;font-size:12px;flex-shrink:0;max-width:45%;color:var(--muted)}

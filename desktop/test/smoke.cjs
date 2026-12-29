@@ -21,7 +21,7 @@ if(!built && role==='host'){
   fs.cpSync(path.join(root,'server'),path.join(source,'server'),{recursive:true})
   fs.cpSync(path.join(root,'node_modules/node-forge'),path.join(source,'node_modules/node-forge'),{recursive:true})
   fs.cpSync(path.join(root,'public/icon.png'),path.join(source,'dist/icon.png'))
-  for(const name of ['main.cjs','release.cjs','updates.cjs','publisher.cjs','diagnostics.cjs','windows-icon.cjs','transport.cjs','preload.cjs','replica.cjs','internet.cjs','internet-worker.cjs','storage.cjs','print.cjs','notifications.cjs'])
+  for(const name of ['main.cjs','invitations.cjs','release.cjs','updates.cjs','publisher.cjs','diagnostics.cjs','windows-icon.cjs','transport.cjs','preload.cjs','replica.cjs','internet.cjs','internet-worker.cjs','storage.cjs','print.cjs','notifications.cjs'])
     fs.cpSync(path.join(root,'desktop',name),path.join(source,'desktop',name))
   fs.writeFileSync(path.join(source,'dist/index.html'),'<html><body>test</body></html>')
 }
@@ -160,7 +160,7 @@ async function test(win){
       await click('Создать приглашение')
       await snap('internet-send')
       const url=await ev('document.querySelector(".join-url").value')
-      assert(url.startsWith('orbita://join/v2#'))
+      assert(url.startsWith('orbita://join/v2/'))
       await click('Сохранить приглашение в файл')
       for(let i=0;i<100&&!fs.existsSync(path.join(dir,'invite.html'));i++)await new Promise(ok=>setTimeout(ok,100))
       assert(fs.readFileSync(path.join(dir,'invite.html'),'utf8').includes('href="'+url+'"'))
@@ -169,7 +169,7 @@ async function test(win){
     const updated=await call('status')
     assert(updated.internet.ready)
     const invited=await rpc('people.invite',{name:'Дмитрий',prepare:true,position:'Инженер'})
-    assert(invited.link?.startsWith('orbita://join/v2#'))
+    assert(invited.link?.startsWith('orbita://join/v2/'))
     const name=await call('saveInvitation',invited.link)
     if(built)assert.equal(name,'invite (2).html')
     assert(fs.readFileSync(path.join(dir,name),'utf8').includes('href="'+invited.link+'"'))
@@ -178,7 +178,7 @@ async function test(win){
     await worker(remoteProfile,'remote-restart',{})
     await call('configure',{mode:'off'})
     const month=await rpc('reports.month',{userId:invite.id})
-    assert.equal(month.status,'off')
+    assert(['idle','off'].includes(month.status))
     await rpc('time.heartbeat')
     win.close()
     await new Promise(ok=>setTimeout(ok,400))
@@ -219,17 +219,20 @@ async function test(win){
   } else if(role==='register'){
     assert.equal(initial.mode,null)
     if(built){
-      await ev('document.querySelectorAll("button.choice")[1].click()')
       await new Promise(ok=>setTimeout(ok,300))
+      const requestURL='orbita://join/?host=127.0.0.1&code='+process.env.ORBIT_CODE
+      app.emit('second-instance',{},['Orbita.exe','--'],'',{launchURL:requestURL})
+      for(let i=0;i<80&&!(await ev(`!!document.querySelector('input[placeholder="Необязательно"]')`));i++)await new Promise(ok=>setTimeout(ok,100))
+      assert.equal(await ev(`document.querySelector('input[placeholder="192.168.1.10"]').value`),'127.0.0.1')
+      assert.equal(await ev(`document.querySelector('input[placeholder="Необязательно"]').value`),process.env.ORBIT_CODE)
+      console.log('passed warm invitation without argv, address and code filled by app')
       await ev(`(() => {
         const input=(selector,value)=>{
           const field=document.querySelector(selector)
           Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(field,value)
           field.dispatchEvent(new Event('input',{bubbles:true}))
         }
-        input('input[placeholder="192.168.1.10"]','127.0.0.1')
         input('input[name=password]',${JSON.stringify(password)})
-        input('input[placeholder="Необязательно"]',${JSON.stringify(process.env.ORBIT_CODE)})
       })()`)
       await new Promise(ok=>setTimeout(ok,300))
       await ev('document.querySelector("form").requestSubmit()')

@@ -15,17 +15,20 @@ export async function disconnect(){
  try{await window.orbit.disconnect();location.reload()}catch(e){window.alert(errorText(e))}
 }
 export function Connect({info,onReady,problem,pending}){
- const [mode,choose]=useState(info?.ip||info?.invite?'client':'host'),[error,fail]=useState(''),[busy,lock]=useState(false)
+ const [mode,choose]=useState(info?.ip||info?.invite?'client':'host'),[error,fail]=useState(info?.invite?.error||''),[busy,lock]=useState(false)
  const [reveal,showPassword]=useState(false)
  const [link,setLink]=useState(info?.invite?.link||'')
  const host=mode==='host'
  const [ip,setIp]=useState(info?.invite?.ip||info?.ip||''),[code,setCode]=useState(info?.invite?.code||'')
  function fill(invite){
-  choose('client');setLink(invite.link||'');setIp(invite.ip||'');setCode(invite.code||'');fail('')
+  choose('client');showPassword(false);setLink(invite.link||'');setIp(invite.ip||'');setCode(invite.code||'');fail(invite.error||'')
  }
  useEffect(()=>window.orbit?.onInvite?.(fill),[])
  function address(value){
-  if(value.trim().startsWith('orbita://join/v2#'))return fill({link:value.trim()})
+  if(/^orbita(?::|%3a)/i.test(value.trim())&&window.orbit?.parseInvitation){
+   return window.orbit.parseInvitation(value).then(data=>fill(data||{error:'Проверьте ссылку приглашения'})).catch(e=>fail(errorText(e)))
+  }
+  if(/^orbita:\/\/join\/v2[#/]/i.test(value.trim()))return fill({link:value.trim()})
   if(/^orbita:/i.test(value.trim())){
    try{
     const url=new URL(value.trim())
@@ -66,16 +69,17 @@ export function Connect({info,onReady,problem,pending}){
  <Button type="submit" disabled={busy}>{busy?'Подключение…':'Принять приглашение'}</Button>
  <Button disabled={busy} variant="secondary" onClick={()=>{setLink('');fail('')}}>Ввести другую ссылку</Button>
  </>:<>
- <h1>Настройка подключения</h1><p className="muted">Выберите роль этого компьютера в вашей сети.</p>
+ <h1>{!host&&code?'Приглашение в локальную сеть':'Настройка подключения'}</h1>
+ <p className="muted">{!host&&code?'Адрес и код заполнены. Введите пароль сервера и нажмите «Подключиться».':'Выберите роль этого компьютера в вашей сети.'}</p>
  {[[Server,'host','Основной компьютер','Хранит данные и управляет командой'],[Monitor,'client','Второстепенный компьютер','Подключается к серверу организации']].map(([Icon,key,name,text])=><button type="button" className={'choice row '+(mode===key?'chosen':'')} key={key} onClick={()=>{choose(key);showPassword(false);fail('')}}>
  <Icon size={22}/><div><b>{name}</b><small>{text}</small></div><i>{mode===key&&<Check size={14} strokeWidth={3}/>}</i></button>)}
  {!host&&<Field label="Ссылка приглашения, IP или DNS-имя"><input required placeholder="192.168.1.10" value={ip} onChange={e=>address(e.target.value)}/></Field>}
  <Field label={host?'Придумайте пароль подключения':'Пароль сервера'} hint={host?'От 8 до 256 символов. По интернет-ссылке пароль не нужен.':'Пароль нужен только при первом подключении на этом ПК.'}>
-  <input name="password" key={mode} type={reveal?'text':'password'} required minLength={8} maxLength={256} placeholder="Введите пароль" autoComplete="off" spellCheck={false}/>
+  <input name="password" key={mode+code} type={reveal?'text':'password'} required minLength={8} maxLength={256} placeholder="Введите пароль" autoComplete="off" spellCheck={false}/>
  </Field>
  <label className="row"><input type="checkbox" checked={reveal} onChange={e=>showPassword(e.target.checked)}/>Показать пароль</label>
  {!host&&<><Field label="Код приглашения, если вы его получили"><input value={code} onChange={e=>setCode(e.target.value)} placeholder="Необязательно"/></Field>
- {code.trim()?<Field label="Ваше имя, если карточка ещё пустая"><input name="name" maxLength={100} placeholder="Можно заполнить после входа"/></Field>:<Field label="Имя и фамилия" hint="Без кода потребуется подтверждение заявки."><input required maxLength={100} name="name"/></Field>}</>}
+ {code.trim()?<Field label="Ваше имя, если карточка ещё пустая"><input name="name" key={code} maxLength={100} placeholder="Можно заполнить после входа"/></Field>:<Field label="Имя и фамилия" hint="Без кода потребуется подтверждение заявки."><input required maxLength={100} name="name"/></Field>}</>}
  <Button disabled={busy} type="submit">{busy?'Подключение…':host?'Запустить сервер':'Подключиться'} <ArrowRight size={17}/></Button>
  {info?.data&&<div className="note data-path">Папка данных · {info.data}<br/><button type="button" className="text-link" onClick={()=>window.orbit.moveData().catch(e=>fail(errorText(e)))}>Выбрать другую папку</button> · <button type="button" className="text-link" onClick={()=>window.orbit.openLogs().catch(e=>fail(errorText(e)))}>Открыть журналы ошибок</button></div>}
  <small className="row"><Clock3 size={16}/>Время работы приложения учитывается автоматически. Перерывы отмечайте кнопкой паузы.</small>

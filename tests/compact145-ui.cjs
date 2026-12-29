@@ -1,0 +1,76 @@
+'use strict'
+const {chromium}=require('playwright')
+const {spawn}=require('node:child_process')
+const fs=require('node:fs'),path=require('node:path')
+const {once}=require('node:events')
+const assert=require('node:assert/strict')
+const scratch=path.resolve(__dirname,'../../scratch')
+fs.mkdirSync(scratch,{recursive:true})
+const dir=fs.mkdtempSync(path.join(scratch,'compact-'))
+const sample=spawn(process.execPath,['demo.cjs'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,PORT:'43795',DEMO_DIR:dir}})
+async function run(){
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']})
+ const errors=[]
+ const p=await b.newPage({locale:'ru-RU',viewport:{width:1480,height:940}})
+ p.setDefaultTimeout(13000)
+ p.on('pageerror',err=>errors.push(err.message))
+ const nav=name=>p.locator('.side-link[title="'+name+'"]').click()
+ const button=name=>p.getByRole('button',{name,exact:true}).first().click()
+ const shot=async(name,node)=>{await p.mouse.move(4,4);await node.screenshot({path:path.join(scratch,'new-'+name+'.png')})}
+ try{
+  // Exercise December to March, including today, tomorrow and both excluded ends.
+  await p.route('**/rpc',async route=>{
+   const {action}=route.request().postDataJSON()
+   if(!['state','time.heartbeat'].includes(action))return route.continue()
+   const response=await route.fetch(),json=await response.json()
+   if(action==='time.heartbeat')json.data.today='2026-12-29'
+   if(json.data.people)for(const person of json.data.people){
+    person.birthday=['','12-28','12-29','12-30','12-31','01-03','02-05','03-31','04-01','02-29','01-30'][person.id]
+   }
+   await route.fulfill({response,json})
+  })
+  await p.goto('http://127.0.0.1:43795/')
+  await p.locator('.shell-timer').waitFor()
+  assert.equal(await p.locator('.side-link[title="Рабочее время"]').count(),0)
+  await nav('Календарь')
+  const rows=p.locator('.bc-birthdays .bc-person')
+  await rows.first().waitFor()
+  const labels=await rows.allInnerTexts()
+  assert.equal(labels.length,6,JSON.stringify(labels))
+  assert.match(labels[0],/Сегодня/)
+  assert.match(labels[1],/Завтра/)
+  assert.match(labels[5],/31 марта/)
+  assert((await rows.first().boundingBox()).height<=46)
+  await shot('birthdays',p.locator('.bc-birthdays'))
+  await shot('calendar',p.locator('main'))
+  for(let i=0;i<4;i++)await button('Следующий месяц')
+  assert((await p.locator('.bc-event').allInnerTexts()).some(t=>t.includes('Елена Петрова')))
+  assert.deepEqual(await rows.allInnerTexts(),labels)
+  await nav('Отчёты')
+  const people=p.locator('.rp-staff tbody tr')
+  await people.first().waitFor()
+  await p.evaluate(()=>document.fonts.ready)
+  const heights=await people.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height))
+  assert(Math.max(...heights)<=46,heights.toString())
+  console.log('Report and birthday heights',heights[0],(await p.locator('.rp-staff tbody tr').first().boundingBox()).height)
+  await shot('reports',p.locator('.rp-list'))
+  await people.first().click()
+  await p.locator('.rp-sheet').waitFor()
+  await p.locator('.rp-links').click()
+  await p.locator('.rp-hours').waitFor()
+  const time=await p.locator('main').innerText()
+  assert.match(time,/08:30.*17:00/)
+  assert.doesNotMatch(time,/Опоздан|По графику|Отклонен|Раньше на|Позже на|Перерывы и отключения/)
+  assert.equal(await p.locator('.rp-hours thead th').count(),5)
+  await shot('hours',p.locator('main'))
+  await p.locator('.rp-back').click()
+  await p.locator('.rp-staff .ui-badge').first().waitFor()
+  assert.doesNotMatch(await p.locator('main').innerText(),/Не в сети/)
+  await shot('presence',p.locator('.rp-list'))
+  await p.locator('.shell-timer button').first().click()
+  assert.deepEqual(errors,[])
+  console.log('PASS compact rows, dates, no side link, hours, clock, online labels')
+ }catch(e){console.error((await p.locator('body').innerText()).slice(-660));throw e}
+ finally{await b.close()}
+}
+once(sample.stdout,'data').then(run).catch(e=>{console.error(e);process.exitCode=1}).finally(()=>sample.kill())

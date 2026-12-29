@@ -95,6 +95,7 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
     if(action.startsWith('time.')){
       const result=actions[action](u,p)
       enqueue('time',action,{paused:p.paused===true,at:result.now})
+      signal={at:result.now,kind:!result.active?'idle':result.paused?'pause':'work'}
       return result
     }
     if(action==='reports.save'){
@@ -223,7 +224,7 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
     if(action==='state'){
       if(!active()){
         try{await sync()}catch(error){
-          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите ЭкоВодПроект на основном ПК до версии 1.4.4.')
+          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите ЭкоВодПроект на основном ПК до версии 1.4.5.')
           if(error.message.includes('Сеанс завершён'))throw error
           throw Error('Для первой синхронизации включите основной ПК и запустите на нём ЭкоВодПроект. '+error.message)
         }
@@ -355,10 +356,11 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
     sql('INSERT OR REPLACE INTO task_reads VALUES(?,?,?)').run(id,directory.me.id,Math.max(read,get('seen:'+id)||0))
     internals.reindex(id)
   }
-  let offered
+  let offered,signal
   async function pull(){
     const cursor=get('cursor')||{}
-    const result=await send('sync.pull',cursor)
+    const activity=signal&&Date.now()-signal.at<65000?signal.kind:'idle'
+    const result=await send('sync.pull',{...cursor,activity,updateChannel:'eco-145'})
     if(stopped)return
     offered=result.release
     if(result.me?.status==='pending'){storeDirectory(result);return}

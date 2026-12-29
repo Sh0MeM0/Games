@@ -1,5 +1,5 @@
 # Only for a fresh, disposable GitHub-hosted Windows runner.
-# Input: an already verified 1.4.4 release EXE and the 1.4.3 setup.
+# Input: an already verified 1.4.5 release EXE and the 1.4.4 setup.
 param([Parameter(Mandatory)][string]$Previous, [Parameter(Mandatory)][string]$Installer)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') {
@@ -21,7 +21,13 @@ $testData = New-Item -ItemType Directory -Force -Path (Join-Path $data 'data')
 $marker = Join-Path $testData.FullName 'keep-test.txt'
 Set-Content -LiteralPath $marker -Value 'Preserve during upgrade'
 $before = (Get-FileHash $marker).Hash
-# Test the new update mechanism against an actual 1.4.3 installation.
+# New trust anchor: test the actual one-time manual upgrade from 1.4.4 first.
+Install-EcoPackage $Installer
+if ((Get-FileHash $marker).Hash -ne $before) { throw 'Profile changed during manual upgrade' }
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.5*') { throw 'Manual upgrade failed' }
+Write-Host 'Manual 1.4.4 to 1.4.5 update preserved the profile marker'
+# Then test the signed delivery mechanism separately with a simulated older client
+# that trusts the new publisher. An actual 1.4.4 client retains its old trust anchor.
 $payload = Join-Path $env:RUNNER_TEMP 'eco-delivery'
 & 7z.exe x -y "-o$payload" $Installer | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Extract failed' }
@@ -36,7 +42,7 @@ for ($i=0; $i -lt 180; $i++) {
   if ($automatic) { break }
 }
 if (!$automatic) { throw 'Automatic restart failed' }
-if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.4*') { throw 'Automatic upgrade failed' }
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.5*') { throw 'Automatic upgrade failed' }
 if ((Get-FileHash $marker).Hash -ne $before) { throw 'Data changed during automatic maintenance' }
 Write-Host "Automatic restart OK. Preserved marker and verified backup."
 Start-Sleep -Seconds 2
@@ -49,7 +55,7 @@ foreach ($file in 'EcoUpdate.exe','release.json') {
 }
 if ((Get-FileHash $marker).Hash -ne $before) { throw 'Profile changed during setup' }
 if (!(Test-Path $icon)) { throw 'Missing Windows icon' }
-if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.4*') { throw 'Wrong version' }
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.5*') { throw 'Wrong version' }
 $shell = New-Object -ComObject WScript.Shell
 function Test-EcoLinks {
   foreach ($folder in 'Programs','DesktopDirectory') {
@@ -97,7 +103,9 @@ function Test-EcoIcon([Drawing.Icon]$Logo,[string]$Source) {
 }
 Test-EcoIcon ([Drawing.Icon]::ExtractAssociatedIcon($exe)) 'EXE'
 Test-EcoIcon ([Drawing.Icon]::new($icon,32,32)) 'ICO'
-$program = Start-Process -FilePath $exe -PassThru
+$handler = (Get-Item 'HKCU:\Software\Classes\orbita\shell\open\command').GetValue('')
+if ($handler -ne ('"' + $exe + '" -- "%1"')) { throw 'URL registration mismatch' }
+$program = Start-Process -FilePath $exe -ArgumentList '--force-renderer-accessibility' -PassThru
 try {
   for ($i=0; $i -lt 90; $i++) {
     Start-Sleep -Milliseconds 500
@@ -115,6 +123,31 @@ try {
     Test-EcoIcon ([Drawing.Icon]::FromHandle($ptr)) "Window $kind"
   }
   Test-EcoLinks
+  # Use fake invitation data only. Do not submit a registration or contact any host.
+  Add-Type -AssemblyName UIAutomationClient
+  Add-Type -AssemblyName UIAutomationTypes
+  function Wait-EcoField([string]$Expected) {
+    for ($i=0; $i -lt 40; $i++) {
+      $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
+      $condition = [System.Windows.Automation.PropertyCondition]::new(
+        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+        [System.Windows.Automation.ControlType]::Edit)
+      $inputs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)
+      foreach ($inputBox in $inputs) {
+        if ($inputBox.Current.IsPassword) { continue }
+        $v = $inputBox.GetCurrentPropertyValue([System.Windows.Automation.ValuePattern]::ValueProperty)
+        if ($v -eq $Expected) { return }
+      }
+      Start-Sleep -Milliseconds 500
+    }
+    throw "Autofill failed: $Expected"
+  }
+  $open = [System.Diagnostics.ProcessStartInfo]::new('orbita://join/?host=192.0.2.12&code=123456ABCDEF')
+  $open.UseShellExecute = $true
+  [void][System.Diagnostics.Process]::Start($open)
+  Wait-EcoField '192.0.2.12'
+  Wait-EcoField '123456ABCDEF'
+  Write-Host 'Windows protocol launch verified: address and code filled in running app.'
   if ((Get-FileHash $marker).Hash -ne $before) { throw 'Missing data after launch' }
 } finally {
   if (!$program.HasExited) { Stop-Process -InputObject $program }

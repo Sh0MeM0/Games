@@ -86,7 +86,7 @@ test('An outage, client and host restart, lost acknowledgements and dependent ed
   assert.equal((await call('tasks.get',{id:item.id})).task.id,remote[0].id)
   const month=await host('reports.month',{userId:id})
   assert.equal(month.days.find(d=>d.day===today).body,'Вторая')
-  assert.equal(month.status,'off')
+  assert.equal(month.status,'idle')
   assert.ok(month.total.work>=1)
   assert.equal((await host('state')).people.find(u=>u.id===id).position,'Инженер')
   await call('tasks.send',{id:item.id,text:'Ещё одно'})

@@ -14,7 +14,7 @@ const {nsis,compiler,work,path7za,archive}=ensure()
 // Generate an isolated app.asar. Test and demo files are never part of a release.
 async function bundle(dir){
   const app=fs.mkdtempSync(path.join(work,'bundle-'))
-  const files=['desktop/main.cjs','desktop/publisher.cjs','desktop/release.cjs','desktop/updates.cjs','desktop/diagnostics.cjs','desktop/internet.cjs','desktop/internet-worker.cjs','desktop/preload.cjs','desktop/transport.cjs','desktop/replica.cjs','desktop/storage.cjs','desktop/print.cjs','desktop/notifications.cjs',
+  const files=['desktop/main.cjs','desktop/invitations.cjs','desktop/publisher.cjs','desktop/release.cjs','desktop/updates.cjs','desktop/diagnostics.cjs','desktop/internet.cjs','desktop/internet-worker.cjs','desktop/preload.cjs','desktop/transport.cjs','desktop/replica.cjs','desktop/storage.cjs','desktop/print.cjs','desktop/notifications.cjs',
     'desktop/windows-icon.cjs','server/avatars.json','server/profile.cjs','server/sync.cjs','server/positions.cjs','server/chat.cjs','server/notices.cjs',
     'server/index.cjs','server/tls.cjs','server/tasks.cjs','server/reports.cjs','server/calls.cjs',
     'dist','node_modules/node-forge/lib','node_modules/node-forge/package.json','node_modules/node-forge/LICENSE']

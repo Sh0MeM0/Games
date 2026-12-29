@@ -5,10 +5,9 @@ const ttl = 65000
 const pad = n => String(n).padStart(2, '0')
 const key = d => [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')
 const hhmm = d => pad(d.getHours())+':'+pad(d.getMinutes())
-const minutes = clock => Number(clock.slice(0,2))*60 + Number(clock.slice(3))
 const isClock = s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s)
 const seconds = ms => Math.floor(ms/1000)
-const defaultPlan = {start:'09:00',end:'18:00'}
+const defaultPlan = {start:'08:30',end:'17:00'}
 
 module.exports = ({db, check, person, internals={}}) => {
   db.exec(`
@@ -55,10 +54,25 @@ module.exports = ({db, check, person, internals={}}) => {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
   const isLive = (span,now) => span && span.ended <= now && now-span.ended <= ttl
 
+  // Successful replica pulls indicate a live connection even while the work
+  // timer is stopped in the tray. This transient signal never writes hours.
+  const recent=new Map()
+  internals.synced=(uid,activity)=>{
+    recent.set(uid,{at:Date.now(),activity:['work','pause','idle'].includes(activity)?activity:null})
+  }
+  function statusOf(uid,span,now){
+    const sync=recent.get(uid)
+    if(sync&&now>=sync.at&&now-sync.at<=30000)
+      return sync.activity||(isLive(span,now)?span.kind:'idle')
+    if(sync)recent.delete(uid)
+    return isLive(span,now)?span.kind:'off'
+  }
+
   // Keep the last confirmed timestamp on disk. A lost client never accumulates
   // unconfirmed hours after a crash, network failure or shutdown of the server.
   function tracking(user,action,paused=false,now=Date.now()) {
     const uid = user.id
+    recent.delete(uid)
     const todayDate = new Date(now), today = key(todayDate)
     const midnight = todayDate.setHours(0,0,0,0)
     db.exec('SAVEPOINT tracking')
@@ -122,13 +136,13 @@ module.exports = ({db, check, person, internals={}}) => {
     return page.map(({id:userId})=>{
       const current=todayIndex>=0?{first:null,work:0}:null
       const open=live.get(userId)
-      const status=isLive(open,now)?open.kind:'off'
+      const status=statusOf(userId,open,now)
       let work=0,rest=0,days=0,lastWorkDay=-1,previousEnd=null,index=0
       for(const row of records.iterate(userId,start,stop)){
         while(index<count&&row.started>=cutoffs[index+1])index++
         for(let i=index;i<count&&row.ended>=cutoffs[i];i++){
           const a=Math.max(row.started,cutoffs[i]),b=Math.min(row.ended,cutoffs[i+1])
-          if(b<a||(a===b&&row.started<cutoffs[i]&&!(open?.id===row.id&&status!=='off'&&i===todayIndex)))continue
+          if(b<a||(a===b&&row.started<cutoffs[i]&&!(open?.id===row.id&&(status==='work'||status==='pause')&&i===todayIndex)))continue
           if(previousEnd!==null&&previousEnd>cutoffs[i]&&a>previousEnd)rest+=a-previousEnd
           previousEnd=b
           if(row.kind==='work'){
@@ -152,7 +166,8 @@ module.exports = ({db, check, person, internals={}}) => {
     const rows=records.all(p.id,start,stop)
     const schedule=plans.all(p.id,month+'-31')
     const current=live.get(p.id)
-    const active=isLive(current,now)
+    const status=statusOf(p.id,current,now)
+    const active=!!current&&(status==='work'||status==='pause')
     const days=[]
     let rawWork=0,rawBreak=0
     for (let i=1;i<=count;i++){
@@ -188,17 +203,14 @@ module.exports = ({db, check, person, internals={}}) => {
         previousEnd=b
       }
       const running=day===today&&!!active
-      const deviation=!!last&&!weekend&&!running?minutes(last)-minutes(plan.end):null
-      const lateStart=!!first&&!weekend?Math.max(0,minutes(first)-minutes(plan.start)):0
       rawWork+=work
       rawBreak+=rest
-      days.push({day,weekend,plan,first,last,running,lateStart,deviation,
+      days.push({day,weekend,plan,first,last,running,
         work:seconds(work),rest:seconds(rest),parts,
         body:record?.body||'',updatedAt:record?.updatedAt||0})
     }
     const total={work:seconds(rawWork),rest:seconds(rawBreak),days:days.filter(d=>d.first).length,
       filled:days.filter(d=>d.body).length}
-    const status=active?current.kind:'off'
     return {userId:p.id,days,month,today,total,status,tz,plan:plans.get(p.id,today)||defaultPlan}
   }
 

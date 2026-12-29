@@ -278,3 +278,32 @@ test('Передача задачи без связи, перезапуск со
  await assert.rejects(a.call('tasks.get',key),/Нет доступа/)
  assert.equal((await r.call('tasks.list')).length,0)
 })
+
+test('Синхронизация в трее показывает подключение без начисления часов, отчёты согласованы',async t=>{
+ const {host,join,dir}=await fixture(t)
+ const employee=await join('Сотрудник')
+ const r=createReplica({file:path.join(dir,'employee-c001.sqlite'),auto:false,send:employee.call})
+ t.after(()=>r.close())
+ const check=async status=>{
+   await r.sync()
+   const month=await host('reports.month',{userId:employee.id})
+   const list=await host('time.team',{userIds:[employee.id]})
+   assert.equal(month.status,status)
+   assert.equal(list.rows[0].status,status)
+   assert.equal(month.total.work,list.rows[0].total.work)
+   return month
+ }
+ await check('idle')
+ await r.call('time.heartbeat',{})
+ await check('work')
+ await r.call('time.pause',{})
+ await check('pause')
+ await r.call('time.resume',{})
+ await check('work')
+ await r.call('time.stop',{})
+ const time=await check('idle')
+ assert(time.days.every(d=>!d.running&&!('deviation' in d)&&!('lateStart' in d)))
+ assert.equal((await check('idle')).total.work,time.total.work)
+ assert.equal(time.plan.start,'08:30')
+ assert.equal(time.plan.end,'17:00')
+})
