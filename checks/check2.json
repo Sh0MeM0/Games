@@ -2,27 +2,39 @@
   "game": 2,
   "title": "GOLDEN_SUN_BAGFE",
   "sha256": "4199d82f845edf3e2e92f3783bca00190b5bc102d7c8aa339b951de280b1e6cc",
-  "target_sha256": "17f4c4e0e0fa85e4b3a89645c1753521583c1f3fbbc953876450217fc0fc2cb8",
+  "target_sha256": "699215684f87ebf25c4ee5826e9eee9c4876b2a4d7afe09a85d4b907d0aef489",
   "input_bytes": 16777216,
   "output_bytes": 16777216,
   "decoded_entries": 12461,
   "entries": {
-    "manual": 2716,
-    "excluded": 1426,
+    "manual": 3929,
+    "excluded": 1422,
     "glossary": 2158,
-    "mt": 5475,
-    "context": 686
+    "mt": 4381,
+    "context": 571
   },
   "translation": {
-    "extra_pages": 2058,
-    "modified": 11005,
-    "variables_debug": 30
+    "extra_pages": 1914,
+    "modified": 11006,
+    "variables_debug": 33
   },
-  "trusted_intervals": 221,
-  "unchanged_bytes_outside_intervals": 16467072,
+  "trusted_intervals": 233,
+  "unchanged_bytes_outside_intervals": 16468226,
   "out_of_bounds_changes": 0,
-  "labels": 10,
-  "max_entry_bytes": 242,
+  "labels": 15,
+  "keyboard": [
+    "АБВГД ЕЁЖЗИ ЙКЛМН",
+    "ОПРСТ УФХЦЧ ШЩЪЫЬ",
+    "ЭЮЯ!? 01234 56789",
+    "абвгд еёжзи йклмн",
+    "опрст уфхцч шщъыь",
+    "эюя., -_'\"& кс+нн= "
+  ],
+  "name_ligatures": [
+    "кс",
+    "нн"
+  ],
+  "max_entry_bytes": 240,
   "font_glyphs_main": 66,
   "font_glyphs_dialog": 66
 }

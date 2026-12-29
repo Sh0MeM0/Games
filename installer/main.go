@@ -131,13 +131,26 @@ type Job struct {
 	result   []byte
 }
 
+// Only digests are retained. The previous patches are not bundled.
+var previousVersion = map[string]string{
+	"34ee2cb0a3a17fa90bd86006c08eef15f5b29bba97446707e7bf8276ae1fe2dd": "AGSE",
+	"17f4c4e0e0fa85e4b3a89645c1753521583c1f3fbbc953876450217fc0fc2cb8": "AGFE",
+	"121a2135b57cb5e6a7fe42816be4bf354fbb78fc7b1c6e16a1316ec9cec2472c": "BO5E",
+	"aa7ba008d56a9d88ba93e6b9eb821d66a96a3c3699b8de6dffac287c7d7dd71b": "BE8P",
+	"7d16a888f77fedbf9f88d41831043743231a4a98b146e2678fc0f9668834cb61": "YFEP",
+	"dd4fba48721d14b0f910d639f1a1ea078b1eeffc9c83ed267e738eaaaab0c7c3": "AFXP",
+	"6ae85fc2cdc9d4e2dd807e03097ac347e812f66481e0f75bda9f2fb1af10e0f9": "AEHE",
+	"0c6d2db24acd9fc264265452ab5f2c4d9f062ffe5cb1cad7adbe7e1ea8780e1b": "YBSJ",
+}
+var previous = errors.New("Это копия с переводом 0.1. Для обновления выберите исходную игру без русификатора. Старая копия и сохранения останутся на месте.")
+
 func prep(path string) (Job, error) {
 	var none Job
 	ext := strings.ToLower(filepath.Ext(path))
 	if ext != ".gba" && ext != ".nds" {
 		return none, errors.New("Распакуйте архив и выберите образ с расширением .nds или .gba.")
 	}
-	badInput := errors.New("Образ не совпадает с поддерживаемыми версиями. Проверьте регион и версию игры.")
+	badInput := errors.New("Образ не совпадает с поддерживаемыми версиями. Проверьте регион и версию игры. Выберите исходный файл без русского патча.")
 	f, e := os.Open(path)
 	if e != nil {
 		return none, e
@@ -159,6 +172,9 @@ func prep(path string) (Job, error) {
 		offset = 172
 	}
 	h := digest(data)
+	if _, ok := previousVersion[h]; ok {
+		return none, previous
+	}
 	idx, e := list()
 	if e != nil {
 		return none, e
@@ -182,7 +198,7 @@ func prep(path string) (Job, error) {
 			if digest(result) != p.Output || string(result[offset:offset+4]) != p.ID {
 				return none, damaged
 			}
-			dst := path[:len(path)-len(ext)] + " [RU 0.1]" + ext
+			dst := path[:len(path)-len(ext)] + " [RU 0.2]" + ext
 			return Job{path, dst, p, result}, nil
 		}
 	}

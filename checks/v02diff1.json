@@ -1,0 +1,25 @@
+{
+  "game": 1,
+  "comparisons": {
+    "changed": 4843,
+    "layout_and_packing_only": 3136,
+    "terms_tested": 2823,
+    "terms_matched": 2814,
+    "revision_rows": 1310,
+    "mt_to_manual": 1261,
+    "other_wording_changes": 1273,
+    "yo_only": 434,
+    "short_mt": 3
+  },
+  "before": {
+    "lines": 21885,
+    "one_word_tail": 2412,
+    "proclitic": 3092
+  },
+  "after": {
+    "lines": 21730,
+    "one_word_tail": 774,
+    "proclitic": 426
+  },
+  "retained_mt_story": 4952
+}

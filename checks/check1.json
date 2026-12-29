@@ -2,26 +2,38 @@
   "game": 1,
   "title": "Golden_Sun_AAGSE",
   "sha256": "c14f1151897e8d73f25ffdd67e21eebb6dc57973ff2458872ee89fa9060aaca1",
-  "target_sha256": "34ee2cb0a3a17fa90bd86006c08eef15f5b29bba97446707e7bf8276ae1fe2dd",
+  "target_sha256": "27f4cdc05de8ad833ac2dc55d3ee2bb66f9c9dd22adefec820040165bf174813",
   "input_bytes": 8388608,
   "output_bytes": 16777216,
   "decoded_entries": 10722,
   "entries": {
-    "manual": 2307,
-    "excluded": 1080,
-    "mt": 5456,
+    "manual": 3574,
+    "excluded": 1074,
+    "mt": 4492,
     "glossary": 1121,
-    "context": 758
+    "context": 461
   },
   "translation": {
-    "extra_pages": 1088,
-    "modified": 9620,
-    "variables_debug": 22
+    "extra_pages": 1004,
+    "modified": 9621,
+    "variables_debug": 27
   },
-  "trusted_intervals": 221,
-  "unchanged_bytes_outside_intervals": 16523164,
+  "trusted_intervals": 233,
+  "unchanged_bytes_outside_intervals": 16523183,
   "out_of_bounds_changes": 0,
-  "labels": 9,
+  "labels": 14,
+  "keyboard": [
+    "АБВГД ЕЁЖЗИ ЙКЛМН",
+    "ОПРСТ УФХЦЧ ШЩЪЫЬ",
+    "ЭЮЯ!? 01234 56789",
+    "абвгд еёжзи йклмн",
+    "опрст уфхцч шщъыь",
+    "эюя., -_'\"& кс+нн= "
+  ],
+  "name_ligatures": [
+    "кс",
+    "нн"
+  ],
   "max_entry_bytes": 217,
   "font_glyphs_main": 66,
   "font_glyphs_dialog": 66

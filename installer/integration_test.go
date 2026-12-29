@@ -50,3 +50,27 @@ func TestLocalCopies(t *testing.T) {
 		})
 	}
 }
+
+// Optional. The file names follow the same convention as RU_TEST_INPUTS.
+func TestPreviousRelease(t *testing.T) {
+	dir := os.Getenv("RU_TEST_PREVIOUS")
+	if dir == "" {
+		t.Skip("Set RU_TEST_PREVIOUS to verify upgrade protection")
+	}
+	entries, err := list()
+	if err != nil || len(entries) != 8 || len(previousVersion) != len(entries) {
+		t.Fatal("Invalid index")
+	}
+	for _, game := range entries {
+		t.Run(game.ID, func(t *testing.T) {
+			paths, e := filepath.Glob(filepath.Join(dir, game.ID+".*"))
+			if e != nil || len(paths) != 1 {
+				t.Fatalf("Expected previous copy for %s", game.ID)
+			}
+			if _, err := prep(paths[0]); !errors.Is(err, previous) {
+				t.Fatalf("Expected previous version warning, got %v", err)
+			}
+			t.Log("0.1 rejected before patching")
+		})
+	}
+}
