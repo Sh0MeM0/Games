@@ -3,7 +3,7 @@ const {app, BrowserWindow, Menu, Tray, nativeImage, ipcMain, dialog, shell, safe
 const {pathToFileURL} = require('node:url')
 const fs = require('node:fs')
 const path = require('node:path')
-const {backgroundHost,launchGate}=require('./host.cjs')
+const {backgroundHost,launchGate,connectionRecovery}=require('./host.cjs')
 const {request,fingerprint,validate,PORT} = require('./transport.cjs')
 
 const {createHash,randomBytes}=require('node:crypto')
@@ -35,24 +35,44 @@ function internetFile(){return path.join(data,'internet.json')}
 async function publishRoute(){
   const host=internetHost
   host?.onPeer(peer=>{
-    if(!quitting&&host===internetHost)void server.peer(peer).catch(e=>report('internet',e))
+    if(!quitting&&!moving&&host===internetHost){
+      void server.peer(peer).catch(e=>report('internet',e))
+      if(!peer)recovery.retry()
+    }
   })
   await server.peer(host?.status().ready?host.peer():null)
 }
-async function startInternet(){
+const recovery=connectionRecovery({
+  needed:()=>server&&!quitting&&!moving&&config.mode!=='off'&&(!internetHost||!!internetHost.status().error),
+  failed:e=>{
+    report('internet',e)
+    internetError='Интернет-подключение временно недоступно. Повторим автоматически. '+e.message
+  },
+  start:async()=>{
+    const saved=JSON.parse(fs.readFileSync(internetFile(),'utf8'))
+    if(!/^[a-f0-9]{64}$/.test(saved.key))throw Error('Не найден ключ интернет-подключения')
+    if(internetHost){
+      const old=internetHost
+      internetHost=null
+      await old.close()
+    }
+    const host=await internet.startHost(config,Buffer.from(saved.key,'hex'),server.remote)
+    if(moving||quitting){await host.close();return}
+    internetHost=host
+    await publishRoute()
+    internetError=''
+  }
+})
+function startInternet(){
   const file=internetFile()
   if(!fs.existsSync(file))return
   try{
     const saved=JSON.parse(fs.readFileSync(file,'utf8'))
     config=internet.settings(saved)
-    if(config.mode==='off')return
-    if(!/^[a-f0-9]{64}$/.test(saved.key))throw Error('Не найден ключ интернет-подключения')
-    internetHost=await internet.startHost(config,Buffer.from(saved.key,'hex'),server.remote)
-    await publishRoute()
-    internetError=''
+    recovery.wake()
   }catch(e){
     report('internet',e)
-    internetError='Интернет-подключение не запущено. Проверьте настройки и перезапустите ЭкоВодПроект. '+e.message
+    internetError='Проверьте сохранённые настройки интернет-подключения.'
   }
 }
 async function configure(input){
@@ -204,6 +224,7 @@ async function moveData(){
   if((await dialog.showMessageBox(win,{type:'question',title:TITLE,buttons:['Скопировать и перезапустить','Отмена'],defaultId:1,cancelId:1,
     message:'Использовать новую папку данных?',detail:folder+'\nЗакройте несохранённые документы. Исходная папка останется на диске как резервная копия.'})).response!==0)return
   moving=true
+  recovery.stop()
   try{
     await stopTime()
     replica?.close()
@@ -262,7 +283,7 @@ async function openServer(setup,password) {
     throw e
   }
   setupTray()
-  await startInternet()
+  startInternet()
   void notices.poll()
 }
 async function joinLink(value){
@@ -385,7 +406,7 @@ async function dispatch(name,args){
       if(path.extname(filePath).toLowerCase()!=='.html')throw Error('Выберите файл .html')
       return path.basename(await storage.saveUnique(filePath,Buffer.from(html)))
     }
-    case 'configure':return exclusive(()=>configure(args[0]))
+    case 'configure':return exclusive(()=>recovery.change(()=>configure(args[0])))
     case 'joinLink':return exclusive(async()=>{
       if(mode())throw Error('Компьютер уже подключён')
       await joinLink(args[0])
@@ -558,7 +579,12 @@ async function ready(){
   win.on('query-session-end',()=>{void stopTime()})
   win.on('closed',()=>{win=undefined})
   powerMonitor.on('suspend',()=>{void stopTime()})
-  powerMonitor.on('resume',()=>mailbox.wake())
+  powerMonitor.on('resume',()=>{
+    if(quitting||moving||applying)return
+    mailbox.wake()
+    recovery.wake()
+    if(replica)void replica.sync().catch(()=>{})
+  })
   hidden=!!client.token&&process.argv.includes('--eco-tray')
   await win.loadFile(index)
   loaded=true
@@ -587,6 +613,7 @@ else{
     if(quitting)return
     if(moving||applying){e.preventDefault();return}
     launch.cancel()
+    recovery.stop()
     clearTimeout(mailTimer);mailbox.reset()
     updater?.close()
     quitting=true

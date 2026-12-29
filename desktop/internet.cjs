@@ -234,7 +234,7 @@ async function startHost(input,key,handler,options={}){
   const done=new Promise(resolve=>{
     const exited=()=>{
       ended=true;resolve()
-      current={...config,ready:false,error:closing?'':'Модуль связи остановлен. Нажмите «Применить» для повторного запуска.'}
+      current={...config,ready:false,error:closing?'':'Модуль связи остановлен. Повторим подключение автоматически.'}
       if(!closing)onState?.(null)
       failed(Error('Не удалось запустить модуль связи'))
     }

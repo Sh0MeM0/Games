@@ -11,3 +11,6 @@ identity.json
 .env.*
 *.pem
 *.key
+
+*-backup-password.txt
+publisher/

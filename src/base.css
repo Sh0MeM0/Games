@@ -1,10 +1,9 @@
-@font-face{font-family:Inter;src:url('@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Inter;src:url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-03FF,U+1E00-1EFF,U+2000-2100,U+2122,U+2190-2199,U+2212}
-:root{--ink:#192339;--muted:#64728c;--line:#e4e9f1;--primary:#435dee;--soft:#eef1ff;--bg:#f5f7fb;--green:#12956e;--danger:#d64b57;--nav:#151f38;--shadow:0 2px 6px #19396405,0 1px 2px #19396403;font-family:Inter,"Segoe UI",sans-serif;font-size:14px;color:var(--ink);background:var(--bg);font-synthesis:none;line-height:1.45;-webkit-font-smoothing:antialiased}
+@import '@fontsource-variable/inter/index.css';
+:root{--ink:#192339;--muted:#64728c;--line:#e4e9f1;--primary:#435dee;--soft:#eef1ff;--bg:#f5f7fb;--green:#12956e;--danger:#d64b57;--nav:#151f38;--shadow:0 2px 6px #19396405,0 1px 2px #19396403;font-family:"Inter Variable","Segoe UI",sans-serif;font-size:14px;color:var(--ink);background:var(--bg);font-synthesis:none;line-height:1.45;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 body,h1,h2,h3,h4,p{margin:0}
 body{overflow:hidden}
-button,input,textarea,select{font:inherit;color:inherit}
+button,input,textarea,select,option,optgroup,dialog{font:inherit;color:inherit}
 button{background:none;border:none;padding:0;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
 button:disabled{opacity:.55;cursor:not-allowed}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #6b81ff88;outline-offset:2px}
@@ -85,3 +84,5 @@ small{font-size:12px}
 .date-entry>input.date-picker{position:absolute;opacity:0;pointer-events:none;inset:0;width:100%;height:100%}
 .date-entry>input:user-invalid{border-color:var(--danger)}
 .start-fields{display:grid;grid-template-columns:minmax(0,1fr) 126px;gap:8px}
+
+input::file-selector-button,input::-webkit-datetime-edit{font:inherit}

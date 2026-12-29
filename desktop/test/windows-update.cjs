@@ -1,5 +1,5 @@
 'use strict'
-// Exercise the new publisher channel in an isolated installation, after manual migration.
+// Exercise the installed previous distribution and the new package on a fresh runner.
 // Use the same update protocol and signed package as on an employee PC.
 const {strict:assert}=require('node:assert')
 const fs=require('node:fs'),path=require('node:path')
@@ -15,10 +15,11 @@ async function run(){
  assert(!fs.existsSync(dir))
  const version=require('../../package.json').version
  const provider=serve(installed(dist,version))
+ const previous='1.4.7',source=installed(path.join(base,'resources','distribution'),previous)
  const db=new DatabaseSync(path.join(data,'employee-acde.sqlite'))
  db.exec("PRAGMA journal_mode=WAL;CREATE TABLE check_file(bytes BLOB);INSERT INTO check_file VALUES(x'01020304')")
  const send=async(a,p)=>a==='updates.manifest'?provider.manifest():provider.block(p)
- const up=clientUpdates({version:'1.4.6' /* simulated lower version on the new channel */,folder:dir,send,status:()=>({online:true,pending:0,conflicts:0}),report:(_,e)=>{throw e}})
+ const up=clientUpdates({version:previous,source,folder:dir,send,status:()=>({online:true,pending:0,conflicts:0}),report:(_,e)=>{throw e}})
  await up.observe(version)
  assert(up.canApply())
  const launched=await up.install({root,data,installation:base,launch:async file=>{

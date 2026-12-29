@@ -28,7 +28,7 @@
 .team-tools{padding:12px 16px}
 .team-person{padding:7px 16px;font-size:13px;gap:9px}
 .team-person b{font-weight:570;line-height:18px}
-.team-person .note,.team-person>span{font-size:12px;line-height:16px}
+.team-person .note,.team-person>span{font-size:12.5px;line-height:16px}
 .team-person .ui-icon{height:30px;width:30px}
 .team-menu button{padding:9px 10px;font-size:12.5px}
 .team-search{width:min(440px,100%);display:flex;align-items:center;gap:8px}

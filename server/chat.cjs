@@ -74,12 +74,12 @@ function chat({db,check,sql,person,transaction,internals}){
       changes.set(u.id,++counter)
     }
   }
-  function send(u,p){
+  function send(u,p,at=Date.now()){
     const r=room(u,p.room)
     if(r.pair)check(members(r.id).every(id=>person(id)?.status==='active'),'Сотрудник больше не работает')
     if(p.since!=null)check(p.since===r.since,'Изменился состав группы. Отправьте сообщение заново.')
     const {text,name,file,digest}=parseMessage(p)
-    const at=Date.now(),size=file?.length||0
+    const size=file?.length||0
     const id=sql('INSERT INTO chat_messages(room,author,at,text,name,size,file,digest) VALUES(?,?,?,?,?,?,?,?)').run(r.id,u.id,at,text,name,size,file,digest).lastInsertRowid
     refresh(r.id)
     return {id,room:r.id,author:u.id,at,text,name,size,digest}

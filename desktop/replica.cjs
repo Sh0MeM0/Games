@@ -181,7 +181,7 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
       sql('INSERT OR IGNORE INTO attachments VALUES(?,?)').run(digest,file)
     }
     const m={room:room.id,id:register.localIds(),author:directory.me.id,at:Date.now(),text,name,digest,size:file?.length||0,pending:true}
-    enqueue('message:'+m.id,action,{...p,since:room.since},m.id)
+    enqueue('message:'+m.id,action,{...p,since:room.since,occurredAt:m.at},m.id)
     cacheMessage(m)
     room.latest=m
     set('rooms',[room,...rooms.filter(r=>r!==room)])
@@ -330,17 +330,44 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
     else if(action==='reports.save')link(entity,localId,reply.stamp)
     sql('DELETE FROM queue WHERE op=?').run(op)
   }
+  // Keep the queue on disk. A request can cover up to 60 entries, but there
+  // is no lifetime limit on the number of requests. Read large blobs singly.
+  function nextBatch(){
+    const batch=[],ops=[],reports=new Set()
+    let bytes=0
+    for(const entry of sql('SELECT * FROM queue ORDER BY seq LIMIT 60').iterate()){
+      const size=Buffer.byteLength(entry.payload)+256
+      if(batch.length&&bytes+size>512*1024)break
+      const op=deliver(entry)
+      // Wait until the preceding receipt supplies a real task/message number
+      // or the revision for the next save of this particular report.
+      if(batch.length&&(op.action.startsWith('tasks.')&&
+        (op.payload.id>=threshold||op.payload.replyId>=threshold)||reports.has(entry.entity)))break
+      if(op.action==='reports.save')reports.add(entry.entity)
+      bytes+=size
+      batch.push(entry)
+      ops.push(op)
+      if(bytes>=512*1024)break
+    }
+    return {batch,ops}
+  }
   async function flush(){
     while(!stopped){
-      const head=sql('SELECT * FROM queue ORDER BY seq LIMIT 1').get()
-      if(!head)break
-      // Only clock events are independent of newly assigned object numbers.
-      const batch=head.entity==='time'?sql('SELECT * FROM queue ORDER BY seq LIMIT 60').all():[head]
-      const stop=batch.findIndex(e=>e.entity!=='time')
-      if(stop>0)batch.length=stop
-      const replies=await send('sync.push',{ops:batch.map(deliver)})
+      const {batch,ops}=nextBatch()
+      if(!batch.length)break
+      const replies=await send('sync.push',{ops})
       if(stopped)return
       check(Array.isArray(replies)&&replies.length>0&&replies.length<=batch.length,'Неверный ответ при синхронизации')
+      // A failure ends a batch on the host. A malformed response must leave
+      // every operation intact so its stable UUID can be retried.
+      for(const [i,reply] of replies.entries()){
+        const {action}=batch[i]
+        check(reply&&typeof reply==='object'&&!Array.isArray(reply)&&
+          (reply.error?i===replies.length-1&&typeof reply.error==='string':
+           action==='reports.save'?Number.isSafeInteger(reply.stamp)&&reply.stamp>0:
+           action==='tasks.save'||action==='tasks.send'?Number.isSafeInteger(reply.id)&&reply.id>0&&reply.id<threshold:true),
+          'Неполное подтверждение синхронизации')
+      }
       atomic(()=>replies.forEach((reply,i)=>acknowledge(batch[i],reply)))
     }
   }

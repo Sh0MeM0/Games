@@ -142,6 +142,7 @@ function App(){
   if(!info?.connected||problem.includes('Сеанс завершён'))return
   let stopped=false,timer
   const schedule=()=>{timer=setTimeout(async()=>{
+   try{
     if(!reading.current&&(shown.current||info.mode==='client')){
      if(shown.current)await refresh()
      if(!demo&&!stopped){
@@ -149,7 +150,8 @@ function App(){
       updateInfo(old=>JSON.stringify(old)===JSON.stringify(updated)?old:updated)
      }
     }
-    if(!stopped)schedule()
+   }catch{if(!stopped)lost(true)}
+   finally{if(!stopped)schedule()}
   },info?.mode==='client'?3000:status==='active'?12000:4500)}
   schedule()
   return ()=>{stopped=true;clearTimeout(timer)}

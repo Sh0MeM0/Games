@@ -9,10 +9,10 @@ function render({title,subtitle,headers,rows,total}){
   const row=(items,tag)=>'<tr>'+items.map(x=>'<'+tag+'>'+escape(x)+'</'+tag+'>').join('')+'</tr>'
   const time=headers.length===5
   return `<!doctype html><html lang="ru"><meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';font-src data:">
   <title>ЭкоВодПроект — отчёт</title><style>
   @page{size:A4 ${time?'landscape':'portrait'};margin:12mm}
-  body{margin:0;color:black;font:${time?9:10}pt 'Times New Roman',serif}
+  body{margin:0;color:black;font:${time?9:10}pt 'Inter Variable',sans-serif}
   h1,p{text-align:center;margin:0 0 6pt}h1{font-size:16pt}p{font-size:12pt}
   table{width:100%;border-collapse:collapse;table-layout:fixed}
   th,td{border:.5pt solid black;white-space:pre-wrap;overflow-wrap:anywhere;padding:3pt;text-align:center}
@@ -34,6 +34,9 @@ async function printReport(parent,sheet,pdf){
     const wc=dialogWindow.webContents
     wc.setWindowOpenHandler(()=>({action:'deny'}))
     await dialogWindow.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html))
+    const fonts=await require('node:fs/promises').readFile(require('node:path').join(__dirname,'report-font.css'),'utf8')
+    await wc.insertCSS(fonts)
+    await wc.executeJavaScript('document.documentElement.offsetWidth')
     await wc.executeJavaScript('document.fonts.ready.then(()=>document.querySelector("table").offsetHeight)')
     const landscape=sheet.headers.length===5
     if(pdf){

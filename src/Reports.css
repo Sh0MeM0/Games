@@ -143,7 +143,7 @@
 @media print{
   html:has(.rp-print),body:has(.rp-print){background:white!important;overflow:visible!important;height:auto!important}
   body:has(.rp-print)>:not(.rp-print){display:none!important}
-  .rp-print{display:block;font:10pt 'Times New Roman',serif;color:#000}
+  .rp-print{display:block;font:10pt 'Inter Variable',sans-serif;color:#000}
   .rp-print h1,.rp-print p{text-align:center;margin:0 0 6pt}
   .rp-print h1{font-size:18pt}
   .rp-print p{font-size:13pt;font-weight:bold}

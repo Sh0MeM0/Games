@@ -1,5 +1,5 @@
 # Only for a fresh, disposable GitHub-hosted Windows runner.
-# Input: an already verified 1.4.7 release EXE and the 1.4.6 setup.
+# Input: an already verified 1.4.8 release EXE and the 1.4.7 setup.
 param([Parameter(Mandatory)][string]$Previous, [Parameter(Mandatory)][string]$Installer)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') {
@@ -21,13 +21,13 @@ $testData = New-Item -ItemType Directory -Force -Path (Join-Path $data 'data')
 $marker = Join-Path $testData.FullName 'keep-test.txt'
 Set-Content -LiteralPath $marker -Value 'Preserve during upgrade'
 $before = (Get-FileHash $marker).Hash
-# New trust anchor: test the actual one-time manual upgrade from 1.4.6 first.
-Install-EcoPackage $Installer
-if ((Get-FileHash $marker).Hash -ne $before) { throw 'Profile changed during manual upgrade' }
-if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.7*') { throw 'Manual upgrade failed' }
-Write-Host 'Manual 1.4.6 to 1.4.7 update preserved the profile marker'
-# Then test the signed delivery mechanism separately with a simulated older client
-# that trusts the new publisher. An actual 1.4.6 client retains its old trust anchor.
+# Start with the actual prior installation and its signed distribution.
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.7*') { throw 'Previous installation failed' }
+$shell = New-Object -ComObject WScript.Shell
+$startFile = Join-Path ([Environment]::GetFolderPath('Startup')) 'Orbita.lnk'
+$link = $shell.CreateShortcut($startFile)
+$link.TargetPath = $exe
+$link.Save()
 $payload = Join-Path $env:RUNNER_TEMP 'eco-delivery'
 & 7z.exe x -y "-o$payload" $Installer | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Extract failed' }
@@ -42,9 +42,11 @@ for ($i=0; $i -lt 180; $i++) {
   if ($automatic) { break }
 }
 if (!$automatic) { throw 'Automatic restart failed' }
-if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.7*') { throw 'Automatic upgrade failed' }
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.8*') { throw 'Automatic upgrade failed' }
 if ((Get-FileHash $marker).Hash -ne $before) { throw 'Data changed during automatic maintenance' }
-Write-Host "Automatic restart OK. Preserved marker and verified backup."
+Write-Host "Automatic 1.4.7 to 1.4.8 restart OK. Preserved marker and verified backup."
+if ($shell.CreateShortcut($startFile).Arguments -ne '--eco-autostart') { throw 'Startup switch missing' }
+Write-Host 'Windows startup link verified'
 Start-Sleep -Seconds 2
 Stop-Process -InputObject $automatic
 Start-Sleep -Seconds 3
@@ -55,7 +57,7 @@ foreach ($file in 'EcoUpdate.exe','release.json') {
 }
 if ((Get-FileHash $marker).Hash -ne $before) { throw 'Profile changed during setup' }
 if (!(Test-Path $icon)) { throw 'Missing Windows icon' }
-if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.7*') { throw 'Wrong version' }
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.8*') { throw 'Wrong version' }
 $shell = New-Object -ComObject WScript.Shell
 function Test-EcoLinks {
   foreach ($folder in 'Programs','DesktopDirectory') {
@@ -105,7 +107,12 @@ Test-EcoIcon ([Drawing.Icon]::ExtractAssociatedIcon($exe)) 'EXE'
 Test-EcoIcon ([Drawing.Icon]::new($icon,32,32)) 'ICO'
 $handler = (Get-Item 'HKCU:\Software\Classes\orbita\shell\open\command').GetValue('')
 if ($handler -ne ('"' + $exe + '" -- "%1"')) { throw 'URL registration mismatch' }
-$program = Start-Process -FilePath $exe -ArgumentList '--force-renderer-accessibility' -PassThru
+$program = Start-Process -FilePath $exe -ArgumentList '--force-renderer-accessibility','--eco-autostart' -PassThru
+Start-Sleep -Seconds 3
+$program.Refresh()
+if ($program.HasExited -or $program.MainWindowHandle -ne 0) { throw 'Windows sign-in delay failed' }
+$click = Start-Process -FilePath $exe -PassThru
+$manual = [Diagnostics.Stopwatch]::StartNew()
 try {
   for ($i=0; $i -lt 90; $i++) {
     Start-Sleep -Milliseconds 500
@@ -113,6 +120,8 @@ try {
     if ($program.HasExited) { throw 'Program exited' }
     if ($program.MainWindowHandle -ne 0) { break }
   }
+  if ($manual.Elapsed.TotalSeconds -ge 25) { throw 'Manual open did not bypass delay' }
+  Write-Host "Manual open after delayed startup in $($manual.Elapsed.TotalSeconds) s"
   $hwnd = $program.MainWindowHandle
   Write-Host "Main window $hwnd $($program.MainWindowTitle)"
   if (!$hwnd -or $program.MainWindowTitle -notlike '*ЭкоВодПроект*') { throw 'Main window not ready' }

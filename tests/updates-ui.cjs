@@ -20,8 +20,8 @@ async function test(){
    await page.addInitScript(({phase,pending})=>{
      const host=phase==='sharing'
      const info={mode:host?'host':'client',connected:true,data:'D:\\Работа\\OrbitaData',
-       version:'1.4.7',ips:['192.168.1.10'],ip:'192.168.1.10',autostart:true,
-       updates:{phase,target:'1.4.8',percent:67},sync:host?null:{online:true,lastSync:Date.now(),pending,conflicts:0}}
+       version:'1.4.8',ips:['192.168.1.10'],ip:'192.168.1.10',autostart:true,
+       updates:{phase,target:'1.4.9',percent:67},sync:host?null:{online:true,lastSync:Date.now(),pending,conflicts:0}}
      window.requests=0
      window.orbit={status:async()=>info,onVisibility:()=>()=>{},applyUpdate:async()=>{window.requests++;return true},call:async(action,payload)=>{
        const resp=await fetch('./rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,payload,token:'1'})})
@@ -37,9 +37,9 @@ async function test(){
   const [clean,editor,blocked,host,download]=await Promise.all([create('ready'),create('ready'),create('ready',3),create('sharing'),create('downloading')])
   await editor.getByRole('button',{name:'Новая задача'}).click()
   await editor.getByPlaceholder('Например, проектирование склада').fill('Незаконченная работа')
-  for(const [p,file] of [[host,'host147'],[download,'client147']]){
+  for(const [p,file] of [[host,'host148'],[download,'client148']]){
     await p.locator('.side-link[title="Настройки"]').click()
-    const panel=p.locator('.panel').filter({hasText:'Обновления · 1.4.7'}).last()
+    const panel=p.locator('.panel').filter({hasText:'Обновления · 1.4.8'}).last()
     await panel.waitFor()
     await p.evaluate(()=>document.fonts.ready)
     await panel.screenshot({path:path.join(scratch,file+'.png')})

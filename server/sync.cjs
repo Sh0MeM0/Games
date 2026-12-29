@@ -5,7 +5,7 @@ const tracking=new Set(['time.heartbeat','time.pause','time.resume','time.stop']
 
 // Each operation and its receipt commit together. Never call arbitrary RPC methods
 // from the queue. Check current permissions for every first delivery.
-module.exports=({db,check,person,internals,actions})=>{
+module.exports=({db,check,person,internals,actions,transaction})=>{
   db.exec(`CREATE TABLE IF NOT EXISTS sync_receipts(
     userId INTEGER NOT NULL REFERENCES users(id), op TEXT NOT NULL, reply TEXT NOT NULL,
     PRIMARY KEY(userId,op)) WITHOUT ROWID`)
@@ -26,7 +26,10 @@ module.exports=({db,check,person,internals,actions})=>{
     report_entries:db.prepare('SELECT * FROM report_entries WHERE userId=?')
   }
   function apply(u,action,p){
-    if(action==='chat.send')return {message:actions[action](u,p)}
+    if(action==='chat.send'){
+      const at=Number.isSafeInteger(p.occurredAt)&&p.occurredAt>0&&p.occurredAt<=Date.now()+300000?p.occurredAt:Date.now()
+      return {message:actions[action](u,p,at)}
+    }
     else if(action==='chat.read')actions[action](u,p)
     else if(tracking.has(action))internals.trackAt(u,action,p)
     else if(action==='tasks.seen')internals.markSeen(u,p.id,p.last)
@@ -53,6 +56,12 @@ module.exports=({db,check,person,internals,actions})=>{
   }
   function push(u,{ops}){
     check(Array.isArray(ops)&&ops.length>0&&ops.length<=60,'Неверный размер пакета')
+    // Replay a run of heartbeats with one disk commit. They do not update
+    // the in-memory task or chat indices. Each still keeps its own receipt.
+    if(ops.length>1&&ops.every(o=>tracking.has(o?.action)))return transaction(()=>applyBatch(u,ops))
+    return applyBatch(u,ops)
+  }
+  function applyBatch(u,ops){
     const replies=[]
     for(const {op,action,payload,source,seq} of ops){
       check(typeof op==='string'&&/^[a-f0-9-]{36}$/.test(op)&&payload&&typeof payload==='object','Некорректная запись')

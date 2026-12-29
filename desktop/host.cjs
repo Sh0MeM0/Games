@@ -71,3 +71,32 @@ function launchGate(run,ms=30000){
   return {start,schedule(){if(!started&&!timer)timer=setTimeout(start,ms)},cancel(){started=true;clearTimeout(timer)}}
 }
 module.exports={backgroundHost,launchGate}
+
+// Work locally as soon as SQLite is ready. Restoring a saved remote listener
+// must never hold up the window, race the settings dialog or rotate its key.
+function connectionRecovery({start,needed,failed,initial=3000,cap=60000}){
+  let timer,pending,stopped=false,changing=false,delay=initial
+  function retry(){
+    if(stopped||changing||timer||!needed())return
+    timer=setTimeout(()=>{timer=null;wake()},delay)
+    timer.unref()
+    delay=Math.min(cap,delay*2)
+  }
+  function wake(){
+    if(stopped||pending||changing||!needed())return
+    clearTimeout(timer);timer=null
+    pending=Promise.resolve().then(start).then(()=>{delay=initial},failed)
+      .finally(()=>{pending=null;retry()})
+  }
+  async function change(apply){
+    changing=true;clearTimeout(timer);timer=null
+    try{
+      await pending
+      if(stopped)throw Error('Программа закрывается')
+      return await apply()
+    }finally{changing=false;delay=initial;retry()}
+  }
+  function stop(){stopped=true;clearTimeout(timer)}
+  return {wake,retry,change,stop}
+}
+module.exports.connectionRecovery=connectionRecovery

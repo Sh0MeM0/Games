@@ -28,7 +28,7 @@ test('Автозапуск отложен, ручное открытие сни�
 })
 test('Отдельный сервер, правильные отделы на рабочем месте и отзыв личных прав',async t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'eco-process-')),port=47911
- const h=await backgroundHost({dir,root:dir,port,version:'1.4.7'})
+ const h=await backgroundHost({dir,root:dir,port,version:require('../package.json').version})
  let r
  t.after(async()=>{r?.close();await h.close();fs.rmSync(dir,{recursive:true,force:true})})
  await h.start()
@@ -80,4 +80,29 @@ test('Отдельный сервер, правильные отделы на р
  assert.equal((await host('tasks.get',{id:task.id})).task.creatorId,id)
  assert.equal((await r.call('reports.month',{userId:1})).userId,1)
  await assert.rejects(h.remote('host.login',{},conn.token))
+})
+
+test('Listener retries without blocking or racing a manual change, backs off and stops on shutdown',async()=>{
+ const {connectionRecovery}=require('../desktop/host.cjs')
+ const wait=require('node:timers/promises').setTimeout
+ let attempts=0,failures=0,needed=true,resolve
+ const service=connectionRecovery({initial:20,cap:35,needed:()=>needed,failed:()=>{failures++},
+  start:async()=>{
+   if(++attempts===1)throw Error('Offline at startup')
+   await new Promise(ok=>{resolve=ok})
+  }})
+ service.wake();service.wake()
+ assert.equal(attempts,0)
+ for(let i=0;i<50&&!resolve;i++)await wait(10)
+ assert.equal(attempts,2);assert.equal(failures,1)
+ let changed=false
+ const changing=service.change(()=>{needed=false;changed=true})
+ await wait(10)
+ assert(!changed)
+ resolve()
+ await changing
+ assert(changed)
+ needed=true;service.retry();service.stop()
+ await wait(100)
+ assert.equal(attempts,2)
 })

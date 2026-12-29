@@ -26,6 +26,16 @@ async function bundle(dir){
     if(!fs.existsSync(src)&&info.optional)continue
     fs.cpSync(src,path.join(app,'desktop',name),{recursive:true,filter:f=>path.basename(f)!=='node_modules'})
   }
+  // The print window has a separate, network-free data URL. Embed exactly
+  // the Inter files shipped by Vite, including their Unicode ranges.
+  const fontRoot=path.join(root,'node_modules/@fontsource-variable/inter')
+  const fonts=fs.readFileSync(path.join(fontRoot,'index.css'),'utf8').replace(
+    /url\(\.\/files\/([a-z0-9-]+\.woff2)\)/g,(_,name)=>{
+      const bytes=fs.readFileSync(path.join(fontRoot,'files',name))
+      return 'url(data:font/woff2;base64,'+bytes.toString('base64')+')'
+    })
+  if(!fonts.includes('data:font/woff2;')||fonts.includes('./files/'))throw Error('Не удалось собрать шрифты печати')
+  fs.writeFileSync(path.join(app,'desktop/report-font.css'),fonts)
   const meta={name:'orbita',productName:'ЭкоВодПроект',version,main:'desktop/main.cjs'}
   fs.writeFileSync(path.join(app,'package.json'),JSON.stringify(meta))
   const file=path.join(dir,'app.asar')
@@ -147,9 +157,7 @@ async function main(){
   require('./wizard.cjs')(path.join(root,'public/icon.png'),panel)
   const partial=path.join(work,'EcoVodProekt-'+process.pid+'.exe')
   const inner=path.join(work,'EcoUpdate.exe'),metadata=path.join(work,'release.json')
-  const key=process.env.ECOVOD_SIGNING_KEY
-  if(!key)throw Error('Для выпуска нужен путь ECOVOD_SIGNING_KEY. Для теста приложения используйте --app.')
-  const privateKey=fs.readFileSync(key)
+  const privateKey=require('./signing-key.cjs')()
   const cmd=['-V2','-DPANEL='+panel,'-DOUT='+inner,'-DSWAP='+swap,'-DVER='+version,'-DSTAGE='+dir,'-DMANIFEST='+manifest,'-DICO='+ico,path.join(__dirname,'setup.nsi')]
   if(process.argv.includes('--compact'))cmd.splice(1,0,'-DCOMPACT')
   execFileSync(compiler,cmd,{stdio:'inherit',env:{...process.env,NSISDIR:nsis}})
