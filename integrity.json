@@ -1,0 +1,457 @@
+{
+  "scope": "Static comparison of user input, prior patch, and output. Counts cover parsed structures only. Executable text scans are pattern checks. This report does not certify gameplay, translation completeness or all graphics.",
+  "images": {
+    "ch.nds": {
+      "title_id": "ASEE",
+      "image_bytes": 67108864,
+      "used_bytes": 66117802,
+      "capacity_bytes": 67108864,
+      "files": 2653,
+      "overlays": 16,
+      "checks": {
+        "header_crc16": true,
+        "logo_crc16": true,
+        "banner_crc16": true,
+        "file_capacity": true,
+        "file_bounds": true,
+        "files_aligned": true,
+        "no_overlap": true,
+        "named_ids": true,
+        "overlays": true
+      },
+      "input_exceptions": {
+        "roms": [],
+        "beta": []
+      },
+      "vs_roms": {
+        "changed_bytes_in_common_length": 2799422,
+        "length_delta": 0,
+        "files_changed": 33,
+        "file_ids": "909,911,1911-1914,2165-2168,2170,2172-2175,2177-2181,2184-2193,2195-2197",
+        "fat_entries_changed": 16,
+        "moved_ids": "2167,2173",
+        "nonpadding_consumed": 0,
+        "restored_original_slot_nonpadding": 0,
+        "header_offsets": [
+          128,
+          129,
+          130,
+          350,
+          351
+        ],
+        "arm9_changed_bytes": 0,
+        "arm7_identical": true,
+        "fnt_identical": true,
+        "ovt_identical": true,
+        "overlay_ids_changed": [],
+        "banner_identical": true,
+        "outside_target_files_and_fat": 5,
+        "unreferenced_tail_matching_other_input": 0,
+        "unclassified_outside": 0
+      },
+      "vs_beta": {
+        "changed_bytes_in_common_length": 2598568,
+        "length_delta": 0,
+        "files_changed": 17,
+        "file_ids": "2166-2168,2170,2172,2175,2177,2179-2181,2187-2190,2192,2196-2197",
+        "fat_entries_changed": 7,
+        "moved_ids": "",
+        "nonpadding_consumed": 0,
+        "restored_original_slot_nonpadding": 0,
+        "header_offsets": [],
+        "arm9_changed_bytes": 0,
+        "arm7_identical": true,
+        "fnt_identical": true,
+        "ovt_identical": true,
+        "overlay_ids_changed": [],
+        "banner_identical": true,
+        "outside_target_files_and_fat": 418,
+        "unreferenced_tail_matching_other_input": 418,
+        "unclassified_outside": 0
+      },
+      "nested": {
+        "RAX2": 19,
+        "members": 1840,
+        "modified_members": 1301,
+        "LZSS": 1262,
+        "DPK": 8,
+        "DPK_changed_refs": 1818,
+        "DPK_terminators": 1846
+      },
+      "exceptions": [],
+      "sha256": {
+        "roms": "78447e7b040e68f71e3f2d6e1cb2d7c3b0e2246e6105d41e1fdbd4d3b050d0d5",
+        "beta": "5b817be7a9359525470e40eaa0c35aafafd01a87eaabcb8b37021c924091a460",
+        "out": "6b78ace238fb2a501694ec9677503643944fb99a2996091a3c82e0881d7fb859"
+      }
+    },
+    "he.nds": {
+      "title_id": "AHEE",
+      "image_bytes": 134217728,
+      "used_bytes": 107072704,
+      "capacity_bytes": 134217728,
+      "files": 156,
+      "overlays": 124,
+      "checks": {
+        "header_crc16": true,
+        "logo_crc16": true,
+        "banner_crc16": true,
+        "file_capacity": true,
+        "file_bounds": true,
+        "files_aligned": true,
+        "no_overlap": true,
+        "named_ids": true,
+        "overlays": true
+      },
+      "input_exceptions": {
+        "roms": [],
+        "beta": []
+      },
+      "vs_roms": {
+        "changed_bytes_in_common_length": 964827,
+        "length_delta": 0,
+        "files_changed": 8,
+        "file_ids": "131,140-141,144,147-148,150-151",
+        "fat_entries_changed": 0,
+        "moved_ids": "",
+        "nonpadding_consumed": 0,
+        "restored_original_slot_nonpadding": 0,
+        "header_offsets": [],
+        "arm9_changed_bytes": 0,
+        "arm7_identical": true,
+        "fnt_identical": true,
+        "ovt_identical": true,
+        "overlay_ids_changed": [],
+        "banner_identical": true,
+        "outside_target_files_and_fat": 0,
+        "unreferenced_tail_matching_other_input": 0,
+        "unclassified_outside": 0
+      },
+      "vs_beta": {
+        "changed_bytes_in_common_length": 696589,
+        "length_delta": 0,
+        "files_changed": 8,
+        "file_ids": "131,140-141,144,147-148,150-151",
+        "fat_entries_changed": 1,
+        "moved_ids": "",
+        "nonpadding_consumed": 0,
+        "restored_original_slot_nonpadding": 1047,
+        "header_offsets": [],
+        "arm9_changed_bytes": 0,
+        "arm7_identical": true,
+        "fnt_identical": true,
+        "ovt_identical": true,
+        "overlay_ids_changed": [],
+        "banner_identical": true,
+        "outside_target_files_and_fat": 0,
+        "unreferenced_tail_matching_other_input": 0,
+        "unclassified_outside": 0
+      },
+      "nested": {
+        "LZ10": 7,
+        "ANAD_tables_shifted_vs_orig": 41,
+        "ANAD_tables": 45,
+        "ANAD_rows": 22133
+      },
+      "exceptions": [],
+      "sha256": {
+        "roms": "6d7dd6028354c1a9596a4eed19954cf32bdc50f1e5e859ec9b6c67e4c89dda42",
+        "beta": "9a8a8b88333e3613003e4f5efabe9a4f3bf2cda994bbc2220dc06ec84f85f884",
+        "out": "e8ddf45caa5689d2cb6a897b1e89c2e51ea82308245f2bf1688be38a1feb6075"
+      }
+    },
+    "l1.nds": {
+      "title_id": "ANIE",
+      "image_bytes": 134217728,
+      "used_bytes": 117960318,
+      "capacity_bytes": 134217728,
+      "files": 2495,
+      "overlays": 3,
+      "checks": {
+        "header_crc16": true,
+        "logo_crc16": true,
+        "banner_crc16": true,
+        "file_capacity": true,
+        "file_bounds": true,
+        "files_aligned": true,
+        "no_overlap": true,
+        "named_ids": true,
+        "overlays": true
+      },
+      "input_exceptions": {
+        "roms": [],
+        "beta": []
+      },
+      "vs_roms": {
+        "changed_bytes_in_common_length": 1286683,
+        "length_delta": 0,
+        "files_changed": 22,
+        "file_ids": "38-49,55,61-62,65,158-159,173-175,179",
+        "fat_entries_changed": 12,
+        "moved_ids": "",
+        "nonpadding_consumed": 0,
+        "restored_original_slot_nonpadding": 0,
+        "header_offsets": [],
+        "arm9_changed_bytes": 0,
+        "arm7_identical": true,
+        "fnt_identical": true,
+        "ovt_identical": true,
+        "overlay_ids_changed": [],
+        "banner_identical": true,
+        "outside_target_files_and_fat": 0,
+        "unreferenced_tail_matching_other_input": 0,
+        "unclassified_outside": 0
+      },
+      "vs_beta": {
+        "changed_bytes_in_common_length": 117984,
+        "length_delta": 0,
+        "files_changed": 9,
+        "file_ids": "45-49,55,65,159,179",
+        "fat_entries_changed": 0,
+        "moved_ids": "",
+        "nonpadding_consumed": 0,
+        "restored_original_slot_nonpadding": 0,
+        "header_offsets": [],
+        "arm9_changed_bytes": 0,
+        "arm7_identical": true,
+        "fnt_identical": true,
+        "ovt_identical": true,
+        "overlay_ids_changed": [],
+        "banner_identical": true,
+        "outside_target_files_and_fat": 0,
+        "unreferenced_tail_matching_other_input": 0,
+        "unclassified_outside": 0
+      },
+      "nested": {
+        "MAIN": 22,
+        "members": 1021,
+        "modified_members": 316,
+        "mind_tables": 146,
+        "mind_records": 31174
+      },
+      "exceptions": [],
+      "sha256": {
+        "roms": "30c8c2bf9eced043c4a993f43076fd8532a2df038d65ae5bed62a8cba8c87bed",
+        "beta": "9a073e1b45c38d90e83a24305aa2fc3dd96a562766dec808a816c447e181d241",
+        "out": "0da0cb945e5a483e5e19d9c6109d23e08d4682e647b91fd5194f9efc897f1aa8"
+      }
+    },
+    "l2.nds": {
+      "title_id": "YL2E",
+      "image_bytes": 134217728,
+      "used_bytes": 127050340,
+      "capacity_bytes": 134217728,
+      "files": 12403,
+      "overlays": 4,
+      "checks": {
+        "header_crc16": true,
+        "logo_crc16": true,
+        "banner_crc16": true,
+        "file_capacity": true,
+        "file_bounds": true,
+        "files_aligned": true,
+        "no_overlap": true,
+        "named_ids": true,
+        "overlays": true
+      },
+      "input_exceptions": {
+        "roms": [],
+        "beta": []
+      },
+      "vs_roms": {
+        "changed_bytes_in_common_length": 1689191,
+        "length_delta": 0,
+        "files_changed": 232,
+        "file_ids": "3,195-208,211,250,410,412-413,415-416,418-419,421-422,424-425,427-428,430-431,433-434,436-437,439-440,442-443,445-446,448-449,451-452,454-455,457-458,460-461,463-464,466-467,469-470,472-473,475-476,478-479,481-482,484-485,487-488,490-491,493-494,496-497,499-500,502-503,505-506,508-509,511-512,514-515,517,1497-1532,1536,1539,1555-1571,1575-1578,1582-1589,1595-1598,1631-1632,1649-1692,1993,2013,2021,2031,2054,2430,2450,2455,2527-2528,2530-2531,6110-6115,6313,12155,12157,12159,12161,12163,12167,12170",
+        "fat_entries_changed": 0,
+        "moved_ids": "",
+        "nonpadding_consumed": 0,
+        "restored_original_slot_nonpadding": 0,
+        "header_offsets": [],
+        "arm9_changed_bytes": 56976,
+        "arm7_identical": true,
+        "fnt_identical": true,
+        "ovt_identical": true,
+        "overlay_ids_changed": [
+          3
+        ],
+        "banner_identical": true,
+        "outside_target_files_and_fat": 56976,
+        "ARM9_text_scan": {
+          "delta": 56976,
+          "strings": 2707,
+          "glyph_metrics": 48,
+          "unclassified": 0
+        },
+        "overlay3_text_scan": {
+          "delta": 2022,
+          "strings": 150,
+          "glyph_metrics": 0,
+          "unclassified": 0
+        },
+        "unreferenced_tail_matching_other_input": 0,
+        "unclassified_outside": 0
+      },
+      "vs_beta": {
+        "changed_bytes_in_common_length": 317718,
+        "length_delta": 0,
+        "files_changed": 88,
+        "file_ids": "410,412-413,415-416,418-419,421-422,424-425,427-428,430-431,433-434,436-437,439-440,442-443,445-446,448-449,451-452,454-455,457-458,460-461,463-464,466-467,469-470,472-473,475-476,478-479,481-482,484-485,487-488,490-491,493-494,496-497,499-500,502-503,505-506,508-509,511-512,514-515,517,1993,2013,2021,2031,2054,2430,2450,2455,6313,12155,12157,12159,12161,12163,12167,12170",
+        "fat_entries_changed": 0,
+        "moved_ids": "",
+        "nonpadding_consumed": 0,
+        "restored_original_slot_nonpadding": 0,
+        "header_offsets": [],
+        "arm9_changed_bytes": 0,
+        "arm7_identical": true,
+        "fnt_identical": true,
+        "ovt_identical": true,
+        "overlay_ids_changed": [],
+        "banner_identical": true,
+        "outside_target_files_and_fat": 0,
+        "unreferenced_tail_matching_other_input": 0,
+        "unclassified_outside": 0
+      },
+      "nested": {
+        "command_files": 132,
+        "commands": 76200,
+        "Le": 87
+      },
+      "exceptions": [],
+      "sha256": {
+        "roms": "dd6fc8a1e8a9019f75ec6683bbbdb001ded9fab7328b2e3802260b7a870064aa",
+        "beta": "ecbb44f3a867376b5f1340ea914bae1a19f23cf9ca8095c695217810bab0027c",
+        "out": "3b60af012eef6f535cdc4f54f12d14a86ab7c5b4f34522d55bf3aac3f54ce2ce"
+      }
+    },
+    "l3.nds": {
+      "title_id": "BLUJ",
+      "image_bytes": 105500160,
+      "used_bytes": 105500160,
+      "capacity_bytes": 134217728,
+      "files": 2223,
+      "overlays": 10,
+      "checks": {
+        "header_crc16": true,
+        "logo_crc16": true,
+        "banner_crc16": true,
+        "file_capacity": true,
+        "file_bounds": true,
+        "files_aligned": true,
+        "no_overlap": true,
+        "named_ids": true,
+        "overlays": true
+      },
+      "input_exceptions": {
+        "roms": [],
+        "beta": []
+      },
+      "vs_roms": {
+        "changed_bytes_in_common_length": 1716946,
+        "length_delta": 45568,
+        "files_changed": 190,
+        "file_ids": "10,256-264,287,341,348,350,388-389,391,415,417,1067,1069-1070,1353,1391-1395,1634-1644,1651,1653,1656,1721,1891-1895,2064-2203,2207-2208",
+        "fat_entries_changed": 157,
+        "moved_ids": "10,348,350,415,2083,2167,2174,2184-2185,2187,2189-2190",
+        "nonpadding_consumed": 0,
+        "restored_original_slot_nonpadding": 0,
+        "header_offsets": [
+          129,
+          350,
+          351
+        ],
+        "arm9_changed_bytes": 154,
+        "arm7_identical": true,
+        "fnt_identical": true,
+        "ovt_identical": true,
+        "overlay_ids_changed": [],
+        "banner_identical": true,
+        "outside_target_files_and_fat": 157,
+        "battle_label_fields_checked": 15,
+        "battle_label_storage_bytes": 154,
+        "unreferenced_tail_matching_other_input": 0,
+        "unclassified_outside": 0
+      },
+      "vs_beta": {
+        "changed_bytes_in_common_length": 328810,
+        "length_delta": 0,
+        "files_changed": 23,
+        "file_ids": "1653,1656,1721,2065,2088,2099,2109,2116,2122-2124,2136,2138,2142,2144,2147,2153,2159,2162,2171,2182-2183,2200",
+        "fat_entries_changed": 2,
+        "moved_ids": "",
+        "nonpadding_consumed": 0,
+        "restored_original_slot_nonpadding": 0,
+        "header_offsets": [],
+        "arm9_changed_bytes": 154,
+        "arm7_identical": true,
+        "fnt_identical": true,
+        "ovt_identical": true,
+        "overlay_ids_changed": [],
+        "banner_identical": true,
+        "outside_target_files_and_fat": 154,
+        "battle_label_fields_checked": 15,
+        "battle_label_storage_bytes": 154,
+        "unreferenced_tail_matching_other_input": 0,
+        "unclassified_outside": 0
+      },
+      "nested": {
+        "Le": 17,
+        "LA3_strings": 28497,
+        "layout_changes": 4294,
+        "LA3_tables": 140,
+        "hyphens_to_doublebyte": 25
+      },
+      "exceptions": [],
+      "sha256": {
+        "roms": "fa55e7876b107d8010257b0508e917fa0f7dfd5ba70357cacf562b4145ddad2a",
+        "beta": "a4c6be461d300bc3bd58b5b92562f84b926d5dbf65dd8f9e52516013a2498255",
+        "out": "5feb7092b396202aa70f4103d2deb5d4ba8f6eb3ee2e365cd541a54defd079d4"
+      }
+    },
+    "sw.gba": {
+      "title_id": "AVSE",
+      "image_bytes": 33554432,
+      "used_story_end": 17352833,
+      "header_identical": true,
+      "header_complement": true,
+      "story_entries": 4372,
+      "command_mismatches": 0,
+      "story_entries_changed_vs_beta": 440,
+      "menu_tables": 57,
+      "menu_entries": 3578,
+      "graphics_blocks_changed_vs_beta": 56,
+      "vs_roms": {
+        "changed_bytes_in_common_length": 58888,
+        "length_delta": 16777216,
+        "regions_vs_ff_padding": {
+          "graphics": 4857,
+          "story": 575576,
+          "story_pointer": 4,
+          "story_header": 4,
+          "menu_index": 138,
+          "font": 1347,
+          "advances": 50,
+          "system": 2397,
+          "name_entry_and_preexisting_art": 50095,
+          "menus": 81186
+        },
+        "unclassified_bytes": 0
+      },
+      "vs_beta": {
+        "changed_bytes_in_common_length": 483601,
+        "length_delta": 0,
+        "regions_vs_ff_padding": {
+          "graphics": 4857,
+          "story": 478744
+        },
+        "unclassified_bytes": 0
+      },
+      "exceptions": [],
+      "sha256": {
+        "roms": "767d6139a8d5a9c79514384e77b6c651d31dc86036c6fee05b9ae64697c251b7",
+        "beta": "edb75779d55f2c087bd2f6eea48eb271714c796985d91465bb5e5424be77717d",
+        "out": "1034233dde05a28ee50e87a951de2a462128f591f06e8f5d22fa8dc671136e20"
+      }
+    }
+  }
+}
