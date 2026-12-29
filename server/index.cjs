@@ -33,7 +33,7 @@ function ips(){
   return [...new Set(Object.values(os.networkInterfaces()).flat().filter(a=>a&&!a.internal&&a.family==='IPv4'&&!a.address.startsWith('169.254.')).map(a=>a.address))]
 }
 
-async function createServer({dir,port=47631,demo=false,internetLink}) {
+async function createServer({dir,port=47631,demo=false,internetLink,report=()=>{}}) {
   fs.mkdirSync(dir,{recursive:true})
   const db=new DatabaseSync(path.join(dir,'orbita.sqlite'))
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
@@ -72,10 +72,6 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
     sql('INSERT OR REPLACE INTO tokens(hash,userId) VALUES(?,?)').run(digest(token),id)
     return {token}
   }
-  function verify(password){
-    const stored=sql('SELECT hash FROM config WHERE id=1').get()?.hash
-    check(stored && typeof password==='string'&& password.trim().length>=8 && password.length<=256 && timingSafeEqual(Buffer.from(stored),Buffer.from(passwordHash(password,stored.split('.')[0]))),'Неверный пароль сервера')
-  }
   async function verifyJoin(password) {
     const source=sql('SELECT hash FROM config WHERE id=1').get()?.hash
     const invalid='Неверный пароль сервера'
@@ -111,6 +107,10 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
     sql("UPDATE users SET status='active',name=coalesce(?,name) WHERE id=?").run(rename?clean(name,100,true):null,u.id)
     return issue(u.id)
   }
+  // Keep the authenticated actor through nested actions and offline queue replay.
+  // Never infer the editor from the affected profile or a client-supplied field.
+  const actors=new (require('node:async_hooks').AsyncLocalStorage)()
+  db.function('notice_actor',()=>actors.getStore()??null)
   const internals={}
   const register={db,check,person,allPeople,internals,transaction,sql}
   const actions={
@@ -266,7 +266,9 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
       })
     },
     'host.password'(u,p){
-      admin(u);verify(p.current)
+      // host.* is restricted to this PC in rpc(). Rotating the join
+      // password does not invalidate devices already bound to a user.
+      admin(u);check(!demo)
       sql('UPDATE config SET hash=? WHERE id=1').run(passwordHash(p.password))
     },
     'host.backup'(u){
@@ -329,7 +331,7 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
     if(u.status==='pending'&&['state','sync.pull'].includes(action))return {me:u,people:[],departments:[],news:[]}
     check(u.status==='active','Дождитесь подтверждения подключения')
     check(Object.hasOwn(actions,action),'Команда недоступна')
-    return (await actions[action](u,payload))??null
+    return (await actors.run(u.id,()=>actions[action](u,payload)))??null
   }
   const credentials=demo?null:identity(dir)
   const attempts=new Map()
@@ -353,7 +355,7 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
         res.setHeader('content-encoding','gzip')
         res.end(compressed)
       }else res.end(body)
-    } catch(e){res.end(JSON.stringify({error:e.code?'Не удалось выполнить запрос':e.message}))}
+    } catch(e){report('server',e);res.end(JSON.stringify({error:e.code?'Не удалось выполнить запрос':e.message}))}
   })
   const fingerprint=credentials?new X509Certificate(credentials.cert).fingerprint256:''
   // Only the authenticated QUIC listener calls this entry point. The LAN path
@@ -370,7 +372,10 @@ async function createServer({dir,port=47631,demo=false,internetLink}) {
     }
     return rpc(action,payload,token,false)
   }
-  return {ips,initialized,fingerprint,remote,
+  return {ips,initialized,fingerprint,
+    remote:async(...args)=>{
+      try{return await remote(...args)}catch(e){report('internet',e);throw e}
+    },
     revokeLinks:()=>sql('DELETE FROM internet_invites').run(),
     local:(action,payload,token)=>rpc(action,payload,token,true),
     start:()=>new Promise((resolve,reject)=>{listener.once('error',reject);listener.listen(port,'0.0.0.0',()=>{listener.off('error',reject);resolve()})}),

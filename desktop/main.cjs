@@ -30,6 +30,7 @@ async function startInternet(){
     internetHost=await internet.startHost(config,Buffer.from(saved.key,'hex'),server.remote)
     internetError=''
   }catch(e){
+    report('internet',e)
     internetError='Интернет-подключение не запущено. Проверьте настройки и перезапустите ЭкоВодПроект. '+e.message
   }
 }
@@ -61,7 +62,13 @@ if (win32) app.setAppUserModelId('ru.orbita.workspace')
 if (!app.commandLine.hasSwitch('user-data-dir'))
   app.setPath('userData',path.join(app.getPath('appData'),'Orbita'))
 const root = app.getPath('userData')
-let cfgFile,data
+let cfgFile,data,journal
+function report(area,error){journal?.record(area,error)}
+process.on('uncaughtExceptionMonitor',error=>report('main',error))
+process.on('unhandledRejection',error=>report('promise',error))
+app.on('child-process-gone',(_,details)=>{
+  if(!quitting&&details.reason!=='clean-exit')report('child',{code:details.reason})
+})
 const index = path.join(__dirname,'../dist/index.html')
 const indexURL = pathToFileURL(index).href
 const trusted = url=>typeof url==='string' && url.split('#')[0]===indexURL
@@ -79,7 +86,7 @@ let win, tray, server, token, hidden=false, quitting=false, configuring=false
 let client = {}
 const mode = ()=>server ? 'host' : client.token ? 'client' : null
 
-const notices=require('./notifications.cjs')({root,icon,rpc,
+const notices=require('./notifications.cjs')({root,icon,rpc,report,
   active:()=>!moving&&!quitting&&win&&(server?token:client.token),
   online:()=>!!server||!!replica?.status().online,
   background:()=>!!win&&(hidden||win.isMinimized()||!win.isFocused()),
@@ -94,7 +101,7 @@ function attach(){
   fs.mkdirSync(data,{recursive:true})
   const key=createHash('sha256').update(client.pin+client.token).digest('hex')
   if(client.peer&&!remoteClient)remoteClient=internet.createClient(client.peer)
-  replica=createReplica({file:path.join(data,'employee-'+key+'.sqlite'),send:(action,p)=>remoteClient?remoteClient.send(action,p,client.token):request(client,action,p)})
+  replica=createReplica({report,file:path.join(data,'employee-'+key+'.sqlite'),send:(action,p)=>remoteClient?remoteClient.send(action,p,client.token):request(client,action,p)})
 }
 function startupLink(){
   return path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs','Startup','Orbita.lnk')
@@ -131,7 +138,7 @@ async function moveData(){
     await Promise.all([internetHost?.close(),remoteClient?.close()])
     await server?.close()
     await storage.migrate(root,data,folder)
-  }catch(e){dialog.showErrorBox(TITLE,'Не удалось перенести данные. Сохраняется предыдущая папка. '+e.message)}
+  }catch(e){report('transfer',e);dialog.showErrorBox(TITLE,'Не удалось перенести данные. Сохраняется предыдущая папка. '+e.message)}
   app.relaunch()
   app.exit(0)
 }
@@ -161,13 +168,14 @@ async function restore(){
     if(!conn.token || !conn.pin)throw Error('missing token')
     client=conn
     if(saved.shouldReEncrypt)await remember(conn)
-  } catch {
+  } catch(e) {
+    report('restore',e)
     dialog.showErrorBox(TITLE,'Не удалось прочитать данные подключения. При необходимости получите новый код приглашения на основном компьютере.')
   }
 }
 async function openServer(setup,password) {
   if(!setup && !fs.existsSync(path.join(data,'orbita.sqlite')))return
-  const host=await createServer({dir:data,internetLink:ticket=>internetHost?.link(ticket)})
+  const host=await createServer({dir:data,report,internetLink:ticket=>internetHost?.link(ticket)})
   try{
     if(!setup && !host.initialized()){await host.close();return}
     await host.start()
@@ -175,6 +183,7 @@ async function openServer(setup,password) {
     token=auth.token
     server=host
   } catch(e) {
+    report('server',e)
     await host.close().catch(()=>{})
     if(['EADDRINUSE','EACCES'].includes(e.code))
       throw Error('Порт '+PORT+' недоступен. Проверьте, не запущена ли ещё одна копия сервера.')
@@ -221,7 +230,7 @@ async function rpc(action,payload={}){
   return server ? server.local(action,payload,token) : replica.call(action,payload)
 }
 async function stopTime(){
-  if(mode())await rpc('time.stop').catch(()=>{})
+  if(mode())await rpc('time.stop').catch(e=>report('time',e))
 }
 function status(){
   return {
@@ -240,7 +249,20 @@ async function exclusive(fn){
 ipcMain.handle('orbita',async(e,name,...args)=>{
   if(!win || e.sender!==win.webContents || e.senderFrame!==win.webContents.mainFrame || !trusted(e.senderFrame?.url))throw Error('Запрос отклонён')
   if(moving)throw Error('Идёт перенос данных')
+  try{return await dispatch(name,args)}
+  catch(error){
+    if(error.message!=='Отсчёт остановлен'&&error.message!=='Подключение отменено')report(name,error)
+    throw error
+  }
+})
+async function dispatch(name,args){
   switch(name){
+    case 'renderer':
+      report('renderer',{name:args[0],stack:args[1]})
+      return
+    case 'openLogs':
+      if(await shell.openPath(journal.directory()))throw Error('Не удаётся открыть папку журналов')
+      return
     case 'notification':
       notices.change(args[0],args[1])
       return status()
@@ -328,7 +350,7 @@ ipcMain.handle('orbita',async(e,name,...args)=>{
       return
     default:throw Error('Неизвестный запрос')
   }
-})
+}
 
 function visibility(shown) {
   if(win && !win.isDestroyed())win.webContents.send('orbita:visibility',shown)
@@ -381,6 +403,7 @@ async function ready(){
   if(win32)refreshIcons({shell,desktop:app.getPath('desktop'),appData:app.getPath('appData'),
     startup:startupLink(),exe:process.execPath,file:icoFile})
   data=storage.locate(root)
+  journal=require('./diagnostics.cjs').diagnostics(data,mode)
   await storage.protectUpgrade(root,data,require('../package.json').version)
   cfgFile=path.join(data===path.join(root,'data')?root:data,'client.json')
   await openServer(false)
@@ -394,8 +417,11 @@ async function ready(){
   })
   if(win32&&!logo.isEmpty())win.setIcon(logo)
   setupTray()
+  win.webContents.on('preload-error',(_,file,error)=>report('preload',error))
+  win.webContents.on('render-process-gone',(_,details)=>{
+    if(!quitting&&details.reason!=='clean-exit')report('rendererCrash',{code:details.reason})
+  })
   secureContents(win.webContents)
-  win.on('minimize',()=>{void notices.poll()})
   win.on('close',event=>{
     if(moving){event.preventDefault();return}
     if(quitting)return
@@ -403,8 +429,8 @@ async function ready(){
       event.preventDefault()
       hidden=true
       visibility(false)
+      // Closing only stops time. The regular notification poll keeps running in the tray.
       win.hide()
-      void notices.poll()
       void stopTime()
     }
   })
@@ -435,7 +461,7 @@ else{
     e.preventDefault()
     visibility(false)
     const timeout=setTimeout(()=>app.exit(0),3000)
-    void stopTime().then(drain).then(()=>Promise.all([internetHost?.close(),remoteClient?.close()])).then(()=>server?.close()).catch(()=>{}).finally(()=>{
+    void stopTime().then(drain).then(()=>Promise.all([internetHost?.close(),remoteClient?.close()])).then(()=>server?.close()).catch(e=>report('shutdown',e)).finally(()=>{
       clearTimeout(timeout)
       replica?.close()
       tray?.destroy()
@@ -443,6 +469,7 @@ else{
     })
   })
   app.whenReady().then(ready).catch(e=>{
+    report('startup',e)
     dialog.showErrorBox('Не удалось запустить ЭкоВодПроект',e.message)
     app.exit(1)
   })

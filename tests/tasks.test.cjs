@@ -10,7 +10,7 @@ function setup(t){
   const actions=tasks({db,check:(cond,msg)=>{if(!cond)throw Error(msg)},person:id=>users[id]})
   const run=(uid,cmd,payload={})=>actions['tasks.'+cmd](users[uid],payload)
   users[2].access={createTasks:true}
-  const task=run(2,'save',{creatorId:1,responsibleId:3,executorId:4,title:'Реконструкция',
+  const task=run(2,'save',{responsibleId:3,executorId:4,title:'Реконструкция',
     coexecutors:[5],observers:[6],sections:[{title:'План',assigneeId:5,due:'2027-01-03T17:00:00Z'}],
     start:'2027-01-01T10:00:00Z',due:'2027-01-04T17:00:00Z'})
   return {run,users,task}
@@ -118,7 +118,11 @@ test('Создание задач доступно только директор
   users[3].access={createTasks:'true'}
   assert.throws(()=>run(3,'save',data),/Нет права создавать/)
   users[3].access={createTasks:true}
-  assert.equal(run(3,'save',data).creatorId,3)
+  const delegated=run(3,'save',{...data,responsibleId:4,executorId:5})
+  assert.equal(delegated.creatorId,1)
+  assert.equal(run(1,'get',{id:delegated.id}).messages[0].authorId,3)
+  assert.throws(()=>run(3,'get',{id:delegated.id}),/Нет доступа/)
+  assert.equal(run(3,'save',{title:'Без назначения'}).creatorId,3)
   assert.equal(run(1,'save',data).creatorId,1)
   users[2].access={createTasks:false}
   assert.throws(()=>run(2,'save',data),/Нет права создавать/)
@@ -126,4 +130,25 @@ test('Создание задач доступно только директор
   assert.equal(edited.title,'Уточнение')
   const done=run(5,'section',{id:task.id,version:edited.version,sectionId:task.sections[0].id,done:true})
   assert.equal(done.sections[0].done,true)
+})
+
+test('Отдельные роли и соисполнители из разделов, смена сотрудника и удаление последнего назначения',t=>{
+  const {run,users}=setup(t)
+  const task=run(2,'save',{title:'Проверка',creatorId:3,responsibleId:2,executorId:4,observers:[5],
+    coexecutors:[6],sections:[{title:'План',assigneeId:5},{title:'Смета',assigneeId:5},{title:'Выезд',assigneeId:6}]})
+  assert.deepEqual(task.coexecutors,[6,5])
+  assert.deepEqual(task.observers,[])
+  assert.deepEqual(task.sectionCoexecutors,[5])
+  assert.equal(run(3,'get',task).task.permissions.owner,true)
+  assert.equal(run(2,'get',task).task.permissions.owner,false)
+  assert.equal(run(5,'get',task).task.permissions.edit,false)
+  const modified=run(2,'save',{...task,creatorId:2,sections:[{...task.sections[0],assigneeId:7},task.sections[1]]})
+  assert.equal(modified.creatorId,3)
+  assert.deepEqual(modified.coexecutors,[6,7,5])
+  const removed=run(2,'save',{...modified,sections:[modified.sections[0]]})
+  assert.deepEqual(removed.coexecutors,[6,7])
+  assert.throws(()=>run(5,'get',task),/Нет доступа/)
+  assert.deepEqual(run(2,'save',{...removed,sections:[]}).coexecutors,[6])
+  users[7].status='archived'
+  assert.throws(()=>run(2,'save',{title:'Задача',creatorId:7}),/действующего/)
 })

@@ -1,5 +1,5 @@
 # Only for a fresh, disposable GitHub-hosted Windows runner.
-# Input: an already verified 1.4.1 release EXE and the 1.4.0 setup.
+# Input: an already verified 1.4.2 release EXE and the 1.4.1 setup.
 param([Parameter(Mandatory)][string]$Previous, [Parameter(Mandatory)][string]$Installer)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') {
@@ -24,13 +24,20 @@ $before = (Get-FileHash $marker).Hash
 Install-EcoPackage $Installer
 if ((Get-FileHash $marker).Hash -ne $before) { throw 'Profile changed during setup' }
 if (!(Test-Path $icon)) { throw 'Missing Windows icon' }
-if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.1*') { throw 'Wrong version' }
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.2*') { throw 'Wrong version' }
 $shell = New-Object -ComObject WScript.Shell
 function Test-EcoLinks {
   foreach ($folder in 'Programs','DesktopDirectory') {
     $location = Join-Path ([Environment]::GetFolderPath($folder)) 'ЭкоВодПроект.lnk'
     if (!(Test-Path $location)) { throw "Missing $location" }
-    $link = $shell.CreateShortcut($location)
+    # WScript.Shell uses the system ANSI code page for the .lnk path.
+    # Read a byte-identical copy under an ASCII name on English Windows.
+    $safe = Join-Path $env:RUNNER_TEMP "$folder.lnk"
+    Copy-Item -LiteralPath $location -Destination $safe -Force
+    if ((Get-FileHash $location).Hash -ne (Get-FileHash $safe).Hash) { throw 'Copy mismatch' }
+    $link = $shell.CreateShortcut($safe)
+    $hasIcon = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes($safe)).Contains("EcoVodProekt.ico")
+    Write-Host "Target $($link.TargetPath), Icon data $hasIcon"
     Write-Host "$folder : $($link.IconLocation)"
     if ($link.TargetPath -ne $exe -or ($link.IconLocation -split ',')[0].Trim('"') -ne $icon) {
       throw 'Invalid icon or target'

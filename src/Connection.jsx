@@ -15,6 +15,7 @@ export async function disconnect(){
 }
 export function Connect({info,onReady,problem,pending}){
  const [mode,choose]=useState(info?.ip||info?.invite?'client':'host'),[error,fail]=useState(''),[busy,lock]=useState(false)
+ const [reveal,showPassword]=useState(false)
  const [link,setLink]=useState(info?.invite?.link||'')
  const host=mode==='host'
  const [ip,setIp]=useState(info?.invite?.ip||info?.ip||''),[code,setCode]=useState(info?.invite?.code||'')
@@ -65,14 +66,17 @@ export function Connect({info,onReady,problem,pending}){
  <Button disabled={busy} variant="secondary" onClick={()=>{setLink('');fail('')}}>Ввести другую ссылку</Button>
  </>:<>
  <h1>Настройка подключения</h1><p className="muted">Выберите роль этого компьютера в вашей сети.</p>
- {[[Server,'host','Основной компьютер','Хранит данные и управляет командой'],[Monitor,'client','Второстепенный компьютер','Подключается к серверу организации']].map(([Icon,key,name,text])=><button type="button" className={'choice row '+(mode===key?'chosen':'')} key={key} onClick={()=>{choose(key);fail('')}}>
+ {[[Server,'host','Основной компьютер','Хранит данные и управляет командой'],[Monitor,'client','Второстепенный компьютер','Подключается к серверу организации']].map(([Icon,key,name,text])=><button type="button" className={'choice row '+(mode===key?'chosen':'')} key={key} onClick={()=>{choose(key);showPassword(false);fail('')}}>
  <Icon size={22}/><div><b>{name}</b><small>{text}</small></div><i>{mode===key&&<Check size={14} strokeWidth={3}/>}</i></button>)}
  {!host&&<Field label="Ссылка приглашения, IP или DNS-имя"><input required placeholder="192.168.1.10" value={ip} onChange={e=>address(e.target.value)}/></Field>}
- <Field label={host?'Придумайте пароль подключения':'Пароль сервера'} hint={host?'Минимум 8 символов. Для приглашения через интернет пароль передавать не нужно.':null}><input name="password" key={mode} type="password" required minLength={8} maxLength={256} placeholder="Введите пароль" autoComplete="off"/></Field>
+ <Field label={host?'Придумайте пароль подключения':'Пароль сервера'} hint={host?'От 8 до 256 символов. По интернет-ссылке пароль не нужен.':'Пароль нужен только при первом подключении на этом ПК.'}>
+  <input name="password" key={mode} type={reveal?'text':'password'} required minLength={8} maxLength={256} placeholder="Введите пароль" autoComplete="off" spellCheck={false}/>
+ </Field>
+ <label className="row"><input type="checkbox" checked={reveal} onChange={e=>showPassword(e.target.checked)}/>Показать пароль</label>
  {!host&&<><Field label="Код приглашения, если вы его получили"><input value={code} onChange={e=>setCode(e.target.value)} placeholder="Необязательно"/></Field>
  {code.trim()?<Field label="Ваше имя, если карточка ещё пустая"><input name="name" maxLength={100} placeholder="Можно заполнить после входа"/></Field>:<Field label="Имя и фамилия" hint="Без кода потребуется подтверждение заявки."><input required maxLength={100} name="name"/></Field>}</>}
  <Button disabled={busy} type="submit">{busy?'Подключение…':host?'Запустить сервер':'Подключиться'} <ArrowRight size={17}/></Button>
- {info?.data&&<div className="note data-path">Папка данных · {info.data}<br/><button type="button" className="text-link" onClick={()=>window.orbit.moveData().catch(e=>fail(errorText(e)))}>Выбрать другую папку</button></div>}
+ {info?.data&&<div className="note data-path">Папка данных · {info.data}<br/><button type="button" className="text-link" onClick={()=>window.orbit.moveData().catch(e=>fail(errorText(e)))}>Выбрать другую папку</button> · <button type="button" className="text-link" onClick={()=>window.orbit.openLogs().catch(e=>fail(errorText(e)))}>Открыть журналы ошибок</button></div>}
  <small className="row"><Clock3 size={16}/>Время работы приложения учитывается автоматически. Перерывы отмечайте кнопкой паузы.</small>
  </>}
  </>}
@@ -81,16 +85,27 @@ export function Connect({info,onReady,problem,pending}){
 }
 function ChangePassword({close}){
  const {toast}=useApp()
- const [error,setError]=useState('')
+ const [error,setError]=useState(''),[visible,reveal]=useState(false),[busy,lock]=useState(false)
  async function submit(e){
   e.preventDefault()
-  const data=Object.fromEntries(new FormData(e.target))
-  try{await api('host.password',data);toast('Пароль изменён');close()}catch(e){setError(e.message)}
+  if(busy)return
+  const {password,repeat}=Object.fromEntries(new FormData(e.target))
+  if(password!==repeat){setError('Пароли не совпадают. Проверьте оба поля.');return}
+  lock(true)
+  try{await api('host.password',{password});toast('Пароль изменён');close()}
+  catch(e){setError(e.message);lock(false)}
  }
- return <Modal title="Пароль подключения" onClose={close} footer={<Button type="submit" form="change-pass">Сохранить</Button>}><form className="stack" id="change-pass" onSubmit={submit}>
- <Field label="Текущий пароль"><input required name="current" type="password"/></Field>
- <Field label="Новый пароль"><input required name="password" type="password" minLength={8} maxLength={256}/></Field>
- <p className="note">Новый пароль потребуется при следующих подключениях. Уже подключённые устройства сохранят доступ.</p>{error&&<p className="text-error">{error}</p>}</form></Modal>
+ return <Modal title="Изменить пароль подключения" onClose={close} footer={<>
+  <Button disabled={busy} variant="secondary" onClick={close}>Отмена</Button>
+  <Button disabled={busy} type="submit" form="change-pass">Сохранить</Button></>}>
+  <form className="stack" id="change-pass" onSubmit={submit}>
+   <p className="note">На основном ПК можно задать новый пароль без старого. Сотрудники, которые уже подключились, продолжат входить автоматически.</p>
+   <Field label="Новый пароль" hint="От 8 до 256 символов"><input autoFocus required aria-label="Новый пароль" name="password" type={visible?'text':'password'} autoComplete="new-password" spellCheck={false} minLength={8} maxLength={256}/></Field>
+   <Field label="Повторите новый пароль"><input required name="repeat" type={visible?'text':'password'} autoComplete="new-password" spellCheck={false} minLength={8} maxLength={256}/></Field>
+   <label className="row"><input type="checkbox" checked={visible} onChange={e=>reveal(e.target.checked)}/>Показать пароль</label>
+   {error&&<p role="alert" className="text-error">{error}</p>}
+  </form>
+ </Modal>
 }
 function Conflicts({close}){
  const {toast,updateInfo}=useApp()
@@ -213,7 +228,9 @@ export function Settings(){
   </div>}
   {info.data&&<div className="panel stack"><h3 className="row"><FolderOpen size={18}/>Папка данных</h3>
    <div className="pin data-path">{info.data}</div><p className="note">Выберите локальный диск. ЭкоВодПроект скопирует данные, проверит копию и перезапустится. Прежняя папка сохранится.</p>
-   <div><Button variant="secondary" onClick={()=>run(()=>window.orbit.moveData())}>Изменить папку</Button></div>
+   <div className="row wrap"><Button variant="secondary" onClick={()=>run(()=>window.orbit.moveData())}>Изменить папку</Button>
+    <Button icon={FolderOpen} variant="secondary" onClick={()=>run(()=>window.orbit.openLogs())}>Открыть журналы ошибок</Button></div>
+   <p className="note">Если произошла ошибка, приложите к обращению файл errors.log из папки logs и укажите время сбоя. Файл появится после первой ошибки. Передавать базу и ключи подключения не нужно.</p>
   </div>}
  </div>
  <div className="stack">

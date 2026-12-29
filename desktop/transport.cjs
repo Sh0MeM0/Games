@@ -60,7 +60,7 @@ function pooled(ip, port, pin) {
 }
 function friendly(err, ip) {
   if (!err.code) return err
-  return Error('Нет связи с сервером ' + ip + '. Проверьте адрес, сеть и доступ к порту ' + PORT + '.')
+  return Error('Нет связи с сервером ' + ip + '. Проверьте адрес, сеть и доступ к порту ' + PORT + '.',{cause:err})
 }
 async function fingerprint(ip, port=PORT) {
   try {

@@ -22,7 +22,7 @@ module.exports=({db,check,person})=>{
   return {r,member}
  }
  return {
-  'calls.list'(u){prune();return [...rooms.values()].filter(r=>permitted(r,u)).map(list)},
+  'calls.list'(u){prune();return [...rooms.values()].filter(r=>permitted(r,u)).map(r=>({...list(r),mine:r.createdBy===u.id}))},
   'calls.join'(u,p){
    prune()
    let r=rooms.get(p.id)
@@ -31,7 +31,7 @@ module.exports=({db,check,person})=>{
     check(!p.id,'Встреча уже завершена')
     check(typeof p.title==='string'&&p.title.trim()&&p.title.length<=240,'Укажите название встречи')
     check(!p.taskId||Number.isInteger(p.taskId))
-    r={id:randomUUID(),title:p.title.trim(),taskId:p.taskId||null,peers:new Map()}
+    r={id:randomUUID(),createdBy:u.id,title:p.title.trim(),taskId:p.taskId||null,peers:new Map()}
    }
    check(permitted(r,u))
    for(const [id,m] of r.peers)if(m.userId===u.id)r.peers.delete(id)

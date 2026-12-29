@@ -71,16 +71,19 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     check(Number.isSafeInteger(value) && value > 0, 'Некорректный номер')
     return value
   }
-  function member(value, previous) {
+  function member(value, previous, director=false) {
     const p = person(id(value))
-    check(p && (p.status === 'active' || (p.status === 'archived' && previous === value)),
-      'Выберите действующего сотрудника')
+    // A named card can be assigned before first login only by the director.
+    // On a replica a colleague's unclaimed card may not be in the directory.
+    const retain=previous===value&&(!p||p.status==='archived'||p.status==='invited')
+    const prepared=director&&p?.status==='invited'&&p.name&&p.name!=='Новый сотрудник'
+    check(p?.status==='active'||retain||prepared,'Выберите действующего сотрудника или именную карточку')
     return value
   }
-  function members(values, previous = []) {
+  function members(values, previous = [],director=false) {
     check(Array.isArray(values), 'Проверьте список участников')
     const had=new Set(previous)
-    return [...new Set(values)].map(k => member(k, had.has(k) ? k : null))
+    return [...new Set(values)].map(k => member(k, had.has(k) ? k : null,director))
   }
   const broad=u=>u.role==='admin'||u.viewAll===true
   const canMove=u=>u.role==='admin'||u.canReschedule===true||u.access?.manageRights===true
@@ -93,10 +96,21 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
       || task.sections.some(s => s.assigneeId === uid)
     return {owner, edit, manage, discuss, view:discuss||broad(user)}
   }
+  // The explicit list survives section removal. Only section-derived members
+  // are released when their last assignment is removed or transferred.
+  function team(manual,observers,sections){
+    const assigned=new Set(sections.map(s=>s.assigneeId))
+    const explicit=new Set(manual)
+    const sectionCoexecutors=[...assigned].filter(id=>!explicit.has(id))
+    return {sectionCoexecutors,coexecutors:[...manual,...sectionCoexecutors],
+      observers:observers.filter(id=>!assigned.has(id))}
+  }
   function read(row) {
     const t=JSON.parse(row.data)
     t.due=deadline(t.due)
     for(const s of t.sections)s.due=deadline(s.due)
+    // 1.4.1 and earlier stored only manually selected co-executors.
+    if(!t.sectionCoexecutors)Object.assign(t,team(t.coexecutors,t.observers,t.sections))
     return {...t,id:row.id}
   }
   // Keep only small summaries and a reverse membership index in memory.
@@ -182,19 +196,22 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     const old = p.id != null ? load(user,p,'edit') : null
     if (old) checkVersion(old,p)
     else check(user.role==='admin'||user.access?.createTasks===true,'Нет права создавать задачи')
-    const creatorId = old?.creatorId ?? (user.role === 'admin' && p.creatorId ? member(p.creatorId) : user.id)
-    const responsibleId = member(p.responsibleId ?? creatorId,old?.responsibleId)
-    const executorId = member(p.executorId ?? responsibleId,old?.executorId)
+    // The designated task owner may differ from the actual author of the event.
+    const director=user.role==='admin'
+    const creatorId = old?.creatorId ?? member(p.creatorId ?? user.id,null,director)
+    const responsibleId = member(p.responsibleId ?? creatorId,old?.responsibleId,director)
+    const executorId = member(p.executorId ?? responsibleId,old?.executorId,director)
     const status = old?.status ?? p.status ?? 'new'
     check(statuses.includes(status),'Неизвестный статус')
     const start = date(p.start)
     const due = deadline(p.due)
     const startDay = deadline(start)
     check(!start || !due || startDay <= due,'Крайний срок раньше начала работ')
-    const coexecutors = members(p.coexecutors ?? [],old?.coexecutors)
-    const observers = members(p.observers ?? [],old?.observers)
-    const watching=new Set(observers)
-    check(!coexecutors.some(k=>watching.has(k)), 'Сотрудник уже указан как соисполнитель')
+    const inherited=new Set(old?.sectionCoexecutors)
+    const manual = p.manualCoexecutors!==undefined
+      ? members(p.manualCoexecutors,old?.coexecutors,director)
+      : members(p.coexecutors ?? [],old?.coexecutors,director).filter(id=>!inherited.has(id))
+    const watchers = members(p.observers ?? [],old?.observers,director)
     const list = p.sections ?? []
     check(Array.isArray(list) && list.length <= 150, 'Добавьте не более 150 разделов')
     const existing = new Set()
@@ -210,9 +227,12 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
       check(!sectionDue || ((!due || sectionDue <= due) && (!start || sectionDue >= startDay)),
         'Срок раздела №' + (index+1) + ' выходит за период задачи')
       const done = !!item.done
-      return {id:sectionId,title,due:sectionDue,assigneeId:member(item.assigneeId ?? executorId,prev?.assigneeId),
+      return {id:sectionId,title,due:sectionDue,assigneeId:member(item.assigneeId ?? executorId,prev?.assigneeId,director),
         done,doneAt:done ? prev?.doneAt || eventTime() : null,doneBy:done ? prev?.doneBy || user.id : null}
     })
+    const participants=team(manual,watchers,sections)
+    const watching=new Set(participants.observers)
+    check(!manual.some(k=>watching.has(k)), 'Сотрудник уже указан как соисполнитель')
     if(old&&!canMove(user)){
       check(!old.due||old.due===due,'Нет права менять крайний срок задачи')
       for(const s of old.sections)if(s.due)
@@ -221,7 +241,7 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     check(status !== 'done' || sections.every(s=>s.done), 'Сначала возобновите задачу или отметьте все разделы')
     const task = {
       ...old, title:text(p.title,220,true),description:text(p.description ?? '',8000),
-      creatorId,executorId,responsibleId,coexecutors,observers,start,due,sections,status,
+      creatorId,executorId,responsibleId,...participants,start,due,sections,status,
       version:old?.version || 0,createdAt:old?.createdAt || eventTime(),archived:false,
       doneAt:status==='done' ? old?.doneAt || eventTime() : null
     }

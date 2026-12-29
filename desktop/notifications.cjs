@@ -8,7 +8,7 @@ const labels={
   reports:'Отчёты сотрудников',people:'Сотрудники и заявки',schedule:'Изменения графика',
   deadlines:'Сроки сегодня и просрочки',birthdays:'Дни рождения',calls:'Видеовстречи',connection:'Связь с основным ПК'
 }
-module.exports=function notifications({root,icon,rpc,active,background,open,online,Notification=require('electron').Notification}){
+module.exports=function notifications({root,icon,rpc,active,background,open,online,report=()=>{},Notification=require('electron').Notification}){
   const file=join(root,'notifications.json')
   let prefs={}
   try{prefs=JSON.parse(fs.readFileSync(file,'utf8'))||{}}catch{}
@@ -26,7 +26,7 @@ module.exports=function notifications({root,icon,rpc,active,background,open,onli
     live.add(note)
     note.on('click',()=>open(item))
     note.once('close',()=>live.delete(note))
-    note.once('failed',()=>live.delete(note))
+    note.once('failed',()=>{live.delete(note);report('notifications',new Error())})
     setTimeout(()=>live.delete(note),90000).unref()
     note.show()
   }
@@ -71,10 +71,10 @@ module.exports=function notifications({root,icon,rpc,active,background,open,onli
         lastCalls=Date.now()
         const calls=await rpc('calls.list',{})
         if(id!==active())return
-        if(previousCalls)display(calls.filter(c=>!previousCalls.has(c.id)).map(c=>({kind:'calls',body:c.title,page:'calls'})))
+        if(previousCalls)display(calls.filter(c=>!c.mine&&!previousCalls.has(c.id)).map(c=>({kind:'calls',body:c.title,page:'calls'})))
         previousCalls=new Set(calls.map(c=>c.id))
       }
-    }catch{}finally{checking=false}
+    }catch(e){report('notifications',e)}finally{checking=false}
   }
   const timer=setInterval(poll,4500)
   timer.unref()

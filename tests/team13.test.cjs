@@ -165,3 +165,85 @@ test('Уведомления в фоне, группировка и незави
  assert.equal(create().settings().find(v=>v.key==='reports').enabled,false)
  active=false
 })
+
+test('Закрытие в трей после своих правок и остановки таймера. Изменения коллег продолжают приходить',async t=>{
+ const {host,join,dir}=await fixture(t)
+ const a=await join('Анна')
+ const {EventEmitter}=require('node:events')
+ const received=[]
+ class Toast extends EventEmitter{
+  static isSupported(){return true}
+  constructor(data){super();this.data=data}
+  show(){received.push(this.data.body)}
+ }
+ let background=false,active=true
+ const notifier=rpc=>require('../desktop/notifications.cjs')({root:dir,Notification:Toast,rpc,
+   active:()=>active,online:()=>true,background:()=>background,open:()=>{}})
+ const hostNotes=notifier(host),clientNotes=notifier(a.call)
+ t.after(()=>{active=false})
+ await hostNotes.poll()
+ const director=(await host('state')).me
+ await host('profile.save',{...director,phone:'12345'})
+ await host('time.plan',{userId:1,start:'10:00',end:'19:00'})
+ await host('time.heartbeat')
+ await host('time.stop')
+ background=true
+ await hostNotes.poll()
+ assert.deepEqual(received,[])
+ background=false
+ await clientNotes.poll()
+ const replica=createReplica({file:path.join(dir,'notices.sqlite'),auto:false,send:a.call})
+ t.after(()=>replica.close())
+ await replica.sync()
+ await replica.call('profile.save',{...await a.me(),phone:'123'})
+ await replica.call('time.stop')
+ await replica.sync()
+ background=true
+ await clientNotes.poll()
+ assert.deepEqual(received,[])
+ await hostNotes.poll()
+ assert.equal(received.length,1)
+ assert.match(received.pop(),/Анна/)
+ await host('profile.save',{...await a.me(),phone:'456'})
+ await host('time.plan',{userId:a.id,start:'08:00',end:'17:00'})
+ await hostNotes.poll()
+ assert.deepEqual(received,[])
+ await clientNotes.poll()
+ assert.equal(received.length,2)
+ assert.match(received[0],/карточка/)
+ assert.match(received[1],/график/)
+ received.length=0
+ await host('profile.save',{...await a.me()})
+ await host('time.plan',{userId:a.id,start:'08:00',end:'17:00'})
+ await clientNotes.poll()
+ assert.deepEqual(received,[])
+})
+test('Автономное создание с разными ролями, повторный вход и передача раздела без дубликатов',async t=>{
+ const {host,join,dir}=await fixture(t)
+ const a=await join('Автор'),b=await join('Постановщик'),c=await join('Исполнитель'),d=await join('Сотрудник')
+ await host('people.access',{id:a.id,access:{...((await a.me()).access),createTasks:true}})
+ const open=()=>createReplica({file:path.join(dir,'task-team.sqlite'),auto:false,send:a.call})
+ let r=open()
+ t.after(()=>r.close())
+ await r.sync()
+ const task=await r.call('tasks.save',{title:'Расчёты',creatorId:b.id,responsibleId:a.id,executorId:c.id,
+   sections:[{title:'План',assigneeId:d.id},{title:'Вода',assigneeId:d.id}],observers:[d.id],manualCoexecutors:[]})
+ assert.deepEqual(task.coexecutors,[d.id])
+ assert.deepEqual(task.observers,[])
+ assert.equal(r.status().pending,1)
+ r.close();r=open()
+ assert.equal((await r.call('tasks.list'))[0].creatorId,b.id)
+ await r.sync()
+ assert.equal(r.status().pending,0)
+ const remote=(await host('tasks.list'))[0]
+ assert.deepEqual([remote.creatorId,remote.responsibleId,remote.executorId],[b.id,a.id,c.id])
+ assert.deepEqual(remote.coexecutors,[d.id])
+ const log=await d.call('tasks.get',{id:remote.id})
+ assert.equal(log.messages[0].authorId,a.id)
+ const modified=await r.call('tasks.save',{...remote,sections:remote.sections.map(s=>({...s,assigneeId:c.id}))})
+ assert.deepEqual(modified.coexecutors,[c.id])
+ await r.sync()
+ assert.deepEqual((await host('tasks.list'))[0].coexecutors,[c.id])
+ await assert.rejects(d.call('tasks.get',{id:remote.id}),/Нет доступа/)
+ assert.equal(r.status().conflicts,0)
+})

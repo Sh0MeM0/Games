@@ -14,7 +14,7 @@ const {nsis,compiler,work,path7za,archive}=ensure()
 // Generate an isolated app.asar. Test and demo files are never part of a release.
 async function bundle(dir){
   const app=fs.mkdtempSync(path.join(work,'bundle-'))
-  const files=['desktop/main.cjs','desktop/internet.cjs','desktop/internet-worker.cjs','desktop/preload.cjs','desktop/transport.cjs','desktop/replica.cjs','desktop/storage.cjs','desktop/print.cjs','desktop/notifications.cjs',
+  const files=['desktop/main.cjs','desktop/diagnostics.cjs','desktop/internet.cjs','desktop/internet-worker.cjs','desktop/preload.cjs','desktop/transport.cjs','desktop/replica.cjs','desktop/storage.cjs','desktop/print.cjs','desktop/notifications.cjs',
     'desktop/windows-icon.cjs','server/avatars.json','server/profile.cjs','server/sync.cjs','server/positions.cjs','server/chat.cjs','server/notices.cjs',
     'server/index.cjs','server/tls.cjs','server/tasks.cjs','server/reports.cjs','server/calls.cjs',
     'dist','node_modules/node-forge/lib','node_modules/node-forge/package.json','node_modules/node-forge/LICENSE']
@@ -24,7 +24,7 @@ async function bundle(dir){
   const file=path.join(dir,'app.asar')
   await asar.createPackage(app,file)
   const packed=asar.listPackage(file).map(s=>s.replaceAll('\\','/'))
-  for(const req of ['/dist/index.html','/dist/icon.png','/desktop/main.cjs','/desktop/internet.cjs','/desktop/internet-worker.cjs','/server/index.cjs','/desktop/windows-icon.cjs','/server/avatars.json','/node_modules/node-forge/lib/index.js'])
+  for(const req of ['/dist/index.html','/dist/icon.png','/desktop/main.cjs','/desktop/diagnostics.cjs','/desktop/internet.cjs','/desktop/internet-worker.cjs','/server/index.cjs','/desktop/windows-icon.cjs','/server/avatars.json','/node_modules/node-forge/lib/index.js'])
     if(!packed.includes(req))throw Error('Не упакован файл '+req)
   console.log('Готово:',file,sha256(file))
 }

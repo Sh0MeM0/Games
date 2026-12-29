@@ -176,4 +176,9 @@ function App(){
   {message&&<div role="status" className={'toast row '+(message.tone==='error'?'err':'')}>{message.tone==='error'?<AlertCircle size={18}/>:<CheckCircle2 size={18}/>}{message.text}</div>}
  </Context.Provider>
 }
+if(window.orbit?.uiError){
+ const capture=e=>{try{window.orbit.uiError(e?.name,e?.stack)}catch{}}
+ window.addEventListener('error',e=>capture(e.error))
+ window.addEventListener('unhandledrejection',e=>capture(e.reason))
+}
 createRoot(document.getElementById('root')).render(<App/>)

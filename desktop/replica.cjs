@@ -11,7 +11,7 @@ const check=(ok,message='Недостаточно прав')=>{if(!ok)throw Erro
 
 // An employee's cache contains only their authorised rows. No server tokens,
 // certificate keys, other employees' reports or administrative tables are copied.
-function createReplica({file,send,auto=true}){
+function createReplica({file,send,auto=true,report=()=>{}}){
   const db=new DatabaseSync(file)
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, status TEXT DEFAULT 'active');
@@ -223,7 +223,7 @@ function createReplica({file,send,auto=true}){
     if(action==='state'){
       if(!active()){
         try{await sync()}catch(error){
-          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите ЭкоВодПроект на основном ПК до версии 1.4.1.')
+          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите ЭкоВодПроект на основном ПК до версии 1.4.2.')
           if(error.message.includes('Сеанс завершён'))throw error
           throw Error('Для первой синхронизации включите основной ПК и запустите на нём ЭкоВодПроект. '+error.message)
         }
@@ -420,6 +420,7 @@ function createReplica({file,send,auto=true}){
         if(lastSync-(get('lastSync')||0)>60000)set('lastSync',lastSync)
       }catch(e){
         if(stopped)return
+        report('sync',e)
         failure=e.message;online=false
         if(e.message.includes('Сеанс завершён')){revoked=true;set('revoked',true)}
         retry=Math.min(15000,retry*2)

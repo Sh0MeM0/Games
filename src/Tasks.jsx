@@ -174,6 +174,11 @@ export default function Tasks(){
     const Icon=sort.key!==key?ArrowUpDown:sort.dir===1?ArrowUp:ArrowDown
     return <button onClick={()=>order(key)} className={sort.key===key?'sorted':''} title="Сортировать">{title}<Icon size={13}/></button>
   }
+  const editor=canCreate&&newTask&&<Editor onClose={()=>setNewTask(false)} onSaved={t=>{
+    setNewTask(false);reset();setTab('all');refresh()
+    if(!allowBrowse||identities(t).includes(me.id))navigate('tasks',{id:t.id})
+    else toast('Задача создана и передана участникам')
+  }}/>
   const action=canCreate&&<Button icon={Plus} onClick={()=>setNewTask(true)}>Новая задача</Button>
   const hasFilters=Number(!!status)+Number(!!responsible)
   const options=<div className="row wrap tk-visibility">
@@ -189,7 +194,7 @@ export default function Tasks(){
     </>}
   </div>
   if(results?.length===0&&!error&&!showAll){
-    const alone=me.role==='admin'&&people.filter(p=>p.status==='active').length===1
+    const alone=me.role==='admin'&&people.filter(p=>selectable(p,me)).length===1
     return <div {...appearance.page}>
       <PageHeader title="Задачи" actions={appearance.tools}/>{options}
       <section className="panel tk-welcome">
@@ -205,7 +210,7 @@ export default function Tasks(){
           {alone?<Button variant="secondary" icon={Plus} onClick={()=>setNewTask(true)}>Новая задача</Button>:action}
         </div>
       </section>
-      {canCreate&&newTask&&<Editor onClose={()=>setNewTask(false)} onSaved={t=>{setNewTask(false);refresh();navigate('tasks',{id:t.id})}}/>}
+      {editor}
     </div>
   }
   return <div {...appearance.page}>
@@ -293,13 +298,15 @@ export default function Tasks(){
         {displayed.length>limit&&<div className="tk-more"><Button variant="ghost" icon={ChevronDown} onClick={()=>setLimit(n=>n+40)}>Показать ещё</Button></div>}
       </>}
     </div>
-    {canCreate&&newTask&&<Editor onClose={()=>setNewTask(false)} onSaved={t=>{setNewTask(false);reset();setTab('all');refresh();navigate('tasks',{id:t.id})}}/>}
+    {editor}
   </div>
 }
 
 // Large directories do not need a native option per employee in every row.
+const selectable=(p,me)=>p.status==='active'||(me.role==='admin'&&p.status==='invited'&&p.name&&p.name!=='Новый сотрудник')
+const displayName=p=>p.name+(p.status==='invited'?' · приглашён':p.status==='archived'?' · архив':'')
 function StaffPicker({value,onChange,label,disabled,excluded}){
-  const {people}=useApp()
+  const {people,me}=useApp()
   const [show,setShow]=useState(false)
   const [q,setQ]=useState('')
   const [limit,setLimit]=useState(40)
@@ -307,7 +314,7 @@ function StaffPicker({value,onChange,label,disabled,excluded}){
   if(show){
     const search=q.trim().toLowerCase()
     for(const p of people){
-      if(p.status!=='active'||excluded?.has(p.id))continue
+      if(!selectable(p,me)||excluded?.has(p.id))continue
       if(search&&!(p.name+' '+p.position+' '+p.id).toLowerCase().includes(search))continue
       found.push(p)
       if(found.length>limit)break
@@ -315,7 +322,7 @@ function StaffPicker({value,onChange,label,disabled,excluded}){
   }
   return <div className="tk-picker">
     <button type="button" disabled={disabled} aria-label={label} onClick={()=>{setShow(true);setLimit(40);setQ('')}}>
-      <span>{value?who(people,value).name:'Добавить сотрудника'}</span><ChevronDown size={15}/>
+      <span>{value?displayName(who(people,value)):'Добавить сотрудника'}</span><ChevronDown size={15}/>
     </button>
     {show&&<Modal title={label} onClose={()=>setShow(false)}>
       <div className="tk-picklist">
@@ -323,7 +330,7 @@ function StaffPicker({value,onChange,label,disabled,excluded}){
           onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}} onChange={e=>{setQ(e.target.value);setLimit(40)}}/>
         {!found.length&&<p>Сотрудники не найдены</p>}
         {found.slice(0,limit).map(p=><button type="button" key={p.id} onClick={()=>{onChange(p.id);setShow(false)}}>
-          <Avatar user={p} size={32}/><span><b>{p.name}</b><small>{p.position} · № {p.id}</small></span>
+          <Avatar user={p} size={32}/><span><b>{displayName(p)}</b><small>{p.position} · № {p.id}</small></span>
         </button>)}
         {found.length>limit&&<Button variant="ghost" onClick={()=>setLimit(n=>n+40)}>Показать ещё</Button>}
       </div>
@@ -331,39 +338,47 @@ function StaffPicker({value,onChange,label,disabled,excluded}){
   </div>
 }
 function PeopleSelect({value,onChange,label,disabled=false}) {
-  const {people}=useApp()
+  const {people,me}=useApp()
   if(people.length>150)return <StaffPicker {...{value,onChange,label,disabled}}/>
   return <select value={value} aria-label={label} disabled={disabled} onChange={e=>onChange(Number(e.target.value))}>
-    {people.filter(p=>p.status==='active'||p.id===value).map(p=><option value={p.id} key={p.id}>{p.name}{p.status==='archived'?' · архив':''}</option>)}
+    {!people.some(p=>p.id===value)&&<option disabled value={value}>Сотрудник № {value}</option>}
+    {people.filter(p=>selectable(p,me)||p.id===value).map(p=><option value={p.id} key={p.id}>{displayName(p)}</option>)}
   </select>
 }
-function PeopleTags({label,ids,excluded,onChange}){
-  const {people}=useApp()
+function PeopleTags({label,ids,excluded,onChange,assigned}){
+  const {people,me}=useApp()
   const [limit,more]=useState(50)
   return <div className="tk-tags"><Field label={label}>
-    {people.length>150?<StaffPicker label={label} excluded={new Set([...ids,...excluded])} onChange={id=>onChange([...ids,id])}/>:<select value="" onChange={e=>onChange([...ids,+e.target.value])}>
+    {people.length>150?<StaffPicker label={label} excluded={new Set([...ids,...excluded])} onChange={id=>onChange([...ids,id])}/>:<select aria-label={label} value="" onChange={e=>onChange([...ids,+e.target.value])}>
       <option disabled value="">Добавить сотрудника</option>
-      {people.filter(p=>p.status==='active'&&!ids.includes(p.id)&&!excluded.includes(p.id)).map(p=><option value={p.id} key={p.id}>{p.name}</option>)}
+      {people.filter(p=>selectable(p,me)&&!ids.includes(p.id)&&!excluded.includes(p.id)).map(p=><option value={p.id} key={p.id}>{displayName(p)}</option>)}
     </select>}
   </Field>
-  {ids.slice(0,limit).map(id=><button type="button" key={id} title="Убрать из списка" onClick={()=>onChange(ids.filter(x=>x!==id))}>{who(people,id).name} <X size={14}/></button>)}{ids.length>limit&&<button type="button" onClick={()=>more(n=>n+50)}>Ещё {ids.length-limit}</button>}</div>
+  {ids.slice(0,limit).map(id=>assigned?.has(id)?
+    <span className="tk-from-section" key={id} title="Назначен исполнителем раздела">{who(people,id).name} · раздел</span>:
+    <button type="button" key={id} title="Убрать из списка" onClick={()=>onChange(ids.filter(x=>x!==id))}>{who(people,id).name} <X size={14}/></button>)}{ids.length>limit&&<button type="button" onClick={()=>more(n=>n+50)}>Ещё {ids.length-limit}</button>}</div>
 }
 function Editor({initial,onSaved,onClose}){
   const {me}=useApp()
-  const [form,setForm]=useState(()=>initial?{...initial,start:toInput(initial.start).slice(0,10),clock:toInput(initial.start).slice(11),due:initial.due||'',
+  const [form,setForm]=useState(()=>initial?{...initial,
+    coexecutors:initial.coexecutors.filter(id=>!initial.sectionCoexecutors?.includes(id)),start:toInput(initial.start).slice(0,10),clock:toInput(initial.start).slice(11),due:initial.due||'',
     sections:initial.sections.map(s=>({...s,due:s.due||''}))}:{title:'',description:'',start:toInput(new Date()).slice(0,10),clock:toInput(new Date()).slice(11),due:'',
     creatorId:me.id,responsibleId:me.id,executorId:me.id,coexecutors:[],observers:[],sections:[]})
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
-  const add=useRef()
+  const add=useRef(),rowKey=useRef(0)
   const change=(name,value)=>setForm(prev=>({...prev,[name]:value}))
   const bind=name=>({value:form[name],onChange:e=>change(name,e.target.value)})
   const locked=!!initial&&!(me.role==='admin'||me.canReschedule||me.access?.manageRights)
+  const assigned=new Set(form.sections.map(s=>s.assigneeId))
+  const coexecutors=[...new Set([...form.coexecutors,...assigned])]
+  const observers=form.observers.filter(id=>!assigned.has(id))
   const fixed=s=>locked&&!!initial.sections.find(x=>x.id===s.id)?.due
   const role=(name,label,disabled)=> <Field label={label}><PeopleSelect label={label} value={form[name]} onChange={v=>change(name,v)} disabled={disabled}/></Field>
   const section=(i,patch)=>change('sections',form.sections.map((s,n)=>i===n?{...s,...patch}:s))
+  const keepSection=s=>s.id||s.title.trim()||s.due||s.done||s.assigneeSelected
   function addSection(){
-    change('sections',[...form.sections,{title:'',assigneeId:form.executorId,due:'',done:false}])
+    change('sections',[...form.sections,{rowKey:++rowKey.current,title:'',assigneeId:form.executorId,due:'',done:false}])
     requestAnimationFrame(()=>add.current?.focus())
   }
   async function submit(e){
@@ -371,8 +386,8 @@ function Editor({initial,onSaved,onClose}){
     if(busy)return
     setBusy(true);setError('')
     try{
-      const data=await api('tasks.save',{...form,title:form.title.trim(),start:form.start?fromInput(form.start+'T'+(form.clock||'00:00')):null,due:form.due||null,
-        sections:form.sections.filter(s=>s.id||s.title.trim()||s.due||s.done).map(s=>({...s,due:s.due||null}))})
+      const data=await api('tasks.save',{...form,manualCoexecutors:form.coexecutors,title:form.title.trim(),start:form.start?fromInput(form.start+'T'+(form.clock||'00:00')):null,due:form.due||null,
+        sections:form.sections.filter(keepSection).map(({rowKey,assigneeSelected,...s})=>({...s,due:s.due||null}))})
       onSaved(data)
     }catch(err){setError(err.message);setBusy(false)}
   }
@@ -384,26 +399,28 @@ function Editor({initial,onSaved,onClose}){
     <form id="tk-edit" className="tk-form" onSubmit={submit}>
       <Field label="Название объекта или задачи"><input placeholder="Например, проектирование склада" autoFocus maxLength={220} required {...bind('title')}/></Field>
       <Field label="Описание"><textarea rows={2} placeholder="Что нужно сделать?" maxLength={8000} {...bind('description')}/></Field>
-      <div className="tk-three">{role('creatorId','Постановщик',!!initial||me.role!=='admin')}{role('responsibleId','Ответственный')}{role('executorId','Исполнитель')}</div>
+      <div className="tk-three">{role('creatorId','Постановщик',!!initial)}{role('responsibleId','Ответственный')}{role('executorId','Исполнитель')}</div>
       <div className="tk-two">
         <Field label="Начало работ"><span className="start-fields"><DateField label="Начало работ" {...bind('start')}/><input aria-label="Время начала" type="time" {...bind('clock')}/></span></Field>
         <Field label="Крайний срок" hint={locked&&initial.due?'Для изменения нужны права на перенос сроков':'Необязательно, до конца дня'}><DateField disabled={locked&&!!initial.due} label="Крайний срок"  {...bind('due')}/></Field>
       </div>
       <div className="tk-subform">
         <div className="tk-subtitle"><h3>Разделы</h3><Button icon={Plus} variant="secondary" size="sm" onClick={addSection}>Добавить раздел</Button></div>
-        {form.sections.map((s,i)=><div className="tk-editrow" key={s.id||i}>
+        {form.sections.map((s,i)=><div className="tk-editrow" key={s.id||s.rowKey}>
           <input type="checkbox" checked={s.done} aria-label={'Готовность раздела '+(i+1)} onChange={e=>section(i,{done:e.target.checked})}/>
-          <input required={!!(s.id||s.due||s.done)} maxLength={180} placeholder="Название раздела" aria-label={'Название раздела '+(i+1)} ref={i===form.sections.length-1?add:null} value={s.title} onChange={e=>section(i,{title:e.target.value})}/>
-          <PeopleSelect label={'Исполнитель раздела '+(i+1)} value={s.assigneeId} onChange={v=>section(i,{assigneeId:v})}/>
+          <input required={!!(s.id||s.due||s.done||s.assigneeSelected)} maxLength={180} placeholder="Название раздела" aria-label={'Название раздела '+(i+1)} ref={i===form.sections.length-1?add:null} value={s.title} onChange={e=>section(i,{title:e.target.value})}/>
+          <PeopleSelect label={'Исполнитель раздела '+(i+1)} value={s.assigneeId} onChange={v=>section(i,{assigneeId:v,assigneeSelected:true})}/>
           <DateField disabled={fixed(s)} label={'Срок раздела '+(i+1)} value={s.due} onChange={e=>section(i,{due:e.target.value})}/>
           <IconButton disabled={fixed(s)} label="Удалить раздел" icon={X} size={16} onClick={()=>change('sections',form.sections.filter((_,n)=>n!==i))}/>
         </div>)}
       </div>
-      <details className="tk-extra" open={!!(initial?.coexecutors?.length||initial?.observers?.length)}>
+      <details className="tk-extra" open={!!(assigned.size||initial?.coexecutors?.length||initial?.observers?.length)}>
        <summary><ChevronDown size={16}/>Соисполнители и наблюдатели</summary>
        <div className="tk-two">
-        <PeopleTags label="Соисполнители" ids={form.coexecutors} excluded={form.observers} onChange={v=>change('coexecutors',v)}/>
-        <PeopleTags label="Наблюдатели" ids={form.observers} excluded={form.coexecutors} onChange={v=>change('observers',v)}/>
+        <PeopleTags label="Соисполнители" ids={coexecutors} assigned={assigned} excluded={observers}
+          onChange={v=>change('coexecutors',v.filter(id=>!assigned.has(id)||form.coexecutors.includes(id)))}/>
+        <PeopleTags label="Наблюдатели" ids={observers} excluded={coexecutors}
+          onChange={v=>change('observers',[...v,...form.observers.filter(id=>assigned.has(id))])}/>
       </div>
       </details>
     </form>
@@ -417,7 +434,8 @@ function MemberGroup({ids,render}){
   </>
 }
 
-function MoveDates({task,onClose,onSaved}){
+// A manager may change dates without gaining permission to edit other fields.
+function DeadlineEditor({task,onClose,onSaved}){
   const [due,change]=useState(task.due||''),[parts,update]=useState(task.sections)
   const [busy,lock]=useState(false),[error,fail]=useState('')
   async function submit(e){
@@ -427,8 +445,9 @@ function MoveDates({task,onClose,onSaved}){
       onSaved()
     }catch(e){fail(e.message);lock(false)}
   }
-  return <Modal title="Перенести сроки" onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>Отмена</Button><Button disabled={busy} type="submit" form="move-dates">Сохранить</Button></>}>
+  return <Modal title="Редактирование задачи" onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>Отмена</Button><Button disabled={busy} type="submit" form="move-dates">Сохранить</Button></>}>
     <form className="stack" id="move-dates" onSubmit={submit}><b>{task.title}</b>
+      <small>В этой задаче вы можете изменить только сроки.</small>
       <Field label="Крайний срок"><DateField label="Крайний срок" value={due} onChange={e=>change(e.target.value)}/></Field>
       {parts.map((s,i)=><Field key={s.id} label={s.title}><DateField label={'Срок раздела '+(i+1)} value={s.due||''} onChange={e=>update(parts.map(v=>s===v?{...v,due:e.target.value}:v))}/></Field>)}
       {error&&<p className="text-error">{error}</p>}
@@ -547,14 +566,14 @@ function Details({id}){
         {manage&&!t.archived&&<Button disabled={busy} icon={complete?RotateCcw:start?Play:Check}
           onClick={()=>change('status',{status:complete||start?'active':'done'})}>
           {complete?'Возобновить':start?'Взять в работу':'Завершить'}</Button>}
-        {reschedule&&!t.archived&&<Button variant="secondary" disabled={busy} icon={CalendarClock} onClick={()=>setEditing('dates')}>Перенести сроки</Button>}
-        {edit&&!t.archived&&<Button variant="secondary" disabled={busy} icon={Pencil} onClick={()=>setEditing(t)}>Изменить</Button>}
+        {(edit||reschedule)&&!t.archived&&<Button variant="secondary" disabled={busy} icon={Pencil} onClick={()=>setEditing(t)}>Изменить</Button>}
         {owner&&(t.archived?<Button icon={ArchiveRestore} disabled={busy} onClick={()=>change('archive',{archived:false})}>Вернуть из архива</Button>:
           <IconButton icon={Archive} label="В архив" disabled={busy} onClick={()=>change('archive',{archived:true})}/>)}
       </div>}
     </div>
     <TaskChat detail={detail} load={load} error={error} mobileChat={chat}/>
-    {editing==='dates'?<MoveDates task={t} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);load()}}/>:editing&&<Editor initial={editing} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);load()}}/>}
+    {editing&&(edit?<Editor initial={editing} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);load()}}/>:
+      reschedule&&<DeadlineEditor task={editing} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);load()}}/>)}
   </div>
 }
 

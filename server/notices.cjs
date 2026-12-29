@@ -18,17 +18,23 @@ module.exports=({db,sql,person,internals})=>{
     CREATE TEMP TRIGGER notice_member AFTER INSERT ON main.chat_members BEGIN
       INSERT INTO notices(kind,subject,actor,ref) SELECT 'groups',new.room,owner,new.userId FROM chats WHERE id=new.room AND pair IS NULL;
     END;
-    CREATE TEMP TRIGGER notice_person AFTER UPDATE ON main.users BEGIN
-      INSERT INTO notices(kind,subject,detail) VALUES('people',new.id,CASE WHEN old.status<>new.status THEN 'Статус сотрудника изменён' ELSE 'Обновлена карточка сотрудника' END);
+    CREATE TEMP TRIGGER notice_person AFTER UPDATE ON main.users
+    WHEN old.status IS NOT new.status OR old.departmentId IS NOT new.departmentId
+      OR old.name IS NOT new.name OR old.position IS NOT new.position OR old.positionId IS NOT new.positionId
+      OR old.started IS NOT new.started OR old.birthday IS NOT new.birthday OR old.showBirthYear IS NOT new.showBirthYear
+      OR old.phone IS NOT new.phone OR old.email IS NOT new.email OR old.avatar IS NOT new.avatar
+      OR old.access IS NOT new.access BEGIN
+      INSERT INTO notices(kind,subject,actor,detail) VALUES('people',new.id,notice_actor(),CASE WHEN old.status<>new.status THEN 'Статус сотрудника изменён' ELSE 'Обновлена карточка сотрудника' END);
     END;
     CREATE TEMP TRIGGER notice_request AFTER INSERT ON main.users WHEN new.status='pending' BEGIN
       INSERT INTO notices(kind,subject,detail) VALUES('people',new.id,'Заявка на подключение');
     END;
     CREATE TEMP TRIGGER notice_schedule AFTER INSERT ON main.work_plan BEGIN
-      INSERT INTO notices(kind,subject,detail) VALUES('schedule',new.userId,'Изменён график работы');
+      INSERT INTO notices(kind,subject,actor,detail) VALUES('schedule',new.userId,notice_actor(),'Изменён график работы');
     END;
-    CREATE TEMP TRIGGER notice_schedule_edit AFTER UPDATE ON main.work_plan BEGIN
-      INSERT INTO notices(kind,subject,detail) VALUES('schedule',new.userId,'Изменён график работы');
+    CREATE TEMP TRIGGER notice_schedule_edit AFTER UPDATE ON main.work_plan
+      WHEN old.start IS NOT new.start OR old.end IS NOT new.end BEGIN
+      INSERT INTO notices(kind,subject,actor,detail) VALUES('schedule',new.userId,notice_actor(),'Изменён график работы');
     END;
   `)
   for(const kind of ['INSERT','UPDATE'])db.exec(`CREATE TEMP TRIGGER notice_report_${kind} AFTER ${kind} ON main.report_entries BEGIN
