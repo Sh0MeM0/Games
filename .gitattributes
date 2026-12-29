@@ -1,0 +1,6 @@
+*.bps binary
+*.bin binary
+*.exe binary
+NDS-Wii-RU-linux-x64 binary
+*.xml text eol=lf
+*.json text eol=lf

@@ -1,0 +1,10 @@
+*.nds
+*.wbfs
+*.iso
+*.rvz
+*.sav
+*.dsv
+*.rar
+*.zip
+*.7z
+__pycache__/
