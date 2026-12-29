@@ -71,4 +71,4 @@ jobs:
         shell: pwsh
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
-        run: ./test.ps1 -Previous ./old.exe -Installer ./new.exe
+        run: ./windows-check.ps1 -Previous ./old.exe -Installer ./new.exe
