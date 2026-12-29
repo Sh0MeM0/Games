@@ -20,7 +20,7 @@ if(!built && role==='host'){
   fs.cpSync(path.join(root,'server'),path.join(source,'server'),{recursive:true})
   fs.cpSync(path.join(root,'node_modules/node-forge'),path.join(source,'node_modules/node-forge'),{recursive:true})
   fs.cpSync(path.join(root,'public/icon.png'),path.join(source,'dist/icon.png'))
-  for(const name of ['main.cjs','transport.cjs','preload.cjs','replica.cjs','internet.cjs','internet-worker.cjs','storage.cjs','print.cjs','notifications.cjs'])
+  for(const name of ['main.cjs','windows-icon.cjs','transport.cjs','preload.cjs','replica.cjs','internet.cjs','internet-worker.cjs','storage.cjs','print.cjs','notifications.cjs'])
     fs.cpSync(path.join(root,'desktop',name),path.join(source,'desktop',name))
   fs.writeFileSync(path.join(source,'dist/index.html'),'<html><body>test</body></html>')
 }
@@ -175,7 +175,8 @@ async function test(win){
       })()`)
       await new Promise(ok=>setTimeout(ok,300))
       await ev('document.querySelector("form").requestSubmit()')
-      await new Promise(ok=>setTimeout(ok,1000))
+      for(let i=0;i<60&&(await call('status')).mode!=='client';i++)
+        await new Promise(ok=>setTimeout(ok,150))
       assert.equal((await call('status')).mode,'client')
     } else await call('connect','127.0.0.1',password,process.env.ORBIT_CODE,'')
     assert.equal((await rpc('state')).me.name,'Ирина')

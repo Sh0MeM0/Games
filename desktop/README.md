@@ -53,7 +53,7 @@ npm run dist
 # Из папки desktop после npm run build в корне
 node package.cjs --app
 export NODE_PATH="$PWD/../node_modules"
-export ORBIT_APP="$(find "$PWD/../../scratch" -path '*/win64-*-1.4.0/runtime/resources/app.asar' -print -quit)"
+export ORBIT_APP="$(find "$PWD/../../scratch" -path '*/win64-*-1.4.1/runtime/resources/app.asar' -print -quit)"
 PROFILE="$(mktemp -d "$PWD/../../scratch/smoke-host-XXXXXXXX")"
 xvfb-run -a dbus-run-session -- /path/to/electron --user-data-dir="$PROFILE" test/smoke.cjs
 ```
@@ -75,3 +75,9 @@ xvfb-run -a dbus-run-session -- /path/to/electron --user-data-dir="$PROFILE" tes
 ## Скачивание по частям
 
 Для разбиения обычного ZIP запустите из корня проекта `node desktop/split.cjs /путь/к/архиву.zip /папка/выдачи`. Размер части до 19 МиБ. Сохраните все файлы .zip.001, .zip.002 и последующие, а также сгенерированный Sobrat-EcoVodProekt.html. Страница сравнивает SHA-256 каждой части с ожидаемым значением, восстанавливает правильный порядок и позволяет сохранить обычный ZIP без передачи данных по сети. Также можно открыть первую часть через 7-Zip, если все они лежат в одной папке с исходными именами.
+
+## Значок и оформление в 1.4.1
+
+В сборке используется круглая эмблема из `public/icon.png`. Проверка `node desktop/test/icon.cjs /путь/к/runtime` из корня проекта сравнивает каждый размер внутри EXE и внешний файл значка с эталоном. `desktop/test/windows.ps1` предназначен только для одноразового рабочего окружения GitHub Actions с Windows. Он устанавливает 1.4.0, обновляет её до 1.4.1 и проверяет ярлыки, сохранность контрольного файла и оба значка окна через WM_GETICON.
+
+Не меняйте ключи в `server/avatars.json` и порядок сохранённых фонов в `src/wallpapers.js`. Новые варианты добавляйте в конец, чтобы прежние настройки оставались у сотрудников. После сборки выполните `node tests/team14-ui.cjs` с установленным Chromium. Путь к нему можно передать в переменной CHROMIUM.

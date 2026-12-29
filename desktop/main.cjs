@@ -65,7 +65,14 @@ let cfgFile,data
 const index = path.join(__dirname,'../dist/index.html')
 const indexURL = pathToFileURL(index).href
 const trusted = url=>typeof url==='string' && url.split('#')[0]===indexURL
-const icon = path.join(__dirname,'../dist/icon.png')
+const pngIcon=path.join(__dirname,'../dist/icon.png')
+const icoFile=path.join(process.resourcesPath,'EcoVodProekt.ico')
+const icon=win32&&fs.existsSync(icoFile)?icoFile:pngIcon
+const {refreshIcons,shortcutIcon}=require('./windows-icon.cjs')
+function appIcon(){
+  const image=nativeImage.createFromPath(icon)
+  return image.isEmpty()?nativeImage.createFromPath(pngIcon):image
+}
 
 const loginItem = {name:'Orbita',path:process.execPath}
 let win, tray, server, token, hidden=false, quitting=false, configuring=false
@@ -104,7 +111,7 @@ function toggleStartup(enable){
   const file=startupLink()
   if(enable){
     fs.mkdirSync(path.dirname(file),{recursive:true})
-    if(!shell.writeShortcutLink(file,'create',{target:process.execPath,cwd:path.dirname(process.execPath),description:'ЭкоВодПроект',appUserModelId:'ru.orbita.workspace'}))
+    if(!shell.writeShortcutLink(file,'create',{target:process.execPath,cwd:path.dirname(process.execPath),description:TITLE,...shortcutIcon(icon)}))
       throw Error('Windows не разрешила создать ярлык в папке автозагрузки')
   }else if(fs.existsSync(file))fs.unlinkSync(file)
   app.setLoginItemSettings({...loginItem,openAtLogin:false})
@@ -335,7 +342,7 @@ function showWindow(){
 }
 function setupTray(){
   if(tray)return
-  tray=new Tray(nativeImage.createFromPath(icon).resize({width:32,height:32}))
+  tray=new Tray(appIcon().resize({width:32,height:32}))
   tray.setToolTip('ЭкоВодПроект')
   tray.setContextMenu(Menu.buildFromTemplate([
     {label:'Открыть ЭкоВодПроект',click:showWindow},
@@ -371,24 +378,21 @@ function secureContents(wc){
 }
 async function ready(){
   Menu.setApplicationMenu(null)
-  if(win32){
-    const shortcut=path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs','ЭкоВодПроект.lnk')
-    try{
-      if(fs.existsSync(shortcut)&&shell.readShortcutLink(shortcut).target.toLowerCase()===process.execPath.toLowerCase())
-        shell.writeShortcutLink(shortcut,'update',{appUserModelId:'ru.orbita.workspace'})
-    }catch{}
-  }
+  if(win32)refreshIcons({shell,desktop:app.getPath('desktop'),appData:app.getPath('appData'),
+    startup:startupLink(),exe:process.execPath,file:icoFile})
   data=storage.locate(root)
   await storage.protectUpgrade(root,data,require('../package.json').version)
   cfgFile=path.join(data===path.join(root,'data')?root:data,'client.json')
   await openServer(false)
   if(!server){await restore();attach()}
+  const logo=appIcon()
   win = new BrowserWindow({
     title:TITLE,show:false,width:1440,height:940,minWidth:900,minHeight:620,
-    backgroundColor:'#f5f7fb',autoHideMenuBar:true,icon,
+    backgroundColor:'#f5f7fb',autoHideMenuBar:true,icon:logo,
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,
       nodeIntegration:false,webSecurity:true,webviewTag:false,backgroundThrottling:false,devTools:false}
   })
+  if(win32&&!logo.isEmpty())win.setIcon(logo)
   setupTray()
   secureContents(win.webContents)
   win.on('minimize',()=>{void notices.poll()})

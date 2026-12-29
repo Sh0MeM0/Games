@@ -78,7 +78,7 @@ test('Рабочий сервер, автономная копия, потеря
   await server.close();server=null
   await r.call('chat.send',{room,file:att('в очереди')})
   r.close()
-  await protectUpgrade(dir,dir,'1.4.0')
+  await protectUpgrade(dir,dir,require('../desktop/package.json').version)
   server=await createServer({dir,port})
   await server.start()
   token=(await server.local('host.login',{})).token
@@ -97,6 +97,12 @@ test('Рабочий сервер, автономная копия, потеря
   assert.equal((await r.call('chat.file',{room,id:first.id})).data,att('старый').data)
   assert.equal((await r.call('chat.file',{room,id:middle.id})).data,att('входящий').data)
   const me=(await r.call('state')).me
+  await assert.rejects(r.call('profile.save',{...me,avatar:'animal:toString'}))
+  await r.call('profile.save',{...me,avatar:'animal:whale'})
+  r.close();r=open()
+  assert.equal((await r.call('state')).me.avatar,'animal:whale')
+  await r.sync()
+  assert.equal((await host('state')).people.find(v=>v.id===me.id).avatar,'animal:whale')
   const avatarData='data:image/jpeg;base64,/9j/2Q=='
   const avatar='photo:'+createHash('sha256').update(avatarData).digest('hex')
   await assert.rejects(r.call('profile.save',{...me,avatar,avatarData:'bad'}))

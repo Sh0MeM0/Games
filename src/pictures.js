@@ -1,9 +1,4 @@
-export const animals={
- fox:['Лиса','🦊','#ffecd4'],panda:['Панда','🐼','#d5f3ed'],koala:['Коала','🐨','#d8e6ff'],
- cat:['Кот','🐱','#ffebbd'],dog:['Собака','🐶','#e0f3ff'],bear:['Медведь','🐻','#f4e3db'],
- frog:['Лягушка','🐸','#ddf3ce'],owl:['Сова','🦉','#ece2ff'],rabbit:['Кролик','🐰','#ffe3eb'],
- lion:['Лев','🦁','#ffebd4'],penguin:['Пингвин','🐧','#ddf0ff'],tiger:['Тигр','🐯','#ffe4c5']
-}
+export {default as animals} from '../server/avatars.json'
 export const imageTypes='image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif'
 export async function picture(file,avatar=false){
  if(!file||!imageTypes.split(',').includes(file.type))throw Error('Выберите JPG, PNG, GIF, BMP, AVIF или WebP.')

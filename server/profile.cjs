@@ -1,4 +1,5 @@
 'use strict'
+const animals=require('./avatars.json')
 const fields=['name','position','started','birthday','showBirthYear','phone','email','avatar']
 function clean(s,max=100,required=false){
   if(typeof s!=='string'||s.trim().length>max||(required&&!s.trim()))throw Error('Проверьте длину и заполнение полей')
@@ -22,7 +23,8 @@ module.exports={fields,clean,profile}
 // Keep photographs out of the roster and sync cursors. The same image is stored
 // once, and only the reference travels with ordinary contact changes.
 function avatarKey(key=''){
-  if(typeof key!=='string'||!/^$|^animal:(fox|panda|koala|cat|dog|bear|frog|owl|rabbit|lion|penguin|tiger)$|^photo:[0-9a-f]{64}$/.test(key))
+  const animal=typeof key==='string'&&key.startsWith('animal:')&&Object.hasOwn(animals,key.slice(7))
+  if(typeof key!=='string'||(key!==''&&!animal&&!/^photo:[0-9a-f]{64}$/.test(key)))
     throw Error('Выберите другую аватарку')
   return key
 }

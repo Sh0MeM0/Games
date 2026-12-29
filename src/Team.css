@@ -38,6 +38,7 @@
 .portrait-picker[open] summary svg{transform:rotate(180deg)}
 .portrait-picker[open]{background:#f7f9fd;padding:12px;border-radius:12px}
 .portrait-picker .row{margin-top:12px}
-.portrait-animals{gap:7px}
+.portrait-animals{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px 3px;justify-items:center;padding:3px 0}
+@media(max-width:600px){.portrait-animals{grid-template-columns:repeat(auto-fit,minmax(35px,1fr))}}
 .portrait-animals button{height:34px;width:34px;border-radius:50%;font:21px 'Segoe UI Emoji',sans-serif}
 .portrait-animals button:is([aria-pressed=true],:hover){outline:2px solid var(--primary);outline-offset:1px}

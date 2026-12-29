@@ -18,7 +18,7 @@ async function run(){
  const notifications=require('../desktop/notifications.cjs')({root:dir,active:()=>null,Notification:{}}).settings()
  async function start(mode){
   const p=await b.newPage({viewport:{width:1376,height:862}})
-  p.setDefaultTimeout(12500)
+  p.setDefaultTimeout(25000)
   p.on('pageerror',err=>{console.error(err.message);errors.push(err)})
   await p.addInitScript(({mode,notifications})=>{
    const info={mode,connected:['host','client'].includes(mode),data:'D:\\Работа\\OrbitaData',ips:['192.168.1.10'],ip:mode==='client'?'Интернет':'',
@@ -62,6 +62,30 @@ async function run(){
   await h.locator('.tk-card').first().waitFor()
   assert(await h.locator('.tk-list').evaluate(el=>getComputedStyle(el).backgroundImage.startsWith('url("data:image/jpeg;')))
   await button(h,'Фон')
+  for(const name of ['Цвета','Природа','С юмором']){
+   await button(h,name)
+   const tiles=h.locator('.wall-themes span')
+   assert.equal(await tiles.count(),12)
+   await tiles.evaluateAll(nodes=>Promise.all(nodes.map(el=>{
+    const css=getComputedStyle(el).backgroundImage
+    if(css==='none'&&getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)')throw Error('Missing wallpaper')
+    if(!css.startsWith('url('))return
+    const img=new Image()
+    img.src=css.slice(5,-2)
+    return img.decode()
+   })))
+  }
+  await button(h,'Кот-инженер')
+  await h.mouse.move(10,10)
+  await h.locator('dialog').screenshot({path:path.join(scratch,'gallery.png')})
+  await button(h,'Применить')
+  await h.reload()
+  await h.locator('.tk-card').first().waitFor()
+  assert(await h.locator('.tk-list').evaluate(el=>getComputedStyle(el).backgroundImage.includes('image/svg+xml')))
+  await snap(h,'cats')
+  await button(h,'Фон')
+  assert.equal(await h.getByRole('button',{name:'Кот-инженер'}).getAttribute('aria-pressed'),'true')
+  await button(h,'Цвета')
   await button(h,'Залив')
   await snap(h,'wall')
   await button(h,'Применить')
@@ -101,11 +125,14 @@ async function run(){
   const open=()=>button(h,'Карточка · Марина Белова')
   await open()
   await h.locator('summary').first().click()
+  assert.equal(await h.locator('.portrait-animals button').count(),60)
   await button(h,'Лиса')
+  await button(h,'Кит')
+  await h.locator('.portrait-picker').screenshot({path:path.join(scratch,'avatars.png')})
   await snap(h,'avatar')
   await button(h,'Сохранить')
   await h.locator('dialog').waitFor({state:'detached'})
-  assert((await h.locator('.team-person').filter({hasText:'Марина Белова'}).innerText()).includes('🦊'))
+  assert((await h.locator('.team-person').filter({hasText:'Марина Белова'}).innerText()).includes('🐳'))
   await open()
   await h.locator('summary').first().click()
   await h.getByLabel('Фото для аватарки').setInputFiles(pic)

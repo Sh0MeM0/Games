@@ -141,18 +141,19 @@ Section "ЭкоВодПроект"
   SetOutPath "$INSTDIR"
   File /r "${STAGE}/*"
   WriteRegStr HKCU "Software\Classes\orbita" "" "URL:ЭкоВодПроект"
+  WriteRegStr HKCU "Software\Classes\orbita\DefaultIcon" "" "$INSTDIR\resources\EcoVodProekt.ico,0"
   WriteRegStr HKCU "Software\Classes\orbita" "URL Protocol" ""
   WriteRegStr HKCU "Software\Classes\orbita\shell\open\command" "" '"$INSTDIR\Orbita.exe" -- "%1"'
   IfFileExists "$SMSTARTUP\Orbita.lnk" 0 +2
-  CreateShortcut "$SMSTARTUP\Orbita.lnk" "$INSTDIR\Orbita.exe"
+  CreateShortcut "$SMSTARTUP\Orbita.lnk" "$INSTDIR\Orbita.exe" "" "$INSTDIR\resources\EcoVodProekt.ico" 0
   Delete "$DESKTOP\Орбита.lnk"
   Delete "$SMPROGRAMS\Орбита.lnk"
   WriteUninstaller "$INSTDIR\Удалить.exe"
-  CreateShortcut "$DESKTOP\ЭкоВодПроект.lnk" "$INSTDIR\Orbita.exe"
-  CreateShortcut "$SMPROGRAMS\ЭкоВодПроект.lnk" "$INSTDIR\Orbita.exe"
+  CreateShortcut "$DESKTOP\ЭкоВодПроект.lnk" "$INSTDIR\Orbita.exe" "" "$INSTDIR\resources\EcoVodProekt.ico" 0
+  CreateShortcut "$SMPROGRAMS\ЭкоВодПроект.lnk" "$INSTDIR\Orbita.exe" "" "$INSTDIR\resources\EcoVodProekt.ico" 0
   WriteRegStr HKCU "${APPKEY}" "DisplayName" "ЭкоВодПроект"
   WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "${VER}"
-  WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\Orbita.exe"
+  WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\resources\EcoVodProekt.ico,0"
   WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${APPKEY}" "UninstallString" '"$INSTDIR\Удалить.exe"'
   WriteRegDWORD HKCU "${APPKEY}" "NoRepair" 1

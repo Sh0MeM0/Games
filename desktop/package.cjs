@@ -4,7 +4,7 @@ const path=require('node:path')
 const {execFileSync}=require('node:child_process')
 const asar=require('@electron/asar')
 const RE=require('resedit')
-const pngToIco=require('png-to-ico').default
+const pngToIco=require('./ico.cjs')
 const {ensure,sha256}=require('./assets.cjs')
 const {version}=require('./package.json')
 const root=path.resolve(__dirname,'..')
@@ -15,7 +15,7 @@ const {nsis,compiler,work,path7za,archive}=ensure()
 async function bundle(dir){
   const app=fs.mkdtempSync(path.join(work,'bundle-'))
   const files=['desktop/main.cjs','desktop/internet.cjs','desktop/internet-worker.cjs','desktop/preload.cjs','desktop/transport.cjs','desktop/replica.cjs','desktop/storage.cjs','desktop/print.cjs','desktop/notifications.cjs',
-    'server/profile.cjs','server/sync.cjs','server/positions.cjs','server/chat.cjs','server/notices.cjs',
+    'desktop/windows-icon.cjs','server/avatars.json','server/profile.cjs','server/sync.cjs','server/positions.cjs','server/chat.cjs','server/notices.cjs',
     'server/index.cjs','server/tls.cjs','server/tasks.cjs','server/reports.cjs','server/calls.cjs',
     'dist','node_modules/node-forge/lib','node_modules/node-forge/package.json','node_modules/node-forge/LICENSE']
   for(const name of files)fs.cpSync(path.join(root,name),path.join(app,name),{recursive:true})
@@ -24,7 +24,7 @@ async function bundle(dir){
   const file=path.join(dir,'app.asar')
   await asar.createPackage(app,file)
   const packed=asar.listPackage(file).map(s=>s.replaceAll('\\','/'))
-  for(const req of ['/dist/index.html','/dist/icon.png','/desktop/main.cjs','/desktop/internet.cjs','/desktop/internet-worker.cjs','/server/index.cjs','/node_modules/node-forge/lib/index.js'])
+  for(const req of ['/dist/index.html','/dist/icon.png','/desktop/main.cjs','/desktop/internet.cjs','/desktop/internet-worker.cjs','/server/index.cjs','/desktop/windows-icon.cjs','/server/avatars.json','/node_modules/node-forge/lib/index.js'])
     if(!packed.includes(req))throw Error('Не упакован файл '+req)
   console.log('Готово:',file,sha256(file))
 }
@@ -84,8 +84,9 @@ function uninstaller(dir){
 }
 async function main(){
   const ico=path.join(work,'orbita.ico')
-  fs.writeFileSync(ico,await pngToIco(path.join(root,'public/icon.png')))
+  fs.writeFileSync(ico,pngToIco(fs.readFileSync(path.join(root,'public/icon.png'))))
   const dir=runtime(ico)
+  fs.copyFileSync(ico,path.join(dir,'resources','EcoVodProekt.ico'))
   console.log('Runtime:',dir)
   if(process.argv.includes('--runtime'))return
   const assets=path.join(work,'assets')

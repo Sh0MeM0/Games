@@ -23,7 +23,7 @@ export default function AvatarPicker({data,set,lock}){
    <Button variant="secondary" size="sm" icon={ImagePlus} disabled={busy} onClick={()=>input.current.click()}>Фото с компьютера</Button>
    <Button variant="ghost" size="sm" disabled={busy} onClick={()=>pick('')}>Инициалы</Button>
   </div>
-  <div className="row wrap portrait-animals">
+  <div className="portrait-animals" role="group" aria-label="Готовые аватарки">
    {Object.entries(animals).map(([id,[label,symbol,bg]])=><button type="button" disabled={busy} key={id} title={label} aria-label={label}
     aria-pressed={data.avatar==='animal:'+id} onClick={()=>pick('animal:'+id)} style={{background:bg}}>{symbol}</button>)}
   </div>
