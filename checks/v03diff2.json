@@ -1,0 +1,67 @@
+{
+  "game": 2,
+  "comparisons": {
+    "with_substitution": 1317,
+    "changed": 1493,
+    "layout_and_packing_only": 514,
+    "revision_rows": 2302,
+    "other_wording_changes": 979,
+    "mt_to_manual": 1003,
+    "mt_substitution_before": 606,
+    "terms_tested": 2935,
+    "terms_matched": 2935
+  },
+  "before": {
+    "lines": 22834,
+    "one_word_tail": 515,
+    "proclitic": 468
+  },
+  "after": {
+    "lines": 22578,
+    "one_word_tail": 47,
+    "proclitic": 485
+  },
+  "retained_mt_story": 3883,
+  "substitutions": {
+    "localized_rows": 1293,
+    "automated_before": 606,
+    "automated_after": 0
+  },
+  "bounds": {
+    "max_item_main_dialog": [
+      87,
+      103
+    ],
+    "max_player_main_dialog": [
+      40,
+      50
+    ]
+  },
+  "compression": {
+    "v02": {
+      "start": 16252928,
+      "end_exclusive": 16550112,
+      "record_count": 12461,
+      "largest_compressed": 116,
+      "blocks": 49,
+      "misaligned": 0
+    },
+    "v03": {
+      "start": 16252928,
+      "end_exclusive": 16548098,
+      "record_count": 12461,
+      "largest_compressed": 117,
+      "blocks": 49,
+      "misaligned": 0
+    }
+  },
+  "delta_vs_02": {
+    "changes_inclusive": {
+      "00060c30..00060c37": 1,
+      "000a9f54..000aa0db": 153,
+      "00684b50..00689f18": 21339,
+      "00f80000..00fc88df": 294344
+    },
+    "outside_changes": 0
+  }
+}

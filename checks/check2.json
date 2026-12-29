@@ -2,26 +2,25 @@
   "game": 2,
   "title": "GOLDEN_SUN_BAGFE",
   "sha256": "4199d82f845edf3e2e92f3783bca00190b5bc102d7c8aa339b951de280b1e6cc",
-  "target_sha256": "699215684f87ebf25c4ee5826e9eee9c4876b2a4d7afe09a85d4b907d0aef489",
+  "target_sha256": "c35c5b6c522a93c41055399c18c5aba3f177e4facfda015125c87366408d01fa",
   "input_bytes": 16777216,
   "output_bytes": 16777216,
   "decoded_entries": 12461,
   "entries": {
-    "manual": 3929,
+    "manual": 4932,
     "excluded": 1422,
     "glossary": 2158,
-    "mt": 4381,
-    "context": 571
+    "mt": 3949
   },
   "translation": {
-    "extra_pages": 1914,
+    "extra_pages": 1787,
     "modified": 11006,
     "variables_debug": 33
   },
-  "trusted_intervals": 233,
-  "unchanged_bytes_outside_intervals": 16468226,
+  "trusted_intervals": 234,
+  "unchanged_bytes_outside_intervals": 16448791,
   "out_of_bounds_changes": 0,
-  "labels": 15,
+  "labels": 16,
   "keyboard": [
     "АБВГД ЕЁЖЗИ ЙКЛМН",
     "ОПРСТ УФХЦЧ ШЩЪЫЬ",
@@ -36,5 +35,16 @@
   ],
   "max_entry_bytes": 240,
   "font_glyphs_main": 66,
-  "font_glyphs_dialog": 66
+  "font_glyphs_dialog": 66,
+  "subtitle": {
+    "original_bytes": 22702,
+    "translated_bytes": 21449,
+    "visible_change_px": 661,
+    "bounds_xyxy": [
+      65,
+      82,
+      144,
+      91
+    ]
+  }
 }

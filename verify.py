@@ -41,10 +41,24 @@ def check_fat(source, result, prefix):
               "Обнаружено пересечение ресурсов")
         return records
     before, after = table(source), table(result)
+    check(len(source) == len(result), "Изменилась длина образа DS")
     changed = moved = 0
-    for (a,b), (x,y) in zip(before, after):
-        changed += source[a:b] != result[x:y]
+    fat, _ = pair(source, 72)
+    allowed = [(128, 132), (350, 352)]  # Занятый размер образа и CRC заголовка.
+    for i, ((a, b), (x, y)) in enumerate(zip(before, after)):
+        if source[a:b] == result[x:y]:
+            check((a, b) == (x, y), f"Сдвиг неизменённого файла {i}")
+            continue
+        changed += 1
         moved += a != x
+        allowed.extend([(fat + 8*i, fat + 8*i + 8), (x, y)])
+    end = 0
+    for start, stop in sorted(allowed + [(len(result), len(result))]):
+        check(end <= start, "Пересечение данных с метаданными")
+        check(source[end:start] == result[end:start],
+              f"Изменились байты между ресурсами в области {end}–{start}")
+        end = stop
+    print("У неизменённых ресурсов сохранены адреса. Между ресурсами посторонних правок нет.")
     fixed_save_text = False
     for pos in (80,88):
         for rec in struct.iter_unpack("<8I", part(source, pos)):
