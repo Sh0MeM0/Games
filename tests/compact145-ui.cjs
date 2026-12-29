@@ -47,6 +47,8 @@ async function run(){
   assert((await p.locator('.bc-event').allInnerTexts()).some(t=>t.includes('Елена Петрова')))
   assert.deepEqual(await rows.allInnerTexts(),labels)
   await nav('Отчёты')
+  await p.locator('.rp-sheet').waitFor()
+  await button('Другие отчёты')
   const people=p.locator('.rp-staff tbody tr')
   await people.first().waitFor()
   await p.evaluate(()=>document.fonts.ready)

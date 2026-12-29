@@ -204,7 +204,7 @@ Section "ЭкоВодПроект"
   WriteRegStr HKCU "Software\Classes\orbita" "URL Protocol" ""
   WriteRegStr HKCU "Software\Classes\orbita\shell\open\command" "" '"$INSTDIR\Orbita.exe" -- "%1"'
   IfFileExists "$SMSTARTUP\Orbita.lnk" 0 +2
-  CreateShortcut "$SMSTARTUP\Orbita.lnk" "$INSTDIR\Orbita.exe" "" "$INSTDIR\resources\EcoVodProekt.ico" 0
+  CreateShortcut "$SMSTARTUP\Orbita.lnk" "$INSTDIR\Orbita.exe" "--eco-autostart" "$INSTDIR\resources\EcoVodProekt.ico" 0
   Delete "$DESKTOP\Орбита.lnk"
   Delete "$SMPROGRAMS\Орбита.lnk"
   WriteUninstaller "$INSTDIR\Удалить.exe"

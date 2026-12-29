@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react'
+import React,{useEffect,useState,useRef} from 'react'
 import {Mail,Inbox,Paperclip,RefreshCw,Search,ChevronLeft,ChevronRight,LogOut,ListPlus,LockKeyhole,Download,ArrowLeft} from 'lucide-react'
 import {api,Button,Empty,Field,IconButton,Modal,PageHeader,Spinner,errorText,useApp} from './ui'
 import './Mailbox.css'
@@ -80,18 +80,21 @@ function Assign({letter:l,onClose}){
  </Modal>
 }
 export default function Mailbox(){
- const {me}=useApp()
+ const {me,route}=useApp()
  const [account,set]=useState(null),[busy,lock]=useState(true),[error,fail]=useState('')
  const [folder,choose]=useState(''),[list,show]=useState(null),[query,type]=useState('')
  const [letter,read]=useState(null),[creating,create]=useState(false)
+ const [reconnecting,mark]=useState(false),[arrived,announce]=useState(false)
+ const version=useRef(0)
  const available=!!window.orbit?.mail
+ const requested=useRef(route.inbox)
  const allowed=me.role==='admin'||me.access?.createTasks
  async function run(fn){
-  fail('');lock(true)
+  version.current++;fail('');lock(true)
   try{await fn()}catch(e){fail(errorText(e))}finally{lock(false)}
  }
  async function load(path=folder,page=0,term=query){
-  choose(path);type(term);read(null);show(null)
+  choose(path);type(term);read(null);show(null);announce(false);mark(false)
   show({...await mail('list',{folder:path,page,query:term}),term})
  }
  async function init(credentials){
@@ -100,7 +103,60 @@ export default function Mailbox(){
   set(a)
   await load((a.folders.find(f=>f.path.toUpperCase()==='INBOX'||f.kind==='\\Inbox')||a.folders[0]).path,0,'')
  }
- useEffect(()=>{if(available)run(()=>init())},[])
+ useEffect(()=>{
+  if(!available)return
+  run(()=>init())
+  return ()=>{version.current++;mail('leave').catch(()=>{})}
+ },[])
+ useEffect(()=>{
+  if(!account||!route.inbox||requested.current===route.inbox||busy||creating)return
+  requested.current=route.inbox
+  const inbox=account.folders.find(f=>f.path.toUpperCase()==='INBOX'||f.kind==='\\Inbox')
+  if(inbox)run(()=>load(inbox.path,0,''))
+ },[route.inbox,account,busy,creating])
+ // Keep the open letter, scroll position and any task draft intact while
+ // updating the list. Ignore late replies from a previous folder or account.
+ useEffect(()=>{
+  if(!account||!folder||busy||!available)return
+  let alive=true,updating=false,again=false,wait
+  const serial=version.current
+  const valid=()=>alive&&serial===version.current
+  const page=list?.page||0,term=list?.term||''
+  async function update(force=false){
+    if(!valid()||document.hidden)return
+    if(updating){again=true;return}
+    updating=true
+    try{
+      const changed=force||!list||(await mail('watch',{folder,stamp:list.stamp})).changed
+      if(!valid())return
+      if(changed){
+        const next=await mail('list',{folder,page,query:term})
+        if(!valid())return
+        if(list&&list.validity!==next.validity&&!creating)read(null)
+        if((term||page)&&force)announce(true)
+        show({...next,term})
+        if(!list)fail('')
+      }
+      if(valid())mark(false)
+    }catch{if(valid())mark(true)}
+    finally{
+      updating=false
+      if(again&&valid()){again=false;schedule()}
+    }
+  }
+  function schedule(path){
+    if(path&&path!==folder)return
+    clearTimeout(wait)
+    wait=setTimeout(()=>update(true),180)
+  }
+  const visible=()=>{if(!document.hidden)schedule()}
+  const unsub=window.orbit.onMailChange?.(schedule)
+  const timer=setInterval(()=>update(),8000)
+  window.addEventListener('online',visible)
+  document.addEventListener('visibilitychange',visible)
+  return ()=>{alive=false;clearInterval(timer);clearTimeout(wait);unsub?.()
+    window.removeEventListener('online',visible);document.removeEventListener('visibilitychange',visible)}
+ },[account,folder,busy,list,available,creating])
  function login(e){
   e.preventDefault()
   const data=new FormData(e.target)
@@ -111,7 +167,7 @@ export default function Mailbox(){
  if(!available)return <div className="page"><PageHeader title="Почта"/><Empty icon={Mail} title="Вход в Mail.ru доступен в программе для Windows"/></div>
  const notice=error&&<p role="alert" className="mb-note text-error">{error}</p>
  return <div className="page mb-page">
-   <PageHeader title="Почта" subtitle={account?.user} actions={account&&<>
+   <PageHeader title="Почта" subtitle={account&&account.user+(reconnecting?' · Восстанавливаем связь с Mail.ru':!busy&&list?' · Автообновление':'')} actions={account&&<>
     <Button size="sm" variant="secondary" disabled={busy} icon={RefreshCw} onClick={()=>run(()=>init())}>Обновить</Button>
     <Button size="sm" variant="secondary" disabled={busy} icon={LogOut} onClick={logout}>Отключить ящик</Button>
    </>}/>
@@ -123,7 +179,7 @@ export default function Mailbox(){
     <label className="row"><input type="checkbox" name="remember"/>Запомнить в этом профиле Windows</label>
     {notice}
     <Button type="submit" icon={LockKeyhole}>Войти в почту</Button>
-    <small>Письма открываются только для чтения. Чтобы поделиться письмом, создайте из него задачу.</small>
+    <small>Новые письма проверяются и в трее. Для фоновой проверки после перезапуска включите «Запомнить». Письма открываются только для чтения.</small>
     {error&&<button type="button" className="text-link" onClick={logout}>Удалить сохранённый вход</button>}
    </form>:<>
     {notice}
@@ -136,6 +192,7 @@ export default function Mailbox(){
        <div className="row"><input type="search" aria-label="Поиск писем" placeholder="Отправитель или тема" maxLength={120} value={query} onChange={e=>type(e.target.value)}/>
        <IconButton type="submit" label="Найти письма" icon={Search} disabled={busy}/></div>
       </form>
+      {arrived&&<Button size="sm" variant="ghost" onClick={()=>run(()=>load(folder,0,''))}>Показать последние письма</Button>}
       <div className="mb-items" key={folder+list?.page+list?.term}>
        {list?.items.map(m=><button type="button" key={m.uid} disabled={busy} className={letter?.uid===m.uid?'selected':''}
         onClick={()=>run(async()=>{read(null);read({...await mail('read',{folder,uid:m.uid,validity:list.validity}),uid:m.uid})})}>

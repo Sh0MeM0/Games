@@ -32,10 +32,12 @@ async function test(){
    }
    window.orbit={status:async()=>({mode:'host',connected:true,ips:[]}),onVisibility:()=>()=>{},call,
     saveAttachment:async({mailTask,index})=>{window.file=await call('tasks.mailFile',{id:mailTask,index});return window.file.name},
+    onMailChange:cb=>{window.arrive=()=>{window.incoming=true;cb('INBOX')};return ()=>{window.arrive=null}},
     mail:async(action,p)=>{
+     if(action==='watch')return {changed:false}
      if(action==='status'||action==='logout')return {}
      if(action==='login')return {user,folders:[{path:'INBOX'},{path:'Отправленные'}]}
-     if(action==='list')return {page:0,total:6,validity:'1',items:[l.subject,'Материалы для экспертизы','Протоколы анализа воды','Встреча проектной группы','Заявка на обследование','План работ на январь'].map((subject,i)=>({uid:i+1,subject,from:['Проектный отдел','Елена Белова','Лаборатория','Технический совет','Служба заказчика','Сметный отдел'][i],date:new Date(+new Date(l.date)-86400000*i).toISOString(),unseen:i===1||i===3}))}
+     if(action==='list')return {page:0,total:6,validity:'1',items:[l.subject,window.incoming?'Новое письмо без основного ПК':'Материалы для экспертизы','Протоколы анализа воды','Встреча проектной группы','Заявка на обследование','План работ на январь'].map((subject,i)=>({uid:i+1,subject,from:['Проектный отдел','Елена Белова','Лаборатория','Технический совет','Служба заказчика','Сметный отдел'][i],date:new Date(+new Date(l.date)-86400000*i).toISOString(),unseen:i===1||i===3}))}
      if(action==='read')return {...l,key:'selected',files:[{name:file.name,size:62000}]}
      if(action==='task')return call('tasks.save',{mail:{...l,files:p.files.map(i=>l.files[i])},title:p.title,description:p.description,executorId:p.assignee,responsibleId:p.assignee})
     }}
@@ -61,6 +63,11 @@ async function test(){
   await p.locator('#mb-create select').selectOption('3')
   await p.locator('#mb-create textarea').fill('Сверить точки подключения с планом и подготовить замечания.')
   await shot('create',p.locator('.ui-modal').last())
+  await p.waitForFunction(()=>!!window.arrive)
+  await p.evaluate(()=>window.arrive())
+  await p.locator('.mb-items').getByText('Новое письмо без основного ПК').waitFor({timeout:2000})
+  assert.equal(await p.locator('#mb-create select').inputValue(),'3')
+  assert.match(await p.locator('#mb-create textarea').inputValue(),/Сверить точки/)
   await p.locator('[form=mb-create]').click()
   await p.locator('.mb-copy .mb-text').waitFor()
   await p.locator('.mb-copy .mb-attachments button').click()

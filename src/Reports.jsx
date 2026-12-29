@@ -100,12 +100,12 @@ function ReportFolders({timeView}){
   const grouped=useMemo(()=>{
     const groups={active:[],archived:[]}
     for(const p of people){
-      if(!canReport(me,p))continue
+      if(!canReport(me,p)||!timeView&&p.id===me.id)continue
       if(p.status==='active'||p.status==='archived')groups[p.status].push(p)
     }
     for(const users of Object.values(groups))users.sort((a,b)=>russianNames.compare(a.name,b.name))
     return groups
-  },[people,me])
+  },[people,me,timeView])
   const filtered=useMemo(()=>{
     const search=query.trim().toLowerCase()
     return !group&&!search?grouped[tab]:grouped[tab].filter(p=>
@@ -122,8 +122,9 @@ function ReportFolders({timeView}){
   const thisMonth=timeView&&month===summary.data?.today.slice(0,7)
   const seeTime=timeView&&tab==='active'
   return <div className="page rp">
-    <PageHeader title={timeView?'Учёт рабочего времени':'Отчёты'}
-      actions={<Button icon={timeView?Clock3:FileText} onClick={()=>open(me)}>{timeView?'Моё время':'Мой отчёт'}</Button>}/>
+    {!timeView&&<ReportTabs list onMine={()=>open(me)}/>}
+    <PageHeader title={timeView?'Учёт рабочего времени':'Другие отчёты'}
+      actions={timeView&&<Button icon={Clock3} onClick={()=>open(me)}>Моё время</Button>}/>
     <section className="panel rp-list">
       <div className="rp-tools">
         <div className="rp-tabs">
@@ -385,14 +386,15 @@ function Document({user,timeView}){
   const admin=me.role==='admin',archived=user.status==='archived',own=user.id===me.id&&!archived
   const switchView=()=>navigate(timeView?'reports':'time',{month,userId:user.id,filters:route.filters})
   const today=data?.days.find(d=>d.day===data.today)
-  const back=()=>navigate(timeView?'time':'reports',{month,archive:archived,filters:route.filters})
+  const back=()=>navigate(timeView?'time':'reports',{month,archive:archived,others:!timeView,filters:route.filters})
   const handleExport=async()=>{
     setExporting(true)
     try{await download(user,data)}catch(e){toast('Ошибка экспорта. '+e.message,'error')}
     finally{setExporting(false)}
   }
   return <div className="page rp">
-    {reportFolders(me)&&<button type="button" className="rp-back" onClick={back}><ArrowLeft size={16}/> {timeView?'Все сотрудники':'Все папки'}</button>}
+    {reportFolders(me)&&(timeView?<button type="button" className="rp-back" onClick={back}><ArrowLeft size={16}/> Все сотрудники</button>:
+      <ReportTabs own={own} onMine={()=>navigate('reports',{month})} onOthers={back}/>)}
     <PageHeader title={timeView?'Рабочее время':'Отчёт выполненных работ'}
       actions={<>
         <Button variant="secondary" icon={Printer} onClick={()=>print()} disabled={!data||!!printing}>{printing==='paper'?'Печать…':'Печать'}</Button>
@@ -438,6 +440,12 @@ function Document({user,timeView}){
   </div>
 }
 
+function ReportTabs({own,list,onMine,onOthers}){
+  return <div className="rp-tabs rp-scope" role="group" aria-label="Выбор отчёта">
+    <button type="button" aria-pressed={!!own} onClick={onMine}><FileText size={16}/>Мой отчёт</button>
+    <button type="button" aria-pressed={!own} onClick={onOthers} disabled={list}><UsersRound size={16}/>Другие отчёты</button>
+  </div>
+}
 function reportFolders(me){
   return me.role==='admin'||['all','department'].includes(me.access?.reports)
 }
@@ -449,8 +457,8 @@ function Workspace({timeView}){
   const {people,me,route,navigate}=useApp()
   const admin=reportFolders(me)
   useEffect(()=>{document.querySelector('main')?.scrollTo(0,0)},[route.userId])
-  if(admin&&!route.userId)return <ReportFolders key={route.page} timeView={timeView}/>
-  const user=admin?people.find(p=>p.id===Number(route.userId)):me
+  if(admin&&!route.userId&&(timeView||route.others))return <ReportFolders key={route.page} timeView={timeView}/>
+  const user=admin&&route.userId?people.find(p=>p.id===Number(route.userId)):me
   if(!canReport(me,user)||!['active','archived'].includes(user.status))return <Empty title="Сотрудник недоступен"
     action={<Button onClick={()=>navigate(route.page)}>Назад</Button>}/>
   return <Document key={route.page+user.id} user={user} timeView={timeView}/>

@@ -66,7 +66,7 @@ b{color:#4056df}h1{font-size:28px;line-height:1.2}a{display:inline-block;backgro
 input{display:block;width:100%;margin-top:12px;color:#25355f;background:#f4f6ff;padding:11px;border:1px solid #c5cfee;border-radius:8px}small{display:block;margin-top:24px;color:#53658a}
 </style><main><b>ЭкоВодПроект · Личное приглашение</b>
 <h1>Присоединяйтесь к команде</h1>
-<p>Установите «ЭкоВодПроект» версии 1.4.6 или новее. Нажмите кнопку и выберите «Принять приглашение» в программе. При первом входе основной компьютер должен быть на связи.</p>
+<p>Установите «ЭкоВодПроект» версии 1.4.7 или новее. Нажмите кнопку и выберите «Принять приглашение» в программе. При первом входе основной компьютер должен быть на связи.</p>
 <a href="${link}">Открыть ЭкоВодПроект</a>
 <p>Ссылка действует 24 часа с момента выдачи и подходит для одного входа. Никому её не пересылайте.</p>
 <small><label>Если программа не открылась, скопируйте всю ссылку и вставьте её в первое поле на экране «Второстепенный компьютер».
@@ -228,12 +228,14 @@ async function startHost(input,key,handler,options={}){
   const electron=!!process.versions.electron
   const child=electron?require('electron').utilityProcess.fork(file,[],{serviceName:'ЭкоВодПроект · Связь',stdio:'ignore'}):
     require('node:child_process').fork(file,[],{stdio:['ignore','ignore','inherit','ipc']})
+  let onState
   let current,peer,closing=false,ended=false,failed,ready,spawned=false
   const started=new Promise((ok,fail)=>{ready=ok;failed=fail})
   const done=new Promise(resolve=>{
     const exited=()=>{
       ended=true;resolve()
       current={...config,ready:false,error:closing?'':'Модуль связи остановлен. Нажмите «Применить» для повторного запуска.'}
+      if(!closing)onState?.(null)
       failed(Error('Не удалось запустить модуль связи'))
     }
     child.once('exit',exited)
@@ -251,6 +253,7 @@ async function startHost(input,key,handler,options={}){
     if(closing)return
     if(m.type==='state'){
       current=m.state;peer=m.peer
+      onState?.(current.ready?route():null)
       ready()
     }else if(m.type==='failed')failed(Error(m.error))
     else if(m.type==='call'){
@@ -274,7 +277,7 @@ async function startHost(input,key,handler,options={}){
   try{await timeout(started,12000,'Модуль связи не запустился')}
   catch(e){await close();throw e}
   return {
-    close,peer:route,
+    close,peer:route,onPeer:listener=>{onState=listener},
     status:()=>({...current,...config,ready:!closing&&current.ready}),
     setAddress:address=>{if(config.mode==='direct')config.address=validate(address)},
     link:ticket=>!closing&&current.ready?invitation(route(),ticket):null,

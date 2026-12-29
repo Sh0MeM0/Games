@@ -158,3 +158,6 @@
 .rp-pager{display:flex;align-items:center;margin-left:auto;gap:4px}
 .rp-pager small{margin-right:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rp-pager input{width:72px;height:32px;padding:0 6px;font-size:13px;text-align:center}
+.rp .rp-scope{align-self:flex-start;border:1px solid var(--line)}
+.rp .rp-scope button:disabled{opacity:1;cursor:default}
+@media print{.rp .rp-scope{display:none}}

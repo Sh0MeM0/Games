@@ -1,0 +1,38 @@
+'use strict'
+const {createServer}=require('../server/index.cjs')
+const storage=require('./storage.cjs')
+const release=require('./release.cjs')
+const {invitation}=require('./internet.cjs')
+const os=require('node:os')
+const port=process.parentPort
+const send=value=>port?port.postMessage(value):process.send(value)
+let server,peer
+const errorData=e=>({message:e.message,code:e.code,name:e.name,stack:e.stack})
+async function run(op,args){
+  if(op==='init'){
+    const {dir,root,version,distribution,port}=args[0]
+    // Use below-normal scheduling during a migration or a cold index rebuild.
+    if(process.platform==='win32')try{os.setPriority(0,os.constants.priority.PRIORITY_BELOW_NORMAL)}catch{}
+    await storage.protectUpgrade(root,dir,version)
+    const updates=distribution&&release.serve(release.installed(distribution,version))
+    server=await createServer({dir,port,updates,internetLink:ticket=>peer?invitation(peer,ticket):null,
+      report:(log,error)=>send({log,error:errorData(error)})})
+    if(process.platform==='win32')try{os.setPriority(0,os.constants.priority.PRIORITY_NORMAL)}catch{}
+    return {initialized:server.initialized(),fingerprint:server.fingerprint}
+  }
+  if(op==='peer'){peer=args[0];return}
+  if(op==='start'){await server.start();return}
+  if(op==='revokeLinks'){server.revokeLinks();return}
+  if(op==='close'){await server.close();return}
+  if(op==='local'||op==='remote')return server[op](...args)
+  throw Error('Команда недоступна')
+}
+async function receive({op,args,id}){
+  try{const result=await run(op,args);send({id,result})}
+  catch(e){send({id,error:errorData(e)})}
+}
+if(port)port.on('message',e=>receive(e.data))
+else {
+  process.on('message',receive)
+  process.on('disconnect',()=>process.exit(0))
+}

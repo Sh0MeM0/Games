@@ -67,14 +67,14 @@ export function Profile({id,onClose}){
    {editable?<><AvatarPicker data={v} set={set} lock={lock}/><Field label="Имя и фамилия"><input {...edit('name')} maxLength={100} required/></Field>
     <div className="two-cols"><Position data={v} set={set} locked={!admin&&!!v.positionId}/><Field label="В должности с"><DateField label="В должности с" {...edit('started')}/></Field>
     <Birthday data={v} set={set}/>
-    {admin?<Department value={v.departmentId} onChange={departmentId=>set({...v,departmentId})}/>:<Field label="Отдел"><input disabled value={departments.find(d=>d.id===v.departmentId)?.name||(v.departmentId?'Другой отдел':'Без отдела')}/></Field>}
+    {admin?<Department value={v.departmentId} onChange={departmentId=>set({...v,departmentId})}/>:<Field label="Отдел"><input disabled value={departments.find(d=>d.id===v.departmentId)?.name||v.departmentName||(v.departmentId?'Обновите справочник':'Без отдела')}/></Field>}
     {admin&&!self&&v.position?.trim()&&<div className="job-hint">
       {v.position!==original.position?<small>Сохранение назначит права выбранной должности вместо личных прав. Новая должность получит обычные права.</small>:
       !v.positionId?<label className="row"><input type="checkbox" checked={!!v.confirmPosition} onChange={e=>set({...v,confirmPosition:e.target.checked})}/>Подтвердить должность и назначить её права</label>:
       <small>{v.personalRights?'Действуют личные права.':'Действуют права должности.'} {v.canReschedule?'Можно переносить сроки.':'Перенос сроков запрещён.'}</small>}
     </div>}
     <Field label="Телефон"><input {...edit('phone')} type="tel" maxLength={40}/></Field><Field label="Электронная почта"><input type="email" {...edit('email')} maxLength={160}/></Field></div></>:
-    <>{(approve||admin&&archived||assign)?<Department value={v.departmentId} onChange={departmentId=>set({...v,departmentId})}/>:<p>{departments.find(d=>d.id===v.departmentId)?.name||(v.departmentId?'Другой отдел':'Без отдела')}</p>}
+    <>{(approve||admin&&archived||assign)?<Department value={v.departmentId} onChange={departmentId=>set({...v,departmentId})}/>:<p>{departments.find(d=>d.id===v.departmentId)?.name||v.departmentName||(v.departmentId?'Обновите справочник':'Без отдела')}</p>}
     {(active||archived)&&<div className="two-cols">{[['В должности с',fmtDate(v.started)],['День рождения',v.birthday?(v.birthday.length===10?fmtDate(v.birthday):shortDate('2000-'+v.birthday.slice(-5))):'—'],['Телефон',v.phone],['Электронная почта',v.email]].map(([label,value])=><div key={label} style={{overflowWrap:'anywhere'}}><small>{label}</small><div>{value||'—'}</div></div>)}</div>}</>}
    {canReport(me,v)&&(active||archived)&&<div className="row wrap"><Button size="sm" variant="secondary" icon={FileText} onClick={()=>navigate('reports',{userId:id})}>Отчёты</Button><Button variant="secondary" size="sm" icon={Clock3} onClick={()=>navigate('time',{userId:id})}>Рабочее время</Button></div>}
    {!self&&(admin&&active||rights.manageRights&&pending||invited&&rights.invite)&&<div className="team-admin row wrap between">
@@ -94,7 +94,7 @@ function InviteCode({code:result,name,onClose}){
   <h3>{name||'Новый сотрудник'}</h3>
   {onlineLink&&!info.peer&&<div className="join-tabs row"><button type="button" aria-pressed={!local} onClick={()=>setLocal(false)}>Через интернет</button><button type="button" aria-pressed={local} onClick={()=>setLocal(true)}>В локальной сети</button></div>}
   {onlineLink&&!local?<><div className="join-detail"><ShieldCheck size={24}/><div><b>Одно подключение · 24 часа</b>
-    <p>На другом ПК нужно установить ЭкоВодПроект 1.4.6 или новее и открыть эту ссылку. Пароль, VPN и ввод адреса не нужны.</p></div></div>
+    <p>На другом ПК нужно установить ЭкоВодПроект 1.4.7 или новее и открыть эту ссылку. Пароль, VPN и ввод адреса не нужны.</p></div></div>
     <input className="join-url" aria-label="Интернет-ссылка" value={onlineLink} readOnly onClick={e=>e.target.select()}/>
     <Button icon={Copy} onClick={()=>copy(onlineLink,toast)}>Копировать интернет-ссылку</Button>
     <Button variant="secondary" icon={FileText} onClick={()=>window.orbit.saveInvitation(onlineLink).then(file=>file&&toast('Сохранён файл «'+file+'»')).catch(()=>toast('Не удалось сохранить приглашение','error'))}>Сохранить приглашение в файл</Button>
@@ -174,7 +174,7 @@ export default function Team(){
  const deptNames=React.useMemo(()=>new Map(departments.map(d=>[d.id,d.name])),[departments])
  const index=React.useMemo(()=>{
   const teams=new Map(departments.map(d=>[d.id,tags(d.name)]))
-  return people.map(v=>tags(v.name)+' '+tags(v.position||'')+' '+(teams.get(v.departmentId)||(v.departmentId?'':'без отдела')))
+  return people.map(v=>tags(v.name)+' '+tags(v.position||'')+' '+(teams.get(v.departmentId)||tags(v.departmentName||'')||(v.departmentId?'':'без отдела')))
  },[people,departments])
  const rows=React.useMemo(()=>{
   const terms=words(query).map(s=>s.length>=6?s.replace(/(иями|ами|ого|ия|ии|ию|ие|ая|ой|ый|ые|ов|ам|ах)$/,''):s)
@@ -192,18 +192,21 @@ export default function Team(){
    {tab('none','Без отдела')}
    {admin&&<><hr/>{tab('archive','Архив',Archive)}</>}
   </div>
-  <div className="panel team-rows">
+  <div className={"panel team-rows "+(filter==="invite"||query.trim()&&invite?"team-invites":"")}>
    <div className="row between wrap team-tools">
     <div className="row"><h3>{dept?.name||({invite:'Подключения',archive:'Архив',none:'Без отдела'}[filter]||'Все сотрудники')}</h3>
      {dept&&manage&&<><IconButton label="Переименовать" icon={Pencil} onClick={()=>edit({mode:'dept',...dept})}/>{admin&&<IconButton label="Удалить отдел" icon={Trash2} onClick={()=>edit({mode:'remove',...dept})}/>}</>}
     </div>
     <div className="team-search"><Search size={16}/><input type="search" aria-label="Поиск по имени, должности или отделу" placeholder="Найти сотрудника, должность или отдел" maxLength={120} value={query} onChange={e=>search(e.target.value)}/>{query.trim()&&<small aria-live="polite">Найдено · {rows.length}</small>}</div>
    </div>
-   {rows.slice(0,limit).map(v=><div key={v.id} className="team-person row">
-    <button className="row" onClick={()=>openProfile(v.id)}><Avatar user={v} size={30}/><div className="clamp"><b>{v.name}</b><div className="note clamp">{v.position||'Должность не указана'}</div></div></button>
-    <span className="note clamp">{deptNames.get(v.departmentId)||(v.departmentId?'Другой отдел':'Без отдела')}</span>
+   {!!rows.length&&<div className="team-grid team-head"><span>Сотрудник</span><span>Должность</span><span>Отдел</span></div>}
+   {rows.slice(0,limit).map(v=><div key={v.id} className="team-person team-grid">
+    <button className="row" title={v.name} onClick={()=>openProfile(v.id)}><Avatar user={v} size={29}/><b className="clamp">{v.name}</b></button>
+    <span className="note clamp team-job" title={v.position}>{v.position||'Должность не указана'}</span>
+    <span className="note clamp team-dept" title={deptNames.get(v.departmentId)||v.departmentName}>{deptNames.get(v.departmentId)||v.departmentName||(v.departmentId?'Уточняется':'Без отдела')}</span>
+    <div className="team-actions">
     {v.status==='active'||v.status==='archived'?canReport(me,v)?<IconButton icon={FolderOpen} label={'Отчёты · '+v.name} onClick={()=>navigate('reports',{userId:v.id})}/>:null:<button onClick={()=>openProfile(v.id)}><Badge tone={v.status==='pending'?'orange':'blue'}>{v.status==='pending'?'Новая заявка':'Приглашён'}</Badge></button>}
-    <IconButton icon={ChevronRight} label={'Карточка · '+v.name} onClick={()=>openProfile(v.id)}/>
+    </div><IconButton icon={ChevronRight} label={'Карточка · '+v.name} onClick={()=>openProfile(v.id)}/>
    </div>)}
    {rows.length>limit&&<div className="team-more"><Button variant="ghost" onClick={()=>more(n=>n+50)}>Показать ещё · {limit} из {rows.length}</Button></div>}
    {!rows.length&&<Empty icon={filter==='archive'?Archive:Users} title={query?'Никого не нашли':filter==='invite'?'Новых заявок нет':filter==='archive'?'Архив пуст':'Здесь пока нет сотрудников'} text={filter==='invite'?'Здесь появятся приглашения и запросы с других компьютеров.':filter==='archive'?'После увольнения здесь останутся карточки сотрудников и их отчёты.':null}/>}

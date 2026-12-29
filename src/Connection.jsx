@@ -204,7 +204,8 @@ function InternetSettings(){
 }
 export function Settings(){
  const {me,people,info,toast,openProfile,updateInfo}=useApp()
- const [modal,show]=useState(null),[backup,setBackup]=useState(''),[changing,lock]=useState(false)
+ const [modal,show]=useState(null),[backup,setBackup]=useState(''),[changing,lock]=useState(null)
+ const [preference,setPreference]=useState(null)
  const host=info.mode==='host'
  async function run(fn){
   try{await fn()}catch(e){toast(errorText(e),'error')}
@@ -214,19 +215,21 @@ export function Settings(){
   <div className="panel stack"><h3>Личные данные</h3><div className="row"><Avatar user={me} size={44}/><div><b>{me.name}</b><div className="note">{me.position}</div></div></div><div><Button icon={UserRound} variant="secondary" onClick={()=>openProfile(me.id)}>Моя карточка</Button></div></div>
   <div className="panel stack"><h3 className="row"><Clock3 size={18}/>Учёт времени</h3>
    <p className="note">Отсчёт начинается, когда открывается приложение. Для перерыва нажмите паузу рядом с таймером. Кнопка «Свернуть» оставляет окно на панели задач и сохраняет отсчёт. Крестик останавливает отсчёт и прячет окно в трей. Синхронизация продолжается. Для полного выхода нажмите правой кнопкой на значок у часов → «Выйти из ЭкоВодПроект».</p>
-   {!demo&&<label className="row"><input type="checkbox" disabled={changing} checked={!!info.autostart} onChange={e=>{
+   {!demo&&<label className="row"><input type="checkbox" disabled={changing!==null} checked={changing??!!info.autostart} onChange={e=>{
     const enabled=e.target.checked
-    lock(true)
-    run(async()=>{updateInfo(await window.orbit.autostart(enabled));toast(enabled?'Автозапуск включён':'Автозапуск выключен')}).finally(()=>lock(false))
+    lock(enabled)
+    run(async()=>{updateInfo(await window.orbit.autostart(enabled));toast(enabled?'Автозапуск включён':'Автозапуск выключен')}).finally(()=>lock(null))
    }}/>Запускать при входе в Windows</label>}
+   {!demo&&<small>Автозапуск через 30 секунд после входа. Вручную можно открыть программу сразу.</small>}
   </div>
   {info.notifications&&<div className="panel stack">
     <h3 className="row"><Bell size={18}/>Уведомления Windows</h3>
-    <p className="note">Когда окно в трее, свёрнуто или не в фокусе, ЭкоВодПроект показывает выбранные уведомления. После полного выхода они не приходят.</p>
+    <p className="note">Почта проверяется и в других разделах, и в трее. Уведомления о письмах работают также при открытом окне. Отключение уведомлений не останавливает проверку почты. Остальные уведомления приходят в фоне. После полного выхода проверка и уведомления прекращаются.</p>
     <div className="access-options">{info.notifications.filter(v=>v.key!=='reports'||host).map(({key,title,enabled})=>
-      <label className="access-option" key={key}><input type="checkbox" checked={enabled} onChange={e=>{
+      <label className="access-option" key={key}><input type="checkbox" disabled={!!preference} checked={preference?.key===key?preference.on:enabled} onChange={e=>{
         const on=e.target.checked
-        run(async()=>updateInfo(await window.orbit.notification(key,on)))
+        setPreference({key,on})
+        run(async()=>updateInfo(await window.orbit.notification(key,on))).finally(()=>setPreference(null))
       }}/>{title}</label>)}</div>
     <div><Button variant="secondary" size="sm" onClick={()=>run(()=>window.orbit.testNotification())}>Проверить уведомления</Button></div>
     <small>Если уведомления не появляются, проверьте разрешения Windows и режим «Не беспокоить».</small>

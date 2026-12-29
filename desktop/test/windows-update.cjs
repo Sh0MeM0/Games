@@ -18,7 +18,7 @@ async function run(){
  const db=new DatabaseSync(path.join(data,'employee-acde.sqlite'))
  db.exec("PRAGMA journal_mode=WAL;CREATE TABLE check_file(bytes BLOB);INSERT INTO check_file VALUES(x'01020304')")
  const send=async(a,p)=>a==='updates.manifest'?provider.manifest():provider.block(p)
- const up=clientUpdates({version:'1.4.5' /* simulated lower version on the new channel */,folder:dir,send,status:()=>({online:true,pending:0,conflicts:0}),report:(_,e)=>{throw e}})
+ const up=clientUpdates({version:'1.4.6' /* simulated lower version on the new channel */,folder:dir,send,status:()=>({online:true,pending:0,conflicts:0}),report:(_,e)=>{throw e}})
  await up.observe(version)
  assert(up.canApply())
  const launched=await up.install({root,data,installation:base,launch:async file=>{

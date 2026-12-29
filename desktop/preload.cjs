@@ -11,6 +11,11 @@ if (process.isMainFrame) {
       return ()=>ipcRenderer.removeListener('orbita:notification',fn)
     },
     status:()=>invoke('status'),
+    onMailChange:callback=>{
+      const fn=(_,folder)=>callback(folder)
+      ipcRenderer.on('orbita:mail-change',fn)
+      return ()=>ipcRenderer.removeListener('orbita:mail-change',fn)
+    },
     mail:(action,params)=>invoke('mail',action,params),
     saveAttachment:value=>invoke('saveAttachment',value),
     saveInvitation:value=>invoke('saveInvitation',value),

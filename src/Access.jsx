@@ -24,10 +24,12 @@ const presets=[
   {label:'Администратор',value:manager}
 ]
 const custom='Свои настройки'
-const keys=Object.keys(basic)
+const keys=[...Object.keys(basic),'transfer']
 function normalize(value){
   if(value?.manageRights)return manager
-  return {manageRights:false,invite:!!value?.invite,assign:!!value?.assign,
+  const extra={}
+  for(const key of ['viewAll','reschedule','transfer'])if(typeof value?.[key]==='boolean')extra[key]=value[key]
+  return {...extra,manageRights:false,invite:!!value?.invite,assign:!!value?.assign,
     createTasks:!!value?.createTasks,editAll:!!value?.editAll,reports:value?.reports||'own',scope:value?.scope==='department'?'department':'all'}
 }
 export function accessLabel(access){
@@ -48,7 +50,7 @@ export default function Access({person,onClose,onBack}){
   const department=departments?.find(d=>d.id===person.departmentId)
   const update=value=>{setRights(normalize(value));setError('')}
   const check=(key,text)=><label className="access-option">
-    <input type="checkbox" checked={rights[key]} disabled={busy||locked||(key==='manageRights'?!director:admin)}
+    <input type="checkbox" checked={key==='viewAll'?!!(admin||rights.editAll||(rights.viewAll??person.viewAll)):key==='reschedule'?!!(admin||(rights.reschedule??person.canReschedule)):!!(admin||rights[key])} disabled={busy||locked||(key==='manageRights'?!director:admin)||(key==='viewAll'&&rights.editAll)}
       onChange={e=>update({...rights,[key]:e.target.checked})}/>
     <span>{text}</span>
   </label>
@@ -89,13 +91,16 @@ export default function Access({person,onClose,onBack}){
         </Field>
       </div>
       <ReportScope value={rights.reports} disabled={busy||locked||admin} onChange={reports=>update({...rights,reports})}/>
-      <p className="access-tip">Выбор отдела ограничивает приглашения и переводы. Личные настройки заменяют права должности, кроме просмотра всех задач и переноса сроков.</p>
+      <p className="access-tip">Выбор отдела ограничивает приглашения и переводы. Личные настройки важнее прав должности. Перенос сроков и смену постановщика можно разрешить отдельно.</p>
       {rights.scope==='department'&&!person.departmentId&&<p role="alert" className="access-warning"><AlertCircle size={16}/>Для этих прав назначьте сотруднику отдел в карточке.</p>}
       <div className="access-options">
         {check('invite','Приглашать сотрудников')}
         {check('assign','Распределять сотрудников по отделам')}
         {check('createTasks','Создавать задачи')}
-      {check('editAll','Редактировать задачи всех отделов')}
+        {check('viewAll','Видеть задачи всех отделов')}
+        {check('editAll','Редактировать задачи всех отделов')}
+        {check('reschedule','Переносить сроки задач и разделов')}
+        {check('transfer','Менять постановщика при редактировании')}
         {check('manageRights','Управлять правами сотрудников')}
       </div>
       <p className="access-tip">{rights.invite&&rights.assign?
@@ -127,7 +132,7 @@ export function Positions({onClose}){
  function option(k,title){
    const move=k==='reschedule'||k==='viewAll'
    return <label className="access-option">
-     <input type="checkbox" disabled={busy||(admin&&k!=='manageRights')||(k==='viewAll'&&job.access.editAll)} checked={move?admin||!!job[k]||(k==='viewAll'&&job.access.editAll):!!job.access[k]} onChange={e=>{
+     <input type="checkbox" disabled={busy||(admin&&k!=='manageRights')||(k==='viewAll'&&job.access.editAll)} checked={move?admin||!!job[k]||(k==='viewAll'&&job.access.editAll):admin||!!job.access[k]} onChange={e=>{
        const checked=e.target.checked
        if(move)change({...job,[k]:checked})
        else change({...job,access:normalize({...job.access,[k]:checked})})
@@ -157,6 +162,7 @@ export function Positions({onClose}){
       {option('reschedule','Переносить сроки задач и разделов')}
       {option('createTasks','Создавать задачи')}
       {option('editAll','Редактировать задачи всех отделов')}
+      {option('transfer','Менять постановщика при редактировании')}
       {option('invite','Приглашать сотрудников')}
       {option('assign','Распределять сотрудников по отделам')}
       {option('manageRights','Управлять правами как администратор')}

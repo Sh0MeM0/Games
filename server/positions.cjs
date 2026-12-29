@@ -23,8 +23,8 @@ module.exports=({db,sql,check,permissions,basic,elevated,transaction})=>{
     const job=v.positionId&&sql('SELECT access,reschedule,viewAll FROM positions WHERE id=?').get(v.positionId)
     v.personalRights=!!v.access
     v.access=v.role==='admin'?elevated:v.access?permissions(JSON.parse(v.access)):job?permissions(JSON.parse(job.access)):basic
-    v.viewAll=!!(v.role==='admin'||v.access.manageRights||v.access.editAll||job?.viewAll)
-    v.canReschedule=!!(v.role==='admin'||v.access.manageRights||job?.reschedule)
+    v.viewAll=!!(v.role==='admin'||v.access.manageRights||v.access.editAll||(v.personalRights?v.access.viewAll??job?.viewAll:job?.viewAll))
+    v.canReschedule=!!(v.role==='admin'||v.access.manageRights||(v.personalRights?v.access.reschedule??job?.reschedule:job?.reschedule))
     v.showBirthYear=!!v.showBirthYear
     return v
   }

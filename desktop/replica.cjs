@@ -225,7 +225,7 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
     if(action==='state'){
       if(!active()){
         try{await sync()}catch(error){
-          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите ЭкоВодПроект на основном ПК до версии 1.4.6.')
+          if(error.message==='Команда недоступна')throw Error('Для первого подключения обновите ЭкоВодПроект на основном ПК до версии 1.4.7.')
           if(error.message.includes('Сеанс завершён'))throw error
           throw Error('Для первой синхронизации включите основной ПК и запустите на нём ЭкоВодПроект. '+error.message)
         }
@@ -369,7 +369,7 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
   async function pull(){
     const cursor=get('cursor')||{}
     const activity=signal&&Date.now()-signal.at<65000?signal.kind:'idle'
-    const result=await send('sync.pull',{...cursor,activity,updateChannel:'eco-146'})
+    const result=await send('sync.pull',{...cursor,activity,updateChannel:'eco-147'})
     if(stopped)return
     offered=result.release
     if(result.me?.status==='pending'){storeDirectory(result);return}
@@ -445,14 +445,15 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
         throw e
       }finally{
         cycle=null
-        if(!stopped)schedule(failure?retry:queueSize()?30:3500)
+        if(!stopped)schedule(failure?retry+Math.floor(Math.random()*retry*.2):queueSize()?30:3250+Math.floor(Math.random()*500))
       }
     })()
     return cycle
   }
   function close(){if(!stopped){stopped=true;clearTimeout(timer);db.close()}}
-  schedule(0)
-  return {call,sync,status,close,problems:()=>sql('SELECT * FROM problems ORDER BY at DESC LIMIT 100').all(),
+  // Stagger idle clients after mass sign-in. First use still calls sync immediately.
+  schedule(active()?Math.floor(Math.random()*1400):0)
+  return {call,sync,status,close,authenticated:()=>!stopped&&!revoked&&active(),problems:()=>sql('SELECT * FROM problems ORDER BY at DESC LIMIT 100').all(),
     failedAttachment:op=>{
       check(!revoked&&!stopped)
       const row=sql("SELECT payload FROM problems WHERE op=? AND action='chat.send'").get(op)

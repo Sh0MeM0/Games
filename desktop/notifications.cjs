@@ -4,7 +4,7 @@ const fs=require('node:fs')
 const storage=require('./storage.cjs')
 const labels={
   created:'Новые задачи',tasks:'Изменения задач и сроков',taskChat:'Сообщения в задачах',
-  messages:'Личные и групповые сообщения',groups:'Приглашения в группы',
+  mail:'Новые письма Mail.ru',messages:'Личные и групповые сообщения',groups:'Приглашения в группы',
   reports:'Отчёты сотрудников',people:'Сотрудники и заявки',schedule:'Изменения графика',
   deadlines:'Сроки сегодня и просрочки',birthdays:'Дни рождения',calls:'Видеовстречи',connection:'Связь с основным ПК'
 }
@@ -20,7 +20,7 @@ module.exports=function notifications({root,icon,rpc,active,background,open,onli
   }
   const live=new Set()
   function show(item,test=false){
-    if(!test&&(!background()||prefs[item.kind]===false))return
+    if(!test&&((item.kind!=='mail'&&!background())||prefs[item.kind]===false))return
     if(!Notification.isSupported()){if(test)throw Error('Уведомления Windows недоступны');return}
     const note=new Notification({title:'ЭкоВодПроект · '+(labels[item.kind]||'Проверка уведомлений'),body:item.body.slice(0,200),icon})
     live.add(note)
@@ -78,5 +78,8 @@ module.exports=function notifications({root,icon,rpc,active,background,open,onli
   }
   const timer=setInterval(poll,4500)
   timer.unref()
-  return {settings,change,poll,test:()=>show({body:'Уведомления работают',page:'settings'},true)}
+  function mail(){
+    if(active())show({kind:'mail',page:'mail',body:'Во «Входящих» новое письмо. Открыть почту'})
+  }
+  return {settings,change,poll,mail,test:()=>show({body:'Уведомления работают',page:'settings'},true)}
 }

@@ -1,6 +1,6 @@
 {
   "name": "orbit",
-  "version": "1.4.6",
+  "version": "1.4.7",
   "description": "",
   "scripts": {
     "test": "node --test tests/*.test.cjs",

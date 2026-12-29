@@ -99,12 +99,12 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     const manage = edit || task.executorId === uid
     const discuss = manage || task.coexecutors.includes(uid) || task.observers.includes(uid)
       || task.sections.some(s => s.assigneeId === uid)
-    return {owner, edit, manage, discuss, view:discuss||broad(user), reassign:owner||user.access?.manageRights===true}
+    return {owner, edit, manage, discuss, view:discuss||broad(user), reassign:owner||user.access?.manageRights===true||edit&&user.access?.transfer===true}
   }
   function nextCreator(user,old,value) {
     if (!old) return member(value??user.id,null,user.role==='admin')
     if (value===undefined||value===old.creatorId) return old.creatorId
-    check(rights(user,old).reassign,'Сменить постановщика может текущий постановщик или администратор')
+    check(rights(user,old).reassign,'Нет права менять постановщика задачи')
     return member(value,null,user.role==='admin')
   }
   function transferText(from,to) {
@@ -335,7 +335,11 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
   internals.installLetter=(id,value)=>storeLetter.run(id,JSON.stringify(letter.normalize(value)))
   internals.packet=packet
   internals.taskManifest=u=>visibleIds(u).map(id=>{
-    const row=[id,latest.get(id)?.id||0], card=cards.get(id)
+    const card=cards.get(id)
+    // Share only the last message number across clients. Membership and
+    // permission checks are still specific to each recipient.
+    card.last??=latest.get(id)?.id||0
+    const row=[id,card.last]
     if(card.hasMail)row.push(card.members.has(u.id)||u.role==='admin'||!!u.access?.editAll||!!u.access?.manageRights)
     return row
   })
@@ -400,6 +404,7 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
       const message=post(u,t,text(p.text,4000,true),false,p.replyId || null)
       globalChange=++counter
       const card=cards.get(t.id)
+      card.last=message.id
       if(card.messages!=null)card.messages++
       for(const uid of card.members)changes.set(uid,counter)
       return message

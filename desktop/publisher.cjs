@@ -1,2 +1,2 @@
 'use strict'
-module.exports="-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAUl3gvWy+nj9HUmG4MftOrRhAZKmzxuZCfHxRTnkkrCE=\n-----END PUBLIC KEY-----\n"
+module.exports="-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEArCLtWOcWVFCZdxgJfxm7COjncg9dn1dHeAj9w3iYYgs=\n-----END PUBLIC KEY-----\n"

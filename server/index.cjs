@@ -24,7 +24,13 @@ function permissions(value){
     ['manageRights','invite','assign','createTasks'].every(k=>typeof value[k]==='boolean'),'Проверьте выбранные права')
   const {manageRights,invite,assign,createTasks,scope,reports='own',editAll=false}=value
   check(['own','department','all'].includes(reports)&&typeof editAll==='boolean','Проверьте выбранные права')
-  return manageRights?elevated:{manageRights,invite,assign,createTasks,scope,reports,editAll}
+  const extra={}
+  for(const key of ['viewAll','reschedule','transfer']){
+    if(value[key]===undefined)continue
+    check(typeof value[key]==='boolean','Проверьте выбранные права')
+    extra[key]=value[key]
+  }
+  return manageRights?elevated:{manageRights,invite,assign,createTasks,scope,reports,editAll,...extra}
 }
 const within=(u,departmentId)=>u.access.scope==='all'||!!u.departmentId&&u.departmentId===departmentId
 const canAssign=(u,v)=>u.access.assign&&v?.role==='employee'&&v.status==='active'&&
@@ -132,7 +138,10 @@ async function createServer({dir,port=47631,demo=false,internetLink,updates,repo
       let directory
       if(p.rosterVersion!==rosterVersion){
         if(!roster||roster.rev!==peopleRev){
-          const full=allPeople()
+          const departments=sql('SELECT * FROM departments ORDER BY name').all()
+          const names=new Map(departments.map(d=>[d.id,d.name]))
+          // A display label on the card grants no rights over that department.
+          const full=allPeople().map(v=>({...v,departmentName:names.get(v.departmentId)||''}))
           const shared=[],requests=[],manager=[]
           for(const v of full){
             if(v.status==='pending'||v.status==='invited'){requests.push(v);continue}
@@ -140,9 +149,9 @@ async function createServer({dir,port=47631,demo=false,internetLink,updates,repo
             const row=v.status==='archived'?{id:v.id,name:v.name,status:v.status}:
               {...publicData,birthday:v.showBirthYear?v.birthday:v.birthday?.slice(-5)||'',...(access.manageRights?{protectedAccount:true}:{})}
             shared.push(row)
-            manager.push(v.status==='active'?{...row,access}:row)
+            manager.push(v.status==='active'?{...row,access,viewAll,canReschedule}:row)
           }
-          roster={rev:peopleRev,full,shared,manager,requests,indices:new Map(shared.map((v,i)=>[v.id,i])),departments:sql('SELECT * FROM departments ORDER BY name').all()}
+          roster={rev:peopleRev,full,shared,manager,requests,indices:new Map(shared.map((v,i)=>[v.id,i])),departments}
         }
         let people=roster.full
         if(u.role!=='admin'){
@@ -336,7 +345,7 @@ async function createServer({dir,port=47631,demo=false,internetLink,updates,repo
     check(Object.hasOwn(actions,action),'Команда недоступна')
     const response=await actors.run(u.id,()=>actions[action](u,payload))
     // Only advertise signed packages to clients on the matching publisher channel.
-    if(action==='sync.pull'&&updates&&payload?.updateChannel==='eco-146')response.release=updates.version
+    if(action==='sync.pull'&&updates&&payload?.updateChannel==='eco-147')response.release=updates.version
     return response??null
   }
   const credentials=demo?null:identity(dir)
@@ -393,4 +402,4 @@ async function readJSON(req){
   for await (const chunk of req){ bytes+=chunk.length;check(bytes<=8*1048576,'Слишком большой запрос');buf.push(chunk) }
   try{return JSON.parse(Buffer.concat(buf).toString())}catch{throw new Error('Некорректный запрос')}
 }
-module.exports={createServer,readJSON}
+module.exports={createServer,readJSON,ips}

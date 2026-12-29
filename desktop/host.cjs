@@ -1,0 +1,73 @@
+'use strict'
+const path=require('node:path')
+const {fork}=require('node:child_process')
+
+// The host owns SQLite, TLS and replication off the window's event loop.
+// Only this private IPC connection is allowed to invoke local director actions.
+async function backgroundHost({dir,root,version,source,port,report=()=>{}}){
+  const entry=path.join(__dirname,'host-worker.cjs')
+  const electron=!!process.versions.electron
+  const child=electron?require('electron').utilityProcess.fork(entry,[],{serviceName:'ЭкоВодПроект · Сервер',stdio:'ignore'}):
+    fork(entry,[],{serialization:'advanced',stdio:['ignore','ignore','inherit','ipc']})
+  const pending=new Map()
+  let seq=0,stopped=false,closing=false,spawned=false
+  const send=message=>electron?child.postMessage(message):child.send(message)
+  const failure=()=>Error('Сервер остановлен. Перезапустите программу на основном ПК.')
+  function stop(){
+    if(stopped)return
+    stopped=true
+    for(const {reject} of pending.values())reject(failure())
+    pending.clear()
+    if(spawned&&!closing)report('server',failure())
+  }
+  child.once('exit',stop)
+  child.once('error',stop)
+  child.on('message',m=>{
+    if(m.log){report(m.log,m.error);return}
+    const request=pending.get(m.id)
+    if(!request)return
+    pending.delete(m.id)
+    if(m.error)request.reject(Object.assign(Error(m.error.message),{code:m.error.code}))
+    else request.resolve(m.result)
+  })
+  const call=(op,...args)=>new Promise((resolve,reject)=>{
+    if(stopped||closing&&op!=='close')return reject(failure())
+    const id=++seq
+    pending.set(id,{resolve,reject})
+    try{send({op,args,id})}catch(e){pending.delete(id);reject(e)}
+  })
+  try{
+    await new Promise((ok,fail)=>{
+      child.once('spawn',()=>{spawned=true;ok()})
+      child.once('error',fail)
+      child.once('exit',()=>{if(!spawned)fail(failure())})
+    })
+    const info=await call('init',{dir,root,version,distribution:source&&path.dirname(source.file),port})
+    return {
+      initialized:()=>info.initialized,fingerprint:info.fingerprint,
+      ips:()=>require('../server/index.cjs').ips(),
+      start:()=>call('start'),revokeLinks:()=>call('revokeLinks'),
+      peer:peer=>call('peer',peer),
+      local:(...args)=>call('local',...args),
+      remote:(...args)=>call('remote',...args),
+      async close(){
+        if(closing||stopped)return
+        closing=true
+        try{await call('close')}finally{if(!stopped)child.kill()}
+      }
+    }
+  }catch(e){closing=true;if(!stopped)child.kill();throw e}
+}
+
+// A manual click or invitation always bypasses the Windows sign-in delay.
+function launchGate(run,ms=30000){
+  let timer,started=false
+  function start(){
+    if(started)return
+    started=true
+    clearTimeout(timer)
+    run()
+  }
+  return {start,schedule(){if(!started&&!timer)timer=setTimeout(start,ms)},cancel(){started=true;clearTimeout(timer)}}
+}
+module.exports={backgroundHost,launchGate}

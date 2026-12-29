@@ -52,7 +52,7 @@ function Workspace(){
  const [alertLimit,moreAlerts]=useState(40)
  const nav=(page)=>{
   const [label,Icon]=pages[page]
-  const count=page==='messages'?rooms.reduce((n,r)=>n+r.unread,0):page==='team'?pending.length:page==='tasks'?news.filter(t=>t.unread).length:0
+  const count=page==='mail'?(info.newMail?'•':0):page==='messages'?rooms.reduce((n,r)=>n+r.unread,0):page==='team'?pending.length:page==='tasks'?news.filter(t=>t.unread).length:0
   return <button key={page} className={'side-link '+(page===route.page?'current':'')} title={label} onClick={()=>{toggle(false);navigate(page)}}><Icon size={20} strokeWidth={1.8}/><span>{label}</span>{!!count&&<b>{count}</b>}</button>
  }
  const extras=info.mode==='host'
@@ -121,7 +121,7 @@ function App(){
  useEffect(()=>{init()},[])
  useEffect(()=>window.orbit?.onNotification?.(item=>{
    const {page,id,userId,room}=item
-   if(page&&Object.hasOwn(pages,page)){navigate(page,{id,userId,room});refresh()}
+   if(page&&Object.hasOwn(pages,page)){navigate(page,{id,userId,room,...(page==='mail'?{inbox:Date.now()}:{})});refresh()}
  }),[refresh,navigate])
  const status=state?.me?.status
  const [rooms,setRooms]=useState([]),chatSeq=useRef(0)

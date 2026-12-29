@@ -486,7 +486,7 @@ function Details({id}){
       if(e.message.includes('Нет доступа')){setDetail(null);lastSeen.current=0}
       setError(e.message)
     }}
-  },[id,me.viewAll,me.access?.editAll,me.access?.manageRights])
+  },[id,me.viewAll,me.access?.editAll,me.access?.manageRights,me.access?.transfer])
   useEffect(()=>{
     let shown=true,timer,cycle=0
     lastSeen.current=0

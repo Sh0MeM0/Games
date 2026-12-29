@@ -1,6 +1,6 @@
 {
   "name": "orbita-desktop",
-  "version": "1.4.6",
+  "version": "1.4.7",
   "description": "ЭкоВодПроект — локальная работа команды",
   "private": true,
   "scripts": {

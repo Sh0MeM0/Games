@@ -3,7 +3,7 @@ const {app, BrowserWindow, Menu, Tray, nativeImage, ipcMain, dialog, shell, safe
 const {pathToFileURL} = require('node:url')
 const fs = require('node:fs')
 const path = require('node:path')
-const {createServer} = require('../server/index.cjs')
+const {backgroundHost,launchGate}=require('./host.cjs')
 const {request,fingerprint,validate,PORT} = require('./transport.cjs')
 
 const {createHash,randomBytes}=require('node:crypto')
@@ -32,6 +32,13 @@ function deliverInvitation(){
 let internetHost,remoteClient,internetError='',config={mode:'off',address:''}
 const activeSettings=()=>internetHost?.status()||{...config,ready:false,error:internetError}
 function internetFile(){return path.join(data,'internet.json')}
+async function publishRoute(){
+  const host=internetHost
+  host?.onPeer(peer=>{
+    if(!quitting&&host===internetHost)void server.peer(peer).catch(e=>report('internet',e))
+  })
+  await server.peer(host?.status().ready?host.peer():null)
+}
 async function startInternet(){
   const file=internetFile()
   if(!fs.existsSync(file))return
@@ -41,6 +48,7 @@ async function startInternet(){
     if(config.mode==='off')return
     if(!/^[a-f0-9]{64}$/.test(saved.key))throw Error('Не найден ключ интернет-подключения')
     internetHost=await internet.startHost(config,Buffer.from(saved.key,'hex'),server.remote)
+    await publishRoute()
     internetError=''
   }catch(e){
     report('internet',e)
@@ -59,11 +67,12 @@ async function configure(input){
   const newHost=next.mode==='off'?null:replace?internetHost:await internet.startHost(next,Buffer.from(key,'hex'),server.remote)
   try{
     storage.write(file,{...next,key})
-    server.revokeLinks()
+    await server.revokeLinks()
   }catch(e){if(!replace)await newHost?.close();throw e}
   if(replace)internetHost.setAddress(next.address)
   else await internetHost?.close()
   internetHost=newHost;config=next;internetError=''
+  await publishRoute()
   return status()
 }
 let replica,moving=false
@@ -76,14 +85,36 @@ if (!app.commandLine.hasSwitch('user-data-dir'))
   app.setPath('userData',path.join(app.getPath('appData'),'Orbita'))
 const root = app.getPath('userData')
 let cfgFile,data,journal
-const mailbox=require('./mail.cjs').mailbox({root,safeStorage})
+let mailProfile,mailTimer,newMail=false
+const mailAllowed=()=>!quitting&&!moving&&!!(server&&token||replica?.authenticated())
+const mailbox=require('./mail.cjs').mailbox({root,safeStorage,allowed:mailAllowed,onChange:folder=>{
+  if(!quitting&&win&&!win.isDestroyed())win.webContents.send('orbita:mail-change',folder)
+},onDelivery:()=>{
+  if(!mailAllowed()||!win||win.isDestroyed())return
+  newMail=true
+  win.webContents.send('orbita:mail-change','INBOX')
+  try{notices.mail()}catch(error){report('notifications',error)}
+}})
+function resumeMail(){
+  if(!mailAllowed())return
+  const who=mailOwner()
+  if(mailProfile===who)return
+  mailProfile=who
+  clearTimeout(mailTimer)
+  mailTimer=setTimeout(()=>{
+    if(mailAllowed()&&who===mailOwner())mailbox.invoke(who,'resume').catch(e=>report('mail',e))
+  },2200)
+  mailTimer.unref()
+}
 const mailOwner=()=>createHash('sha256').update(server?'host:'+server.fingerprint:client.pin+client.token).digest('hex')
 async function mailCommand(action,p={}){
   const who=mailOwner()
-  const {me}=await rpc('state')
-  if(me?.status!=='active'||who!==mailOwner())throw Error('Сначала войдите в рабочую учётную запись')
+  // A local, previously activated profile is enough. Never wait for LAN,
+  // remote sync, or a full staff/task list when opening a personal mailbox.
+  if(!(server&&token)&&!replica?.authenticated())throw Error('Сначала войдите в рабочую учётную запись')
   const result=await mailbox.invoke(who,action,p)
   if(who!==mailOwner())throw Error('Изменилась рабочая учётная запись')
+  if(action==='logout'||action==='login'||action==='list'&&String(p.folder).toUpperCase()==='INBOX'&&!p.page&&!p.query&&!hidden)newMail=false
   if(action!=='task')return result
   if(!Number.isSafeInteger(p.assignee))throw Error('Выберите исполнителя')
   const saved=await rpc('tasks.save',{mail:result,title:p.title,description:p.description,
@@ -137,7 +168,16 @@ function attach(){
 function startupLink(){
   return path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs','Startup','Orbita.lnk')
 }
+let startupChecked=0,startupEnabled=false
 function autostart(){
+  if(!win32)return false
+  if(Date.now()-startupChecked>60000){
+    startupEnabled=readStartup()
+    startupChecked=Date.now()
+  }
+  return startupEnabled
+}
+function readStartup(){
   if(!win32)return false
   try{
     if(fs.existsSync(startupLink())&&shell.readShortcutLink(startupLink()).target.toLowerCase()===process.execPath.toLowerCase())return true
@@ -149,10 +189,11 @@ function toggleStartup(enable){
   const file=startupLink()
   if(enable){
     fs.mkdirSync(path.dirname(file),{recursive:true})
-    if(!shell.writeShortcutLink(file,'create',{target:process.execPath,cwd:path.dirname(process.execPath),description:TITLE,...shortcutIcon(icon)}))
+    if(!shell.writeShortcutLink(file,'create',{target:process.execPath,args:'--eco-autostart',cwd:path.dirname(process.execPath),description:TITLE,...shortcutIcon(icon)}))
       throw Error('Windows не разрешила создать ярлык в папке автозагрузки')
   }else if(fs.existsSync(file))fs.unlinkSync(file)
   app.setLoginItemSettings({...loginItem,openAtLogin:false})
+  startupChecked=0
   if(autostart()!==enable)throw Error('Проверьте разрешение на автозапуск в параметрах Windows')
   return status()
 }
@@ -206,7 +247,7 @@ async function restore(){
 }
 async function openServer(setup,password) {
   if(!setup && !fs.existsSync(path.join(data,'orbita.sqlite')))return
-  const host=await createServer({dir:data,report,updates:source&&release.serve(source),internetLink:ticket=>internetHost?.link(ticket)})
+  const host=await backgroundHost({dir:data,root,version,source,report})
   try{
     if(!setup && !host.initialized()){await host.close();return}
     await host.start()
@@ -265,7 +306,7 @@ async function stopTime(){
 }
 function status(){
   return {
-    mode:mode(),connected:Boolean(mode()),initialized:Boolean(server),
+    mode:mode(),connected:Boolean(mode()),initialized:Boolean(server),newMail,
     version,updates:server?{phase:source?'sharing':'unavailable'}:updater?.state(),
     ip:client.peer?'Интернет':client.ip||'',ips:server?.ips()||[],
     internet:server?activeSettings():null,peer:client.peer?{mode:client.peer.mode,id:client.peer.id.slice(0,12)}:null,
@@ -374,6 +415,11 @@ async function dispatch(name,args){
       const [action,payload]=args
       if(typeof action!=='string'||['host.login','host.setup','join','logout'].includes(action))throw Error('Команда недоступна')
       if((hidden||quitting) && ['time.heartbeat','time.pause','time.resume'].includes(action))throw Error('Отсчёт остановлен')
+      if(action==='state'){
+        const data=await rpc(action,payload)
+        if(data?.me?.status==='active')resumeMail()
+        return data
+      }
       return rpc(action,payload)
     }
     case 'rebind':return exclusive(async()=>{
@@ -392,6 +438,7 @@ async function dispatch(name,args){
         if(replica.status().pending||replica.status().conflicts)throw Error('Перед отключением синхронизируйте изменения и проверьте конфликты')
       }
       const old=client
+      clearTimeout(mailTimer);mailProfile=null;newMail=false
       await mailbox.invoke(mailOwner(),'logout')
       configWrite({ip:old.ip})
       updater?.close();updater=null
@@ -465,15 +512,17 @@ function secureContents(wc){
 }
 async function ready(){
   Menu.setApplicationMenu(null)
-  if(win32)refreshIcons({shell,desktop:app.getPath('desktop'),appData:app.getPath('appData'),
-    startup:startupLink(),exe:process.execPath,file:icoFile})
+  if(win32)setTimeout(()=>{
+    if(!quitting&&!moving)refreshIcons({shell,desktop:app.getPath('desktop'),appData:app.getPath('appData'),
+      startup:startupLink(),exe:process.execPath,file:icoFile})
+  },8000).unref()
   data=storage.locate(root)
   journal=require('./diagnostics.cjs').diagnostics(data,mode)
-  await storage.protectUpgrade(root,data,version)
+  if(!fs.existsSync(path.join(data,'orbita.sqlite')))await storage.protectUpgrade(root,data,version)
   if(win32&&app.isPackaged){
     try{
       source=release.installed(path.join(process.resourcesPath,'distribution'),version)
-      void release.clearInstalled(path.join(root,'updates'),source).catch(e=>report('update',e))
+      setTimeout(()=>{if(!quitting&&!moving)void release.clearInstalled(path.join(root,'updates'),source).catch(e=>report('update',e))},65000).unref()
     }
     catch(e){report('update',e)}
   }
@@ -509,6 +558,7 @@ async function ready(){
   win.on('query-session-end',()=>{void stopTime()})
   win.on('closed',()=>{win=undefined})
   powerMonitor.on('suspend',()=>{void stopTime()})
+  powerMonitor.on('resume',()=>mailbox.wake())
   hidden=!!client.token&&process.argv.includes('--eco-tray')
   await win.loadFile(index)
   loaded=true
@@ -520,8 +570,15 @@ async function ready(){
 // Keep a validated, bounded URL in the additional data as well as an argv fallback.
 if(!app.requestSingleInstanceLock({launchURL}))app.exit(0)
 else{
+  const launch=launchGate(()=>app.whenReady().then(ready).catch(e=>{
+    report('startup',e)
+    dialog.showErrorBox('Не удалось запустить ЭкоВодПроект',e.message)
+    app.exit(1)
+  }))
   app.on('second-instance',(_,argv=[],cwd,extra)=>{
     const incoming=parseInvitation(extra?.launchURL)||parseInvitation(rawInvitation(argv))
+    if(!incoming&&argv.includes('--eco-autostart'))return
+    launch.start()
     if(incoming){invite=incoming;deliverInvitation()}
     else if(loaded)showWindow()
   })
@@ -529,6 +586,8 @@ else{
   app.on('before-quit',e=>{
     if(quitting)return
     if(moving||applying){e.preventDefault();return}
+    launch.cancel()
+    clearTimeout(mailTimer);mailbox.reset()
     updater?.close()
     quitting=true
     e.preventDefault()
@@ -541,9 +600,6 @@ else{
       app.exit(0)
     })
   })
-  app.whenReady().then(ready).catch(e=>{
-    report('startup',e)
-    dialog.showErrorBox('Не удалось запустить ЭкоВодПроект',e.message)
-    app.exit(1)
-  })
+  if(process.argv.includes('--eco-autostart')&&!launchURL)launch.schedule()
+  else launch.start()
 }
