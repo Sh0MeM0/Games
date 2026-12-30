@@ -63,6 +63,16 @@ wc = dict(zip(codes, clist))
 # short UI fields, never for a name embedded in ordinary dialogue.
 compact = {"Луиджи": ("уи", 161), "Назад": ("за", 164)}
 map_pairs = {"ар": 170, "та": 171}
+item_pairs = {"ый": 246, "ий": 249, "ри": 250}
+short_items = {
+    "Синий шар",
+    "Алый шар",
+    "Грибной стейк",
+    "Тёмный суп",
+    "Сытный обед",
+    "Тень Луиджи",
+    "Тёмный купа",
+}
 
 
 def ui_label(word):
@@ -135,7 +145,7 @@ def render(c):
 def fixfont(f):
     d = bytearray(f.read_bytes())
     ch, pix = bfn(d)
-    pairs = dict(compact.values()) | map_pairs
+    pairs = dict(compact.values()) | map_pairs | item_pairs
     assert len(set(ch[k] for k in [*wc.values(), *pairs.values()])) == len(wc) + len(
         pairs
     )
@@ -428,6 +438,7 @@ def build():
     revisions = dict(
         line.split(" ", 1) for line in Path("paper_review.txt").read_text().splitlines()
     )
+    revisions = {k.replace("%20", " "): v for k, v in revisions.items()}
     used = set()
     seen_revisions = set()
     gates = 0
@@ -435,7 +446,11 @@ def build():
     for f in sorted(UK.glob("*.txt")):
         v = f.read_bytes().decode("latin1").split("\0")
         assert all(chr(code) not in part for _, code in compact.values() for part in v)
-        assert all(chr(code) not in part for code in map_pairs.values() for part in v)
+        assert all(
+            chr(code) not in part
+            for code in (map_pairs | item_pairs).values()
+            for part in v
+        )
         orig = v.copy()
         for j in range(1, len(v), 2):
             dedicated = list(prologue.get(v[j - 1], [])) if f.stem == "stg1" else []
@@ -457,6 +472,10 @@ def build():
                     return t
                 scene = bool(dedicated)
                 location = f"{f.stem}/{v[j - 1]}/{m.start()}"
+                # This UK bank repeats a key, with a different controller icon.
+                if location == "global/msg_window_item_cancel/0" and "PAD_2 " in v[j]:
+                    location = "global/msg_window_item_cancel@2/0"
+                    assert en == "Select OK with"
                 if (
                     not scene
                     and location not in revisions
@@ -548,7 +567,18 @@ def build():
                 is_map = location.startswith("global/mapshop_name_") and en.startswith(
                     "Map "
                 )
-                if short or is_map:
+                short_item = reviewed and tr in short_items and len(tr) > len(s)
+                if short_item:
+                    raw = we(tr)
+                    for pair, code in (item_pairs | dict(compact.values())).items():
+                        if len(raw) > len(s):
+                            raw = raw.replace(we(pair), bytes([code]), 1)
+                    assert len(raw) == len(s) and sum(width[x] for x in raw) <= limit, (
+                        location
+                    )
+                    short = True
+                    r = tr
+                elif short or is_map:
                     short = True
                     if is_map:
                         assert tr == "Карта " + en[4:]
@@ -610,7 +640,11 @@ def build():
             if ranges:
                 v[j] = reflow_message(orig[j], v[j], ranges)
             for loc, en, r, hand, a, b in segments:
-                if loc in revisions and not loc.startswith("global/mapshop_name_"):
+                if (
+                    loc in revisions
+                    and r not in short_items
+                    and not loc.startswith("global/mapshop_name_")
+                ):
                     visible = v[j][a:b].rstrip(" ")
                     rr = list(r.rstrip("\n"))
                     for i, ch in enumerate(visible[: len(rr)]):

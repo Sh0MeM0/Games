@@ -89,6 +89,24 @@ def check():
             same(fields, 1365, "From the Abyss")
             stats["YVSE_script_fields"] = fields
             stats["YVSE_end_markers"] = n
+            from abyss import arm, shop, enc
+
+            origin = u32(rom, 32)
+            before = Path("YVSE.arm").read_bytes()
+            for a, text in (arm | shop).items():
+                end = before.index(0, a)
+                value = rom[origin + a : origin + end + 1]
+                same(
+                    value,
+                    enc(text).encode("latin1").ljust(end - a + 1, b"\0"),
+                    "YVSE ARM field",
+                )
+                same(
+                    re.findall(rb"%[0-9]*[ds]", before[a:end]),
+                    re.findall(rb"%[0-9]*[ds]", value),
+                    "YVSE substitutions",
+                )
+            stats["YVSE_arm_fields"] = len(arm | shop)
         if id == "YYBE":
             count = 0
             checked_fields = longest = 0
@@ -412,13 +430,30 @@ def check():
             same(counts["quests"], 4828, "CD6J titles")
             same(counts["untranslated_titles"], 0, "CD6J missing titles")
             same(len(MESSAGES), 37, "CD6J battle count")
+            same(counts["extra"], 4174, "CD6J additional fields")
+            stats["CD6J_extra"] = counts["extra"]
             stats["CD6J_intro_spans"] = counts["intro"]
             stats["CD6J_event_fields"] = counts["events"]
             stats["CD6J_quest_titles"] = counts["quests"]
             stats["CD6J_known_quest_titles_kept"] = counts["untranslated_titles"]
             x, y = pair("data/btlsys2.bin")
+            from seventh import battle_plan, FOES, BATTLE_BANK
+
+            enemy, mod = pair("data/btlsys1.bin")
+            fields, battle_cells = battle_plan(
+                x, enemy, {v: k for k, v in common.items()}
+            )
+            same(len(fields), 116, "CD6J battle messages")
+            restored = bytearray(mod)
+            check_tiles(enemy, restored, (BATTLE_BANK,), battle_cells)
+            common.update({c: w for w, (c, _) in battle_cells.items()})
+            for a, n, t in FOES:
+                same(read_text(mod, a, n, common), t, "CD6J enemy name")
+                restored[a : a + n] = enemy[a : a + n]
+            same(bytes(restored), enemy, "CD6J other enemy and skill data")
+            stats["CD6J_enemy_names"] = len(FOES)
             cursor = 0
-            for offset, size, word in MESSAGES:
+            for offset, size, word in fields:
                 same(x[cursor:offset], y[cursor:offset], "CD6J battle commands")
                 cursor = offset + size
                 same(
@@ -427,7 +462,7 @@ def check():
                     "CD6J battle text",
                 )
             same(x[cursor:], y[cursor:], "CD6J battle end")
-            stats["CD6J_battle_fields"] = len(MESSAGES)
+            stats["CD6J_battle_fields"] = len(fields)
             # Check every pixel outside the 24 menu labels and 7 class names.
             x, y = pair("data/menudat.bin")
             restored = bytearray(y)
@@ -456,7 +491,41 @@ def check():
                         same(colors, {1, 14}, "CD6J menu text in both palettes")
                     same(changed, True, "CD6J menu label")
                     labels += 1
-            same(x, bytes(restored), "CD6J menu header, palette and other pixels")
+            from dragon_labels import labels as texture_labels, text_bitmap
+
+            def check_labels(file, original, mod):
+                count = 0
+                for name, pos, x0, y0, w, h, ink, bg, text in texture_labels():
+                    if name != file:
+                        continue
+                    width = 1 << original[pos + 1]
+                    bitmap = text_bitmap(text, h)
+                    start = (w - bitmap.shape[1]) // 2
+                    for y1 in range(h):
+                        for x1 in range(w):
+                            pixel = (y0 + y1) * width + x0 + x1
+                            off = pos + 520 + pixel // 2
+                            shift = (pixel % 2) * 4
+                            is_letter = (
+                                0 <= x1 - start < bitmap.shape[1]
+                                and bitmap[y1, x1 - start]
+                            )
+                            same(
+                                (mod[off] >> shift) & 15, ink if is_letter else bg, text
+                            )
+                            selected = 15 << shift
+                            mod[off] = (mod[off] & ~selected) | (
+                                original[off] & selected
+                            )
+                    count += 1
+                same(
+                    original, bytes(mod), "CD6J " + file + " other pixels and metadata"
+                )
+                return count
+
+            stats["CD6J_extra_menu"] = check_labels("menudat", x, restored)
+            x, y = pair("data/titledata.bin")
+            stats["CD6J_title"] = check_labels("titledata", x, bytearray(y))
             stats["CD6J_menu_labels"] = labels
     n = 0
     from fonts import bfn
@@ -469,13 +538,15 @@ def check():
     positions = {}
     for line in Path("paper_review.txt").read_text().splitlines():
         key, pos = line.split(" ", 1)[0].rsplit("/", 1)
-        positions.setdefault(key, set()).add(int(pos))
+        positions.setdefault(key.replace("%20", " "), set()).add(int(pos))
     for p in sorted(Path("out/Wii/files/msg/UK").glob("*.txt")):
         a = Path("R8PP/files/msg/UK", p.name).read_bytes().split(b"\0")
         b = p.read_bytes().split(b"\0")
         same(len(a), len(b), p.name)
         for i in range(1, len(a), 2):
             prefix = p.stem + "/" + a[i - 1].decode("latin1")
+            if prefix == "global/msg_window_item_cancel" and b"PAD_2 " in a[i]:
+                prefix += "@2"
             if a[i] != b[i]:
                 same(len(a[i]), len(b[i]), prefix + " budget")
                 same(
@@ -567,6 +638,17 @@ def check():
             final[pos:end] = original[pos:end]
             planes += 1
         same(original, bytes(final), name + " TPL")
+    for part, offsets in [("win/mini.tpl", [25]), ("win/uk/nameent.tpl", [0, 1, 2, 3])]:
+        src = Path("R8PP/files", part).read_bytes()
+        new = bytearray(Path("out/Wii/files", part).read_bytes())
+        for i in offsets:
+            header = struct.unpack_from(">I", src, 12 + i * 8)[0]
+            h, w, fmt, pos = struct.unpack_from(">HHII", src, header)
+            size = w * h * 2 if fmt == 5 else w * h // 2
+            same(new[pos : pos + size] != src[pos : pos + size], True, part)
+            new[pos : pos + size] = src[pos : pos + size]
+        same(src, bytes(new), part + " unrelated pixels")
+    stats["R8PP01_mini_and_name_planes"] = 5
     stats["R8PP01_effect_planes"] = planes
     stats["R8PP01_placeholders"] = n
     print(json.dumps(stats))

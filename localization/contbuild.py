@@ -238,10 +238,16 @@ def build():
             credits(g, start + ptr[i][0], j, x, old)
             continue
         # token positions in the encoded record
-        for m in re.finditer(
-            rb"[\xb0-\xc9\xd0-\xe9\x03\x04\x09\x0a\x0f\xce\xcf\xff]+", old
-        ):
-            text = decode(m[0])
+        # In item descriptions, 0x53 is a printable hyphen joining words.
+        # Keep the separate recipe delimiters and the icon prefix in slot 123.
+        join = i == 2072 and j < 240 and j != 123
+        pattern = (
+            rb"[\xb0-\xc9\xd0-\xe9\x03\x04\x09\x0a\x0f\xce\xcf\xff\x53]+"
+            if join
+            else rb"[\xb0-\xc9\xd0-\xe9\x03\x04\x09\x0a\x0f\xce\xcf\xff]+"
+        )
+        for m in re.finditer(pattern, old):
+            text = decode(m[0]).replace("{53}", "-")
             s = clean(text)
             if not re.search("[a-zA-Z]{2}", s) or not s:
                 continue

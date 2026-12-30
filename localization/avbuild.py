@@ -126,6 +126,8 @@ def make():
         "No": "Нет",
     }
     fixed = magic_extra.scenarios()
+    # Do not let new translations evict existing ones in tightly packed blocks.
+    keep = set(Path("magic_keep.txt").read_text().splitlines())
     for i, start, b, stop, raw, ptrs in blocks():
         if not raw or len(raw) % 2:
             continue
@@ -218,6 +220,8 @@ def make():
                     continue
                 if len(rows) > n or max(map(len, rows), default=0) > maxw:
                     continue
+                if s.startswith("-meter point"):
+                    lead += " "
                 new = lead + "\n".join(rows) + end
                 if len(new) > len(old):
                     continue
@@ -256,7 +260,11 @@ def make():
             continue
         packed = pack(bytes(out)) if i else bytes(out)
         if len(packed) > stop - b:
-            edits.sort(reverse=True)
+
+            def priority(edit):
+                return f"{i}/{edit[2]}" in keep
+
+            edits.sort(key=lambda edit: (priority(edit), edit), reverse=True)
 
             def attempt(n):
                 part = bytearray(hard)
@@ -266,7 +274,8 @@ def make():
                     stats[kind] += 1
                 return part, stats, pack(bytes(part))
 
-            low = 0
+            low = sum(map(priority, edits))
+            assert len(attempt(low)[2]) <= stop - b, i
             high = len(edits)
             while high - low > 1:
                 trial = (low + high) // 2
@@ -302,12 +311,14 @@ def make():
             edits, key=lambda entry: entry[2]
         ):
             assert out[start:end] == repl
+            keep.discard(f"{i}/{start}")
             source, translation = selections[start]
             record_text("AVCE", f"{i}/{start}", source, translation, hand)
         g.count["scenario"] += locked
         g.count.update(cnt)
         g.count["blocks"] += 1
     assert not fixed, fixed.keys()
+    assert not keep, sorted(keep)
     g.resource(f, z)
     g.write()
 

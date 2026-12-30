@@ -37,9 +37,9 @@
   {
     "path": "font/papermarioset_EU.bfn",
     "bytes": 66560,
-    "chunks": 300,
+    "chunks": 312,
     "before": "aee48b5d82260b336c1fbebccb42e817cec40e14da104d710a1399b9b1f03509",
-    "after": "f5792eb44975f0473e1ada556694bf85fcba6468adba69536b581f3647585276"
+    "after": "a7de6b587b825815591a5df56434fb24a9e609f55890848ad59767351b34134b"
   },
   {
     "path": "lyt/title.bin.uk",
@@ -51,9 +51,9 @@
   {
     "path": "msg/UK/global.txt",
     "bytes": 251359,
-    "chunks": 1684,
+    "chunks": 2188,
     "before": "1baa31c5ec1427a201539c1d01580d1fef8d54595cdb286551b23aca4bb89138",
-    "after": "1df4678abccad4551b50701f50d8fa10b3aaa303abd3055fdc8da19d2bc7a1a0"
+    "after": "d4ecb1c4eb504d6c032373dbf7b97d9f9c74f207047c9db301c2baf83c94e201"
   },
   {
     "path": "msg/UK/machi.txt",
@@ -119,6 +119,13 @@
     "after": "e0ac84569626a44cfbc70dfa9aea6b854fcc6f2409f0504b048d7ffaa40b5627"
   },
   {
+    "path": "win/mini.tpl",
+    "bytes": 1088960,
+    "chunks": 54,
+    "before": "77ff77501af6c2926c8d4921c55729bd645ffbfabdbbeb646fcf9d5d029ea34d",
+    "after": "954350a807e5ca3052ec091546a77661034142c58aa05cf9ff74e0842e07b2c6"
+  },
+  {
     "path": "win/uk/filesel.tpl",
     "bytes": 170208,
     "chunks": 322,
@@ -128,9 +135,9 @@
   {
     "path": "win/uk/nameent.tpl",
     "bytes": 21088,
-    "chunks": 65,
+    "chunks": 122,
     "before": "7aa4eb46f9a373fd2c0ec696d7282c0c978f45e2f5b8301bfdf05a40227ad326",
-    "after": "cb2a5c84d9f73644d15b586de2f2445fd357a2a9ede82c16264feaf6a94215d0"
+    "after": "64f0f86a71c5ab7a7315ac803136ee7f66373fae8c625d40e598e54ff5e26a49"
   },
   {
     "path": "win/uk/pause.tpl",

@@ -79,7 +79,7 @@ def menu():
                 )
             ),
         ),
-        ("nameent", {2: "НАЗАД", 3: "ГОТОВО"}),
+        ("nameent", {0: "ХИРАГАНА", 1: "КАТАКАНА", 2: "НАЗАД", 3: "ГОТОВО"}),
         (
             "pause",
             dict(
@@ -181,8 +181,29 @@ def menu():
         (dest / path).write_bytes(buf)
 
 
+def mini():
+    from effects import letters, rgb5
+
+    path = Path("win/mini.tpl")
+    data = bytearray((W / path).read_bytes())
+    # UK, German, French, Spanish and Italian banners each have their own image.
+    header = struct.unpack_from(">I", data, 12 + 25 * 8)[0]
+    h, w, kind, pos = struct.unpack_from(">HHII", data, header)
+    assert (h, w, kind, pos) == (32, 80, 5, 1061824)
+    fill, outer = letters(w, h, "НОВОЕ!", 6, 23, 4, 3, 2)
+    raw = np.zeros((h, w), np.uint16)
+    raw[outer] = rgb5(255, 255, 255)
+    raw[fill] = rgb5(209, 0, 9)
+    packed = (
+        raw.reshape(h // 4, 4, w // 4, 4).transpose(0, 2, 1, 3).astype(">u2").tobytes()
+    )
+    data[pos : pos + len(packed)] = packed
+    (dest / path).write_bytes(data)
+
+
 if __name__ == "__main__":
     from title_wii import title
 
     title(caption)
     menu()
+    mini()

@@ -180,68 +180,80 @@ def plan(original):
     # free cells. This set satisfies all 276 allocation constraints together.
     reserve = set(
         [
-            " Г",
             " К",
-            "Жа",
+            " Н",
             "а ",
+            "а.",
+            "ад",
             "аз",
+            "ам",
             "ва",
+            "во",
+            "вы",
+            "д ",
+            "дн",
+            "ев",
             "ей",
+            "ек",
             "жд",
-            "зд",
-            "и?",
             "ид",
+            "из",
+            "ий",
             "ио",
-            "ир",
             "их",
             "й ",
             "йн",
-            "к.",
             "ки",
-            "кт",
+            "лу",
             "м ",
-            "ми",
-            "мя",
             "н ",
-            "нн",
+            "но",
             "ны",
             "о ",
             "ов",
             "ой",
+            "ок",
+            "ор",
+            "ос",
             "от",
+            "оч",
             "по",
-            "р.",
             "ре",
-            "рп",
-            "рт",
+            "ри",
+            "рь",
+            "сп",
             "ст",
-            "ся",
-            "ты",
             "уп",
             "ут",
             "ф ",
             "цв",
+            "ч ",
             "чт",
-            "шь",
-            "ы.",
-            "ые",
-            "ь ",
-            "ьб",
-            "ью",
-            "эт",
             "я ",
             "ёт",
         ]
     )
+    extra = {}
+    for line in Path("seventh_extra.txt").read_text().splitlines():
+        p, n, text = line.split(" ", 2)
+        assert int(p, 16) not in extra
+        extra[int(p, 16)] = (int(n), text)
+    expected = len(extra)
     assert reserve.isdisjoint(shared)
     order = sorted(shared) + sorted(reserve)
     assert len(order) <= len(free)
     global_cells = dict(zip(order, free))
     for z, a, b, c in zones:
         common = []
+        names = []
         titles = []
         pro = []
         for key, p, n in find_fields(original, a, b, c):
+            if p in extra:
+                size, word = extra.pop(p)
+                assert key is not None and key not in indices and n == size
+                names.append((p, n, word))
+                continue
             if key not in indices:
                 continue
             i = indices[key]
@@ -256,7 +268,7 @@ def plan(original):
             )
             assert len(spans) == len(intro)
             pro = [(START + m.start(), len(m[0]), w) for m, w in zip(spans, intro)]
-        spans = common + pro + titles
+        spans = common + pro + titles + names
         slots = free_cells(original, a, b, spans)
         need = sorted(symbols(w for _, _, w in spans) - global_cells.keys())
         if len(need) > len(slots):
@@ -270,15 +282,45 @@ def plan(original):
                 "intro": pro,
                 "events": common,
                 "quests": titles,
+                "extra": names,
             },
         )
+
+    assert expected and not extra
+
+
+BATTLE_BANK = 0x22E40
+FOES = [(0xA7FF, 4, "Раби"), (0xAB07, 4, "Раби")]
+
+
+def battle_plan(btl, font, shared):
+    more = []
+    for line in Path("seventh_battle.txt").read_text().splitlines():
+        p, n, t = line.split(" ", 2)
+        more.append((int(p, 16), int(n), t))
+    fields = sorted(MESSAGES + more)
+    # The 680-cell bank is shared by names, skills and battle text. Reserve
+    # every code seen in other tables, even when it could be a numeric field.
+    candidates = free_cells(btl, 0x2438, 0x3F20, fields)
+    safe = [
+        (c, i)
+        for c, i in candidates
+        if c not in font[:BATTLE_BANK] and c not in btl[:0x2438] + btl[0x81C0:]
+    ]
+    needed = sorted(symbols(w for _, _, w in fields + FOES) - shared.keys())
+    assert len(needed) <= len(safe)
+    assert all(0 < i < 680 for _, i in safe)
+    return fields, dict(zip(needed, safe))
 
 
 def build():
     g = Game("CD6J")
     from dragon_menu import paint_menu
 
+    from dragon_labels import render_labels
+
     paint_menu(g)
+    render_labels(g)
     evt = Path("CD6J/data/evtdat.bin")
     menu = Path("CD6J/data/menufont.bin")
     battle = Path("CD6J/data/btlsys2.bin")
@@ -286,15 +328,26 @@ def build():
     d = bytearray(original)
     fonts = bytearray(menu.read_bytes())
     btl = bytearray(battle.read_bytes())
+    creatures = Path("CD6J/data/btlsys1.bin")
+    foe = bytearray(creatures.read_bytes())
     for z, global_cells, local, banks, groups in plan(original):
         if z == 0:
             table = {"  ": b"\x81\x40"}
             for pair, (code, idx) in global_cells.items():
                 paint(fonts, GLOBAL_FONTS, idx, pair)
                 table[pair] = code
-            for p, n, w in MESSAGES:
+            fields, extra_cells = battle_plan(bytes(btl), bytes(foe), global_cells)
+            battle_table = table.copy()
+            for word, (code, idx) in extra_cells.items():
+                paint(foe, (BATTLE_BANK,), idx, word)
+                battle_table[word] = code
+            for p, n, w in FOES:
+                assert foe[p : p + n] == bytes.fromhex("83 89 83 72")
+                foe[p : p + n] = encode(w, n, battle_table)
+                g.count["enemy_names"] += 1
+            for p, n, w in fields:
                 assert all(0x81 <= btl[j] <= 0x86 for j in range(p, p + n, 2))
-                btl[p : p + n] = encode(w, n, table)
+                btl[p : p + n] = encode(w, n, battle_table)
                 g.count["battle"] += 1
         zone_table = table.copy()
         for pair, (code, idx) in local.items():
@@ -312,6 +365,7 @@ def build():
         (evt, original, d),
         (menu, menu.read_bytes(), fonts),
         (battle, battle.read_bytes(), btl),
+        (creatures, creatures.read_bytes(), foe),
     ]:
         assert len(old) == len(new)
         base = g.info[str(f.relative_to(g.id))][0]

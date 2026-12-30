@@ -6173,3 +6173,507 @@ global/Y_tik_r_hatena_block/15 Блок с вопросом. Ударь, что-
 global/Y_tik_r_hatena_block/90 Потом он станет обычным блоком...
 global/Y_hidden_hatena_block/110 Потом он станет обычным блоком...
 global/Y_tik_hidden_hatena_block/110 Потом он станет обычным блоком...
+global/in_stg3_key_02/0 Ключ
+global/in_100kai_key_00/0 От Ямы
+global/in_100kai_key_01/0 От Ямы
+global/in_stg4%20bowl_00/0 Аквариум
+global/in_stg4%20bowl_01/0 Аквариум
+global/in_stg4_komonjyo/0 Древний знак
+global/in_stg4_key_00/0 Ключ
+global/in_stg4_key_01/0 Ключ миров
+global/in_stg4_key_02/0 Ключ миров
+global/in_stg4_key_03/0 Ключ миров
+global/in_stg5_sekiban_01/0 Знак огня
+global/in_stg5_sekiban_02/0 Знак камня
+global/in_stg5_sekiban_03/0 Знак воды
+global/in_stg5_key_00/0 Ключ
+global/in_stg5_key_01/0 Пропуск
+global/in_stg5_me/0 Флороросток
+global/in_stg7_key_00/0 Ключ
+global/in_stg7_key_01/0 Ключ
+global/in_stg7_key_02/0 Ключ
+global/in_stg7_diet_book/0 О диетах
+global/in_stg7_blue_berry/0 Синее
+global/in_stg7_orange_berry/0 Оранжевое
+global/in_stg7_red_berry/0 Красное
+global/in_stg7_pink_berry/0 Розовое
+global/in_stg7_black_berry/0 Чёрное
+global/in_stg7_heaven_key/0 Ключ
+global/in_stg7_blue_ball/0 Синий шар
+global/in_stg7_yellow_ball/0 Жёлтый шар
+global/in_stg7_red_ball/0 Алый шар
+global/in_town_key_00/0 Ключ
+global/in_pocket_dokan/0 Труба домой
+global/in_crystalball/0 Шар гадалки
+global/in_training_machine/0 Тренажёр
+global/in_reinomono/0 То самое
+global/in_paperboard/0 Лист
+global/in_town_key_house/0 Ключ от дома
+global/in_disk_y/0 Диск повара 4
+global/in_disk_r/0 Диск повара 2
+global/in_disk_b/0 Диск повара 5
+global/in_disk_g/0 Диск повара 6
+global/in_disk_w/0 Диск повара 3
+global/in_disk_pi/0 Диск повара 1
+global/in_disk_pu/0 Диск повара 7
+global/in_gold_card/0 Златокарта
+global/msg_stg1_key_00/0 Ключ от руин Йолда.
+global/msg_stg1_key_00_ex/0 Ключ от руин Йолда.
+global/msg_stg3_key_00/0 Ключ от форта Фрэнсиса.
+global/msg_stg3_key_00_ex/0 Ключ от форта Фрэнсиса.
+global/msg_stg3_key_01/0 Ключ от форта Фрэнсиса.
+global/msg_stg3_key_01_ex/0 Ключ от форта Фрэнсиса.
+global/msg_stg3_key_02/0 Ключ от форта Фрэнсиса.
+global/msg_stg3_key_02_ex/0 Ключ от форта Фрэнсиса.
+global/msg_stg4_bowl_00/0 Ещё рано! Найди, где выпустить рыбку.
+global/msg_stg4_bowl_00_ex/0 Ещё рано! Найди, где выпустить рыбку.
+global/msg_stg4_bowl_01/0 Внутри плавает золотая рыбка.
+global/msg_stg4_bowl_01_ex/0 Внутри плавает золотая рыбка.
+global/msg_stg4_helmet/0 Без него в космосе не обойтись.
+global/msg_stg4_helmet_ex/0 Без него в космосе не обойтись.
+global/msg_stg4_komonjyo/0 Подсказка о космическом кладе.
+global/msg_stg4_komonjyo_ex/0 Подсказка о кладе. Ты купил её у Блэппи на планете Блобул. Тут сказано... «У головы каменного человека переверни космос. Узнаешь тайну двери».
+global/msg_stg5_sekiban_01/0 Скрижаль с высеченным знаком воды.
+global/msg_stg5_sekiban_01_ex/0 Скрижаль с высеченным знаком воды.
+global/msg_stg5_sekiban_02/0 Скрижаль с высеченным знаком камня.
+global/msg_stg5_sekiban_02_ex/0 Скрижаль с высеченным знаком камня.
+global/msg_stg5_sekiban_03/0 Скрижаль с высеченным знаком огня.
+global/msg_stg5_sekiban_03_ex/0 Скрижаль с высеченным знаком огня.
+global/msg_stg5_key_01/0 Ключ от цеха переработки.
+global/msg_stg5_key_01_ex/0 Ключ от цеха переработки.
+global/msg_stg5_me/0 Росток Громилы. Что, если надеть?
+global/msg_stg5_me_ex/0 Росток Громилы. Что, если надеть?
+global/msg_stg7_key_00/0 Ключ от двери в Мире ином.
+global/msg_stg7_key_00_ex/0 Ключ от двери в Мире ином.
+global/msg_stg7_key_01/0 Ключ от двери в Мире ином.
+global/msg_stg7_key_01_ex/0 Ключ от двери в Мире ином.
+global/msg_stg7_key_02/0 Ключ от двери в Мире ином.
+global/msg_stg7_key_02_ex/0 Ключ от двери в Мире ином.
+global/msg_stg7_diet_book/0 Книга о диетах. Разве мне надо худеть?
+global/msg_stg7_diet_book_ex/0 Книга о диетах. Разве мне надо худеть?
+global/msg_stg7_blue_berry/0 Синее яблоко с лестницы в небеса. Странный вкус...
+global/msg_stg7_blue_berry_ex/0 Синее яблоко с лестницы в небеса. Странный вкус... Даёт 5 ОЗ и выводит яд. Обычно на этом всё.
+global/msg_stg7_red_berry/0 Красное яблоко. Вкус чудной...
+global/msg_stg7_red_berry_ex/0 Красное яблоко с лестницы в небеса. Странный вкус... Даёт 5 ОЗ и выводит яд. Обычно на этом всё.
+global/msg_stg7_pink_berry_ex/0 Розовое яблоко с лестницы в небеса. Странный вкус... Даёт 5 ОЗ и выводит яд. Обычно на этом всё.
+global/msg_stg7_black_berry/0 Чёрное яблоко. Вкус чудной...
+global/msg_stg7_black_berry_ex/0 Чёрное яблоко с лестницы в небеса. Странный вкус... Даёт 1 ОЗ и выводит яд. Обычно на этом всё.
+global/msg_stg7_heaven_key/0 Ключ от небесной двери.
+global/msg_stg7_heaven_key_ex/0 Ключ от небесной двери.
+global/msg_stg7_blue_ball/0 Синий шар Блуби создаёт мост к храму.
+global/msg_stg7_blue_ball_ex/0 Синий шар Блуби создаёт мост к храму.
+global/msg_stg7_yellow_ball/0 Жёлтый шар Йебби создаёт мост к храму.
+global/msg_stg7_yellow_ball_ex/0 Жёлтый шар Йебби создаёт мост к храму.
+global/msg_stg7_red_ball/0 Алый шар Ребби создаёт мост к храму.
+global/msg_stg7_red_ball_ex/0 Алый шар Ребби создаёт мост к храму.
+global/msg_window_help_card/0 Коллекционная карта с портретом героя.
+global/msg_pocket_dokan/0 Волшебная труба вернёт тебя в Изнанку.
+global/msg_pocket_dokan_ex/0 Волшебная труба вернёт тебя в Изнанку. Но там, куда не доходит сигнал, она не сработает.
+global/msg_crystalball/0 Шар Мерлувли. Отнеси его Мерли.
+global/msg_crystalball_ex/0 Шар Мерлувли. Отнеси его Мерли.
+global/msg_training_machine/0 Отнеси тренажёр Мерлувли.
+global/msg_training_machine_ex/0 Отнеси тренажёр Мерлувли.
+global/msg_signed_paperboard/0 Лист с поцелуем для Уотчита.
+global/msg_signed_paperboard_ex/0 Лист с поцелуем для Уотчита.
+global/msg_disk_y/0 Диск с рецептами для кухни.
+global/msg_disk_y_ex/0 Диск с рецептами для кухни.
+global/msg_disk_r/0 Диск с рецептами для кухни.
+global/msg_disk_r_ex/0 Диск с рецептами для кухни.
+global/msg_disk_b/0 Диск с рецептами для кухни.
+global/msg_disk_b_ex/0 Диск с рецептами для кухни.
+global/msg_disk_g/0 Диск с рецептами для кухни.
+global/msg_disk_g_ex/0 Диск с рецептами для кухни.
+global/msg_disk_w/0 Диск с рецептами для кухни.
+global/msg_disk_w_ex/0 Диск с рецептами для кухни.
+global/msg_disk_pi/0 Диск с рецептами для кухни.
+global/msg_disk_pi_ex/0 Диск с рецептами для кухни.
+global/msg_disk_pu/0 Диск с рецептами для кухни.
+global/msg_disk_pu_ex/0 Диск с рецептами для кухни.
+global/msg_gold_card/0 Открывает тайную игру в зале автоматов.
+global/msg_gold_card_ex/0 Открывает тайную игру в зале автоматов.
+global/msg_stg5_me_equip_00/8 Надеть флороросток?
+global/msg_stg5_me_equip_02/8 Снять флороросток?
+global/in_honoo_sakuretsu/0 Вспышка
+global/in_koori_no_ibuki/0 Пурга
+global/in_kaminari_dokkan/0 Гнев грозы
+global/in_kirakira_otoshi/0 Звездопад
+global/in_pow_block/0 Блок-удар
+global/in_koura_de_pon/0 Панцирь
+global/in_kinkai_100/0 Слиток
+global/in_kinkai_300/0 Слитки х3
+global/in_barrier_frame/0 Блок-щит
+global/in_kachikachi_koura/0 Панцирь силы
+global/in_tuyotuyo_drink/0 Тоник силы
+global/in_biribiri_kinoko/0 Гриб-вольт
+global/in_obake_kinoko/0 Гриб-призрак
+global/in_nemure_yoikoyo/0 Овечка сна
+global/in_stop_watch/0 Секундомер
+global/in_kinoko_drink/0 Грибошейк
+global/in_ultra_drink/0 Ультрагрибошейк
+global/in_kinkyu_kinoko/0 Гриб жизни
+global/in_jiwajiwa_kinoko/0 Долгий шейк
+global/in_naniga_okorukana/0 Сюрприз
+global/in_blank_kun/0 Карта-лов
+global/in_superblank_kun/0 Суперловушка
+global/in_heart_fueru/0 ОЗ +
+global/in_power_plus/0 Сила +
+global/in_star_medal/0 Медаль
+global/in_gold_medal/0 Золото
+global/in_poisoned_kinoko/0 Ядовитый гриб
+global/in_nurunuru_kinoko/0 Гриб-слизень
+global/in_honey_sirup/0 Мёд
+global/in_maple_sirup/0 Сироп клёна
+global/in_royal_jelly/0 Пчеложеле
+global/in_fresh_peach/0 Персик Пич
+global/in_tropical_mango/0 Манго
+global/in_coconut/0 Кокос
+global/in_primitive_nut/0 Древний плод
+global/in_golden_leaf/0 Златолист
+global/in_base_of_sweets/0 Смесь
+global/in_tankobu/0 Шишка Ваки
+global/in_wonder_egg/0 Чудо-яйцо
+global/in_uncooked_pasta/0 Свежая паста
+global/in_red_kararin/0 Чили
+global/in_sumi_soup/0 Черносоус
+global/in_meat/0 Отбивная
+global/in_vegetables/0 Свежий овощ
+global/in_herb/0 Душный лист
+global/in_hachimitu/0 Мёд
+global/in_powerful_meet/0 Стейк силы
+global/in_big_egg/0 Яйцо
+global/in_mild_cacao/0 Какао-боб
+global/msg_koori_no_ibuki/0 Поражает врагов осколками льда.
+global/msg_koori_no_ibuki_ex/0 Поражает врагов осколками льда.
+global/msg_kaminari_dokkan/0 Бьёт врагов молнией.
+global/msg_kaminari_dokkan_ex/0 Бьёт врагов молнией.
+global/msg_kinkai_100/0 Слиток ценой около 100 монет.
+global/msg_kinkai_100_ex/0 Слиток ценой около 100 монет.
+global/msg_kinkai_300/0 Три слитка ценой около 300 монет.
+global/msg_kinkai_300_ex/0 Три слитка ценой около 300 монет.
+global/msg_barrier_frame/0 На время даёт неуязвимость.
+global/msg_barrier_frame_ex/0 На время даёт неуязвимость.
+global/msg_kachikachi_koura/0 Временно снижает урон вдвое.
+global/msg_kachikachi_koura_ex/0 Временно снижает урон вдвое.
+global/msg_tuyotuyo_drink/0 На время удваивает силу атаки.
+global/msg_tuyotuyo_drink_ex/0 На время удваивает силу атаки.
+global/msg_biribiri_kinoko/0 Враги цепенеют от твоего касания.
+global/msg_biribiri_kinoko_ex/0 Враги цепенеют от твоего касания.
+global/msg_biribiri_kinoko_ex2/0 Гриб бьёт током! Враги цепенеют от твоего касания. Продаётся у Хаузита в Йолде.
+global/msg_obake_kinoko/0 Гриб-призрак полакомится врагами.
+global/msg_obake_kinoko_ex/0 Гриб-призрак полакомится врагами.
+global/msg_obake_kinoko_ex2/0 Гриб-призрак полакомится врагами. Есть у Нотсо в Зазеркалье.
+global/msg_nemure_yoikoyo_ex/0 От одного её вида враги засыпают.
+global/msg_stop_watch/0 Часы останавливают врагов на ходу.
+global/msg_stop_watch_ex/0 Часы останавливают врагов на ходу.
+global/msg_kinoko_drink/0 Напиток даёт 10 ОЗ и выводит яд.
+global/msg_kinoko_drink_ex/0 Напиток даёт 10 ОЗ и выводит яд.
+global/msg_kinoko_drink_ex2/0 Даёт 10 ОЗ и выводит яд. Ищи у Хаузита в Изнанке.
+global/msg_super_drink/0 Напиток даёт 20 ОЗ и выводит яд.
+global/msg_super_drink_ex/0 Напиток даёт 20 ОЗ и выводит яд.
+global/msg_super_drink_ex2/0 Даёт 20 ОЗ и выводит яд. Есть у Нотсо в Зазеркалье.
+global/msg_ultra_drink/0 Напиток даёт 50 ОЗ и выводит яд.
+global/msg_ultra_drink_ex/0 Напиток даёт 50 ОЗ и выводит яд.
+global/msg_ultra_drink_ex2/0 Даёт 50 ОЗ и выводит яд. Есть у Нотсо в Зазеркалье.
+global/msg_sinabita_kinoko/0 Сухой гриб. Даёт 1 ОЗ и выводит яд.
+global/msg_sinabita_kinoko_ex/0 Сухой гриб. Даёт 1 ОЗ и выводит яд.
+global/msg_sinabita_kinoko_ex2/0 Даёт 1 ОЗ и выводит яд. Ищи в Зазеркалье...
+global/msg_kinkyu_kinoko/0 Вернёт 5 ОЗ, если падёшь в бою.
+global/msg_kinkyu_kinoko_ex/0 Если падёшь в бою, сам вернёт 5 ОЗ. Если съесть заранее, даст 5 ОЗ и выведет яд.
+global/msg_kinkyu_kinoko_ex2/0 Если падёшь в бою, сам вернёт 5 ОЗ. Если съесть заранее, даст 5 ОЗ и выведет яд. Есть у Хаузита в Изнанке.
+global/msg_jiwajiwa_kinoko/0 Грибной напиток понемногу лечит.
+global/msg_jiwajiwa_kinoko_ex/0 Грибной напиток понемногу лечит.
+global/msg_jiwajiwa_kinoko_ex2/0 Понемногу лечит. Есть у Хаузита в Изнанке.
+global/msg_gold_medal/0 Редкая золотая медаль ценой в 10 000 очков!
+global/msg_gold_medal_ex/0 Редкая золотая медаль ценой в 10 000 очков!
+global/in_sweet_chokobar/0 Сладкая плитка
+global/in_gold_chokobar/0 Золотая плитка
+global/in_jiwajiwa_sirup/0 Долгий сироп
+global/in_pansy_sirup/0 Сироп Дейзи
+global/in_nurunuru_essence/0 Слизь
+global/in_kinoko_itame/0 Жареные грибы
+global/in_kinoko_steak/0 Грибной стейк
+global/in_honey_kinokoS/0 Супермёд
+global/in_kinoko_crape/0 Грибной блин
+global/in_kinoko_cake/0 Гриботорт
+global/in_chocolat_cake/0 Шокоторт
+global/in_meromero_cake/0 Торт-сердце
+global/in_peach_talt/0 Персик-пай
+global/in_horsetail_talt/0 Пирог с хвощом
+global/in_sweet_cookie/0 Сладкое печенье
+global/in_hana_dango/0 Кекс
+global/in_primitive_special/0 Блюдо дня
+global/in_mango_pudding/0 Мусс манго
+global/in_first_love_pudding/0 Пудинг любви
+global/in_fruit_parfait/0 Парфе
+global/in_frappe/0 Льдинка
+global/in_snow_rabbit/0 Снегозаяц
+global/in_strawberry_snow_rabbit/0 Ягодный заяц
+global/in_honey_candy/0 Медовик
+global/in_biribiri_candy/0 Электропоп
+global/in_herb_tea/0 Фиточай
+global/in_spaghetti/0 Спагетти
+global/in_kararina_pasta/0 Острая паста
+global/in_ikasumi_pasta/0 Чёрная паста
+global/in_love_noodle/0 Лапша любви
+global/in_fried_egg/0 Яичница
+global/in_bomb_egg/0 Яйцегран
+global/in_dorothy_dynamite/0 Динамит Диллис
+global/in_barbecue/0 Жаркое
+global/in_starry_dinner/0 Метеорит
+global/in_sesonal_omelet/0 Омлет
+global/in_hot_soup/0 Острый суп
+global/in_hotdog/0 Хот-дог
+global/in_healthy_salad/0 Салат
+global/in_dorothy_dinner/0 Ужин Диллис
+global/in_dorothy_special/0 Блюдо Диллис
+global/in_dorothy_delux/0 Пир Диллис
+global/in_space_food/0 Космопаёк
+global/in_emergency%20provisions/0 Сухой паёк
+global/in_dangerous_dish/0 Опасный десерт
+global/in_last_dinner/0 Рагу-проба
+global/in_hot_cocoa/0 Какао
+global/in_doubtful_dinner/0 Чудо-ужин
+global/in_ikasumi_soup/0 Тёмный суп
+global/in_kamekame_rice/0 Плов купы
+global/in_karakara_cook/0 Острый ужин
+global/in_gerorin_food/0 Сытный обед
+global/in_primitive_cook/0 Древнее угощение
+global/in_gorgeous_steak/0 Сочный стейк
+global/in_golden_food/0 Златоед
+global/in_gottuan_set/0 Богатый стол
+global/in_jessy_morning/0 Завтрак Диллис
+global/in_jessy_lunch/0 Обед Диллис
+global/in_suika_juice/0 Небосок
+global/in_choko_pasta/0 Шоколапша
+global/in_chinmi_kinoko/0 Грибной изыск
+global/in_tukushi_yaki/0 Жареный хвощ
+global/in_hanajiru_syrup/0 Сироп
+global/in_humburg/0 Бургер
+global/in_peach_juice/0 Сок персика
+global/in_normal_choko/0 Молочный шоколад
+global/in_fruits_cake/0 Фруктоторт
+global/in_fruits_humburg/0 Фруктобургер
+global/in_fruits_ponch/0 Фруктопунш
+global/in_fruits_kinoko/0 Фруктогриб
+global/in_frame_food/0 Обед-блок
+global/in_vegetables_set/0 Овощи
+global/in_henteko_ekis/0 Чудо-вытяжка
+global/in_hogehoge_snuck/0 Чудо-закуска
+global/in_meet_pasta/0 Паста с мясом
+global/in_mix_shake/0 Микс-шейк
+global/in_miracle_cook/0 Чудо-ужин
+global/in_megaton_dinner/0 Мегаужин
+global/in_lovely_choko/0 Шоколад любви
+global/msg_kinoko_chokobar_ex/0 Плитка со вкусом грибов. Даёт 15 ОЗ и выводит яд. Мечта гурмана! Смешай какао-боб и грибошейк.
+global/msg_gold_chokobar/0 Шоколад. Даёт 25 ОЗ и выводит яд.
+global/msg_gold_chokobar_ex/0 Шоколад для богачей и звёзд! Даёт 25 ОЗ и выводит яд. Смешай какао-боб и златолист.
+global/msg_jiwajiwa_sirup/0 Сироп постепенно возвращает ОЗ.
+global/msg_kinoko_itame/0 Простое блюдо. Даёт 15 ОЗ и выводит яд.
+global/msg_kinoko_itame_ex/0 Даёт 15 ОЗ и выводит яд. Готовится из грибошейка.
+global/msg_kinoko_foil_yaki/0 Изысканное блюдо. Даёт 30 ОЗ и выводит яд.
+global/msg_kinoko_foil_yaki_ex/0 Даёт 30 ОЗ и выводит яд. Готовится из супергрибошейка.
+global/msg_kinoko_steak/0 Шедевр грибной кухни. Даёт 70 ОЗ и выводит яд.
+global/msg_kinoko_steak_ex/0 Даёт 70 ОЗ и выводит яд. Готовится из ультрагрибошейка.
+global/msg_kinoko_crape_ex/0 Блин с грибами. Даёт 20 ОЗ и выводит яд. Смешай грибошейк и смесь для выпечки.
+global/msg_kinoko_cake/0 Грибной торт. Даёт 30 ОЗ и выводит яд.
+global/msg_kinoko_cake_ex/0 Даёт 30 ОЗ и выводит яд. Смешай супергрибошейк и смесь для выпечки.
+global/msg_biribiri_candy/0 Кто коснётся тебя, получит удар током.
+global/msg_biribiri_candy_ex/0 Конфета бьёт током при касании. Готовится из «Гнева грозы».
+global/msg_kinoko_pudding/0 Пудинг даёт 25 ОЗ и выводит яд.
+global/msg_kinoko_pudding_ex/0 Даёт 25 ОЗ и выводит яд. Смешай большое яйцо и грибошейк.
+global/msg_window_title_4/0 Карты
+global/msg_window_title_5/0 Товары
+global/msg_window_title_6/0 Дар
+global/msg_window_select_1/0 Выбери вещь
+global/msg_window_select_2/0 Выбор пиксла
+global/msg_window_select_3/0 Выбор карты
+global/msg_window_select_4/0 Выбор карты
+global/msg_window_select_5/0 Выбери товар
+global/msg_window_select_6/0 Что продаёшь?
+global/msg_window_item_full/0 Нет места! Выброси что-нибудь.
+global/msg_window_item_cancel@2/0 Принять
+global/msg_window_item_cancel/0 Назад
+global/ename_005/0 Гумба-таран
+global/ename_012/0 Страж
+global/ename_016/0 Паракупа
+global/ename_022/0 Жук-каска
+global/ename_024/0 Шипожук
+global/ename_028/0 Паражук
+global/ename_029/0 Шипастый летун
+global/ename_030/0 Камнежук
+global/ename_031/0 Шипик
+global/ename_036/0 Костяк
+global/ename_038/0 Сухокост
+global/ename_040/0 Молотобоец
+global/ename_044/0 Огневик
+global/ename_064/0 Купа-форвард
+global/ename_066/0 Двукупа
+global/ename_068/0 Суперкупа
+global/ename_071/0 Пиранья
+global/ename_073/0 Гнилая пиранья
+global/ename_076/0 Ледопиранья
+global/ename_079/0 Ромашка
+global/ename_085/0 Пушок
+global/ename_086/0 Розопушок
+global/ename_093/0 Ядопоки
+global/ename_097/0 Чип-чип
+global/ename_100/0 Блупер
+global/ename_102/0 Кусакуда
+global/ename_103/0 Тучка
+global/ename_111/0 Возвратка
+global/ename_112/0 Технокурсия
+global/ename_113/0 Грузокурсия
+global/ename_114/0 Курсия наоборот
+global/ename_116/0 Мракобу
+global/ename_119/0 Лавакапля
+global/ename_120/0 Кус на цепи
+global/ename_121/0 Алый Кус
+global/ename_128/0 Лысоскал
+global/ename_129/0 Луноскал
+global/ename_130/0 Шлёрп
+global/ename_131/0 Шлорп
+global/ename_133/0 Шипотромп
+global/ename_134/0 Колючий топ
+global/ename_135/0 Пуля Билл
+global/ename_136/0 Пушка Билла
+global/ename_144/0 Сквинкер
+global/ename_148/0 Скок-скок
+global/ename_152/0 Бумбоксёр
+global/ename_154/0 Пикбоксёр
+global/ename_158/0 Бахбоксёр
+global/ename_163/0 Вой
+global/ename_164/0 Рык
+global/ename_165/0 Мистер О
+global/ename_167/0 Око
+global/ename_170/0 Блумеба
+global/ename_171/0 Хромеба
+global/ename_172/0 Зелеплит
+global/ename_173/0 Синеплит
+global/ename_174/0 Алоплит
+global/ename_175/0 Златоплит
+global/ename_179/0 Желейка
+global/ename_185/0 Хулигон
+global/ename_187/0 Длингат
+global/ename_188/0 Длиннодил
+global/ename_189/0 Баррибад
+global/ename_191/0 Собаррибад
+global/ename_201/0 Флоросапиенс
+global/ename_207/0 Флорокраг
+global/ename_212/0 Нинджон
+global/ename_221/0 Скелебит
+global/ename_222/0 Шипоскелебит
+global/ename_225/0 Костебомб
+global/ename_230/0 Костелов
+global/ename_231/0 Шипастый ловец
+global/ename_233/0 Мегабайт
+global/ename_234/0 Гигабайт
+global/ename_235/0 Алый маг
+global/ename_237/0 Синий маг
+global/ename_239/0 Жёлтый маг
+global/ename_247/0 Дименцио
+global/ename_254/0 Фрактейл
+global/ename_255/0 Врактейл
+global/ename_256/0 Боузер (1)
+global/ename_257/0 Тень Марио
+global/ename_258/0 Тень Луиджи
+global/ename_259/0 Мракобоузер
+global/ename_260/0 Тень Пич
+global/ename_261/0 Блупер-босс
+global/ename_262/0 Фрэнсис
+global/ename_263/0 Царь Крокус
+global/ename_268/0 М-р Л
+global/ename_272/0 Бробот Л
+global/ename_273/0 Костелёд
+global/ename_280/0 Настасия
+global/ename_281/0 Супердименцио
+global/ename_287/0 Тёмный купа
+global/ename_289/0 Мяустраж
+global/ename_290/0 Мяулёт
+global/ename_292/0 Тёмный шипогумба
+global/ename_293/0 Мракопарагумба
+global/ename_294/0 Тёмный гумба-таран
+global/ename_295/0 Мракогумба
+global/ename_296/0 Тёмный страж
+global/ename_297/0 Тёмная паракупа
+global/ename_298/0 Тёмный шипожук
+global/ename_299/0 Тёмный камнежук
+global/ename_300/0 Мракошип
+global/ename_301/0 Тёмный костяк
+global/ename_302/0 Тёмный молотник
+global/ename_303/0 Тёмный бумерангист
+global/ename_304/0 Мракоогневик
+global/ename_305/0 Мракомагикупа
+global/ename_306/0 Мракофорвард
+global/ename_307/0 Мракодубин
+global/ename_308/0 Мрацветок
+global/ename_309/0 Мракопушок
+global/ename_310/0 Мракопоки
+global/ename_311/0 Тёмная тучка
+global/ename_312/0 Мракоспания
+global/ename_313/0 Тьмокурсия
+global/ename_315/0 Тьмотехнокурсия
+global/ename_316/0 Тьмогрузокурсия
+global/ename_317/0 Тёмная перевёртышка
+global/ename_318/0 Тьма мракобу
+global/ename_319/0 Тёмный Кус
+global/ename_320/0 Мракоскал
+global/ename_321/0 Мракошлёрп
+global/ename_322/0 Тёмный сквиг
+global/ename_323/0 Тёмный пружок
+global/ename_325/0 Мракобумбоксёр
+global/ename_326/0 Мракожубус
+global/ename_328/0 Мракогроумеба
+global/ename_329/0 Тёмный плит
+global/ename_330/0 Мракоэлигон
+global/ename_331/0 Мракодлингат
+global/ename_332/0 Мракобаррибад
+global/ename_333/0 Мракопигаритм
+global/ename_334/0 Мракочоппа
+global/ename_335/0 Мракомут
+global/ename_336/0 Мраконинджо
+global/ename_337/0 Мракоскелебит
+global/ename_338/0 Тёмный шипоскелебит
+global/ename_404/0 Мракомегабайт
+global/ename_405/0 Мракомаг
+global/ename_339/0 Боузер (2)
+global/ename_340/0 Пич (2)
+global/ename_341/0 Пич (3)
+global/ename_358/0 Боу
+global/ename_361/0 Лакистер
+global/ename_362/0 Гумбелла
+global/ename_367/0 Адмирал Боббери
+global/ename_368/0 Мисс Мяу
+global/ename_369/0 Мяуняня
+global/ename_370/0 Мяуохрана
+global/ename_372/0 Нолрем
+global/ename_373/0 Мерлувли
+global/ename_375/0 Мерлюмина
+global/ename_376/0 Бестовий
+global/ename_377/0 Уотчит
+global/ename_380/0 Флинт Крэгли
+global/ename_381/0 Хорнфелс и Монзо
+global/ename_386/0 ИнтерНед
+global/ename_389/0 Пич (1)
+global/ename_393/0 Нотсо
+global/ename_401/0 Фламм
+global/ename_402/0 Два брата
+global/ename_403/0 Акпау
+global/ename_406/0 Атомный Бу
+global/ename_409/0 Хомячок
+global/ename_410/0 Ледохомяк
+global/ename_412/0 Фракл
+global/ename_414/0 Велдерберг
+global/ename_416/0 Мракохомяк
+global/ename_417/0 Типтрон
+global/ename_419/0 Капитан Жабры
+global/ename_422/0 Марбалд
+global/party_hoken_01/38 Этот пиксл слышал о твоих подвигах, пока ждал в подвале в Йолде.
+global/party_hoken_01/130 Тороу с тобой! Теперь можно швырять врагов.
+global/party_hoken_02/38 В особняке Мерли этот пиксл уже слышал о твоих подвигах.
+global/party_hoken_02/123 Слим с тобой! С ним легко стать плоским.
+global/party_hoken_03/38 В форте Фрэнсиса этот пиксл уже слышал о твоих подвигах.
+global/party_hoken_03/119 Кэрри с тобой! Прыгай на неё и катись!
+global/party_hoken_04/38 Этот пиксл слышал о твоих подвигах в пещерах цветов.
+global/party_hoken_04/131 Дотти с тобой! Теперь можно стать крошкой.
+global/party_hoken_05/38 Под Сумрачной долиной этот пиксл слышал о твоих подвигах.
+global/party_hoken_05/124 Бумер с тобой! Впереди взрывные приключения!

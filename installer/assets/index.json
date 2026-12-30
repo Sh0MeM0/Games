@@ -3,42 +3,42 @@
     "ID": "YVSE",
     "Name": "From the Abyss",
     "Input": "28e9abae75525bddf1090512f1795eb6a0fac68723e77ed8090d887bf36622a8",
-    "Output": "f52c4b375e68a186a3e257eebe0c9a79f18e77f281ba2562d6ac4aa414654cac",
+    "Output": "498200f4ca88b4f22d1abf25dd32cda9827ee5f488d70350692463f1f262a47b",
     "Patch": "YVSE.bps"
   },
   {
     "ID": "YYBE",
     "Name": "Blue Dragon Plus",
     "Input": "e653689fcb58bbae35bf4b6ee5ddd79017ee7624d34996b9ce47eb668f12c495",
-    "Output": "d00975e0ddd3b8fe19ec52bbe7bed8dffd96c7c71a03aeea3c9e7be53c1b0439",
+    "Output": "13d6676a5c64aa66157384737e71e0982689fb2050162bc5918eac0a740ad881",
     "Patch": "YYBE.bps"
   },
   {
     "ID": "ACOE",
     "Name": "Contact",
     "Input": "c9fc8b9d34620a4471638175069099912a76a242c62352acd5d0a3495429080e",
-    "Output": "fe70cb4dde77c35710141e4f406008198d6885f99a1a46a3a36f5f80b73413ab",
+    "Output": "241623fc1105ed67eb42c16677e1e9b3cf60bbdb83d6823aa3fa004bd6a095f8",
     "Patch": "ACOE.bps"
   },
   {
     "ID": "AVCE",
     "Name": "Magical Starsign",
     "Input": "0c53d4a89454c9cd610ccd3b4f61fe2b0a58de188158117004c229c7ee6d0a2b",
-    "Output": "99654413607750f7fb871902a1af1c38ab794b23be4ea0d85a3334e667b98e30",
+    "Output": "99af62dcfcec2c8e562b986a22edc3d64ff385bb709d55fcfeeee8f576ff215f",
     "Patch": "AVCE.bps"
   },
   {
     "ID": "CD6J",
     "Name": "7th Dragon",
     "Input": "cd0b87d095278b6a383285abd57ffd5ddd235ca3f103d4b29d75722cec5baa1d",
-    "Output": "62664a158450669a93aab0c2d495cc97546c35f5053b924a2641cecf8a48eb47",
+    "Output": "ac817e251a0ff1340096187b741d02a60c35da72c3eaeec9b84baf4b98211acf",
     "Patch": "CD6J.bps"
   },
   {
     "ID": "R8PP01",
     "Name": "Super Paper Mario",
     "Input": "386a6389e9b595ff3152917443de2658964d9d1d8a85a7e8a211d1f3c8cd1234",
-    "Output": "f9b6cac3b9d2feb750100b7841f1f7ae30a7dc876da3bf70fb61b4e6118ab68b",
+    "Output": "3abca634abc29f8d7b786d9d4e070b45b11dd117902b495b8df076186131d73e",
     "Patch": "R8PP.xml"
   }
 ]
