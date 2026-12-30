@@ -60,8 +60,9 @@ clist = [
 ]
 wc = dict(zip(codes, clist))
 # Unused in the PAL English message banks. Reserve a double glyph only for
-# these five short UI fields, never for a name embedded in ordinary dialogue.
+# short UI fields, never for a name embedded in ordinary dialogue.
 compact = {"Луиджи": ("уи", 161), "Назад": ("за", 164)}
+map_pairs = {"ар": 170, "та": 171}
 
 
 def ui_label(word):
@@ -134,8 +135,10 @@ def render(c):
 def fixfont(f):
     d = bytearray(f.read_bytes())
     ch, pix = bfn(d)
-    pairs = dict(compact.values())
-    assert len(set(ch[k] for k in [*wc.values(), *pairs.values()])) == len(wc) + 2
+    pairs = dict(compact.values()) | map_pairs
+    assert len(set(ch[k] for k in [*wc.values(), *pairs.values()])) == len(wc) + len(
+        pairs
+    )
     for c, k in {**wc, **pairs}.items():
         i = ch[k]
         x, y = i % 21 * 24, i // 21 * 24
@@ -432,6 +435,7 @@ def build():
     for f in sorted(UK.glob("*.txt")):
         v = f.read_bytes().decode("latin1").split("\0")
         assert all(chr(code) not in part for _, code in compact.values() for part in v)
+        assert all(chr(code) not in part for code in map_pairs.values() for part in v)
         orig = v.copy()
         for j in range(1, len(v), 2):
             dedicated = list(prologue.get(v[j - 1], [])) if f.stem == "stg1" else []
@@ -541,10 +545,20 @@ def build():
                 short = (
                     tr in compact and len(s) == len(tr) - 1 and en in ("Back", "Luigi")
                 )
-                if short:
-                    raw = ui_label(tr)
+                is_map = location.startswith("global/mapshop_name_") and en.startswith(
+                    "Map "
+                )
+                if short or is_map:
+                    short = True
+                    if is_map:
+                        assert tr == "Карта " + en[4:]
+                        raw = we(tr)
+                        for pair, code in map_pairs.items():
+                            raw = raw.replace(we(pair), bytes([code]))
+                    else:
+                        raw = ui_label(tr)
                     assert len(raw) == len(s) and sum(width[x] for x in raw) <= limit
-                    compact_count[tr] += 1
+                    compact_count["Карта" if is_map else tr] += 1
                     r = tr
                 else:
                     # A terminal ~ reserves one padding byte for a break before an inline tag.
@@ -554,7 +568,7 @@ def build():
                     if not r and not scene and location not in duel:
                         r = fit(tr, min(460, limit), len(s.split("\n")))
                 if reviewed:
-                    if not r or len(r) > len(s):
+                    if not r or (not short and len(r) > len(s)):
                         print("OVER", location, len(s), len(s.split("\n")), tr)
                     else:
                         seen_revisions.add(location)
@@ -596,7 +610,7 @@ def build():
             if ranges:
                 v[j] = reflow_message(orig[j], v[j], ranges)
             for loc, en, r, hand, a, b in segments:
-                if loc in revisions:
+                if loc in revisions and not loc.startswith("global/mapshop_name_"):
                     visible = v[j][a:b].rstrip(" ")
                     rr = list(r.rstrip("\n"))
                     for i, ch in enumerate(visible[: len(rr)]):
@@ -618,7 +632,7 @@ def build():
         out.write_bytes("\0".join(v).encode("latin1"))
         assert len(out.read_bytes()) == len(f.read_bytes()) and v[::2] == orig[::2]
         logs[f.name] = sum(a != b for a, b in zip(v, orig))
-    assert compact_count == {"Луиджи": 2, "Назад": 3}, compact_count
+    assert compact_count == {"Луиджи": 2, "Назад": 3, "Карта": 48}, compact_count
     assert set(revisions) == seen_revisions, len(set(revisions) - seen_revisions)
     assert len(revisions) >= 4361 and not count["auto"]
     print("Gates", gates, "Duel lines", len(used))

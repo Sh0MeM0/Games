@@ -62,21 +62,28 @@ MESSAGES = [
     (0x25DF, 18, " Атака!"),
     (0x261C, 8, " Атака!"),
     (0x26C9, 14, " сбегает!"),
-    (0x26D8, 34, " Не уйти!"),
-    (0x26FB, 34, " Не уйти!"),
+    (0x26D8, 34, "Не сбежать!"),
+    (0x26FB, 34, "Не сбежать!"),
     (0x2721, 12, " Что делать?"),
-    (0x2771, 30, " Мало маны!"),
+    (0x2771, 30, "Мало маны!"),
     (0x2793, 20, " ед. урона!"),
     (0x27AB, 2, ", "),
     (0x27B1, 20, " ед. урона!"),
     (0x27C6, 22, "Крит. удар!"),
     (0x27E0, 20, " ед. урона!"),
     (0x2805, 20, " ед. урона!"),
-    (0x281A, 28, " Промах!"),
+    (0x281A, 28, "Промах!"),
     (0x2837, 8, "Увы,"),
-    (0x2843, 18, " - без эффекта!"),
-    (0x2856, 20, "Не действует!"),
+    (0x2843, 18, " не задет!"),
+    (0x2856, 20, "Не сработало!"),
+    (0x2961, 12, " пал!"),
     (0x29F9, 18, " отравление!"),
+    (0x2A0F, 14, " спит!"),
+    (0x2B46, 16, " спит!"),
+    (0x2C38, 10, " в бою!"),
+    (0x2C53, 12, " в бою!"),
+    (0x2C60, 26, " Враги!"),
+    (0x2C7B, 20, " Дракон!"),
 ]
 EVENTS = {
     3: "Облако яда!",
@@ -88,7 +95,7 @@ EVENTS = {
     10: "Задача выполнена!",
     11: "Задача выполнена",
 }
-LEADING = {2, 5, 8, 9, 14, 20, 21, 23, 29, 30, 31, 33}
+LEADING = {1, 2, 5, 7, 8, 9, 12, 13, 14, 15, 20, 21, 23, 25, 28, 29, 30, 31, 33}
 
 
 def pairs(word):
@@ -169,17 +176,66 @@ def plan(original):
     free += [(bytes([0x81, i]), i - 64) for i in TECH] + EXTRA
     assert len(set(idx for _, idx in free)) == len(free)
     shared = symbols(list(EVENTS.values()) + [s for _, _, s in MESSAGES])
-    ip = symbols(intro)
-    qp = symbols(quests.values())
-    # Use common slots for combat, common messages and glyphs shared by
-    # the prologue and quests. Unique kanji slots never cross section boundaries.
-    order = (
-        sorted(shared)
-        + sorted((ip & qp) - shared)
-        + sorted(ip - qp - shared)
-        + sorted(qp - ip - shared)
+    # Reserve common digraphs for sections whose local fonts have the fewest
+    # free cells. This set satisfies all 276 allocation constraints together.
+    reserve = set(
+        [
+            " Г",
+            " К",
+            "Жа",
+            "а ",
+            "аз",
+            "ва",
+            "ей",
+            "жд",
+            "зд",
+            "и?",
+            "ид",
+            "ио",
+            "ир",
+            "их",
+            "й ",
+            "йн",
+            "к.",
+            "ки",
+            "кт",
+            "м ",
+            "ми",
+            "мя",
+            "н ",
+            "нн",
+            "ны",
+            "о ",
+            "ов",
+            "ой",
+            "от",
+            "по",
+            "р.",
+            "ре",
+            "рп",
+            "рт",
+            "ст",
+            "ся",
+            "ты",
+            "уп",
+            "ут",
+            "ф ",
+            "цв",
+            "чт",
+            "шь",
+            "ы.",
+            "ые",
+            "ь ",
+            "ьб",
+            "ью",
+            "эт",
+            "я ",
+            "ёт",
+        ]
     )
-    assert len(shared) <= len(free)
+    assert reserve.isdisjoint(shared)
+    order = sorted(shared) + sorted(reserve)
+    assert len(order) <= len(free)
     global_cells = dict(zip(order, free))
     for z, a, b, c in zones:
         common = []
@@ -200,13 +256,10 @@ def plan(original):
             )
             assert len(spans) == len(intro)
             pro = [(START + m.start(), len(m[0]), w) for m, w in zip(spans, intro)]
-        for selected in (titles, []):
-            spans = common + pro + selected
-            slots = free_cells(original, a, b, spans)
-            need = sorted(symbols(w for _, _, w in spans) - global_cells.keys())
-            if len(need) <= len(slots):
-                break
-        else:
+        spans = common + pro + titles
+        slots = free_cells(original, a, b, spans)
+        need = sorted(symbols(w for _, _, w in spans) - global_cells.keys())
+        if len(need) > len(slots):
             raise ValueError((z, len(need), len(slots)))
         yield (
             z,
@@ -216,14 +269,16 @@ def plan(original):
             {
                 "intro": pro,
                 "events": common,
-                "quests": selected,
-                "untranslated_titles": titles[len(selected) :],
+                "quests": titles,
             },
         )
 
 
 def build():
     g = Game("CD6J")
+    from dragon_menu import paint_menu
+
+    paint_menu(g)
     evt = Path("CD6J/data/evtdat.bin")
     menu = Path("CD6J/data/menufont.bin")
     battle = Path("CD6J/data/btlsys2.bin")

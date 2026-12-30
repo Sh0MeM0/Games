@@ -153,6 +153,42 @@ def check():
             same(stats.get("YYBE_skill_names"), 894, "YYBE skill table")
             x, y = pair("data/aikyo/aikyo_files.farc")
             same(x[: 12 + u32(x, 4) * 4], y[: 12 + u32(x, 4) * 4], "FARC")
+            from bdhud import frames, decode_frame
+
+            allowed = {
+                1439: [0, 1, *range(6, 14)],
+                2147: [12, 13, 14, 66],
+                2148: [0, 1, 5, 6],
+                2150: [*range(14, 33), 94],
+            }
+            start = 12 + 4 * u32(x, 4)
+            count_frames = 0
+            for index, ids in allowed.items():
+                begin = start + u32(x, 12 + 4 * index)
+                end = begin + u32(x, begin - 4)
+                following = start + u32(x, 16 + 4 * index)
+                same(0 <= following - 4 - end < 4, True, "FARC alignment")
+                same(x[begin - 4 : begin], y[begin - 4 : begin], "FARC size")
+                same(x[end:following], y[end:following], "FARC next size")
+                orig = lz.decompress(x[begin:end])
+                new = bytearray(lz.decompress(y[begin:end]))
+                same(list(frames(orig)), list(frames(new)), "ACG table")
+                seen = set()
+                for j, p, w, h, kind in frames(orig):
+                    if j not in ids:
+                        continue
+                    a, b = u32(orig, p + 4), u32(new, p + 4)
+                    same(kind, 129, "ACG encoding")
+                    same(0 < b <= a, True, "ACG allocation")
+                    # Consuming the full stream must yield exactly w*h pixels.
+                    decode_frame(new[p + 8 : p + 8 + b], w, h)
+                    same(new[p + 8 + b : p + 8 + a], bytes(a - b), "ACG padding")
+                    new[p + 4 : p + 8 + a] = orig[p + 4 : p + 8 + a]
+                    seen.add(j)
+                same(sorted(seen), ids, "ACG frame indices")
+                same(bytes(new), orig, "ACG data outside sprites")
+                count_frames += len(seen)
+            stats["YYBE_ui_frames"] = count_frames
             stats["YYBE_story_fields"] = checked_fields
             stats["YYBE_story_max_padded_line"] = longest
             stats["YYBE_message_offsets"] = count
@@ -160,6 +196,25 @@ def check():
         if id == "ACOE":
             x, y = pair("FILEDATA.BIN")
             same(x[: 16 + 3803 * 8], y[: 16 + 3803 * 8], "ACOE FILEDATA")
+            pos, size = struct.unpack_from("<II", x, 16 + 3184 * 8)
+            offset = pos * 4
+            same(size, 32832, "ACOE terminal")
+            start = offset + 48 + (256 + 16) * 32
+            end = start + 48 * 32
+            same(x[offset:start], y[offset:start], "ACOE terminal header")
+            same(x[end : offset + size], y[end : offset + size], "ACOE terminal suffix")
+            for slot in range(start, end, 32):
+                same(
+                    x[slot : slot + 32] != y[slot : slot + 32],
+                    True,
+                    "ACOE terminal tile",
+                )
+                same(
+                    set(y[slot : slot + 32]) <= {0x11, 0x12, 0x21, 0x22},
+                    True,
+                    "ACOE terminal palette",
+                )
+            stats["ACOE_terminal_glyphs"] = 48
             n = 0
             for i in range(2051, 2082):
                 start, size = struct.unpack_from("<II", x, 16 + i * 8)
@@ -274,6 +329,26 @@ def check():
                         )
                 checked += 1
             same(restored, {}, "AVCE missing")
+            from avbuild import avenc
+
+            raw = Path("AVCE.arm").read_bytes()
+            offset = u32(rom, 32)
+            named = set()
+            for row in Path("magic_names.txt").read_text().splitlines():
+                p, text = row.split(" ", 1)
+                p = int(p, 16)
+                same(p in named, False, "AVCE repeated name slot")
+                named.add(p)
+                q = raw.index(b"\xff\xff", p)
+                same((q - p) % 2, 0, "AVCE name alignment")
+                expected = b"\xff\xff" + avenc(text).ljust(q - p, b"\x00") + b"\xff\xff"
+                same(
+                    rom[offset + p - 2 : offset + q + 2],
+                    expected,
+                    "AVCE name and ends " + hex(p),
+                )
+            same(len(named), 1118, "AVCE name count")
+            stats["AVCE_arm_names"] = len(named)
             stats["AVCE_restored_dialogues"] = 7
             stats["AVCE_verified_blocks"] = checked
             x, y = pair("aikyo/Archive.sar.dat")
@@ -334,7 +409,9 @@ def check():
             same(x, bytes(unchanged), "CD6J commands, offsets and other text")
             same(counts["intro"], 34, "CD6J intro")
             same(counts["events"], 11257, "CD6J events")
-            same(counts["quests"], 4775, "CD6J titles")
+            same(counts["quests"], 4828, "CD6J titles")
+            same(counts["untranslated_titles"], 0, "CD6J missing titles")
+            same(len(MESSAGES), 37, "CD6J battle count")
             stats["CD6J_intro_spans"] = counts["intro"]
             stats["CD6J_event_fields"] = counts["events"]
             stats["CD6J_quest_titles"] = counts["quests"]
@@ -351,12 +428,44 @@ def check():
                 )
             same(x[cursor:], y[cursor:], "CD6J battle end")
             stats["CD6J_battle_fields"] = len(MESSAGES)
+            # Check every pixel outside the 24 menu labels and 7 class names.
+            x, y = pair("data/menudat.bin")
+            restored = bytearray(y)
+            labels = 0
+            for tex in (0x85E0, 0x144F0, 0x2C240, 0x37F40, 0xE820):
+                jobs = tex == 0xE820
+                width = 256 if jobs else 128
+                first = 203 if jobs else 80
+                last = 248 if jobs else 128
+                for i in range(7 if jobs else 6):
+                    row = 72 + i * 8 if jobs else 2 + i * 15
+                    changed = False
+                    colors = set()
+                    for j in range(8 if jobs else 12):
+                        a = tex + 520 + (width * (row + j) + first) // 2
+                        b = tex + 520 + (width * (row + j) + last) // 2
+                        if first % 2:
+                            same(x[a] & 15, y[a] & 15, "CD6J left edge")
+                        if not jobs:
+                            colors.update(c & 15 for c in y[a:b])
+                            colors.update(c >> 4 for c in y[a:b])
+                        changed |= x[a:b] != y[a:b]
+                        restored[a:b] = x[a:b]
+                    if not jobs:
+                        # Color 15 is the frame. It vanishes on unselected entries.
+                        same(colors, {1, 14}, "CD6J menu text in both palettes")
+                    same(changed, True, "CD6J menu label")
+                    labels += 1
+            same(x, bytes(restored), "CD6J menu header, palette and other pixels")
+            stats["CD6J_menu_labels"] = labels
     n = 0
     from fonts import bfn
 
     font = Path("out/Wii/files/font/papermarioset_EU.bfn").read_bytes()
     widths = {c: font[77 + 2 * i] for c, i in bfn(font)[0].items()}
+    all_changed_pages = 0
     reviewed_pages = 0
+    underchomp = 0
     positions = {}
     for line in Path("paper_review.txt").read_text().splitlines():
         key, pos = line.split(" ", 1)[0].rsplit("/", 1)
@@ -367,6 +476,26 @@ def check():
         same(len(a), len(b), p.name)
         for i in range(1, len(a), 2):
             prefix = p.stem + "/" + a[i - 1].decode("latin1")
+            if a[i] != b[i]:
+                same(len(a[i]), len(b[i]), prefix + " budget")
+                same(
+                    [(m.start(), m[0]) for m in re.finditer(rb"<[^>]*>", a[i])],
+                    [(m.start(), m[0]) for m in re.finditer(rb"<[^>]*>", b[i])],
+                    prefix + " tags",
+                )
+                all_changed_pages += check_dialogue(widths, a[i], b[i], prefix)[0]
+            if prefix.startswith("stg7/stg7_2_133_2_"):
+                for m in re.finditer(rb"[^<>]+|<[^>]*>", a[i]):
+                    if m[0].startswith(b"<") or not re.search(rb"[A-Za-z]", m[0]):
+                        continue
+                    part = b[i][m.start() : m.end()]
+                    same(part != m[0], True, prefix + " untranslated")
+                    same(
+                        [t for _, t in slots(m[0])],
+                        [t for _, t in slots(part)],
+                        prefix + " placeholder order",
+                    )
+                    underchomp += 1
             if prefix not in positions:
                 continue
             base = 0
@@ -409,6 +538,9 @@ def check():
         for before, after in zip(a, b):
             same([v for _, v in slots(before)], [v for _, v in slots(after)], p.name)
             n += len(slots(before))
+    stats["R8PP01_all_changed_pages"] = all_changed_pages
+    same(underchomp, 175, "Underchomp battle")
+    stats["R8PP01_underchomp_fields"] = underchomp
     same(reviewed_pages >= 3822, True, "Wii review pages")
     stats["R8PP01_review_pages"] = reviewed_pages
     same(stats["R8PP01_stg6_checked_pages"], 1482, "stg6 windows")

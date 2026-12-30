@@ -34,6 +34,21 @@ def cfont(n):
     return buf[:48] + np.uint8(ar[:, 0] + ar[:, 1] * 16).tobytes() + buf[-16:]
 
 
+def terminal_font(g, start):
+    # The save terminal stores one 8x8, 4-bit tile per glyph in the second bank.
+    block = 3184
+    old = data(block)
+    assert old[:4] == b"RGCN" and old[28] == 3 and len(old) == 32832
+    for ch, num in cc.items():
+        off = 48 + (256 + num) * 32
+        grid = np.full((8, 8), 2, np.uint8)
+        grid[1:, :7] = np.where(glyph(ch, 7)[:, [0, 1, 1, 2, 3, 3, 4]], 1, 2)
+        packed = np.uint8(grid[:, ::2] + 16 * grid[:, 1::2]).tobytes()
+        slot = start + ptr[block][0] + off
+        g.change("terminal/" + str(num), slot, slot + 32, packed)
+        g.count["terminal_glyphs"] += 1
+
+
 dictionary = """New Game|С начала
 Yes|Да
 No|Нет
@@ -127,6 +142,23 @@ manual.update(
 )
 
 
+manual.update(
+    {
+        "Delete? F": "Убрать? F",
+        "Really? F": "Точно? F",
+        "Could not read data. Power": "Ошибка чтения. Выключи DS",
+        "OFF and retry DS Card.": "и вставь карту заново.",
+        "Delete file? All data will": "Стереть запись? Данные",
+        "be permanently erased.": "исчезнут навсегда.",
+        "No, seriously. Like": "Точно стереть?",
+        "forever. We mean it.": "Это навсегда.",
+        "Saving... Do not power OFF or remove the Game Card.": "Запись... Не выключай DS и не вынимай карту.",
+        "Could not save data. Power": "Сбой записи. Выключи DS",
+        "OFF and reinsert DS Card.": "и вставь карту заново.",
+    }
+)
+
+
 # Keep personal names, logos, companies, blank lines and control codes intact.
 # The same producer heading occurs more than once.
 CREDITS = {
@@ -194,11 +226,12 @@ def build():
     start = g.info["FILEDATA.BIN"][0]
     mt = readmt("contactmt.txt")
     mt.update(readmt("mt.txt"))
+    terminal_font(g, start)
     for k in (3795, 3799):
         a, n = ptr[k]
         g.change("font/%d" % k, start + a, start + a + n, cfont(k))
     for i, j, x, end, t in messages():
-        if i in (2074, 2076):
+        if i == 2076:
             continue
         old = data(i)[x:end]
         if i == 2070 and 21 <= j <= 34:
@@ -220,6 +253,8 @@ def build():
                 continue
             lead = text[: len(text) - len(text.lstrip())]
             tail = text[len(text.rstrip()) :]
+            if i == 2074 and s == "No" and lead == " ":
+                lead = ""
             width = max(7, max(map(len, text.split("\n"))))
             rows = wrap_ru(tr, width, break_long_words=False, break_on_hyphens=False)
             if (

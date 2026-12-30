@@ -16,7 +16,7 @@ var (
 	errorCode = dlg.NewProc("CommDlgExtendedError")
 )
 
-const title = "Nintendo DS и Wii   •   Русская альфа 0.5"
+const title = "Nintendo DS и Wii   •   Русская альфа 0.6"
 
 func u(s string) *uint16 { v, _ := syscall.UTF16PtrFromString(s); return v }
 func box(s string, flags uintptr) uintptr {

@@ -50,6 +50,22 @@ def town_map(g):
 def overlays(g):
     f = Path("YVSE/game/effect.NCBR")
     buf, z = canvas(f, 256)
+    # Two 22 x 11 labels share the same atlas as the number tiles.
+    for left, text, border, ramp in [
+        (0, "ОЗ", 6, [251, 251, 230, 230, 244, 142, 91, 91]),
+        (22, "ОН", 84, [216, 200, 230, 230, 174, 190, 153, 153]),
+    ]:
+        panel = z[19:30, left : left + 22]
+        panel.fill(0)
+        rows, cols = lettering(text, 17, 8)
+        rows += 1
+        cols += 2
+        for delta, shade in [(1, 15), (0, border)]:
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    panel[rows + dy + delta, cols + dx + delta] = shade
+        panel[rows, cols] = np.array(ramp)[rows - 1]
+    g.count["hud"] += 2
     for y, w, text in [(45, 49, "ЭТАЖ"), (56, 83, "УРОВЕНЬ!")]:
         panel = z[y : y + 11, :w]
         panel.fill(0)

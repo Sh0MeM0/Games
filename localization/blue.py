@@ -198,6 +198,10 @@ def build():
     p = g.d.index(font.read_bytes(), a, b)
     g.change("farc/bdp_us.NFTR", p, p + font.stat().st_size, modfont(font))
 
+    from bdhud import sprites
+
+    sprites(g, farc)
+
     # Skill labels have a fixed-size UTF-16 slot. Repeated labels must agree.
     labels = {}
     by_id = dict(
