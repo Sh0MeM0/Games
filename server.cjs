@@ -80,7 +80,6 @@ function createRelay(allowed){
    ws.alive=true;ws.requests=new Set();ws.nonce=randomBytes(32).toString('hex')
    ws.timer=setTimeout(()=>drop(ws),10000)
    ws.on('error',()=>ws.terminate())
-   ws.on('pong',()=>{ws.alive=true})
    ws.on('close',()=>{
      clearTimeout(ws.timer)
      for(const id of ws.requests)routes.delete(id)
@@ -93,6 +92,7 @@ function createRelay(allowed){
      if(ws.readyState!==WebSocket.OPEN)return
      try{
        if(ws.nonce&&!binary&&data.length<=1024)return login(ws,JSON.parse(data))
+       if(!ws.nonce&&!binary&&data.length===3&&data.toString()==='ack'){ws.alive=true;return}
        if(!ws.nonce&&binary)return forward(ws,data)
        drop(ws)
      }catch{drop(ws)}
@@ -101,11 +101,14 @@ function createRelay(allowed){
  })
  const pulse=setInterval(()=>{
    for(const ws of sockets.clients){
+     // Some HTTP proxies answer protocol pings themselves. Verify that
+     // the application on the other end is actually receiving data.
+     if(ws.nonce)continue
      if(!ws.alive)ws.terminate()
-     else if(ws.readyState===WebSocket.OPEN){ws.alive=false;ws.ping()}
+     else if(ws.readyState===WebSocket.OPEN){ws.alive=false;send(ws,'ok')}
    }
    for(const r of routes.values())if(Date.now()-r.started>90000)drop(r.owner,1013)
- },18000)
+ },14000)
  pulse.unref()
  function interrupt(){for(const ws of sockets.clients)ws.terminate()}
  return {http,interrupt,stats:()=>({connections:[...sockets.clients].filter(ws=>ws.readyState===WebSocket.OPEN).length,hosts:hosts.size,pending:routes.size,queued}),
