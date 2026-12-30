@@ -21,6 +21,12 @@ def check(path):
             raise ValueError((g, pos))
         if obj["key"] != sha256(src.encode()).hexdigest():
             raise ValueError("Ключ " + pos)
+        if (g, pos) in seen:
+            raise ValueError("Повторный адрес " + pos)
+        if re.search(
+            r"(?i)\b(?:пизд|ху[ёйеяю]|ёб[ау]|шлюх|сука\b|ублюд|мудак|дерьм|бля[дт])", ru
+        ):
+            raise ValueError("Проверить лексику " + pos)
         c[kind] += 1
         seen.add((g, pos))
         if any(ord(x) < 32 and x != "\n" for x in ru):

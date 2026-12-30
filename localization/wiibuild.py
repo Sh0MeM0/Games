@@ -59,6 +59,23 @@ clist = [
     252,
 ]
 wc = dict(zip(codes, clist))
+# Unused in the PAL English message banks. Reserve a double glyph only for
+# these five short UI fields, never for a name embedded in ordinary dialogue.
+compact = {"Луиджи": ("уи", 161), "Назад": ("за", 164)}
+
+
+def ui_label(word):
+    pair, code = compact[word]
+    return we(word).replace(we(pair), bytes([code]))
+
+
+def double_glyph(pair):
+    tile = np.zeros((24, 24), np.uint8)
+    for x, ch in zip((1, 12), pair):
+        rows, cols = np.nonzero(mask[ch])
+        for yy, xx in zip(rows, cols):
+            tile[9 + yy * 2 : 11 + yy * 2, x + xx * 2 : x + xx * 2 + 2] = 15
+    return tile
 
 
 def we(s):
@@ -117,10 +134,12 @@ def render(c):
 def fixfont(f):
     d = bytearray(f.read_bytes())
     ch, pix = bfn(d)
-    for c, k in wc.items():
+    pairs = dict(compact.values())
+    assert len(set(ch[k] for k in [*wc.values(), *pairs.values()])) == len(wc) + 2
+    for c, k in {**wc, **pairs}.items():
         i = ch[k]
         x, y = i % 21 * 24, i // 21 * 24
-        r = render(c)
+        r = render(c) if len(c) == 1 else double_glyph(c)
         pix[y : y + 24, x : x + 24] = r
         cols = np.where(r > 0)[1]
         d[76 + 2 * i : 78 + 2 * i] = bytes(
@@ -298,8 +317,15 @@ def build():
     mt = readmt("paper.txt")
     count = Counter()
     logs = {}
+    duel = dict(
+        line.split(" ", 1) for line in Path("duels.txt").read_text().splitlines()
+    )
+    used = set()
+    gates = 0
+    compact_count = Counter()
     for f in sorted(UK.glob("*.txt")):
         v = f.read_bytes().decode("latin1").split("\0")
+        assert all(chr(code) not in part for _, code in compact.values() for part in v)
         orig = v.copy()
         for j in range(1, len(v), 2):
             dedicated = list(prologue.get(v[j - 1], [])) if f.stem == "stg1" else []
@@ -310,6 +336,7 @@ def build():
             def replace(m):
                 if m[0].startswith("<"):
                     return m[0]
+                nonlocal gates
                 t = m[0]
                 en = clean(t)
                 s = t.strip()
@@ -323,6 +350,20 @@ def build():
                     manual[en] = ru
                 tr = manual.get(en, mt.get(en, ""))
                 hand = en in manual or scene
+                location = f"{f.stem}/{v[j - 1]}/{m.start()}"
+                is_gate = f.stem == "stg6" and re.search(r"\bgates?\b", en, re.I)
+                if is_gate:
+                    assert location in duel, (location, en)
+                    gates += 1
+                if location in duel:
+                    hand = True
+                    tr = duel[location]
+                    assert re.findall(r"\d+", en) == re.findall(r"\d+", tr), (
+                        location,
+                        en,
+                        tr,
+                    )
+                    assert not re.search("[A-Za-z]", tr)
                 if scene:
                     tr = dedicated.pop(0)
                 if puzzle and en in block_hints:
@@ -373,10 +414,36 @@ def build():
                     )
                 ):
                     limit = max(limit, 410)
-                r = fit(tr, min(460, limit), len(s.split("\n")))
-                if hand and (not r or len(r) > len(s)) and (scene or en in manual):
+                if location in duel:
+                    limit = max(limit, 420)
+                short = (
+                    tr in compact and len(s) == len(tr) - 1 and en in ("Back", "Luigi")
+                )
+                if short:
+                    raw = ui_label(tr)
+                    assert len(raw) == len(s) and sum(width[x] for x in raw) <= limit
+                    compact_count[tr] += 1
+                    r = tr
+                else:
+                    # A terminal ~ reserves one padding byte for a break before an inline tag.
+                    # Its line budget is shared with the following text in the same box.
+                    end_break = (scene or location in duel) and tr.endswith("~")
+                    r = fit(tr, min(350, limit), len(s.split("\n")) + int(end_break))
+                    if not r and not scene and location not in duel:
+                        r = fit(tr, min(460, limit), len(s.split("\n")))
+                if location in duel:
+                    if not r or len(r) > len(s):
+                        print("MISS", location, len(s), len(s.split("\n")), tr)
+                    else:
+                        used.add(location)
+                if (
+                    hand
+                    and not short
+                    and (not r or len(r) > len(s))
+                    and (scene or en in manual)
+                ):
                     print("skipped", v[j - 1], en[:34], tr[:40], len(s))
-                if not r or len(r) > len(s):
+                if not r or (not short and len(r) > len(s)):
                     return t
                 if puzzle and re.match(r"^(?:middle|left|right)\b", en, re.I):
                     order.append((en, r))
@@ -386,7 +453,11 @@ def build():
                 # Pad the final field inside its original allocation. Keys and tags do not move.
                 return (
                     t[:start]
-                    + we(r).decode("latin1").ljust(len(s))
+                    + (
+                        we(r[:-1]).decode("latin1").ljust(len(s) - 1) + "\n"
+                        if r.endswith("\n")
+                        else (raw if short else we(r)).decode("latin1").ljust(len(s))
+                    )
                     + t[start + len(s) :]
                 )
 
@@ -405,6 +476,9 @@ def build():
         out.write_bytes("\0".join(v).encode("latin1"))
         assert len(out.read_bytes()) == len(f.read_bytes()) and v[::2] == orig[::2]
         logs[f.name] = sum(a != b for a, b in zip(v, orig))
+    assert compact_count == {"Луиджи": 2, "Назад": 3}, compact_count
+    print("Gates", gates, "Duel lines", len(used))
+    assert set(duel) == used, set(duel) - used
     print(count, logs)
     Path("out/wii.json").write_text(
         json.dumps(dict(counts=count, changed=logs), indent=2)

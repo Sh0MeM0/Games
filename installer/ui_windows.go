@@ -16,7 +16,7 @@ var (
 	errorCode = dlg.NewProc("CommDlgExtendedError")
 )
 
-const title = "Nintendo DS и Wii   •   Русская альфа 0.2"
+const title = "Nintendo DS и Wii   •   Русская альфа 0.3"
 
 func u(s string) *uint16 { v, _ := syscall.UTF16PtrFromString(s); return v }
 func box(s string, flags uintptr) uintptr {
@@ -77,7 +77,7 @@ func run() error {
 		for _, p := range index {
 			intro += "\n•  " + p.Name + "    " + p.ID
 		}
-		if box(intro+"\n\nЗакройте эмулятор и сделайте резервную копию сохранения. Перевод частичный. Есть машинные реплики, надписи на исходном языке и непроверенные сцены. В 7th Dragon переведено только начало вступления.", 0x41) != 1 {
+		if box(intro+"\n\nЗакройте эмулятор и сделайте резервную копию сохранения. Перевод частичный. Есть машинные реплики, надписи на исходном языке и непроверенные сцены. В 7th Dragon переведены часть вступления и несколько боевых сообщений.", 0x41) != 1 {
 			return nil
 		}
 		path, e = pick()

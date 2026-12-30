@@ -22,6 +22,33 @@ def controls(d):
     return [(i, x) for i, (x,) in enumerate(struct.iter_unpack("<H", d)) if x >= 0xFF02]
 
 
+def check_dialogue(font, before, after, key):
+    # The visible text on both sides of an inline wait shares one line.
+    # Measure after padding and only strip spaces at the right edge.
+    def rows(page):
+        plain = re.sub(rb"<[^>]*>", b"", page)
+        return [s.rstrip() for s in plain.split(b"\n") if s.strip()]
+
+    old = before.split(b"<k>")
+    new = after.split(b"<k>")
+    same(len(old), len(new), key)
+    checked = 0
+    untouched = 0
+    for a, b in zip(old, new):
+        if a == b:
+            if re.search(rb"[A-Za-z]", b" ".join(rows(a))):
+                untouched += 1
+            continue
+        lines = rows(b)
+        if len(lines) > len(rows(a)):
+            raise ValueError("Лишняя строка " + key)
+        for line in lines:
+            if sum(font.get(c, 18) for c in line) > 350:
+                raise ValueError("Широкая строка " + key)
+        checked += 1
+    return checked, untouched
+
+
 def check():
     stats = {}
     for id in ["YVSE", "YYBE", "ACOE", "AVCE", "CD6J"]:
@@ -36,7 +63,7 @@ def check():
             return old, new
 
         if id == "YVSE":
-            n = 0
+            n = fields = 0
             for name in files:
                 if not name.startswith("text/") or not name.endswith(".txt"):
                     continue
@@ -47,6 +74,20 @@ def check():
 
                 same(ends(x), ends(y), name)
                 n += len(ends(x))
+                cursor = 0
+                for m in re.finditer(rb"(?m)^[\d, \t]+,[^\r\n]*\r\n([^<>]*?)\x81n", x):
+                    a, b = m.span(1)
+                    same(x[cursor:a], y[cursor:a], name + " header")
+                    if x[a:b].strip():
+                        if re.search(rb"[A-Za-z]", x[a:b]):
+                            same(x[a:b] != y[a:b], True, name + " untranslated")
+                        fields += 1
+                    else:
+                        same(x[a:b], y[a:b], name + " empty")
+                    cursor = b
+                same(x[cursor:], y[cursor:], name + " tail")
+            same(fields, 1365, "From the Abyss")
+            stats["YVSE_script_fields"] = fields
             stats["YVSE_end_markers"] = n
         if id == "YYBE":
             count = 0
@@ -60,6 +101,20 @@ def check():
                 start = 8 + 4 * n
                 same(x[:start], y[:start], name)
                 count += n
+                if Path(name).stem == "SkillMsg":
+                    translated = 0
+                    for j in range(900):
+                        a, b = (start + u32(x, 8 + k * 4) for k in (j, j + 1))
+                        if j in (506, 557, 566, 567, 571, 899):
+                            same(x[a:b], y[a:b], name + " reserved")
+                            continue
+                        label = y[a:b].decode("utf-16le")
+                        same(label.endswith("\0"), True, name + " termination")
+                        same("\0" in label.rstrip("\0"), False, name + " internal zero")
+                        same(x[a:b] != y[a:b], True, name + " name")
+                        translated += 1
+                    same(translated, 894, "SkillMsg")
+                    stats["YYBE_skill_names"] = translated
                 for pos in range(start, len(x), 2):
                     a, b = (
                         struct.unpack_from("<H", x, pos)[0],
@@ -67,6 +122,7 @@ def check():
                     )
                     if max(a, b) >= 0xFFF1:
                         same(a, b, name)
+            same(stats.get("YYBE_skill_names"), 894, "YYBE skill table")
             x, y = pair("data/aikyo/aikyo_files.farc")
             same(x[: 12 + u32(x, 4) * 4], y[: 12 + u32(x, 4) * 4], "FARC")
             stats["YYBE_message_offsets"] = count
@@ -89,6 +145,56 @@ def check():
                     return [(j, v) for j, v in enumerate(d[top:]) if 0xF0 <= v <= 0xFE]
 
                 same(commands(old), commands(new), str(i))
+
+                if i == 2070:
+                    # Explicit offsets relative to the beginning of each staff roll card.
+                    titles = [
+                        [(0, 8)],
+                        [(0, 12), (13, 20)],
+                        [(0, 26), (43, 13)],
+                        [(0, 15), (34, 17), (52, 10)],
+                        [(0, 24)],
+                        [(0, 20), (39, 19), (59, 25)],
+                        [(0, 16), (17, 16)],
+                        [(0, 18), (35, 16)],
+                        [(0, 11), (38, 10)],
+                        [(0, 5)],
+                        [(0, 21)],
+                        [(0, 18)],
+                        [(0, 8)],
+                        [
+                            (139, 14),
+                            (223, 25),
+                            (434, 16),
+                            (646, 7),
+                            (670, 14),
+                            (830, 18),
+                            (860, 18),
+                            (896, 16),
+                            (914, 20),
+                            (949, 12),
+                            (975, 19),
+                            (1012, 19),
+                            (1033, 10),
+                            (1057, 19),
+                            (1090, 8),
+                            (1126, 10),
+                            (1221, 22),
+                        ],
+                    ]
+                    cursor = u32(old, 21 * 4)
+                    for j, card in enumerate(titles, 21):
+                        for pos, length in card:
+                            a = u32(old, j * 4) + pos
+                            b = a + length
+                            same(old[cursor:a], new[cursor:a], "ACOE names")
+                            same(old[a:b] != new[a:b], True, "ACOE heading")
+                            same(255 in new[a:b], False, "ACOE newline")
+                            cursor = b
+                    stop = u32(old, 35 * 4)
+                    same(old[cursor:stop], new[cursor:stop], "ACOE credits end")
+                    stats["ACOE_credit_titles"] = sum(map(len, titles))
+            same(stats.get("ACOE_credit_titles"), 39, "ACOE credits")
             stats["ACOE_message_offsets"] = n
         if id == "AVCE":
             x, y = pair("hiraishi/evt_mes.dat")
@@ -129,11 +235,46 @@ def check():
             same(x[cursor:b], y[cursor:b], "CD6J end")
             same(slots_checked, 34, "CD6J count")
             stats["CD6J_intro_spans"] = slots_checked
+            x, y = pair("data/btlsys2.bin")
+            battle = [
+                (0x261C, 8),
+                (0x2721, 12),
+                (0x2793, 20),
+                (0x27AB, 2),
+                (0x27B1, 20),
+                (0x27E0, 20),
+                (0x2805, 20),
+                (0x281A, 28),
+            ]
+            cursor = 0
+            for offset, size in battle:
+                same(x[cursor:offset], y[cursor:offset], "CD6J battle commands")
+                cursor = offset + size
+                same(x[offset:cursor] != y[offset:cursor], True, "CD6J battle text")
+                same(set(y[offset:cursor:2]) <= {0x81, 0x83}, True, "CD6J font")
+            same(x[cursor:], y[cursor:], "CD6J battle end")
+            stats["CD6J_battle_fields"] = len(battle)
     n = 0
-    for p in Path("out/Wii/files/msg/UK").glob("*.txt"):
+    from fonts import bfn
+
+    font = Path("out/Wii/files/font/papermarioset_EU.bfn").read_bytes()
+    widths = {c: font[77 + 2 * i] for c, i in bfn(font)[0].items()}
+    for p in sorted(Path("out/Wii/files/msg/UK").glob("*.txt")):
         a = Path("R8PP/files/msg/UK", p.name).read_bytes().split(b"\0")
         b = p.read_bytes().split(b"\0")
         same(len(a), len(b), p.name)
+        if p.stem in ("stg1", "stg6"):
+            checked = unchanged = 0
+            for i in range(1, len(a), 2):
+                k = a[i - 1]
+                if not k or p.stem == "stg1" and not k.startswith(b"pro_"):
+                    continue
+                x, y = check_dialogue(widths, a[i], b[i], k.decode("latin1"))
+                checked += x
+                unchanged += y
+            label = "prologue" if p.stem == "stg1" else "stg6"
+            stats[f"R8PP01_{label}_checked_pages"] = checked
+            stats[f"R8PP01_{label}_unchanged_text_pages"] = unchanged
         for before, after in zip(a, b):
             same([v for _, v in slots(before)], [v for _, v in slots(after)], p.name)
             n += len(slots(before))

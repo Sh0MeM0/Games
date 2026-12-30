@@ -127,6 +127,68 @@ manual.update(
 )
 
 
+# Keep personal names, logos, companies, blank lines and control codes intact.
+# The same producer heading occurs more than once.
+CREDITS = {
+    "PRODUCER": "ПРОДЮСЕР",
+    "DIRECTOR and": "РЕЖИССУРА И",
+    "GAME DESIGN SCENARIO": "ДИЗАЙН, СЦЕНАРИЙ",
+    "PLANNING and SCRIPT WRITER": "ЗАМЫСЕЛ И СЦЕНАРИЙ",
+    "SCRIPT WRITER": "СЦЕНАРИЙ",
+    "MAIN PROGRAMMER": "ГЛ. ПРОГРАММИСТ",
+    "OBJECT and BATTLE": "ОБЪЕКТЫ И БОИ",
+    "PROGRAMMER": "КОД",
+    "SCRIPT SYSTEM PROGRAMMER": "ПРОГРАММИСТ СЦЕНАРИЕВ",
+    "INTERFACE PROGRAMMER": "КОД ИНТЕРФЕЙСА",
+    "WORLDMAP PROGRAMMER": "КОД КАРТЫ МИРА",
+    "WI-FI CONNECTION RESEARCH": "ИССЛЕДОВАНИЕ WI-FI",
+    "WI-FI CONNECTION": "СВЯЗЬ ПО WI-FI",
+    "MENU PROGRAMMERS": "КОД МЕНЮ",
+    "CHARACTER GRAPHICS": "ГРАФИКА ГЕРОЕВ",
+    "MONSTER GRAPHICS": "ГРАФИКА МОНСТРОВ",
+    "BG GRAPHICS": "ФОНЫ",
+    "MAP DESIGN": "КАРТЫ",
+    "SOUND": "ЗВУК",
+    "MAIN CHARACTER DESIGN": "ДИЗАЙН ГЛАВНОГО ГЕРОЯ",
+    "EXECUTIVE PRODUCER": "ИСП. ПРОДЮСЕР",
+    "WEBSITE DESIGN": "ДИЗАЙН САЙТА",
+    "INSTRUCTION MANUAL DESIGN": "ДИЗАЙН РУКОВОДСТВА",
+    "PRODUCTION STAFF": "КОМАНДА ПРОЕКТА",
+    "ARTWORK": "РИСУНКИ",
+    "SPECIAL THANKS": "БЛАГОДАРИМ",
+    "ENGLISH VERSION BY": "АНГЛИЙСКАЯ ВЕРСИЯ",
+    "VP of PRODUCTION": "ПРОИЗВОДСТВО",
+    "BUSINESS DEVELOPMENT": "РАЗВИТИЕ БИЗНЕСА",
+    "PROJECT LEAD": "РУКОВОДИТЕЛЬ",
+    "PROJECT COORDINATOR": "КООРДИНАТОР ПРОЕКТА",
+    "ASSISTANT MARKETING": "ПОМОЩНИК ПО РЕКЛАМЕ",
+    "PR MANAGER": "ПИАР",
+    "LOCALIZATION EDITOR": "РЕДАКТОР ПЕРЕВОДА",
+    "QA LEADS": "ГЛ. QA",
+    "QA TESTERS": "ТЕСТЕРЫ",
+    "Presented by Atlus USA": "Atlus USA представляет",
+}
+
+
+def credits(g, start, j, x, raw):
+    pos = 0
+    for row in raw.split(b"\xff"):
+        label = decode(row).replace("{53}", "-").removesuffix("{55}")
+        word = CREDITS.get(label)
+        if word:
+            n = len(label)
+            new = cencode(word)
+            assert len(new) <= n, (label, word, n)
+            assert row[:n] == cencode(label)
+            off = start + x + pos
+            g.change("credits/%d" % j, off, off + n, new.center(n, b"\x0f"))
+            record_text("ACOE", f"2070/{j}/{pos}", label, word, True)
+            g.count["manual"] += 1
+            g.count["credits"] += 1
+        pos += len(row) + 1
+    assert pos == len(raw) + 1
+
+
 def build():
     g = Game("ACOE")
     start = g.info["FILEDATA.BIN"][0]
@@ -139,6 +201,9 @@ def build():
         if i in (2074, 2076):
             continue
         old = data(i)[x:end]
+        if i == 2070 and 21 <= j <= 34:
+            credits(g, start + ptr[i][0], j, x, old)
+            continue
         # token positions in the encoded record
         for m in re.finditer(
             rb"[\xb0-\xc9\xd0-\xe9\x03\x04\x09\x0a\x0f\xce\xcf\xff]+", old

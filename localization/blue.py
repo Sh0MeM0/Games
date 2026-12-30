@@ -148,6 +148,21 @@ def build():
     a, b, _ = g.info[str(farc.relative_to("YYBE"))]
     p = g.d.index(font.read_bytes(), a, b)
     g.change("farc/bdp_us.NFTR", p, p + font.stat().st_size, modfont(font))
+    # Skill labels have a fixed-size UTF-16 slot. Repeated labels must agree.
+    labels = {}
+    by_id = dict(
+        (int(i), val)
+        for i, val in (
+            row.split(" ", 1)
+            for row in Path("blue_skills.txt").read_text().splitlines()
+        )
+    )
+    for f, i, a, b, t in bmsgs():
+        if f.stem == "SkillMsg" and i in by_id:
+            key = t.rstrip("\0")
+            assert key and key not in labels
+            labels[key] = by_id[i]
+    assert len(labels) == len(by_id)
     for f, i, a, b, t in bmsgs():
         if f not in files:
             files[f] = bytearray(f.read_bytes())
@@ -155,6 +170,18 @@ def build():
         if not story and (
             "\x00" in t.rstrip("\0") or any(0xFFF1 <= ord(c) <= 0xFFFF for c in t)
         ):
+            continue
+        if f.stem == "SkillMsg" and i < 900 and t.rstrip("\0") in labels:
+            source = t.rstrip("\0")
+            label = labels[source]
+            assert 0 < len(label) < len(t) and "\0" not in label, (i, label, len(t))
+            assert all(c in abc or 32 <= ord(c) < 127 for c in label)
+            files[f][a:b] = enc(label).ljust(len(t), "\0").encode("utf-16le")
+            g.count["entries"] += 1
+            g.count["skills"] += 1
+            g.count["manual"] += 1
+            g.count["parts"] += 1
+            record_text("YYBE", f"{f}/{i}/0", source, label, True)
             continue
         out = t
         chosen = local(f, i, t)
@@ -192,7 +219,9 @@ def build():
             width = 31 if story else max(11, max(map(len, m[0].split("\ufff0"))))
             if title and "\ufff0" not in m[0]:
                 width = max(width, len(s) + 1)
-            rows = textwrap.wrap(tr, width, break_long_words=False, break_on_hyphens=False)
+            rows = textwrap.wrap(
+                tr, width, break_long_words=False, break_on_hyphens=False
+            )
             if chosen and len(rows) > 3:
                 print("rows", i, rows)
             if (

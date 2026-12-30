@@ -1,9 +1,17 @@
 {
+  "YVSE_script_fields": 1365,
   "YVSE_end_markers": 1371,
+  "YYBE_skill_names": 894,
   "YYBE_message_offsets": 6627,
   "YYBE_farc_entries": 4144,
+  "ACOE_credit_titles": 39,
   "ACOE_message_offsets": 2375,
   "AVCE_verified_blocks": 171,
   "CD6J_intro_spans": 34,
+  "CD6J_battle_fields": 8,
+  "R8PP01_prologue_checked_pages": 82,
+  "R8PP01_prologue_unchanged_text_pages": 0,
+  "R8PP01_stg6_checked_pages": 624,
+  "R8PP01_stg6_unchanged_text_pages": 858,
   "R8PP01_placeholders": 934
 }

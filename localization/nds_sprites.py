@@ -54,6 +54,7 @@ def compose(f, d):
 
 
 from tabs import stamp
+from abyss_labels import BUTTONS, town_button
 
 
 def buttons(g):
@@ -74,6 +75,7 @@ def buttons(g):
             {1: "НАЗАД", 2: "ДАЛЕЕ", 3: "ДА", 4: "НЕТ", 5: "ОК", 6: "НАЗАД"},
         ),
         ("game/down_obj_map", {38: "БЕЗДНА", 39: "ЭТАЖ"}),
+        *(("town/" + name, labels) for name, labels in BUTTONS.items()),
     ]:
         f = Path("YVSE/" + name + ".NCGR")
         d = bytearray(f.read_bytes())
@@ -90,7 +92,9 @@ def buttons(g):
             old = z.copy()
             title = name.startswith("title")
             label = targets[j]
-            if label == "НОВАЯ ИГРА":
+            if name.removeprefix("town/") in BUTTONS:
+                town_button(f, j, z, label)
+            elif label == "НОВАЯ ИГРА":
                 z.fill(0)
                 stamp(z, 6, 4, label, 255 if j == 3 else 237, 90, 90)
                 z[8:11] = np.where(

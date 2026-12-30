@@ -1,4 +1,4 @@
-"""7th Dragon, CD6J. Preserve the byte width of every prologue line."""
+"""7th Dragon, CD6J. Preserve the byte width of prologue and battle messages."""
 
 from common import *
 
@@ -57,16 +57,36 @@ def build():
     free += [(v, int.from_bytes(v, "big") - 0x8400) for v in spare]
     free += [(bytes([0x81, i]), i - 64) for i in TECH]
     table = {"  ": b"\x81\x40"}
+    battle = Path("CD6J/data/btlsys2.bin")
+    btl = bytearray(battle.read_bytes())
+    # Only the two-byte letters change. Substitutions and the line feed stay put.
+    messages = [
+        (0x261C, 8, " Атака!"),
+        (0x2721, 12, " Что делать?"),
+        (0x27AB, 2, ", "),
+        (0x2793, 20, " ед. урона!"),
+        (0x27B1, 20, " ед. урона!"),
+        (0x27E0, 20, " ед. урона!"),
+        (0x2805, 20, " ед. урона!"),
+        (0x281A, 28, " Промах!"),
+    ]
     assert len(spans) == len(words) == 34
+    fields = []
     for j, ((a, b), word) in enumerate(zip(spans, words)):
         if j in (1, 2, 8, 9, 14, 20, 21, 29, 30, 31, 32, 33):
             word = " " + word
+        fields.append((d, a, b, word, "intro"))
+    for a, n, word in messages:
+        assert all(0x81 <= btl[x] <= 0x86 for x in range(a, a + n, 2))
+        fields.append((btl, a, a + n, word, "battle"))
+    for target, a, b, word, kind in sorted(fields, key=lambda x: x[4]):
         assert len(word) <= b - a
         word = word.ljust(b - a)
         new = bytearray()
         for i in range(0, len(word), 2):
             pair = word[i : i + 2]
             if pair not in table:
+                assert free, (pair, word)
                 code, idx = free.pop(0)
                 table[pair] = code
                 if code[0] >= 132:
@@ -75,11 +95,15 @@ def build():
                     paint(fonts, GLOBAL_FONTS, idx, pair)
             new += table[pair]
         assert len(new) == b - a
-        d[a:b] = new
-        g.count["intro"] += 1
+        target[a:b] = new
+        g.count[kind] += 1
     assert len(set(table.values())) == len(table)
     print("Pairs", len(table), "free", len(free))
-    for f, old, new in [(evt, original, d), (menu, menu.read_bytes(), fonts)]:
+    for f, old, new in [
+        (evt, original, d),
+        (menu, menu.read_bytes(), fonts),
+        (battle, battle.read_bytes(), btl),
+    ]:
         assert len(old) == len(new)
         base = g.info[str(f.relative_to(g.id))][0]
         changes = np.flatnonzero(

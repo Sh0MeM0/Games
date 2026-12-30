@@ -143,6 +143,8 @@ def readmt(file):
 
 
 def usable(en, ru):
+    if re.search(r"(?i)\b(?:пизд|ху[ёйеяю]|ёб[ау]|шлюх|сука\b|ублюд|мудак|дерьм|бля[дт])", ru):
+        return False
     if not re.search("[А-Яа-яЁё]", ru) or re.search(
         r"(.)\1{4,}|([А-Яа-яЁё]{2,})\1{2,}|[A-Za-z]{2}", ru
     ):
