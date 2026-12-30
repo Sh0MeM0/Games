@@ -8,9 +8,11 @@
 mkdir -p assets
 cp ../patches/*.bps ../patches/index.json assets/
 go test -count=1 .
-GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags="-s -w -H windowsgui" -o Mana-Luminous-Arc-RU-0.3.exe .
+GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags="-s -w -H windowsgui" -o Mana-Luminous-Arc-RU-0.3.1.exe .
 ```
 
 Установщик работает локально. Он сверяет размер и SHA-256 исходника, проверяет контрольные суммы BPS, вычисляет SHA-256 результата в памяти и после записи. Существующий файл назначения не заменяется. В приложении нет загрузки игр, сбора данных и сетевых запросов.
 
 `bps_test.go` включает синтетический тест команд BPS и отбраковки повреждённых данных. В `../tests.log` приведён также результат отдельного теста готовых патчей на шести исходных образах. Сами образы не распространяются.
+
+Тест `integration_test.go` выполняется, если в переменной среды `RU_TEST_INPUTS` задан путь к папке с шестью исходными играми под именами `ANIE.nds`, `YL2E.nds`, `BLUJ.nds`, `ASEE.nds`, `AHEE.nds` и `AVSE.gba`. Для этого нужны распакованные файлы, соответствующие полю Input в [индексе](../patches/index.json). Тест записывает свои результаты во временную папку.

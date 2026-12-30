@@ -6,19 +6,19 @@
 === RUN   TestLocalCopies/YL2E
     integration_test.go:49: Input unchanged, output SHA-256 5cf5292dcb3633cc9698938b65d622071ccbb73a6d8b29069ffaf480181d8b14, duplicate and overwrite rejected
 === RUN   TestLocalCopies/BLUJ
-    integration_test.go:49: Input unchanged, output SHA-256 c14f27d7dfced8d125b00c3b8717ebf2716ea6bb153780d781aaf7d918544908, duplicate and overwrite rejected
+    integration_test.go:49: Input unchanged, output SHA-256 8ef05ab4c6d078f0af4111b8bb28dfe7bd941fdbe9d92adf59cac69443fd0592, duplicate and overwrite rejected
 === RUN   TestLocalCopies/ASEE
-    integration_test.go:49: Input unchanged, output SHA-256 ead224c2b3c65c779bcafd07729ed33a7e1d6ae69e7fc4754d5e2ce19d743720, duplicate and overwrite rejected
+    integration_test.go:49: Input unchanged, output SHA-256 3c0bcd8d644101c5d902a8d0763dc29482464ef0f6ab99bd71d9ba3ecbc1baa1, duplicate and overwrite rejected
 === RUN   TestLocalCopies/AHEE
-    integration_test.go:49: Input unchanged, output SHA-256 351a1424ebcd55814097a261736c5e376d7121bf36cfcc5f7fd54e476e39df2b, duplicate and overwrite rejected
+    integration_test.go:49: Input unchanged, output SHA-256 07c267bfb3b853f228f92cc876bdf0e568ea358ea83d18c446cbb739a30212d6, duplicate and overwrite rejected
 === RUN   TestLocalCopies/AVSE
-    integration_test.go:49: Input unchanged, output SHA-256 3c3b994fec72e5e1f1061f08f8d00df5c54b1c7de091befe1e5433f44ab89067, duplicate and overwrite rejected
---- PASS: TestLocalCopies (7.94s)
-    --- PASS: TestLocalCopies/ANIE (2.22s)
-    --- PASS: TestLocalCopies/YL2E (1.49s)
-    --- PASS: TestLocalCopies/BLUJ (1.14s)
-    --- PASS: TestLocalCopies/ASEE (0.77s)
-    --- PASS: TestLocalCopies/AHEE (2.00s)
-    --- PASS: TestLocalCopies/AVSE (0.33s)
+    integration_test.go:49: Input unchanged, output SHA-256 5f8561b5f93de242863348d5d4d39e67d885d7a8416bb738037098055b05924b, duplicate and overwrite rejected
+--- PASS: TestLocalCopies (9.21s)
+    --- PASS: TestLocalCopies/ANIE (2.81s)
+    --- PASS: TestLocalCopies/YL2E (1.53s)
+    --- PASS: TestLocalCopies/BLUJ (1.08s)
+    --- PASS: TestLocalCopies/ASEE (0.99s)
+    --- PASS: TestLocalCopies/AHEE (2.44s)
+    --- PASS: TestLocalCopies/AVSE (0.36s)
 PASS
-ok  	local/installer	7.998s
+ok  	local/installer	9.240s

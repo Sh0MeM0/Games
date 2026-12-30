@@ -1,0 +1,105 @@
+{
+  "target_sha256": "5f8561b5f93de242863348d5d4d39e67d885d7a8416bb738037098055b05924b",
+  "v03_sha256": "3c3b994fec72e5e1f1061f08f8d00df5c54b1c7de091befe1e5433f44ab89067",
+  "v02_sha256": "1034233dde05a28ee50e87a951de2a462128f591f06e8f5d22fa8dc671136e20",
+  "bytes": 33554432,
+  "v03_changes": [
+    {
+      "start": "0xdb201c",
+      "end_exclusive": "0xdb209c",
+      "changed_bytes": 88
+    },
+    {
+      "start": "0xdb209c",
+      "end_exclusive": "0xdb211c",
+      "changed_bytes": 80
+    },
+    {
+      "start": "0xdb2d9c",
+      "end_exclusive": "0xdb2e1c",
+      "changed_bytes": 88
+    },
+    {
+      "start": "0xe59294",
+      "end_exclusive": "0xe59314",
+      "changed_bytes": 88
+    },
+    {
+      "start": "0xe59314",
+      "end_exclusive": "0xe59394",
+      "changed_bytes": 80
+    },
+    {
+      "start": "0xe5a014",
+      "end_exclusive": "0xe5a094",
+      "changed_bytes": 88
+    }
+  ],
+  "changed_bytes_vs_03": 512,
+  "outside_shops_vs_03": 0,
+  "outside_intervals_vs_02": 0,
+  "menu_offset_changes": 0,
+  "story_records": 4372,
+  "commands_checked": 5363,
+  "command_mismatch": 0,
+  "slots": [
+    {
+      "offsets": [
+        "0xdb201c",
+        "0xe59294"
+      ],
+      "source_caption": "Buy",
+      "source_hint": "Buy an item.",
+      "ru_caption": "Купить",
+      "ru_hint": "Купить предмет.",
+      "mask_mismatch_in_03": [
+        [
+          0,
+          14
+        ],
+        [
+          15,
+          14
+        ]
+      ],
+      "mask_mismatch_in_candidate": [],
+      "proposed_sha256": "bf44a917b6bada0c30c90501a998159e4bb3db223634a1dab13977617083df0a"
+    },
+    {
+      "offsets": [
+        "0xdb209c",
+        "0xe59314"
+      ],
+      "source_caption": "Sell",
+      "source_hint": "Sell an item.",
+      "ru_caption": "Продать",
+      "ru_hint": "Продать предмет.",
+      "mask_mismatch_in_03": [
+        [
+          0,
+          14
+        ],
+        [
+          15,
+          14
+        ]
+      ],
+      "mask_mismatch_in_candidate": [],
+      "proposed_sha256": "a320c4c636c067c0d5484ff930bab425da8e07d40f00f8c3073fda805d7715ac"
+    },
+    {
+      "offsets": [
+        "0xdb2d9c",
+        "0xe5a014"
+      ],
+      "source_caption": "Special",
+      "source_hint": "Hunt for bargains.",
+      "ru_caption": "Акции",
+      "ru_hint": "Выгодные покупки.",
+      "mask_mismatch_in_03": [],
+      "mask_mismatch_in_candidate": [],
+      "proposed_sha256": "03b89a44a9b7fb364856539e589c1b5e256b8678a23dcccaaf7c01dcaa721c55"
+    }
+  ],
+  "transparent_pixel_mismatch_vs_US": 0
+}

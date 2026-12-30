@@ -1,0 +1,64 @@
+{
+  "l1": {
+    "base": "83e3587f43856cae92aa1b83f1f1fc5008efadc327c9809a51a6bb65706797ed",
+    "output": "83e3587f43856cae92aa1b83f1f1fc5008efadc327c9809a51a6bb65706797ed",
+    "different_bytes": 0,
+    "unclassified_bytes": 0
+  },
+  "l2": {
+    "base": "5cf5292dcb3633cc9698938b65d622071ccbb73a6d8b29069ffaf480181d8b14",
+    "output": "5cf5292dcb3633cc9698938b65d622071ccbb73a6d8b29069ffaf480181d8b14",
+    "different_bytes": 0,
+    "unclassified_bytes": 0
+  },
+  "l3": {
+    "base": "c14f27d7dfced8d125b00c3b8717ebf2716ea6bb153780d781aaf7d918544908",
+    "output": "8ef05ab4c6d078f0af4111b8bb28dfe7bd941fdbe9d92adf59cac69443fd0592",
+    "different_bytes": 1431,
+    "resources": [
+      1131,
+      1133
+    ],
+    "unpacked_sizes": [
+      2304,
+      1024
+    ],
+    "unclassified_bytes": 0
+  },
+  "ch": {
+    "base": "ead224c2b3c65c779bcafd07729ed33a7e1d6ae69e7fc4754d5e2ce19d743720",
+    "output": "3c0bcd8d644101c5d902a8d0763dc29482464ef0f6ab99bd71d9ba3ecbc1baa1",
+    "different_bytes": 28933,
+    "resources": [
+      2167,
+      2195
+    ],
+    "archive_members": 1254,
+    "scenarios": 9,
+    "unclassified_bytes": 0
+  },
+  "he": {
+    "base": "351a1424ebcd55814097a261736c5e376d7121bf36cfcc5f7fd54e476e39df2b",
+    "output": "07c267bfb3b853f228f92cc876bdf0e568ea358ea83d18c446cbb739a30212d6",
+    "different_bytes": 11159,
+    "resources": [
+      144
+    ],
+    "checked": 22133,
+    "edits_by_table": {
+      "12": 9,
+      "13": 11,
+      "14": 11,
+      "16": 9,
+      "17": 32
+    },
+    "unclassified_bytes": 0
+  },
+  "sw": {
+    "base": "3c3b994fec72e5e1f1061f08f8d00df5c54b1c7de091befe1e5433f44ab89067",
+    "output": "5f8561b5f93de242863348d5d4d39e67d885d7a8416bb738037098055b05924b",
+    "different_bytes": 512,
+    "shop_labels": 6,
+    "unclassified_bytes": 0
+  }
+}

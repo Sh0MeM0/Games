@@ -1,7 +1,7 @@
-"""Static differences between patches 0.2 and 0.3. See README.md for inputs."""
+"""Static differences between patches 0.2 and 0.3.1. See README.md for inputs."""
 from integrity import *
 def load_file(n):return json.loads(Path(__file__).with_name(n+'.json').read_text(encoding='utf8'))
-permitted={'ch':[2167,2173,2174,2178,2179,2186,2191,2197],'l1':[38,55,179],
+permitted={'ch':[2167,2173,2174,2178,2179,2186,2191,2195,2197],'l1':[38,55,179],
            'l2':[1985,2001,2044,2049,2430,2469,2476,12173],'he':[144,150,151]}
 def check(key):
     path=key+('.gba' if key=='sw' else '.nds')
