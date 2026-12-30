@@ -1,0 +1,151 @@
+[
+  {
+    "game": 1,
+    "window_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "frames": 240,
+    "target_sha256": "daad1d96ffc61bccce421812dc6d93d0d4288785698950e9fb054505026d2886",
+    "orig": {
+      "identical": 237,
+      "deltas": [
+        {
+          "index": 1,
+          "pixels": 143,
+          "xyxy_relative": [
+            80,
+            76,
+            116,
+            84
+          ]
+        },
+        {
+          "index": 2,
+          "pixels": 132,
+          "xyxy_relative": [
+            80,
+            76,
+            116,
+            84
+          ]
+        },
+        {
+          "index": 3,
+          "pixels": 132,
+          "xyxy_relative": [
+            80,
+            76,
+            116,
+            84
+          ]
+        }
+      ]
+    },
+    "v04": {
+      "identical": 240,
+      "deltas": []
+    },
+    "v05": {
+      "identical": 240,
+      "deltas": []
+    }
+  },
+  {
+    "game": 2,
+    "window_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "frames": 240,
+    "target_sha256": "7217807929ad4e3d6f8b0219dc29a9d7048896a73913b9bfa49de2cd0b3633c0",
+    "orig": {
+      "identical": 235,
+      "deltas": [
+        {
+          "index": 1,
+          "pixels": 193,
+          "xyxy_relative": [
+            76,
+            76,
+            118,
+            84
+          ]
+        },
+        {
+          "index": 2,
+          "pixels": 158,
+          "xyxy_relative": [
+            76,
+            76,
+            118,
+            84
+          ]
+        },
+        {
+          "index": 3,
+          "pixels": 158,
+          "xyxy_relative": [
+            76,
+            76,
+            118,
+            84
+          ]
+        },
+        {
+          "index": 5,
+          "pixels": 236,
+          "xyxy_relative": [
+            0,
+            16,
+            240,
+            17
+          ]
+        },
+        {
+          "index": 115,
+          "pixels": 7,
+          "xyxy_relative": [
+            156,
+            81,
+            163,
+            82
+          ]
+        }
+      ]
+    },
+    "v04": {
+      "identical": 240,
+      "deltas": []
+    },
+    "v05": {
+      "identical": 238,
+      "deltas": [
+        {
+          "index": 115,
+          "pixels": 8,
+          "xyxy_relative": [
+            156,
+            80,
+            164,
+            81
+          ]
+        },
+        {
+          "index": 118,
+          "pixels": 1029,
+          "xyxy_relative": [
+            150,
+            37,
+            199,
+            86
+          ]
+        }
+      ]
+    }
+  }
+]

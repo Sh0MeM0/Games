@@ -1,0 +1,50 @@
+{
+  "fe8.gba": {
+    "reviewed": 1925,
+    "revised": 1844,
+    "machine_remaining": 2952,
+    "changed_decoded_records": 101,
+    "checked_pages": 16018,
+    "checked_lines": 25364,
+    "allowed_half_open_ranges": [
+      [
+        954716,
+        3497813
+      ],
+      [
+        3497988,
+        3520680
+      ],
+      [
+        3520684,
+        3588308
+      ],
+      [
+        14978304,
+        15001466
+      ]
+    ],
+    "sha256_v05": "e68085a84260a65328424f2769e5adeacb1d95d17f81a2174064d0d334075d3e",
+    "sha256_v06": "12ac5d85f0efb107089d63b5c9a588a68474eafd2f0ab002bd4ba25e186cb090"
+  },
+  "fe11.nds": {
+    "changed_ids": [
+      4844,
+      5405
+    ],
+    "unchanged_fat_entries": 6559,
+    "checked_pages": 2559,
+    "allowed_half_open_ranges": [
+      [
+        38662144,
+        38665830
+      ],
+      [
+        45138432,
+        45138773
+      ]
+    ],
+    "sha256_v05": "ea49f85b4194d20d0efdabda7f87122568f0cc4e009a418b06068ab624039b49",
+    "sha256_v06": "d236ee0caab1d6eefd9e3fdc91b505b76aa3283e202710148982a31d7346d8a8"
+  }
+}

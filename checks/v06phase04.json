@@ -1,0 +1,38 @@
+[
+  {
+    "game": 2,
+    "versions": [
+      "0.4",
+      "0.6"
+    ],
+    "same_start_state": true,
+    "frames": 240,
+    "battle_rectangle": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "identical_full": 240,
+    "identical_battle": 240,
+    "differences": []
+  },
+  {
+    "game": 1,
+    "versions": [
+      "0.4",
+      "0.6"
+    ],
+    "same_start_state": true,
+    "frames": 240,
+    "battle_rectangle": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "identical_full": 240,
+    "identical_battle": 240,
+    "differences": []
+  }
+]
