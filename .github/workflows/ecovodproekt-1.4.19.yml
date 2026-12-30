@@ -1,14 +1,57 @@
-name: ЭкоВодПроект 1.4.19 · проверка сетевых служб Windows
+name: ЭкоВодПроект 1.4.19 — проверка и загрузка в черновик
 on:
   push:
-    branches: [ecovodproekt-1.4.19-downloads]
+    branches:
+      - ecovodproekt-1.4.19-downloads
+    paths:
+      - .github/workflows/ecovodproekt-1.4.19.yml
 permissions:
-  contents: read
+  contents: write
 jobs:
-  net:
+  upload:
+    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0' && !contains(github.event.head_commit.message, '[windows]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Собрать ZIP и проверить контрольные суммы
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "2bf1b48a3aa691bbc01693c07e39ef25cb1a8f763385f0abcb90169dfe01bb6c  SHA256.txt" | sha256sum -c -
+          cat EcoVodProekt-1.4.19.zip.00{1..9} > EcoVodProekt-1.4.19-Windows-x64.zip
+          echo "f1123a4a9cc689cec01d5496508c704c7cac21ff99fdd2cf56af4d737895ea88  EcoVodProekt-1.4.19-Windows-x64.zip" | sha256sum -c -
+          unzip -p EcoVodProekt-1.4.19-Windows-x64.zip EcoVodProekt-Setup.exe > EcoVodProekt-Setup.exe
+          sha256sum -c SHA256.txt
+          echo "a7d89d9d42730e89e8505a732a39ef914f2e7200de270582baac9abc46e200e7  EcoVodProekt-Setup.exe" | sha256sum -c -
+          echo "690f71b915f8e1b1345a3e6bab0c995badb511f70408574715c8e579a9061321  EcoVodProekt-Source.zip" | sha256sum -c -
+          unzip -p EcoVodProekt-1.4.19-Windows-x64.zip EcoVodProekt-1.4.19-Guide-RU.pdf | cmp - EcoVodProekt-1.4.19-Guide-RU.pdf
+          unzip -tq EcoVodProekt-Source.zip
+      - name: Добавить проверенные файлы в черновик 1.4.19
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          draft=$(gh api repos/Sh0MeM0/Games/releases/503986026 --jq '[.tag_name, .draft] | @tsv')
+          [[ "$draft" == $'ecovodproekt-v1.4.19\ttrue' ]]
+          missing=()
+          present=$(gh api repos/Sh0MeM0/Games/releases/503986026/assets --jq '.[]|select(.state=="uploaded")|.name')
+          for file in EcoVodProekt-Setup.exe EcoVodProekt-1.4.19-Windows-x64.zip EcoVodProekt-1.4.19-Guide-RU.pdf EcoVodProekt-Source.zip INSTALL-RU.txt SHA256.txt Sobrat-EcoVodProekt.html EcoVodProekt-1.4.19.zip.00{1..9}; do
+            if ! grep -Fxq "$file" <<< "$present"; then missing+=("$file"); fi
+          done
+          if (( ${#missing[@]} )); then
+            gh release upload ecovodproekt-v1.4.19 "${missing[@]}" --repo Sh0MeM0/Games
+          fi
+  windows:
     if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0'
+    permissions:
+      contents: read
+      actions: read
     runs-on: windows-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
         with:
@@ -17,8 +60,115 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Проверить совместимость WinHTTP и WinINet
+      - name: Проверить установщики и получить тест из исходников
+        shell: pwsh
         run: |
-          go build -o EcoNetwork.exe main_windows.go
-          if ($LASTEXITCODE) {throw 'Build failed'}
-          node native19.cjs
+          $ErrorActionPreference = 'Stop'
+          $stream = [IO.File]::Create((Join-Path $PWD 'full.zip'))
+          try {
+            foreach ($part in (Get-ChildItem 'EcoVodProekt-1.4.19.zip.00?' | Sort-Object Name)) {
+              $inputPart = $part.OpenRead()
+              try { $inputPart.CopyTo($stream) } finally { $inputPart.Dispose() }
+            }
+          } finally { $stream.Dispose() }
+          if ((Get-FileHash full.zip).Hash -ne 'f1123a4a9cc689cec01d5496508c704c7cac21ff99fdd2cf56af4d737895ea88') { throw 'Bad digest' }
+          Expand-Archive -LiteralPath full.zip -DestinationPath package
+          Expand-Archive -LiteralPath package/EcoVodProekt-Source.zip -DestinationPath source
+          Copy-Item source/EcoVodProekt/desktop/test/windows.ps1 ./test.ps1
+          Move-Item package/EcoVodProekt-Setup.exe ./new.exe
+          curl.exe -fsSL --retry 3 https://github.com/Sh0MeM0/Games/releases/download/ecovodproekt-v1.4.18/EcoVodProekt-Setup.exe -o old.exe
+          if ((Get-FileHash old.exe).Hash -ne '026427d1ae20e3b70cd91ce9cfea39829ae1cd42f4d17f6adf0c9a62049a02c1') { throw 'Bad 1.4.18 digest' }
+      - name: Проверить установку, сохранность данных, запуск по ссылке и ярлыки
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ./test.ps1 -Previous ./old.exe -Installer ./new.exe
+      - name: Проверить сетевые модули из установленного приложения
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npm ci --ignore-scripts --no-audit --no-fund --prefix source/EcoVodProekt/desktop
+          if ($LASTEXITCODE) {throw 'npm ci failed'}
+          $res=Join-Path $env:LOCALAPPDATA 'Programs\Orbita\resources'
+          New-Item -ItemType Directory -Force -Path 'transport' |Out-Null
+          Copy-Item "$res\*.node" 'transport'
+          node -e "require('node:module').createRequire(require('node:path').resolve('source/EcoVodProekt/desktop/package.json'))('@electron/asar').extractAll(process.argv[1], 'transport/app')" "$res\app.asar"
+          if ($LASTEXITCODE) { throw 'Extract failed' }
+          node source/EcoVodProekt/desktop/test/native19.cjs "$res" transport/app/desktop
+          if ($LASTEXITCODE) {throw 'Native Windows transport failed'}
+          node source/EcoVodProekt/desktop/test/automatic.cjs transport/app
+          if ($LASTEXITCODE) {throw 'Connection test failed'}
+          node source/EcoVodProekt/desktop/test/multiple.cjs transport/app
+          if ($LASTEXITCODE) {throw 'Separate account test failed'}
+          node -e "require('./transport/app/desktop/cloud.cjs');fetch('https://ecovodproekt-link.ecovpwork.chatgpt.site/v1/time').then(r=>r.json()).then(v=>{if(v.service!=='eco15')throw Error('Network error');console.log('PASS Windows HTTPS service reachable')})"
+          if ($LASTEXITCODE) {throw 'Service check failed'}
+      - name: Проверить WebSocket и фоновое подключение без окон при HTTP 403
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ./source/EcoVodProekt/desktop/test/connection17.ps1
+      - name: Получить открытый идентификатор тестового узла
+        uses: actions/download-artifact@v4
+        with:
+          name: discovery-id
+      - name: Проверить соединение двух компьютеров через публичную сеть
+        shell: pwsh
+        run: node source/EcoVodProekt/desktop/test/discovery.cjs client transport/app/desktop
+      - name: Проверить подключение через браузер Windows и HTTPS
+        shell: pwsh
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.66.1
+          if ($LASTEXITCODE) {throw 'Test dependency failed'}
+          node source/EcoVodProekt/desktop/test/tab18.cjs
+          if ($LASTEXITCODE) {throw 'System browser connection failed'}
+      - name: Проверить память и события в трее на 6 и 40 рабочих местах
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: node source/EcoVodProekt/desktop/test/windows-office.cjs
+  discovery:
+    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Включить тестовый узел без рабочих данных
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "690f71b915f8e1b1345a3e6bab0c995badb511f70408574715c8e579a9061321  EcoVodProekt-Source.zip" | sha256sum -c -
+          unzip -q EcoVodProekt-Source.zip -d app
+          npm ci --ignore-scripts --no-audit --no-fund --prefix app/EcoVodProekt/desktop
+          nohup node app/EcoVodProekt/desktop/test/discovery.cjs host >probe.log 2>&1 < /dev/null &
+          echo $! >probe.pid
+          for i in {1..70}; do
+            if [[ -s peer.txt ]]; then exit 0; fi
+            sleep 1
+          done
+          cat probe.log
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: discovery-id
+          path: peer.txt
+          retention-days: 1
+      - name: Дождаться тестового подключения Windows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          for i in {1..44}; do
+            if [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[]|select(.name=="windows")|.status')" = completed ]]; then break; fi
+            sleep 5
+          done
+          touch stop-test
+          cat probe.log
