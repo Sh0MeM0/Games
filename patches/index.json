@@ -3,56 +3,56 @@
     "Name": "Golden Sun (USA, Europe)",
     "ID": "AGSE",
     "Input": "c14f1151897e8d73f25ffdd67e21eebb6dc57973ff2458872ee89fa9060aaca1",
-    "Output": "159a7b2b7ef6c786ac04e383f2bda40c0aa128f2f507c26fe32a1fe46203307a",
-    "Patch": "Golden-Sun-AGSE-RU-0.8.bps"
+    "Output": "686c8c861fb338dd47a199b20538f481ee557764300b5a7b91941dd44ff8d714",
+    "Patch": "Golden-Sun-AGSE-RU-0.9.bps"
   },
   {
     "Name": "Golden Sun - The Lost Age (USA, Europe)",
     "ID": "AGFE",
     "Input": "4199d82f845edf3e2e92f3783bca00190b5bc102d7c8aa339b951de280b1e6cc",
-    "Output": "b963ff71138a15824821025a787da6c8a798c70aa409c2dc81adef0d002733d0",
-    "Patch": "Golden-Sun-TLA-AGFE-RU-0.8.bps"
+    "Output": "e43730a33b4dec5b294deeb86980833506a85715cc76d41bb27c3aa9893727ed",
+    "Patch": "Golden-Sun-TLA-AGFE-RU-0.9.bps"
   },
   {
     "Name": "Golden Sun - Dark Dawn (USA)",
     "ID": "BO5E",
     "Input": "a8c19413b847ac73b2cddab76cf361944e56754594e3f938cda19812091ff8cf",
-    "Output": "e381773bd43dd3b4bc922c8e88dad7e0fae504e97ce0a58b92a2ad1685c51944",
-    "Patch": "Golden-Sun-DD-BO5E-RU-0.8.bps"
+    "Output": "d887a36c0c341bbe1abc21f894df41baf02ff58d5bb0a03bcc66db8e00f6d735",
+    "Patch": "Golden-Sun-DD-BO5E-RU-0.9.bps"
   },
   {
     "Name": "Fire Emblem - The Sacred Stones (Europe)",
     "ID": "BE8P",
     "Input": "80f94bf10da412e6d8d1ba11c043107f4873bc17fecceb02e6a7da3d1a261d6d",
-    "Output": "1633fa2fbb7b35765afdbcae958258dd458b0d09b30963d4bbd4755a2619b476",
-    "Patch": "Fire-Emblem-TSS-BE8P-RU-0.8.bps"
+    "Output": "6f6ab2d59b804a8df9ea3c52d5b91043d187cf8c7731d1dfec56af9d88bcb268",
+    "Patch": "Fire-Emblem-TSS-BE8P-RU-0.9.bps"
   },
   {
     "Name": "Fire Emblem - Shadow Dragon (Europe)",
     "ID": "YFEP",
     "Input": "a5564fa0d25114b1833fac49f200e244c490fd933ce9ffa6084eb0ec3fdfc40c",
-    "Output": "192a0a11a4a917d6bc5f264a82647e8a008d27f904295945b370044e7330af99",
-    "Patch": "Fire-Emblem-SD-YFEP-RU-0.8.bps"
+    "Output": "cbf9d78c3db3e5e5f276c5fbb5f3d301dd8655b196e4f918427de693bf7cb9cf",
+    "Patch": "Fire-Emblem-SD-YFEP-RU-0.9.bps"
   },
   {
     "Name": "Final Fantasy Tactics Advance (Europe)",
     "ID": "AFXP",
     "Input": "8fab1e390cb9d5e695bfdb86e81246892e1aa8c0cb4014db8235ff76538ea632",
-    "Output": "d92b9ca4c423e01d2f755423747e75e8eb0451a9235a8a073606ada9003d79fa",
-    "Patch": "FFTA-AFXP-RU-0.8.bps"
+    "Output": "3aa973b7dd130b640ba9908c3033df9f3442c205fa2ba5aca561ad5cd159278b",
+    "Patch": "FFTA-AFXP-RU-0.9.bps"
   },
   {
     "Name": "Final Fantasy Fables - Chocobo Tales (USA)",
     "ID": "AEHE",
     "Input": "4d8bde4db05184d37e62ea6f474fc3bd7ae30d4e2dbac6fe962042ef9b40b779",
-    "Output": "12c33d003a4419aa6df032801cfbd95ec2f253c4aa4d6c040094cfd354aaecae",
-    "Patch": "Chocobo-Tales-AEHE-RU-0.8.bps"
+    "Output": "903f769110b815e3e01671364c8b76f15b23666757316bf626c580e5ccab3a4f",
+    "Patch": "Chocobo-Tales-AEHE-RU-0.9.bps"
   },
   {
     "Name": "Soma Bringer (Japan, T-En 2009.02.02)",
     "ID": "YBSJ",
     "Input": "79223f714d2a3876390dfeeb6453a8d52bf4388e3bca9bf08f835f5c90099ad7",
-    "Output": "48bec4a366a6f209477a884763ba1f60fb6b549845abf0bb2ef2aa84b80fd350",
-    "Patch": "Soma-Bringer-YBSJ-RU-0.8.bps"
+    "Output": "055bc6a2da2af2d950ee8a0b08e6a148b7e9baa5f2198f10530a243528d6eb41",
+    "Patch": "Soma-Bringer-YBSJ-RU-0.9.bps"
   }
 ]

@@ -1,0 +1,223 @@
+{
+  "game": 1,
+  "comparisons": {
+    "with_substitution": 1407,
+    "revision_rows": 6276,
+    "changed": 121,
+    "other_wording_changes": 121,
+    "terms_tested": 2823,
+    "terms_matched": 2823
+  },
+  "before": {
+    "lines": 19758,
+    "proclitic": 109
+  },
+  "after": {
+    "lines": 19731
+  },
+  "retained_mt_story": 0,
+  "substitutions": {
+    "localized_rows": 1396,
+    "automated_before": 0,
+    "automated_after": 0
+  },
+  "bounds": {
+    "max_item_main_dialog": [
+      87,
+      103
+    ],
+    "max_player_main_dialog": [
+      40,
+      50
+    ]
+  },
+  "compression": {
+    "v08": {
+      "start": 8388608,
+      "end_exclusive": 8611807,
+      "record_count": 10722,
+      "largest_compressed": 115,
+      "blocks": 42,
+      "misaligned": 0
+    },
+    "v09": {
+      "start": 8388608,
+      "end_exclusive": 8611512,
+      "record_count": 10722,
+      "largest_compressed": 115,
+      "blocks": 42,
+      "misaligned": 0,
+      "space_before_art": 235848
+    }
+  },
+  "delta_vs_08": {
+    "changes_inclusive": {
+      "0003842c..00038433": 1,
+      "000736b8..00073807": 109,
+      "00800000..008367de": 213690,
+      "008706cc..0087090e": 115,
+      "00870fdc..0087121e": 244,
+      "00871220..00871582": 247
+    },
+    "outside_changes": 0
+  },
+  "text_rows": {
+    "rephrased": [
+      3246,
+      3264,
+      3289,
+      3307,
+      3310,
+      3332,
+      3336,
+      3466,
+      3487,
+      3493,
+      3509,
+      3772,
+      3829,
+      3935,
+      3971,
+      4220,
+      4261,
+      4330,
+      4434,
+      4442,
+      4536,
+      4547,
+      4641,
+      4690,
+      4749,
+      4809,
+      4895,
+      4934,
+      4951,
+      4978,
+      5065,
+      5122,
+      5203,
+      5212,
+      5524,
+      5556,
+      5630,
+      5705,
+      5758,
+      5839,
+      5975,
+      5979,
+      6021,
+      6095,
+      6365,
+      6438,
+      6472,
+      6533,
+      6556,
+      6670,
+      6741,
+      6784,
+      6847,
+      6864,
+      6945,
+      6950,
+      7195,
+      7265,
+      7287,
+      7426,
+      7494,
+      7514,
+      7543,
+      7595,
+      7691,
+      7763,
+      7898,
+      8003,
+      8026,
+      8062,
+      8075,
+      8136,
+      8200,
+      8207,
+      8213,
+      8269,
+      8273,
+      8282,
+      8294,
+      8385,
+      8432,
+      8448,
+      8675,
+      8696,
+      8814,
+      8838,
+      8866,
+      8888,
+      8893,
+      9020,
+      9051,
+      9153,
+      9178,
+      9219,
+      9331,
+      9349,
+      9356,
+      9664,
+      9742,
+      9750,
+      9905,
+      9922,
+      9953,
+      9956,
+      9965,
+      10021,
+      10111,
+      10113,
+      10137,
+      10179,
+      10295,
+      10325,
+      10399,
+      10457,
+      10486,
+      10543,
+      10642,
+      10692,
+      10694,
+      10701,
+      10702
+    ],
+    "layout_only": []
+  },
+  "menu_tiles": {
+    "same_addresses_sizes": true,
+    "resources": [
+      {
+        "offset": 8849100,
+        "length": 579,
+        "decoded_bytes": 512,
+        "changed_decoded": 115
+      },
+      {
+        "offset": 8851420,
+        "length": 579,
+        "decoded_bytes": 512,
+        "changed_decoded": 244
+      },
+      {
+        "offset": 8852000,
+        "length": 867,
+        "decoded_bytes": 768,
+        "changed_decoded": 247
+      }
+    ],
+    "outside_resource_changes": 0
+  },
+  "v08_control_stream": {
+    "rows_equal_ignoring_layout": 10722,
+    "argument_or_command_mismatches": 0,
+    "digest_sha256": "ec8e9ea9de8a458b8895495ab7db86889a8813e86820c4a35707c350cf171de6",
+    "changed_unapproved_ids": 0,
+    "changed_rows": 121,
+    "checked_group_boundaries": 42,
+    "checked_record_lengths": 10722
+  }
+}

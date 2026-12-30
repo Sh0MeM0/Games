@@ -3,7 +3,7 @@
     "game": 2,
     "versions": [
       "0.7",
-      "0.8"
+      "0.9"
     ],
     "same_start_state": true,
     "frames": 240,
@@ -21,7 +21,7 @@
     "game": 1,
     "versions": [
       "0.7",
-      "0.8"
+      "0.9"
     ],
     "same_start_state": true,
     "frames": 240,

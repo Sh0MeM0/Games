@@ -1,0 +1,35 @@
+[
+  {
+    "game": 1,
+    "target_sha256": "686c8c861fb338dd47a199b20538f481ee557764300b5a7b91941dd44ff8d714",
+    "records": 10722,
+    "records_with_02_or_1e": 7445,
+    "empty_nonempty_segments_vs_original_mismatches": [],
+    "premature_end_repaired": [
+      5212,
+      6864,
+      7514
+    ],
+    "records_changed": 121,
+    "pagination_breaks_added_vs_08": [],
+    "records_with_fewer_breaks_vs_08": [
+      4749
+    ]
+  },
+  {
+    "game": 2,
+    "target_sha256": "e43730a33b4dec5b294deeb86980833506a85715cc76d41bb27c3aa9893727ed",
+    "records": 12461,
+    "records_with_02_or_1e": 7672,
+    "empty_nonempty_segments_vs_original_mismatches": [],
+    "premature_end_repaired": [
+      7554
+    ],
+    "records_changed": 129,
+    "pagination_breaks_added_vs_08": [],
+    "records_with_fewer_breaks_vs_08": [
+      8241,
+      8430
+    ]
+  }
+]

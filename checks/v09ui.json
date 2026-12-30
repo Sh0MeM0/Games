@@ -2,34 +2,38 @@
   {
     "game": 1,
     "before": {
-      "one_letter_end": 46,
-      "enclitic_begin": 6,
-      "one_word_story_tail": 4,
-      "story_lines": 19754
-    },
-    "after": {
       "one_letter_end": 0,
+      "proclitic_or_pronoun_end": 120,
       "enclitic_begin": 0,
       "one_word_story_tail": 0,
       "story_lines": 19746
     },
-    "target_sha256": "159a7b2b7ef6c786ac04e383f2bda40c0aa128f2f507c26fe32a1fe46203307a"
+    "after": {
+      "one_letter_end": 0,
+      "proclitic_or_pronoun_end": 0,
+      "enclitic_begin": 0,
+      "one_word_story_tail": 0,
+      "story_lines": 19719
+    },
+    "target_sha256": "686c8c861fb338dd47a199b20538f481ee557764300b5a7b91941dd44ff8d714"
   },
   {
     "game": 2,
     "before": {
-      "one_letter_end": 70,
-      "enclitic_begin": 12,
-      "one_word_story_tail": 0,
-      "story_lines": 20679
-    },
-    "after": {
       "one_letter_end": 0,
+      "proclitic_or_pronoun_end": 121,
       "enclitic_begin": 0,
       "one_word_story_tail": 0,
       "story_lines": 20681
     },
-    "target_sha256": "b963ff71138a15824821025a787da6c8a798c70aa409c2dc81adef0d002733d0",
+    "after": {
+      "one_letter_end": 0,
+      "proclitic_or_pronoun_end": 0,
+      "enclitic_begin": 0,
+      "one_word_story_tail": 0,
+      "story_lines": 20671
+    },
+    "target_sha256": "e43730a33b4dec5b294deeb86980833506a85715cc76d41bb27c3aa9893727ed",
     "summon": {
       "joined_ids": [
         51,
