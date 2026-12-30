@@ -74,6 +74,8 @@ def check(log, resources):
             raise ValueError("Не подтверждены поединки на границах четырёх зон")
     if len(played) != log["rounds_with_damage"] or len(won) != log["rounds_with_win"]:
         raise ValueError("Итоги расходятся с журналом")
+    if final_wins != required:
+        raise ValueError(f"Нет победы в итоговой сборке для раундов {sorted(required - final_wins)}")
     if won != required:
         raise ValueError(f"Нет подтверждения победы в раундах {sorted(required - won)}")
     return {
