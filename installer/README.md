@@ -8,7 +8,7 @@
 mkdir -p assets
 cp ../patches/*.bps ../patches/index.json assets/
 go test -count=1 .
-GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags="-s -w -H windowsgui" -o Eight-RPG-RU-0.7.exe .
+GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags="-s -w -H windowsgui" -o Eight-RPG-RU-0.8.exe .
 ```
 
 Установщик работает локально. Он сверяет размер и SHA-256 исходника, проверяет контрольные суммы BPS, вычисляет SHA-256 результата в памяти и после записи. Существующий файл назначения не заменяется. В приложении нет загрузки игр, сбора данных и сетевых запросов.

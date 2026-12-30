@@ -1,4 +1,4 @@
-"""Сравнение двух локальных копий одной игры после установки 0.6 и 0.7."""
+"""Сравнение двух локальных копий одной игры после установки 0.7 и 0.8."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -24,7 +24,7 @@ def fat(data):
 
 def check(old, new, info):
     require(len(old) == len(new) == info["size"], "Размер игры изменился")
-    require(sha(old) == info["sha256_06"], "Не совпала сумма версии 0.6")
+    require(sha(old) == info["sha256_07"], "Не совпала сумма версии 0.7")
     if "file_ids" in info:
         base, before = fat(old)
         other, after = fat(new)
@@ -60,24 +60,24 @@ def check(old, new, info):
         cursor = end
     require(old[cursor:] == new[cursor:], "Изменился конец файла вне разрешённых областей")
     require(total == info["changed_bytes"], "Не совпало число изменённых байтов")
-    require(sha(new) == info["sha256_07"], "Не совпала сумма версии 0.7")
+    require(sha(new) == info["sha256_08"], "Не совпала сумма версии 0.8")
     return total
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("v06", type=Path)
     parser.add_argument("v07", type=Path)
+    parser.add_argument("v08", type=Path)
     args = parser.parse_args()
     table = Path(__file__).resolve().parent / "checks" / "update.json"
     records = json.loads(table.read_text(encoding="utf-8"))["games"]
-    old = args.v06.read_bytes()
-    new = args.v07.read_bytes()
+    old = args.v07.read_bytes()
+    new = args.v08.read_bytes()
     digest = sha(old)
-    info = next((i for i in records if i["sha256_06"] == digest), None)
-    require(info, "Первым файлом должна быть игра с переводом 0.6")
+    info = next((i for i in records if i["sha256_07"] == digest), None)
+    require(info, "Первым файлом должна быть игра с переводом 0.7")
     total = check(old, new, info)
-    print(info["id"], "0.6 → 0.7. Изменено байтов", total)
+    print(info["id"], "0.7 → 0.8. Изменено байтов", total)
     if "file_ids" in info:
         print("Проверено адресов файлов DS", info["files"])
     print("Суммы совпали. За пределами указанных диапазонов отличий нет.")

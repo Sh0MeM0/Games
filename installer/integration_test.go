@@ -32,7 +32,7 @@ func TestLocalCopies(t *testing.T) {
 			if job.game != entry || digest(job.result) != entry.Output {
 				t.Fatal("Unexpected output digest")
 			}
-			if languageHint(entry.ID) == "" || job.dst != src[:len(src)-len(ext)]+" [RU 0.7]"+ext {
+			if languageHint(entry.ID) == "" || job.dst != src[:len(src)-len(ext)]+" [RU 0.8]"+ext {
 				t.Fatal("No language hint or incorrect output path")
 			}
 			job.dst = filepath.Join(t.TempDir(), "Проверка "+entry.ID+ext)
@@ -66,14 +66,14 @@ func TestLocalCopies(t *testing.T) {
 
 // Optional. The file names follow the same convention as RU_TEST_INPUTS.
 func TestPreviousRelease(t *testing.T) {
-	for _, version := range []struct{ tag, env string }{{"0.1", "RU_TEST_PREVIOUS"}, {"0.2", "RU_TEST_PREVIOUS02"}, {"0.3", "RU_TEST_PREVIOUS03"}, {"0.4", "RU_TEST_PREVIOUS04"}, {"0.5", "RU_TEST_PREVIOUS05"}, {"0.6", "RU_TEST_PREVIOUS06"}} {
+	for _, version := range []struct{ tag, env string }{{"0.1", "RU_TEST_PREVIOUS"}, {"0.2", "RU_TEST_PREVIOUS02"}, {"0.3", "RU_TEST_PREVIOUS03"}, {"0.4", "RU_TEST_PREVIOUS04"}, {"0.5", "RU_TEST_PREVIOUS05"}, {"0.6", "RU_TEST_PREVIOUS06"}, {"0.7", "RU_TEST_PREVIOUS07"}} {
 		dir := os.Getenv(version.env)
 		if dir == "" {
 			t.Run(version.tag, func(t *testing.T) { t.Skipf("Set %s to verify upgrade protection", version.env) })
 			continue
 		}
 		entries, err := list()
-		if err != nil || len(entries) != 8 || len(previousVersion) != 6*len(entries) {
+		if err != nil || len(entries) != 8 || len(previousVersion) != 7*len(entries) {
 			t.Fatal("Invalid index")
 		}
 		for _, game := range entries {

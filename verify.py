@@ -24,11 +24,21 @@ def part(buf, pos):
 
 
 def check_fat(source, result, prefix):
+    soma = prefix == "DS" and bytes(source[12:16]) == b"YBSJ"
+    label = 0xC1CB0
     for off, name in [(32, "ARM9"), (48, "ARM7")]:
         p, _, _, n = struct.unpack_from("<4I", source, off)
         check(source[off:off+16] == result[off:off+16], name + " изменены адреса")
-        check(p + n <= len(source) and source[p:p+n] == result[p:p+n],
-              name + " изменён код")
+        check(p + n <= len(source), name + " выходит за границы файла")
+        if soma and off == 32:
+            # Здесь находится строка формата награды. JQZ — три тайла надписи ОПЫТ.
+            check(p <= label < label + 7 <= p+n, "Адрес подписи вне секции")
+            check(source[label:label+7] == b"EXP %d\0" and
+                  result[label:label+7] == b"JQZ %d\0", "Не совпала строка опыта")
+            check(source[p:label] == result[p:label] and
+                  source[label+3:p+n] == result[label+3:p+n], "Другая правка в ARM9")
+        else:
+            check(source[p:p+n] == result[p:p+n], name + " изменён код")
     for pos, name in [(64, "FNT"), (80, "OVT9"), (88, "OVT7")]:
         check(source[pos:pos+8] == result[pos:pos+8] and
               part(source, pos) == part(result, pos), name + " изменена")
@@ -45,6 +55,8 @@ def check_fat(source, result, prefix):
     changed = moved = 0
     fat, _ = pair(source, 72)
     allowed = [(128, 132), (350, 352)]  # Занятый размер образа и CRC заголовка.
+    if soma:
+        allowed.append((label, label + 3))
     for i, ((a, b), (x, y)) in enumerate(zip(before, after)):
         if source[a:b] == result[x:y]:
             check((a, b) == (x, y), f"Сдвиг неизменённого файла {i}")
@@ -83,7 +95,10 @@ def check_fat(source, result, prefix):
                 fixed_save_text = True
             else:
                 check(source[a:b] == result[x:y], "Изменён оверлей " + str(index))
-    print(f"{prefix}  ARM9, ARM7 и имена файлов совпали. Пересечений нет.")
+    if soma:
+        print("DS  В ARM9 отличаются только три байта подписи опыта. ARM7 и имена файлов совпали. Пересечений нет.")
+    else:
+        print(f"{prefix}  ARM9, ARM7 и имена файлов совпали. Пересечений нет.")
     if fixed_save_text:
         print("В оверлеях заменены только четыре проверенные строки сохранения.")
     else:
