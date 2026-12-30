@@ -1,28 +1,28 @@
 {
-  "fragments": 23795,
+  "fragments": 25918,
   "games": {
     "ACOE": {
-      "manual": 3591,
-      "multiline": 1453
+      "manual": 3805,
+      "multiline": 1504
     },
     "AVCE": {
-      "manual": 2633,
-      "multiline": 1854
+      "manual": 2654,
+      "multiline": 1858
     },
     "R8PP01": {
-      "manual": 10245,
-      "multiline": 4557,
+      "manual": 11361,
+      "multiline": 5190,
       "numbers_to_review": 4
     },
     "YVSE": {
       "manual": 1365,
-      "multiline": 778
+      "multiline": 780
     },
     "YYBE": {
-      "manual": 5961,
-      "multiline": 898,
+      "manual": 6733,
+      "multiline": 905,
       "numbers_to_review": 25
     }
   },
-  "unique_locations": 23795
+  "unique_locations": 25918
 }

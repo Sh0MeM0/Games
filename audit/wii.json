@@ -51,51 +51,51 @@
   {
     "path": "msg/UK/global.txt",
     "bytes": 251359,
-    "chunks": 2188,
+    "chunks": 2572,
     "before": "1baa31c5ec1427a201539c1d01580d1fef8d54595cdb286551b23aca4bb89138",
-    "after": "d4ecb1c4eb504d6c032373dbf7b97d9f9c74f207047c9db301c2baf83c94e201"
+    "after": "4c22fab12778ea32ad850a21d3b3bf19976487e21c969421ccd32f6b1440c261"
   },
   {
     "path": "msg/UK/machi.txt",
     "bytes": 363876,
-    "chunks": 2623,
+    "chunks": 3038,
     "before": "3523bfad8a33f8f2759fa358dec5179999a2cd6909598efcb4e6adef2a30d0f7",
-    "after": "b0c7c3a52546b05f98e2f5d1898bf01c3a14656cc3882691a492183099e05505"
+    "after": "12ac771d715345ae61672d2b3f5d19518c656d740630eaaffd3dd0c781ceecc6"
   },
   {
     "path": "msg/UK/stg1.txt",
     "bytes": 82438,
-    "chunks": 531,
+    "chunks": 586,
     "before": "9a7a2b9befd2027e3cb766e9cba0414abd7878e2d5d15f4dd35f66b61ed9d4f0",
-    "after": "1fdc36b0d0dadf0d6fe0be1c1f991adf0e6d452ab9f41289689682a0680a7ad8"
+    "after": "6c51dc5256ef03e4f80ee533af1fc02d73dbf5efecbf591fa454e9762b872ff7"
   },
   {
     "path": "msg/UK/stg2.txt",
     "bytes": 68712,
-    "chunks": 341,
+    "chunks": 417,
     "before": "b4d39915dc9b27529bb3110ea82fc59037dcd9094608bf20011bd42a72df6f5b",
-    "after": "c24f455da4403799aded1e0590bec6e92ff5b2bbe0298e7f00b423eed1f4e41d"
+    "after": "169cd3f78f98193303e5882ce2ba30f9958c779f357e54b73345f568c2de3f4c"
   },
   {
     "path": "msg/UK/stg3.txt",
     "bytes": 56696,
-    "chunks": 282,
+    "chunks": 340,
     "before": "e4ed09c1e9e32b4cbac5f44d62f06145868e167fbcbad531d63cec1ccca6c8c9",
-    "after": "33711fae7eefd4df468c47a475ff3f9153a80e081cf330f6d776f42b06d92866"
+    "after": "ac26b6012908e8ee704a32bc6f14df78d0e60c6fc68fd9ea1de0ba3d0f78a30e"
   },
   {
     "path": "msg/UK/stg4.txt",
     "bytes": 42817,
-    "chunks": 238,
+    "chunks": 283,
     "before": "962a16dc01e1a4e7c68e003cb15ce21fa513cdd166534745f2b92fda8f71d275",
-    "after": "59b5385398083065691594803fa21125eede6673747d6ef4796bdfdcab9b2552"
+    "after": "2abf158d0b4d25533c0f5e18f1b5829c2aa9319191514c13c2679b3f0ad5532e"
   },
   {
     "path": "msg/UK/stg5.txt",
     "bytes": 83616,
-    "chunks": 565,
+    "chunks": 600,
     "before": "2bf87fb95361d0f4f30a4d86c6db7371379b63fb812b3688a743099847ec46ad",
-    "after": "15545c87a83b57ba5e407e7f5d7b0ea2c6c18a9522d8653077940deb6b7415c3"
+    "after": "cce301db935092842949aaac723667f40125918013461d8714af4a91ae86d98f"
   },
   {
     "path": "msg/UK/stg6.txt",
@@ -107,16 +107,23 @@
   {
     "path": "msg/UK/stg7.txt",
     "bytes": 119471,
-    "chunks": 906,
+    "chunks": 929,
     "before": "52366a6e8fb2507dc16051cf006a04afa0db2c64f368aeab6744a982991139d4",
-    "after": "773a39b0d2c05241652162bd538021c78e3520825172e1d0d5bf24c52e486e17"
+    "after": "f7a6059a36f06cb5af5e5394443a55879d116c3a35ef020542aae49b67f04ffe"
   },
   {
     "path": "msg/UK/stg8.txt",
     "bytes": 85319,
-    "chunks": 537,
+    "chunks": 562,
     "before": "edc64c1ede2fa736ea8a35c79d910d839899768f47f785e909a800f0f2d97d32",
-    "after": "e0ac84569626a44cfbc70dfa9aea6b854fcc6f2409f0504b048d7ffaa40b5627"
+    "after": "3b3224ad2648f9b3180b7d675ae9d0a90dca26c289bd72b9d8ac61c470a6a350"
+  },
+  {
+    "path": "wicon.tpl",
+    "bytes": 2322976,
+    "chunks": 285,
+    "before": "319ba7de7d6fe691bff643083e355a853f2d8e924ec5c1a1237635e0b2f81b6b",
+    "after": "a5059e52612b650f76bdb5fcd9f335a279d217a3c605f4438c8327e502a7eef3"
   },
   {
     "path": "win/mini.tpl",

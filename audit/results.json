@@ -4,65 +4,65 @@
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 33554432,
-    "changed_bytes": 150274,
+    "changed_bytes": 150462,
     "header_fnt_fat_equal": true,
     "fat_entries": 1270,
     "outside_ranges_equal": true,
-    "ranges": 168
+    "ranges": 170
   },
   "YYBE": {
     "input_sha256_verified": true,
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 67108864,
-    "changed_bytes": 134743,
+    "changed_bytes": 827424,
     "header_fnt_fat_equal": true,
     "fat_entries": 876,
     "outside_ranges_equal": true,
-    "ranges": 56
+    "ranges": 87
   },
   "ACOE": {
     "input_sha256_verified": true,
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 67108864,
-    "changed_bytes": 92054,
+    "changed_bytes": 95842,
     "header_fnt_fat_equal": true,
     "fat_entries": 5,
     "outside_ranges_equal": true,
-    "ranges": 3594
+    "ranges": 3805
   },
   "AVCE": {
     "input_sha256_verified": true,
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 67108864,
-    "changed_bytes": 347109,
+    "changed_bytes": 348961,
     "header_fnt_fat_equal": true,
     "fat_entries": 123,
     "outside_ranges_equal": true,
-    "ranges": 1288
+    "ranges": 1513
   },
   "CD6J": {
     "input_sha256_verified": true,
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 134217728,
-    "changed_bytes": 848156,
+    "changed_bytes": 870322,
     "header_fnt_fat_equal": true,
     "fat_entries": 37,
     "outside_ranges_equal": true,
-    "ranges": 111177
+    "ranges": 113582
   },
   "R8PP01": {
     "input_sha256_verified": true,
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 446693376,
-    "overlay_files": 21,
-    "segments": 18125,
+    "overlay_files": 22,
+    "segments": 19526,
     "resize": false,
-    "changed_resource_bytes": 916967,
+    "changed_resource_bytes": 988885,
     "tags_at_original_offsets": 38804
   }
 }

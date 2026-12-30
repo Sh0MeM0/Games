@@ -143,10 +143,70 @@ def story_field(rows, field):
     return rows, out
 
 
+# The speaker header counts UTF-16 cells, even when a name could fit in pixels.
+# These unused NFTR cells draw two short names in strips of seven pixels.
+COMPACT_NAMES = {
+    "Jiro": ("Дзиро", (209, 210, 211, 212)),
+    "Jibral": ("Джибрал", (213, 214, 216, 217, 218, 219)),
+}
+SPEAKERS = {
+    "Marumira": "Марумира",
+    "Marutora": "Марутора",
+    "King Jibral": "К. Джибрал",
+    "Poo_Snake": "Змея Пу",
+    "Poo Snake": "Змея Пу",
+    "Nene Shadow": "Тень Нэнэ",
+    "Silent Ku": "Тихий Ку",
+    "Turbulent Mai": "Буйная Май",
+    "Raging Kesu": "Ярый Кэсу",
+    "Mural": "Панно",
+    "Heat-Wave Sai": "Знойный Сай",
+    "Servant Robo": "Робот-слуга",
+    "Cortex": "Кортекс",
+    "Research Robo": "Робот-учёный",
+}
+
+
+def speaker_font(path):
+    font = Font(path)
+    font.d = modfont(path)
+    used = {ord(c) for f, i, a, b, t in bmsgs() for c in t}
+    for key, (word, slots) in COMPACT_NAMES.items():
+        assert len(key) == len(slots) and not (
+            set(slots) & (used | set(codes.values()))
+        )
+        glyphs = []
+        for c in word:
+            z = glyph(c, 10)
+            if word == "Дзиро" and c == "з":
+                z = np.array(
+                    [
+                        [0, 0, 0],
+                        [0, 0, 0],
+                        [1, 1, 0],
+                        [0, 0, 1],
+                        [0, 1, 0],
+                        [0, 0, 1],
+                        [1, 1, 0],
+                    ],
+                    np.uint8,
+                )[[0, 1, 1, 2, 2, 3, 4, 5, 5, 6]]
+            glyphs.extend([z, np.zeros((10, 1), np.uint8)])
+        strip = np.hstack(glyphs)
+        assert strip.shape == (10, len(slots) * 7)
+        for k, code in enumerate(slots):
+            img = np.zeros((font.h, font.w), np.uint8)
+            img[2:12, :7] = strip[:, 7 * k : 7 * k + 7] * 7
+            font.put(code, img, [0, 7, 7])
+            assert np.array_equal(font.get(code)[0], img)
+    return font.d
+
+
 def build():
     g = Game("YYBE")
     font = next(Path("YYBE").rglob("*.NFTR"))
-    g.resource(font, modfont(font))
+    font_data = speaker_font(font)
+    g.resource(font, font_data)
     mt = readmt("mt.txt")
     files = {}
     manual = story_replacements()
@@ -196,7 +256,7 @@ def build():
     farc = Path("YYBE/data/aikyo/aikyo_files.farc")
     a, b, _ = g.info[str(farc.relative_to("YYBE"))]
     p = g.d.index(font.read_bytes(), a, b)
-    g.change("farc/bdp_us.NFTR", p, p + font.stat().st_size, modfont(font))
+    g.change("farc/bdp_us.NFTR", p, p + font.stat().st_size, font_data)
 
     from bdhud import sprites
 
@@ -242,19 +302,35 @@ def build():
         for m, s in reversed(list(parts(t))):
             if m.start() and t[m.start() - 1] in "\ufff2\ufff3\ufff4\ufff5\ufff6":
                 continue
+            speaker = False
             if (
                 m.start()
                 and t[m.start() - 1] == "\x00"
                 and t[m.end() :].startswith("\0")
                 and story
             ):
-                if s not in names:
+                speaker = True
+                if s in COMPACT_NAMES:
+                    word, slots = COMPACT_NAMES[s]
+                    value = "".join(map(chr, slots))
+                    assert len(value) == len(m[0]) and t[m.start() - 2] == chr(
+                        len(value)
+                    )
+                    out = out[: m.start()] + value + out[m.end() :]
+                    record_text("YYBE", f"{f}/{i}/{m.start()}", s, word, True)
+                    g.count["parts"] += 1
+                    g.count["manual"] += 1
+                    g.count["compact_names"] += 1
+                    continue
+                if s not in names and s not in SPEAKERS:
                     continue
             title = not story and len(s) < 23
             g.count["parts"] += 1
             if ru := editor("YYBE", s):
                 manual[s] = ru
             tr = chosen.get(s, manual.get(s, names.get(s)))
+            if speaker and s in SPEAKERS:
+                tr = SPEAKERS[s]
             hand = tr is not None
             if not hand:
                 tr = mt.get(s, "")

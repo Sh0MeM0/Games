@@ -59,12 +59,12 @@ MESSAGES = [
     (0x25B4, 4, ", "),
     (0x25B9, 18, " Атака врага!"),
     (0x25CC, 18, " Враги!"),
-    (0x25DF, 18, " Атака!"),
-    (0x261C, 8, " Атака!"),
+    (0x25DF, 18, " На вас напали!"),
+    (0x261C, 8, " бьёт!"),
     (0x26C9, 14, " сбегает!"),
     (0x26D8, 34, "Не сбежать!"),
     (0x26FB, 34, "Не сбежать!"),
-    (0x2721, 12, " Что делать?"),
+    (0x2721, 12, ", как быть?"),
     (0x2771, 30, "Мало маны!"),
     (0x2793, 20, " ед. урона!"),
     (0x27AB, 2, ", "),
@@ -176,6 +176,10 @@ def plan(original):
     free += [(bytes([0x81, i]), i - 64) for i in TECH] + EXTRA
     assert len(set(idx for _, idx in free)) == len(free)
     shared = symbols(list(EVENTS.values()) + [s for _, _, s in MESSAGES])
+    # Keep event cells stable when revising combat wording. These pairs
+    # are either needed by event sections or confined to the battle bank.
+    shared.update({"ат", "ел", " Ч", " д"})
+    shared.difference_update({"ьё", "к ", "с ", "ва", " Н", "а "})
     # Reserve common digraphs for sections whose local fonts have the fewest
     # free cells. This set satisfies all 276 allocation constraints together.
     reserve = set(

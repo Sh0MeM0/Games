@@ -1,4 +1,4 @@
-"""Edit selected 4bpp sprite frames, retaining both FARC and ACG frame offsets."""
+"""Edit 4bpp sprites and 8bpp backgrounds, retaining both FARC and ACG frame offsets."""
 
 from common import *
 from avbuild import pack
@@ -133,11 +133,86 @@ def draw(part, get):
         return 3
 
 
+# 8bpp tiled backgrounds. 2092 is the plain grid without a title.
+# A cyan route crosses the right edge of the old text on several maps.
+MAP_END = {
+    2068: [65] * 7 + [53, 52, 51, 51],
+    2072: [57] * 11,
+    2073: [65] * 10 + [64],
+    2076: [65] * 4 + [64] + [63] * 6,
+    2078: [65] + [63] * 3 + [62] * 3 + [63] * 4,
+    2079: [65] + [42] * 10,
+    2081: [65] * 6 + [64] + [61] * 4,
+    2084: [65, 43] + [42] * 9,
+    2086: [42] * 8 + [41, 42, 42],
+    2094: [42] * 8 + [41, 42, 42],
+}
+# Foreground indices selected from the palette of each map.
+MAP_INK = dict(
+    zip(
+        [*range(2064, 2092), 2093, 2094, 2095],
+        [
+            168,
+            205,
+            247,
+            206,
+            149,
+            233,
+            163,
+            154,
+            145,
+            154,
+            170,
+            167,
+            222,
+            144,
+            113,
+            133,
+            240,
+            239,
+            132,
+            13,
+            133,
+            233,
+            143,
+            250,
+            223,
+            242,
+            204,
+            227,
+            191,
+            143,
+            74,
+        ],
+        strict=True,
+    )
+)
+
+
+def map_label(raw, part):
+    assert list(frames(raw)) == [(0, 12, 256, 192, 16)]
+    assert len(raw) == 49172 and u32(raw, 16) == 49152
+    a = (
+        np.frombuffer(raw, np.uint8, offset=20)
+        .reshape(24, 32, 8, 8)
+        .transpose(0, 2, 1, 3)
+        .reshape(192, 256)
+        .copy()
+    )
+    fg = MAP_INK[part]
+    assert fg in raw[20:] and fg != a[5, 12]
+    for y, stop in enumerate(MAP_END.get(part, [65] * 11), 10):
+        a[y, 11:stop] = a[5, 12]
+    ink(a, "КАРТА", 26, 11, 7, fg)
+    a[19, 11:41] = fg
+    raw[20:] = a.reshape(24, 8, 32, 8).transpose(0, 2, 1, 3).tobytes()
+
+
 def sprites(g, f):
     data = f.read_bytes()
     base = g.info[str(f.relative_to(g.id))][0]
     start = 12 + 4 * u32(data, 4)
-    for part in (1439, 2147, 2148, 2150):
+    for part in (1439, 2147, 2148, 2150, *MAP_INK):
         a, b = struct.unpack_from("<II", data, 12 + part * 4)
         # FARC stores the byte count in the four bytes BEFORE the compressed stream.
         # The next file starts with its own length field at start+b-4.
@@ -155,7 +230,12 @@ def sprites(g, f):
                 actual[j] = decode_frame(raw[p + 8 : p + 8 + u32(raw, p + 4)], w, h)
             return actual[j]
 
-        count = draw(part, get)
+        if part in MAP_INK:
+            map_label(raw, part)
+            g.count["map_labels"] += 1
+            count = 0
+        else:
+            count = draw(part, get)
         for j, frame in actual.items():
             pos, w, h, t = indexed[j]
             n = u32(raw, pos + 4)

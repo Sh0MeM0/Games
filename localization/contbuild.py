@@ -221,6 +221,75 @@ def credits(g, start, j, x, raw):
     assert pos == len(raw) + 1
 
 
+# Bonuses in 2076 use separate glyphs for signs, percentages and values.
+# Translate only printable runs, keeping even the short minute/second suffixes.
+STATS = {
+    "HP": "ОЗ",
+    "Attack": "Атака",
+    "Defense": "Защита",
+    "HP restored": "ОЗ восст.",
+    "Parry": "Блок",
+    "Stun": "Шок",
+    "ArmorBreak": "Пробитие",
+    "Critical hit": "Крит. удар",
+    "damage to undead": "урона нежити",
+    "damage to winged": "урона крылатым",
+    "damage to humans": "урона людям",
+    "damage to animals": "урона зверям",
+    "damage to aliens": "урона пришельцам",
+    "damage to elemental": "урона элементалям",
+    "damage to machines": "урона машинам",
+    "Item drop rate": "Шанс добычи",
+    "Smash hit": "Сокруш.",
+    "Drain": "Отток",
+    "Fishing": "Рыбалка",
+    "Cooking": "Готовка",
+    "Stealing": "Кража",
+    "Lockpicking": "Взлом",
+    "Cures Stun": "Снять шок",
+    "Cures Fear": "Без страха",
+    "Cures Sleep": "Пробуждение",
+    "Cures Poison": "Снять яд",
+    "Cures Burn": "От ожога",
+    "Cures Frozen": "Отогреть",
+    "Cures Silence": "Вернуть голос",
+    "Cures Curses": "От проклятий",
+    "Stamina": "Силы",
+    "Digestion time": "Переваривание",
+    "m": "м",
+    "s": "с",
+    "He can't eat that.": "Он это не съест.",
+    "Offense": "Атака",
+    "Average Joes": "Обыватель",
+    "Monks": "Монах",
+    "Firemen": "Пожарн.",
+    "Drivers": "Шофёр",
+    "Pilots": "Пилот",
+    "Fishermen": "Рыбак",
+    "Chefs": "Повар",
+    "Thieves": "Вор",
+    "only.": "нужен",
+}
+
+
+def bonuses(g, base, j, x, old):
+    for match in re.finditer(rb"[\xb0-\xc9\xd0-\xe9\x04\x0f\xce]+", old):
+        s = decode(match[0]).strip()
+        if not s:
+            continue
+        tr = STATS[s]
+        start = match.start() + len(match[0]) - len(match[0].lstrip(b"\x0f"))
+        assert old[start : start + len(s)] == cencode(s)
+        val = cencode(tr)
+        assert len(val) <= len(s), (j, s, tr)
+        a = base + x + start
+        g.change(f"2076/{j}", a, a + len(s), val.ljust(len(s), b"\x0f"))
+        record_text("ACOE", f"2076/{j}/{start}", s, tr, True)
+        g.count["manual"] += 1
+        g.count["parts"] += 1
+        g.count["bonuses"] += 1
+
+
 def build():
     g = Game("ACOE")
     start = g.info["FILEDATA.BIN"][0]
@@ -232,11 +301,18 @@ def build():
         g.change("font/%d" % k, start + a, start + a + n, cfont(k))
     for i, j, x, end, t in messages():
         if i == 2076:
+            bonuses(g, start + ptr[i][0], j, x, data(i)[x:end])
             continue
         old = data(i)[x:end]
         if i == 2070 and 21 <= j <= 34:
             credits(g, start + ptr[i][0], j, x, old)
             continue
+        # These are English in-word hyphens, not engine delimiters.
+        if i == 2073 and j in (18, 27):
+            for ix in (105, 324) if j == 18 else (360,):
+                assert old[ix] == 0x53
+                q = start + ptr[i][0] + x + ix
+                g.change("2073/hyphen", q, q + 1, b"\x0f")
         # token positions in the encoded record
         # In item descriptions, 0x53 is a printable hyphen joining words.
         # Keep the separate recipe delimiters and the icon prefix in slot 123.
@@ -252,10 +328,32 @@ def build():
             if not re.search("[a-zA-Z]{2}", s) or not s:
                 continue
             g.count["parts"] += 1
+            fixes = (
+                {
+                    (18, 86): "Модуль Единого",
+                    (18, 106): "Наноуправления.",
+                    (20, 238): "Я сделал",
+                    (20, 262): "метку Моти",
+                    (20, 326): "Жми на",
+                    (20, 335): "метку Моти",
+                    (20, 347): "и",
+                    (20, 351): "зови",
+                    (20, 364): "на помощь",
+                    (20, 464): "Вот что",
+                    (20, 504): "умеет.",
+                    (27, 23): "км на северо-запад",
+                    (27, 425): 'Выбери "Кальдоак" на глобусе...',
+                }
+                if i == 2073
+                else {}
+            )
             if ru := editor("ACOE", s):
                 manual[s] = ru
             tr = manual.get(s, mt.get(s, ""))
-            if s not in manual and not usable(s, tr):
+            scoped = fixes.get((j, m.start()))
+            if scoped:
+                tr = scoped
+            if not scoped and s not in manual and not usable(s, tr):
                 continue
             lead = text[: len(text) - len(text.lstrip())]
             tail = text[len(text.rstrip()) :]
@@ -277,8 +375,14 @@ def build():
             raw = raw.ljust(len(m[0]), b"\x0f")
             a = start + ptr[i][0] + x + m.start()
             g.change("%d/%d" % (i, j), a, a + len(raw), raw)
-            record_text("ACOE", f"{i}/{j}/{m.start()}", s, "\n".join(rows), s in manual)
-            g.count["manual" if s in manual else "auto"] += 1
+            record_text(
+                "ACOE",
+                f"{i}/{j}/{m.start()}",
+                s,
+                "\n".join(rows),
+                bool(scoped) or s in manual,
+            )
+            g.count["manual" if scoped or s in manual else "auto"] += 1
     g.write()
 
 

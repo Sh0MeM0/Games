@@ -110,6 +110,9 @@ def check():
         if id == "YYBE":
             count = 0
             checked_fields = longest = 0
+            packed_names = 0
+            from blue import COMPACT_NAMES
+
             for name in files:
                 if not name.endswith(".bmsg"):
                     continue
@@ -133,6 +136,23 @@ def check():
                             cursor = last
                             if match[0] == new[first:last]:
                                 continue
+                            if (
+                                source in COMPACT_NAMES
+                                and first >= 2
+                                and old[first - 1] == "\x00"
+                                and old[last : last + 1] == "\x00"
+                            ):
+                                same(
+                                    len(source),
+                                    ord(old[first - 2]),
+                                    name + " speaker field length",
+                                )
+                                same(
+                                    tuple(map(ord, new[first:last])),
+                                    COMPACT_NAMES[source][1],
+                                    name + " name cells",
+                                )
+                                packed_names += 1
                             lines = new[first:last].split("\ufff0")
                             longest = max(longest, max(map(len, lines)))
                             same(
@@ -206,6 +226,35 @@ def check():
                 same(sorted(seen), ids, "ACG frame indices")
                 same(bytes(new), orig, "ACG data outside sprites")
                 count_frames += len(seen)
+            from bdhud import MAP_INK, MAP_END
+
+            same(set(MAP_INK), set(range(2064, 2096)) - {2092}, "area maps")
+            for part in MAP_INK:
+                begin = start + u32(x, 12 + 4 * part)
+                end = begin + u32(x, begin - 4)
+                following = start + u32(x, 16 + 4 * part)
+                same(x[begin - 4 : begin], y[begin - 4 : begin], "map size")
+                same(x[end:following], y[end:following], "next map")
+                original = lz.decompress(x[begin:end])
+                altered = bytearray(lz.decompress(y[begin:end]))
+                same(list(frames(altered)), [(0, 12, 256, 192, 16)], "map format")
+                same(len(altered), 49172, "map size")
+                pixels = 0
+                for row, right in enumerate(MAP_END.get(part, [65] * 11), 10):
+                    for col in range(11, right):
+                        offset = (
+                            20
+                            + 64 * (32 * (row // 8) + col // 8)
+                            + 8 * (row % 8)
+                            + col % 8
+                        )
+                        pixels += altered[offset] != original[offset]
+                        altered[offset] = original[offset]
+                same(pixels > 0, True, "area caption")
+                same(bytes(altered), original, "map outside caption")
+            stats["YYBE_area_labels"] = len(MAP_INK)
+            same(packed_names, 142, "packed speaker names")
+            stats["YYBE_compact_names"] = packed_names
             stats["YYBE_ui_frames"] = count_frames
             stats["YYBE_story_fields"] = checked_fields
             stats["YYBE_story_max_padded_line"] = longest
@@ -249,6 +298,23 @@ def check():
 
                 same(commands(old), commands(new), str(i))
 
+                if i == 2076:
+                    allowed = bytearray(old)
+                    runs = 0
+                    for match in re.finditer(
+                        rb"[\xb0-\xc9\xd0-\xe9\x04\x0f\xce]+", old[top:]
+                    ):
+                        content = match[0].strip(b"\x0f")
+                        if not content:
+                            continue
+                        a = top + match.start() + match[0].index(content)
+                        b = a + len(content)
+                        same(new[a:b] != old[a:b], True, "battle effect text")
+                        allowed[a:b] = new[a:b]
+                        runs += 1
+                    same(bytes(allowed), new, "bonus signs, values and delimiters")
+                    same(runs, 75, "bonus label count")
+                    stats["ACOE_bonus_fields"] = runs
                 if i == 2070:
                     # Explicit offsets relative to the beginning of each staff roll card.
                     titles = [
@@ -365,7 +431,7 @@ def check():
                     expected,
                     "AVCE name and ends " + hex(p),
                 )
-            same(len(named), 1118, "AVCE name count")
+            same(len(named), 1343, "AVCE name count")
             stats["AVCE_arm_names"] = len(named)
             stats["AVCE_restored_dialogues"] = 7
             stats["AVCE_verified_blocks"] = checked
@@ -430,7 +496,7 @@ def check():
             same(counts["quests"], 4828, "CD6J titles")
             same(counts["untranslated_titles"], 0, "CD6J missing titles")
             same(len(MESSAGES), 37, "CD6J battle count")
-            same(counts["extra"], 4174, "CD6J additional fields")
+            same(counts["extra"], 4752, "CD6J additional fields")
             stats["CD6J_extra"] = counts["extra"]
             stats["CD6J_intro_spans"] = counts["intro"]
             stats["CD6J_event_fields"] = counts["events"]
@@ -443,7 +509,7 @@ def check():
             fields, battle_cells = battle_plan(
                 x, enemy, {v: k for k, v in common.items()}
             )
-            same(len(fields), 116, "CD6J battle messages")
+            same(len(fields), 142, "CD6J battle messages")
             restored = bytearray(mod)
             check_tiles(enemy, restored, (BATTLE_BANK,), battle_cells)
             common.update({c: w for w, (c, _) in battle_cells.items()})
@@ -453,7 +519,14 @@ def check():
             same(bytes(restored), enemy, "CD6J other enemy and skill data")
             stats["CD6J_enemy_names"] = len(FOES)
             cursor = 0
+            # Reconstruct the original boundaries independently of the patch table.
+            original_fields = {
+                0x2438 + m.start(): len(m[0])
+                for m in re.finditer(rb"(?:[\x81-\x86].)+", x[0x2438:0x3F20], re.S)
+            }
             for offset, size, word in fields:
+                same(cursor <= offset, True, "CD6J overlapping battle text")
+                same(original_fields.get(offset), size, "CD6J original battle field")
                 same(x[cursor:offset], y[cursor:offset], "CD6J battle commands")
                 cursor = offset + size
                 same(
@@ -638,7 +711,13 @@ def check():
             final[pos:end] = original[pos:end]
             planes += 1
         same(original, bytes(final), name + " TPL")
-    for part, offsets in [("win/mini.tpl", [25]), ("win/uk/nameent.tpl", [0, 1, 2, 3])]:
+    from paper_hud import COUNTERS
+
+    for part, offsets in [
+        ("wicon.tpl", list(COUNTERS)),
+        ("win/mini.tpl", [25]),
+        ("win/uk/nameent.tpl", [0, 1, 2, 3]),
+    ]:
         src = Path("R8PP/files", part).read_bytes()
         new = bytearray(Path("out/Wii/files", part).read_bytes())
         for i in offsets:
@@ -648,6 +727,7 @@ def check():
             same(new[pos : pos + size] != src[pos : pos + size], True, part)
             new[pos : pos + size] = src[pos : pos + size]
         same(src, bytes(new), part + " unrelated pixels")
+    stats["R8PP01_hud_planes"] = len(COUNTERS)
     stats["R8PP01_mini_and_name_planes"] = 5
     stats["R8PP01_effect_planes"] = planes
     stats["R8PP01_placeholders"] = n
