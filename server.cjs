@@ -32,6 +32,9 @@ function createRelay(allowed){
  }
  function drop(ws,code=1008){
    if(ws.readyState!==WebSocket.OPEN)return
+   // A proxy can consume WebSocket control frames. Also report the reason
+   // in the data stream before closing, without disclosing any identity.
+   send(ws,JSON.stringify({refused:code}))
    ws.close(code)
    setTimeout(()=>ws.terminate(),1500).unref()
  }

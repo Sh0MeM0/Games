@@ -28,8 +28,11 @@ test('requires a permitted host, fresh proof and the correct room, isolates clie
  assert.equal(JSON.parse((await once(first.ws,'message'))[0]).session,session)
  for(const login of [first.proof,{role:'client',hub:hex()},{...first.proof,id:hex()}]){
    const second=await start()
+   const close=once(second.ws,'close'),reason=once(second.ws,'message')
    second.send(login)
-   assert.equal((await once(second.ws,'close'))[0],login.role==='host'?1008:4010)
+   const expected=login.role==='host'?1008:4010
+   assert.deepEqual(JSON.parse((await reason)[0]),{refused:expected})
+   assert.equal((await close)[0],expected)
  }
  const users=await Promise.all(Array.from({length:50},async()=>{
    const p=await start()
