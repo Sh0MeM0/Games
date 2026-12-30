@@ -1,0 +1,30 @@
+{
+  "Name": "The Wizard of Oz - Beyond the Yellow Brick Road",
+  "ID": "COZE",
+  "Input": "05c474eafb91a270eeed2cf67e0cf27099e873e61ff205e41f1eed921e4a8fb3",
+  "Output": "f3886bf81086bb4f4eaa3c0b84f796d1f04eb3ecf8724fc16b996f8e8c5e1563",
+  "Patch": "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-RU-0.1.bps",
+  "bytes": 134217728,
+  "bytesChanged": 64140,
+  "patchBytes": 67264,
+  "patchSHA256": "84e51e2d49cb6180f19286d085a88344561de90a20488f231c9ccac1344dc4f7",
+  "NDSHeader": "unchanged",
+  "FNT": "unchanged",
+  "FATchanges": [],
+  "filesChanged": [
+    127,
+    133,
+    286,
+    287,
+    623,
+    624,
+    653,
+    654,
+    655,
+    656,
+    659,
+    660
+  ],
+  "arm9Same": true,
+  "arm7Same": true
+}

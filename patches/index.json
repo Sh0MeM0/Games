@@ -1,0 +1,44 @@
+[
+  {
+    "Name": "Super Robot Taisen OG Saga - Endless Frontier",
+    "ID": "CFRE",
+    "Input": "5e30261f1836f98152bf809fad0f72e70de5547616e34abd08ffe6783f571301",
+    "Output": "1dc4e99289b9eb9bb8bd57424b76540d109880256a31880b63326037f3698ae5",
+    "Patch": "Super-Robot-Taisen-OG-Saga-Endless-Frontier-RU-0.1.bps"
+  },
+  {
+    "Name": "The Wizard of Oz - Beyond the Yellow Brick Road",
+    "ID": "COZE",
+    "Input": "05c474eafb91a270eeed2cf67e0cf27099e873e61ff205e41f1eed921e4a8fb3",
+    "Output": "f3886bf81086bb4f4eaa3c0b84f796d1f04eb3ecf8724fc16b996f8e8c5e1563",
+    "Patch": "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-RU-0.1.bps"
+  },
+  {
+    "Name": "Sands of Destruction",
+    "ID": "YSLE",
+    "Input": "4a2478cedda4b3634354e3f14e104d84e5f062d86a652e6e7ba6ae465edf8df9",
+    "Output": "e87417042315984a96b74f124a30d1bd0194553db4ded597e626d56a28b3af07",
+    "Patch": "Sands-of-Destruction-RU-0.1.bps"
+  },
+  {
+    "Name": "Infinite Space",
+    "ID": "C6CE",
+    "Input": "2700264e6b7de69a80806d6f6eaacd74af9120ce2c70d75636dbfea8138c70fa",
+    "Output": "c08d3f651e787b47bbea30cfe7bfa287b548317c88093051fc45468ea0895f5f",
+    "Patch": "Infinite-Space-RU-0.1.bps"
+  },
+  {
+    "Name": "Blue Dragon - Awakened Shadow",
+    "ID": "YBUE",
+    "Input": "b607b05755e3a36c9811c7ec10b8c4b10119bd1809e4c86b936c00f0c767d387",
+    "Output": "56476a12c8506d893116a96970fd34f57a14fe37c4556f25f84421e42942a7fe",
+    "Patch": "Blue-Dragon-Awakened-Shadow-RU-0.1.bps"
+  },
+  {
+    "Name": "Radiant Historia",
+    "ID": "BRJE",
+    "Input": "2dfb6544317750bc2bed23612f1cd946c96a06966514952c5f28d34d464155ba",
+    "Output": "bcbb457f5b39cb90b45db477fa5918d88d0c1bbb0f0ce9b305b484cde9fdc1f0",
+    "Patch": "Radiant-Historia-RU-0.1.bps"
+  }
+]

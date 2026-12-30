@@ -1,0 +1,6 @@
+FAT 26588 entries identical. Header and ROM size identical
+unaltered control positions, including 41376 newlines, 9349 NUL
+translated 3253 of 38776 distinct source phrases 966 lines 4544 longest 232 px
+All diff bytes verified Counter({'script': 80402, 'font': 3504, 'data/Cg/Bgd/TITLE000BG3.bgd': 1625, 'data/Cg/Bgd/TITLE000BG2.bgd': 1434, 'data/Cg/Bgd/W000BG1.bgd': 1085, 'data/Cg/Bgd/W000BG2.bgd': 620, 'widths': 99, 'renderer': 8})
+CRC32 4d7a9639 SHA256 2700264e6b7de69a80806d6f6eaacd74af9120ce2c70d75636dbfea8138c70fa
+CRC32 b9d4e538 SHA256 c08d3f651e787b47bbea30cfe7bfa287b548317c88093051fc45468ea0895f5f

@@ -1,0 +1,29 @@
+{
+  "Name": "Sands of Destruction",
+  "ID": "YSLE",
+  "Input": "4a2478cedda4b3634354e3f14e104d84e5f062d86a652e6e7ba6ae465edf8df9",
+  "Output": "e87417042315984a96b74f124a30d1bd0194553db4ded597e626d56a28b3af07",
+  "Patch": "Sands-of-Destruction-RU-0.1.bps",
+  "bytes": 268435456,
+  "bytesChanged": 194343,
+  "patchBytes": 230070,
+  "patchSHA256": "04c076c77ddf93aa91d74a1694dc7949c488e342fd190af3948c5af0f8e488b5",
+  "NDSHeader": "unchanged",
+  "FNT": "unchanged",
+  "FATchanges": [],
+  "filesChanged": [
+    6,
+    7,
+    81,
+    83,
+    94,
+    95,
+    96,
+    103,
+    104,
+    108,
+    113
+  ],
+  "arm9Same": true,
+  "arm7Same": true
+}
