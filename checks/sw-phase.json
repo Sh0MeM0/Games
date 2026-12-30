@@ -1,0 +1,24 @@
+{
+  "target_sha256": "3c3b994fec72e5e1f1061f08f8d00df5c54b1c7de091befe1e5433f44ab89067",
+  "v02_sha256": "1034233dde05a28ee50e87a951de2a462128f591f06e8f5d22fa8dc671136e20",
+  "version": "mGBA libretro",
+  "same_03_state_after_fresh_boot": "86270194ce8e54037f400192cc9ef82534e60ac14fc3d82ec21e1951bf59d9c2",
+  "resolution": [
+    240,
+    160
+  ],
+  "attack_frames": {
+    "full_frames": 288,
+    "matched": 288,
+    "differing": [],
+    "v02_frame_list_sha256": "1aa3f7fb77f5597ca9a3ae4c255be261d001be63d7d15723a6ae2e16badc4af6",
+    "v03_frame_list_sha256": "1aa3f7fb77f5597ca9a3ae4c255be261d001be63d7d15723a6ae2e16badc4af6"
+  },
+  "receive_damage_frames": {
+    "full_frames": 600,
+    "matched": 600,
+    "differing": [],
+    "v02_frame_list_sha256": "03b960467209d250d3fdc87d0a9f19a1f713c48af40186b1fbd73766f33c62d9",
+    "v03_frame_list_sha256": "03b960467209d250d3fdc87d0a9f19a1f713c48af40186b1fbd73766f33c62d9"
+  }
+}

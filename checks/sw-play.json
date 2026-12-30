@@ -1,0 +1,44 @@
+{
+  "target_sha256": "3c3b994fec72e5e1f1061f08f8d00df5c54b1c7de091befe1e5433f44ab89067",
+  "game": "Sword of Mana US",
+  "cold_boot": "heroine EVA",
+  "emulator": "mGBA libretro",
+  "core_sha256": "05bae7caf34760145239c315947a9c982780ea90e824a1017a965f9b1efc080a",
+  "test_route_sha256": "0a8fea956af15bb44cd4a5a6f1aa24209089d3f810773d82947a8724a6ec425f",
+  "groups": {
+    "start": [
+      101,
+      115,
+      116,
+      119
+    ],
+    "attack": [
+      409,
+      503,
+      509,
+      511,
+      512,
+      513
+    ],
+    "damage": [
+      600,
+      614,
+      624,
+      635,
+      638,
+      645
+    ],
+    "menu": [
+      702,
+      703,
+      804,
+      902
+    ],
+    "opening": [
+      1102,
+      1107,
+      1110,
+      1112
+    ]
+  }
+}

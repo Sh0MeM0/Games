@@ -334,7 +334,17 @@ def compare(game,a,b,reference=None):
         for pos,source,repl in labels:
             require(b.d[pos:pos+len(source)+1]==repl+b'\0','Unrecognized battle label')
             mask[pos:pos+len(repl)]=False
-        require(not mask[slice(*arm9)].any(),'ARM9 differs beyond 15 battle labels')
+        fields=json.loads((Path(__file__).parent/'la3-strings.json').read_text())
+        confirmed=[]
+        for pos,refs,x,y,en,ru in fields:
+            orig=bytes.fromhex(x);update=bytes.fromhex(y);end=pos+len(orig)
+            require(len(orig)==len(update) and len(orig)%2==0 and 1095751<=pos and end<1162500,'ARM9 field length')
+            require(a.d[pos-1:end+1]==b'\0'+orig+b'\0' and b.d[pos-1:end+1]==b'\0'+update+b'\0','ARM9 text bounds')
+            require(refs and all(u(a.d,r)==u(b.d,r)==pos+u(a.d,40)-u(a.d,32) for r in refs),'ARM9 pointer')
+            confirmed.append((pos,end))
+            mask[pos:end]=False
+        require(bounds(confirmed,len(a.d)) and not mask[slice(*arm9)].any(),'Unexpected ARM9 difference')
+        result['additional_fields_checked']=len(confirmed)
         result['battle_label_fields_checked']=len(labels)
         result['battle_label_storage_bytes']=sum(len(s)for _,s,_ in labels)
     if game=='l2':
@@ -455,6 +465,11 @@ def scan_gba(images):
                          ('advances',0xd65e64,0xd65ea9),('system',0xe7ad1c,0xe7bb62),
                          ('name_entry_and_preexisting_art',0xe7bb62,0xec4672)])
             regions.extend(('menus',l,r)for l,r in menus[2][1])
+        newer=json.loads((Path(__file__).parent/'sw-zones.json').read_text())
+        require(newer['target_sha256']==sha(b),'GBA output hash')
+        for l,r,k,i in newer['records']:
+            require(0<l<r<=len(b),'GBA extent')
+            regions.append(('v03_'+k,l,r))
         classified=Counter()
         for label,l,r in regions:
             classified[label]+=int(changes[l:r].sum())

@@ -1,0 +1,165 @@
+{
+  "source_sha256": "767d6139a8d5a9c79514384e77b6c651d31dc86036c6fee05b9ae64697c251b7",
+  "v02_sha256": "1034233dde05a28ee50e87a951de2a462128f591f06e8f5d22fa8dc671136e20",
+  "target_sha256": "3c3b994fec72e5e1f1061f08f8d00df5c54b1c7de091befe1e5433f44ab89067",
+  "bytes": 33554432,
+  "changed_bytes_vs_02": {
+    "glyph": 41,
+    "shop": 596,
+    "badge": 12775,
+    "system": 1015,
+    "wrap": 48244,
+    "story": 24677,
+    "menu": 2439
+  },
+  "outside_intervals": 0,
+  "system": {
+    "start": "0x00E7AD1C",
+    "stop_exclusive": "0x00E7BB62",
+    "slots": 124,
+    "shifted_before": [
+      {
+        "index": 2,
+        "original": "0x00E7AD2A",
+        "v02": "0x00E7AD2C",
+        "shift_before": 2,
+        "v03": "0x00E7AD2A",
+        "text": "Пусто"
+      },
+      {
+        "index": 8,
+        "original": "0x00E7AE68",
+        "v02": "0x00E7AE6A",
+        "shift_before": 2,
+        "v03": "0x00E7AE68",
+        "text": "Файл повреждён."
+      },
+      {
+        "index": 14,
+        "original": "0x00E7AF60",
+        "v02": "0x00E7AF62",
+        "shift_before": 2,
+        "v03": "0x00E7AF60",
+        "text": "Бросить"
+      },
+      {
+        "index": 15,
+        "original": "0x00E7AF70",
+        "v02": "0x00E7AF76",
+        "shift_before": 6,
+        "v03": "0x00E7AF70",
+        "text": "Отмена"
+      },
+      {
+        "index": 16,
+        "original": "0x00E7AF7E",
+        "v02": "0x00E7AF84",
+        "shift_before": 6,
+        "v03": "0x00E7AF7E",
+        "text": "Выберите материал  \nдля ковки."
+      },
+      {
+        "index": 41,
+        "original": "0x00E7B426",
+        "v02": "0x00E7B42A",
+        "shift_before": 4,
+        "v03": "0x00E7B426",
+        "text": "— ваш выбор?"
+      },
+      {
+        "index": 49,
+        "original": "0x00E7B536",
+        "v02": "0x00E7B538",
+        "shift_before": 2,
+        "v03": "0x00E7B536",
+        "text": "Бестиарий"
+      }
+    ],
+    "shifted_after": 0,
+    "records_written": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      28,
+      29,
+      34,
+      40,
+      41,
+      42,
+      48,
+      49,
+      50,
+      52,
+      55,
+      56,
+      65,
+      73,
+      74,
+      75,
+      78,
+      80,
+      81,
+      82
+    ],
+    "all_original_ffff_00fd_11ff_positions_preserved": true,
+    "glyphs_checked": [
+      "ет",
+      "ть"
+    ]
+  },
+  "story": {
+    "records": 4372,
+    "lines": 17663,
+    "portrait_px": 156,
+    "v02_short_end": 1564,
+    "v02_particle_start": 20,
+    "v02_oneword_tail": 1743,
+    "v03_short_end": 157,
+    "v03_particle_start": 0,
+    "v03_oneword_tail": 13,
+    "plain_px": 198,
+    "command_mismatches": 0,
+    "nonmatching_story_addresses": 0,
+    "changed_wording": 300,
+    "layout_only": 1714,
+    "record_length_changes": 0,
+    "over_limit_lines": 0
+  },
+  "menu": {
+    "tables": 57,
+    "entries": 3578,
+    "max_px": 202,
+    "edited": 133,
+    "offset_mismatches": 0,
+    "over_208px": 0
+  },
+  "graphics": {
+    "badge_count": 54,
+    "dimensions": [
+      48,
+      16
+    ],
+    "unused_tiles_changed": 0,
+    "font_double_glyphs": 2,
+    "shop_tiles_16px": 6
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "l1": {
+    "previous_sha256": "0da0cb945e5a483e5e19d9c6109d23e08d4682e647b91fd5194f9efc897f1aa8",
+    "out_sha256": "83e3587f43856cae92aa1b83f1f1fc5008efadc327c9809a51a6bb65706797ed",
+    "size": 134217728,
+    "different_bytes": 8055,
+    "fat_entries": 2495,
+    "resource_ids": "38,55,179",
+    "unclassified_bytes": 0
+  },
+  "l2": {
+    "previous_sha256": "3b60af012eef6f535cdc4f54f12d14a86ab7c5b4f34522d55bf3aac3f54ce2ce",
+    "out_sha256": "5cf5292dcb3633cc9698938b65d622071ccbb73a6d8b29069ffaf480181d8b14",
+    "size": 134217728,
+    "different_bytes": 18398,
+    "fat_entries": 12403,
+    "resource_ids": "1985,2001,2044,2049,2430,2469,2476,12173",
+    "unclassified_bytes": 0
+  },
+  "l3": {
+    "previous_sha256": "5feb7092b396202aa70f4103d2deb5d4ba8f6eb3ee2e365cd541a54defd079d4",
+    "out_sha256": "c14f27d7dfced8d125b00c3b8717ebf2716ea6bb153780d781aaf7d918544908",
+    "size": 105500160,
+    "different_bytes": 110133,
+    "fat_entries": 2223,
+    "resource_ids": "52,54-55,57,79,81,103,105-106,108,115,118,290,1656,1724,1727,1729,1733,1772,1793,1795,1799,1801,1805,1808,1810-1811,1814,1816,1823,1835,2064-2068,2070-2089,2099,2103-2201",
+    "font8x8_tiles_checked": 414,
+    "story": {
+      "LA3_strings": 28497,
+      "LA3_tables": 140,
+      "new_edits": 3282
+    },
+    "unclassified_bytes": 0
+  },
+  "ch": {
+    "previous_sha256": "6b78ace238fb2a501694ec9677503643944fb99a2996091a3c82e0881d7fb859",
+    "out_sha256": "ead224c2b3c65c779bcafd07729ed33a7e1d6ae69e7fc4754d5e2ce19d743720",
+    "size": 67108864,
+    "different_bytes": 1889616,
+    "fat_entries": 2653,
+    "resource_ids": "2167,2173-2174,2178-2179,2186,2191,2197",
+    "unclassified_bytes": 0
+  },
+  "he": {
+    "previous_sha256": "e8ddf45caa5689d2cb6a897b1e89c2e51ea82308245f2bf1688be38a1feb6075",
+    "out_sha256": "351a1424ebcd55814097a261736c5e376d7121bf36cfcc5f7fd54e476e39df2b",
+    "size": 134217728,
+    "different_bytes": 90046,
+    "fat_entries": 156,
+    "resource_ids": "144,150-151",
+    "anad_records": 22133,
+    "unclassified_bytes": 0
+  },
+  "sw": {
+    "previous_sha256": "1034233dde05a28ee50e87a951de2a462128f591f06e8f5d22fa8dc671136e20",
+    "out_sha256": "3c3b994fec72e5e1f1061f08f8d00df5c54b1c7de091befe1e5433f44ab89067",
+    "size": 33554432,
+    "different_bytes": 89787,
+    "story_and_menu_indices": 58,
+    "unclassified_bytes": 0
+  }
+}
