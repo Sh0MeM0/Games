@@ -24,21 +24,21 @@
     "ID": "AVCE",
     "Name": "Magical Starsign",
     "Input": "0c53d4a89454c9cd610ccd3b4f61fe2b0a58de188158117004c229c7ee6d0a2b",
-    "Output": "cb83c37b70d66a8edac03d43caccb764a1f5f89564c0485a848ae663209c9958",
+    "Output": "2ce3311bb226d9a908a362a32d2bb69e606021c18f35d0ab8167d3245823c7af",
     "Patch": "AVCE.bps"
   },
   {
     "ID": "CD6J",
     "Name": "7th Dragon",
     "Input": "cd0b87d095278b6a383285abd57ffd5ddd235ca3f103d4b29d75722cec5baa1d",
-    "Output": "991ac44eb68daf24a9b4f25611e6351e14084c2b36ce90e2265e64ad04a02022",
+    "Output": "a77b61f49672d3ab4b542c3db70a25603860302c3187b36ae5c693010d5991d6",
     "Patch": "CD6J.bps"
   },
   {
     "ID": "R8PP01",
     "Name": "Super Paper Mario",
     "Input": "386a6389e9b595ff3152917443de2658964d9d1d8a85a7e8a211d1f3c8cd1234",
-    "Output": "424a8d513f08a86ad1b0ca06105c81211e7275c95b7b6a5fd104e3365cea0001",
+    "Output": "c28c8e1807c4c6d342341f8ba66820e8405d05cd80844a67a0846f90abab0451",
     "Patch": "R8PP.xml"
   }
 ]

@@ -1,4 +1,4 @@
-"""7th Dragon, CD6J. Preserve the byte width of prologue and battle messages."""
+"""7th Dragon, CD6J. Preserve the byte width of event and battle messages."""
 
 from common import *
 
@@ -10,6 +10,12 @@ GLOBAL_FONTS = (0x1C00, 0x5050)
 TECH = bytes.fromhex(
     "47 4a 4b 4c 4e 4f 50 51 53 57 59 5a 5d 5e 5f 61 62 64 66 6b 6c 6d 6e 6f 70 71 72 73 74 7c 80 84 85 86 87 88 89 8a 8b 8c 8d 8e 8f 90 91 94 98 9c 9d 9e 9f a0 a1 a2 a3 a4 a5 a7 a9 ab ac"
 )
+
+
+for digit, bits in [("2", "0e11010204081f"), ("3", "1e01010e01011e")]:
+    mask[digit] = np.unpackbits(np.frombuffer(bytes.fromhex(bits), np.uint8)).reshape(
+        7, 8
+    )[:, 3:]
 
 
 def paint(buf, offsets, index, pair):
@@ -28,77 +34,225 @@ def paint(buf, offsets, index, pair):
         buf[a : a + size] = data
 
 
+# Extra symbol cells tested on the prologue screen. Both font banks are updated.
+EXTRA = [
+    (bytes([0x81, i]), first + i - lo)
+    for lo, hi, first in [
+        (0xB8, 0xBF, 109),
+        (0xC8, 0xCE, 118),
+        (0xDA, 0xE8, 126),
+        (0xF0, 0xF7, 142),
+    ]
+    for i in range(lo, hi + 1)
+    if i not in (0xB9, 0xBB, 0xBC, 0xBD, 0xC8, 0xDF, 0xF4)
+]
+MESSAGES = [
+    (0x24D4, 10, " в бою!"),
+    (0x24E2, 12, " в бою!"),
+    (0x24EF, 26, " Враги!"),
+    (0x250D, 10, " пал!"),
+    (0x251B, 12, " пал!"),
+    (0x2528, 28, "Победа!"),
+    (0x255E, 26, " Вы пали..."),
+    (0x259B, 2, ", "),
+    (0x259E, 18, " Атака врага!"),
+    (0x25B4, 4, ", "),
+    (0x25B9, 18, " Атака врага!"),
+    (0x25CC, 18, " Враги!"),
+    (0x25DF, 18, " Атака!"),
+    (0x261C, 8, " Атака!"),
+    (0x26C9, 14, " сбегает!"),
+    (0x26D8, 34, " Не уйти!"),
+    (0x26FB, 34, " Не уйти!"),
+    (0x2721, 12, " Что делать?"),
+    (0x2771, 30, " Мало маны!"),
+    (0x2793, 20, " ед. урона!"),
+    (0x27AB, 2, ", "),
+    (0x27B1, 20, " ед. урона!"),
+    (0x27C6, 22, "Крит. удар!"),
+    (0x27E0, 20, " ед. урона!"),
+    (0x2805, 20, " ед. урона!"),
+    (0x281A, 28, " Промах!"),
+    (0x2837, 8, "Увы,"),
+    (0x2843, 18, " - без эффекта!"),
+    (0x2856, 20, "Не действует!"),
+    (0x29F9, 18, " отравление!"),
+]
+EVENTS = {
+    3: "Облако яда!",
+    4: " Урон!",
+    5: "Ничего нет.",
+    6: "Добыто!",
+    7: " Сохранить?",
+    8: "Заменить запись?",
+    10: "Задача выполнена!",
+    11: "Задача выполнена",
+}
+LEADING = {2, 5, 8, 9, 14, 20, 21, 23, 29, 30, 31, 33}
+
+
+def pairs(word):
+    return [(word + " ")[i : i + 2] for i in range(0, len(word), 2)]
+
+
+def symbols(words):
+    return {p for word in words for p in pairs(word) if p != "  "}
+
+
+def encode(word, size, table):
+    assert len(word) <= size and size % 2 == 0, (size, word)
+    raw = b"".join(table[p] for p in pairs(word.ljust(size)))
+    assert len(raw) == size
+    return raw
+
+
+def sections(d):
+    for i in range(u32(d, 0)):
+        a = u32(d, 4 + 4 * i)
+        if a >= len(d) or u32(d, a) != 16:
+            continue
+        b, c, e = (a + u32(d, a + k) for k in (4, 8, 12))
+        assert a + 16 <= b < c < e <= len(d)
+        yield i, a, b, c
+
+
+def find_fields(d, a, b, c):
+    # Kanji codes are local to the section. Compare the full raster of every
+    # local character, not the numerical code alone or the kana between them.
+    n, w, h = struct.unpack_from("<HBB", d, c)
+    assert w == h == 12
+    tiles = [d[c + 8 + 36 * i : c + 8 + 36 * (i + 1)] for i in range(n)]
+    for m in re.finditer(rb"(?:[\x81-\x8a].){2,}", d[a + 16 : b], re.S):
+        s = m[0]
+        try:
+            key = tuple(
+                s[i : i + 2]
+                if s[i] < 132
+                else tiles[int.from_bytes(s[i : i + 2], "big") - 0x8400]
+                for i in range(0, len(s), 2)
+            )
+        except IndexError:
+            key = None
+        yield key, a + 16 + m.start(), len(s)
+
+
+def free_cells(d, a, b, spans):
+    leftover = bytearray(d[a:b])
+    used = set()
+    for p, n, _ in spans:
+        used.update(d[j : j + 2] for j in range(p, p + n, 2) if d[j] >= 132)
+        leftover[p - a : p - a + n] = bytes(n)
+    return [
+        (v, int.from_bytes(v, "big") - 0x8400)
+        for v in sorted(used)
+        if v != b"\x84\x00" and v not in leftover
+    ]
+
+
+def plan(original):
+    zones = list(sections(original))
+    assert len(zones) == 276
+    words = Path("seventh.txt").read_text().splitlines()
+    intro = [(" " if j in LEADING else "") + w for j, w in enumerate(words)]
+    quests = {
+        int(k): w
+        for k, w in (
+            s.split(" ", 1) for s in Path("seventh_quests.txt").read_text().splitlines()
+        )
+    }
+    assert sorted(quests) == list(range(9, 81, 3))
+    assert len(intro) == 34
+    base = list(find_fields(original, *zones[2][1:]))
+    indices = {base[i][0]: i for i in list(EVENTS) + list(quests)}
+    assert len(indices) == 32 and None not in indices
+    free = [(bytes([0x83, 0x9F + j + 8 * (j >= 24)]), 382 + j) for j in range(48)]
+    free += [(bytes([0x81, i]), i - 64) for i in TECH] + EXTRA
+    assert len(set(idx for _, idx in free)) == len(free)
+    shared = symbols(list(EVENTS.values()) + [s for _, _, s in MESSAGES])
+    ip = symbols(intro)
+    qp = symbols(quests.values())
+    # Use common slots for combat, common messages and glyphs shared by
+    # the prologue and quests. Unique kanji slots never cross section boundaries.
+    order = (
+        sorted(shared)
+        + sorted((ip & qp) - shared)
+        + sorted(ip - qp - shared)
+        + sorted(qp - ip - shared)
+    )
+    assert len(shared) <= len(free)
+    global_cells = dict(zip(order, free))
+    for z, a, b, c in zones:
+        common = []
+        titles = []
+        pro = []
+        for key, p, n in find_fields(original, a, b, c):
+            if key not in indices:
+                continue
+            i = indices[key]
+            if i in EVENTS:
+                common.append((p, n, EVENTS[i]))
+            else:
+                titles.append((p, n, quests[i]))
+        if z == 3:
+            assert (b, c) == LOCAL_FONTS
+            spans = list(
+                re.finditer(rb"(?:[\x81-\x85].){3,}", original[START:END], re.S)
+            )
+            assert len(spans) == len(intro)
+            pro = [(START + m.start(), len(m[0]), w) for m, w in zip(spans, intro)]
+        for selected in (titles, []):
+            spans = common + pro + selected
+            slots = free_cells(original, a, b, spans)
+            need = sorted(symbols(w for _, _, w in spans) - global_cells.keys())
+            if len(need) <= len(slots):
+                break
+        else:
+            raise ValueError((z, len(need), len(slots)))
+        yield (
+            z,
+            global_cells,
+            dict(zip(need, slots)),
+            (b, c),
+            {
+                "intro": pro,
+                "events": common,
+                "quests": selected,
+                "untranslated_titles": titles[len(selected) :],
+            },
+        )
+
+
 def build():
     g = Game("CD6J")
     evt = Path("CD6J/data/evtdat.bin")
     menu = Path("CD6J/data/menufont.bin")
-    d = bytearray(evt.read_bytes())
-    original = bytes(d)
-    fonts = bytearray(menu.read_bytes())
-    assert all(
-        u32(d, 0x1D400 + 4 * j + 4) + 0x1D400 == o for j, o in enumerate(LOCAL_FONTS)
-    )
-    text = original[START:END]
-    spans = [
-        (START + m.start(), START + m.end())
-        for m in re.finditer(rb"(?:[\x81-\x85].){3,}", text, re.S)
-    ]
-    words = Path("seventh.txt").read_text().splitlines()
-    outside = original[0x1D410:START] + original[END : LOCAL_FONTS[0]]
-    spare = sorted(
-        {
-            original[j : j + 2]
-            for a, b in spans
-            for j in range(a, b, 2)
-            if original[j] >= 0x84 and original[j : j + 2] not in outside
-        }
-    )
-    free = [(bytes([0x83, 0x9F + j + 8 * (j >= 24)]), 382 + j) for j in range(48)]
-    free += [(v, int.from_bytes(v, "big") - 0x8400) for v in spare]
-    free += [(bytes([0x81, i]), i - 64) for i in TECH]
-    table = {"  ": b"\x81\x40"}
     battle = Path("CD6J/data/btlsys2.bin")
+    original = evt.read_bytes()
+    d = bytearray(original)
+    fonts = bytearray(menu.read_bytes())
     btl = bytearray(battle.read_bytes())
-    # Only the two-byte letters change. Substitutions and the line feed stay put.
-    messages = [
-        (0x261C, 8, " Атака!"),
-        (0x2721, 12, " Что делать?"),
-        (0x27AB, 2, ", "),
-        (0x2793, 20, " ед. урона!"),
-        (0x27B1, 20, " ед. урона!"),
-        (0x27E0, 20, " ед. урона!"),
-        (0x2805, 20, " ед. урона!"),
-        (0x281A, 28, " Промах!"),
-    ]
-    assert len(spans) == len(words) == 34
-    fields = []
-    for j, ((a, b), word) in enumerate(zip(spans, words)):
-        if j in (1, 2, 8, 9, 14, 20, 21, 29, 30, 31, 32, 33):
-            word = " " + word
-        fields.append((d, a, b, word, "intro"))
-    for a, n, word in messages:
-        assert all(0x81 <= btl[x] <= 0x86 for x in range(a, a + n, 2))
-        fields.append((btl, a, a + n, word, "battle"))
-    for target, a, b, word, kind in sorted(fields, key=lambda x: x[4]):
-        assert len(word) <= b - a
-        word = word.ljust(b - a)
-        new = bytearray()
-        for i in range(0, len(word), 2):
-            pair = word[i : i + 2]
-            if pair not in table:
-                assert free, (pair, word)
-                code, idx = free.pop(0)
+    for z, global_cells, local, banks, groups in plan(original):
+        if z == 0:
+            table = {"  ": b"\x81\x40"}
+            for pair, (code, idx) in global_cells.items():
+                paint(fonts, GLOBAL_FONTS, idx, pair)
                 table[pair] = code
-                if code[0] >= 132:
-                    paint(d, LOCAL_FONTS, idx, pair)
-                else:
-                    paint(fonts, GLOBAL_FONTS, idx, pair)
-            new += table[pair]
-        assert len(new) == b - a
-        target[a:b] = new
-        g.count[kind] += 1
-    assert len(set(table.values())) == len(table)
-    print("Pairs", len(table), "free", len(free))
+            for p, n, w in MESSAGES:
+                assert all(0x81 <= btl[j] <= 0x86 for j in range(p, p + n, 2))
+                btl[p : p + n] = encode(w, n, table)
+                g.count["battle"] += 1
+        zone_table = table.copy()
+        for pair, (code, idx) in local.items():
+            paint(d, banks, idx, pair)
+            zone_table[pair] = code
+        assert len(set(zone_table.values())) == len(zone_table)
+        for kind, fields in groups.items():
+            if kind == "untranslated_titles":
+                continue
+            for p, n, w in fields:
+                assert d[p : p + n] == original[p : p + n]
+                d[p : p + n] = encode(w, n, zone_table)
+                g.count[kind] += 1
     for f, old, new in [
         (evt, original, d),
         (menu, menu.read_bytes(), fonts),

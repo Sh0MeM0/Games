@@ -37,7 +37,7 @@
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 67108864,
-    "changed_bytes": 307891,
+    "changed_bytes": 307957,
     "header_fnt_fat_equal": true,
     "fat_entries": 123,
     "outside_ranges_equal": true,
@@ -48,11 +48,11 @@
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 134217728,
-    "changed_bytes": 7257,
+    "changed_bytes": 771119,
     "header_fnt_fat_equal": true,
     "fat_entries": 37,
     "outside_ranges_equal": true,
-    "ranges": 1042
+    "ranges": 106142
   },
   "R8PP01": {
     "input_sha256_verified": true,
@@ -60,9 +60,9 @@
     "duplicate_rejected": true,
     "bytes": 446693376,
     "overlay_files": 20,
-    "segments": 15862,
+    "segments": 16502,
     "resize": false,
-    "changed_resource_bytes": 860055,
+    "changed_resource_bytes": 873847,
     "tags_at_original_offsets": 38804
   }
 }

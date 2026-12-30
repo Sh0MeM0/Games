@@ -304,6 +304,108 @@ def fit(s, w, n):
     return "\n".join(lines)
 
 
+def reflow_page(old, page, zones):
+    # Tags and their positions are immutable. Reuse an existing space at
+    # a word boundary, including padding before an inline wait.
+    visible = [
+        i
+        for m in re.finditer(r"[^<>]+|<[^>]*>", page)
+        if not m[0].startswith("<")
+        for i in range(m.start(), m.end())
+    ]
+    flat = "".join(page[i] for i in visible)
+    if (
+        max(
+            (
+                sum(width.get(ord(c), 18) for c in line.rstrip(" "))
+                for line in flat.split("\n")
+            ),
+            default=0,
+        )
+        <= 350
+    ):
+        return page
+    budget = sum(bool(s.strip()) for s in re.sub("<[^>]*>", "", old).split("\n"))
+    words = list(re.finditer("[^ \n]+", flat))
+    if len(words) < 2:
+        return page
+    editable = set(i for lo, hi in zones for i in range(lo, hi))
+    costs = [0]
+    for ch in flat:
+        costs.append(costs[-1] + width.get(ord(ch), 18))
+    gaps = []
+    forced = set()
+    for j in range(len(words) - 1):
+        gap = visible[words[j].end() : words[j + 1].start()]
+        fixed = any(page[x] == "\n" and x not in editable for x in gap)
+        if fixed:
+            forced.add(j)
+        slots = [x for x in gap if x in editable]
+        gaps.append((gap, slots))
+    # Prefer keeping existing paragraph breaks, avoid isolated prepositions,
+    # and keep the original limit on lines between confirmation prompts.
+    states = {(0, 0): (0, [])}
+    for j, w in enumerate(words):
+        for line in range(budget):
+            if (j, line) not in states:
+                continue
+            base, breaks = states[j, line]
+            for k in range(j, len(words)):
+                px = costs[words[k].end()] - costs[w.start()]
+                if px > 350:
+                    break
+                last = k == len(words) - 1
+                if not last and k not in forced and not gaps[k][1]:
+                    continue
+                score = base + 80000 + (350 - px) ** 2 // (3 if last else 1)
+                if not last:
+                    if words[k][0] in short_words:
+                        score += 400000
+                    if any(page[x] == "\n" for x in gaps[k][0]):
+                        score -= 18000
+                    if any(
+                        page[x] == "<"
+                        for x in range(
+                            visible[words[k].end() - 1] + 1,
+                            visible[words[k + 1].start()],
+                        )
+                    ):
+                        score -= 8000
+                state = k + 1, line + 1
+                if state not in states or states[state][0] > score:
+                    states[state] = score, breaks + [k]
+                if k in forced:
+                    break
+    routes = [v for (k, _), v in states.items() if k == len(words)]
+    if not routes:
+        return page
+    chosen = min(routes)[1]
+    out = list(page)
+    for k, (gap, slots) in enumerate(gaps):
+        if k in forced:
+            continue
+        for x in slots:
+            out[x] = " "
+        if k in chosen:
+            out[slots[-1]] = "\n"
+    return "".join(out)
+
+
+short_words = {we(x).decode("latin1") for x in "в у к с а о и В У К С А О И".split()}
+
+
+def reflow_message(before, after, edited):
+    result = []
+    pos = 0
+    for old, page in zip(before.split("<k>"), after.split("<k>")):
+        zones = [(a - pos, b - pos) for a, b in edited if pos <= a < pos + len(page)]
+        if zones:
+            page = reflow_page(old, page, zones)
+        result.append(page)
+        pos += len(page) + 3
+    return "<k>".join(result)
+
+
 def build():
     global width
     for name in ["papermarioset_EU.bfn"]:
@@ -320,7 +422,11 @@ def build():
     duel = dict(
         line.split(" ", 1) for line in Path("duels.txt").read_text().splitlines()
     )
+    revisions = dict(
+        line.split(" ", 1) for line in Path("paper_review.txt").read_text().splitlines()
+    )
     used = set()
+    seen_revisions = set()
     gates = 0
     compact_count = Counter()
     for f in sorted(UK.glob("*.txt")):
@@ -333,6 +439,9 @@ def build():
             puzzle = f.stem == "stg5" and v[j - 1] in block_keys
             order = []
 
+            segments = []
+            ranges = []
+
             def replace(m):
                 if m[0].startswith("<"):
                     return m[0]
@@ -343,8 +452,13 @@ def build():
                 if not en:
                     return t
                 scene = bool(dedicated)
-                if not scene and not re.search(
-                    "[a-zA-Z]" if f.stem == "stg6" else "[a-zA-Z]{2}", en
+                location = f"{f.stem}/{v[j - 1]}/{m.start()}"
+                if (
+                    not scene
+                    and location not in revisions
+                    and not re.search(
+                        "[a-zA-Z]" if f.stem == "stg6" else "[a-zA-Z]{2}", en
+                    )
                 ):
                     return t
                 count["parts"] += 1
@@ -352,7 +466,11 @@ def build():
                     manual[en] = ru
                 tr = manual.get(en, mt.get(en, ""))
                 hand = en in manual or scene
-                location = f"{f.stem}/{v[j - 1]}/{m.start()}"
+                reviewed = location in revisions
+                if reviewed:
+                    hand = True
+                    tr = revisions[location]
+                    assert tr and tr == tr.strip() and tr.count("%") == en.count("%")
                 is_gate = f.stem == "stg6" and re.search(r"\bgates?\b", en, re.I)
                 if is_gate:
                     assert location in duel, (location, en)
@@ -418,6 +536,8 @@ def build():
                     limit = max(limit, 410)
                 if location in duel:
                     limit = max(limit, 420)
+                if reviewed:
+                    limit = max(limit, 350)
                 short = (
                     tr in compact and len(s) == len(tr) - 1 and en in ("Back", "Luigi")
                 )
@@ -433,6 +553,11 @@ def build():
                     r = fit(tr, min(350, limit), len(s.split("\n")) + int(end_break))
                     if not r and not scene and location not in duel:
                         r = fit(tr, min(460, limit), len(s.split("\n")))
+                if reviewed:
+                    if not r or len(r) > len(s):
+                        print("OVER", location, len(s), len(s.split("\n")), tr)
+                    else:
+                        seen_revisions.add(location)
                 if location in duel:
                     if not r or (not short and len(r) > len(s)):
                         print("MISS", location, len(s), len(s.split("\n")), tr)
@@ -449,7 +574,11 @@ def build():
                     return t
                 if puzzle and re.match(r"^(?:middle|left|right)\b", en, re.I):
                     order.append((en, r))
-                record_text("R8PP01", f"{f.stem}/{v[j - 1]}/{m.start()}", en, r, hand)
+                a = m.start() + t.index(s)
+                b = a + len(s)
+                segments.append((location, en, r, hand, a, b))
+                if reviewed:
+                    ranges.append((a, b))
                 count["manual" if hand else "auto"] += 1
                 start = t.index(s)
                 # Pad the final field inside its original allocation. Keys and tags do not move.
@@ -464,6 +593,17 @@ def build():
                 )
 
             v[j] = re.sub(r"[^<>]+|<[^>]*>", replace, v[j])
+            if ranges:
+                v[j] = reflow_message(orig[j], v[j], ranges)
+            for loc, en, r, hand, a, b in segments:
+                if loc in revisions:
+                    visible = v[j][a:b].rstrip(" ")
+                    rr = list(r.rstrip("\n"))
+                    for i, ch in enumerate(visible[: len(rr)]):
+                        if ch in " \n":
+                            rr[i] = ch
+                    r = "".join(rr) + ("\n" if visible.endswith("\n") else "")
+                record_text("R8PP01", loc, en, r, hand)
             if puzzle:
                 print("order", v[j - 1], len(order))
                 check_order(order)
@@ -479,6 +619,8 @@ def build():
         assert len(out.read_bytes()) == len(f.read_bytes()) and v[::2] == orig[::2]
         logs[f.name] = sum(a != b for a, b in zip(v, orig))
     assert compact_count == {"Луиджи": 2, "Назад": 3}, compact_count
+    assert set(revisions) == seen_revisions, len(set(revisions) - seen_revisions)
+    assert len(revisions) >= 4361 and not count["auto"]
     print("Gates", gates, "Duel lines", len(used))
     assert set(duel) == used, set(duel) - used
     print(count, logs)

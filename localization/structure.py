@@ -232,6 +232,15 @@ def check():
             same(x[: 4 + 4 * n], y[: 4 + 4 * n], "evt_mes")
             offsets = list(struct.unpack_from("<%dI" % n, x, 4)) + [len(x)]
             checked = 0
+            restored = {
+                23: (416, 432),
+                42: (924, 984),
+                58: (2430, 2476),
+                321: (1386, 1398),
+                415: (626, 666),
+                549: (816, 874),
+                557: (2674, 2706),
+            }
             for j in range(0, n, 2):
                 a, b = offsets[j : j + 2]
                 if not a or not b:
@@ -243,7 +252,29 @@ def check():
                 raw, new = (lz.decompress(d[b:c]) if j else d[b:c] for d in (x, y))
                 same(len(raw), len(new), "evt_mes size")
                 same(controls(raw), controls(new), "evt_mes commands")
+                if j // 2 in restored:
+                    lo, hi = restored.pop(j // 2)
+                    same(raw[lo:hi] != new[lo:hi], True, "AVCE restored")
+                    ptrs = struct.unpack_from("<%dH" % ((b - a) // 2), x, a)
+                    start = max(ptr for ptr in ptrs if ptr <= lo)
+                    end = min(ptr for ptr in ptrs if ptr >= hi)
+                    from avbuild import avenc
+                    from magic_extra import scenarios, spans
+
+                    idx = [ptr for ptr in ptrs if ptr].index(start)
+                    parts = scenarios()[f"{j // 2}/{idx}"].split("|")
+                    for (left, right), text in zip(
+                        spans(raw[start:end]), parts, strict=True
+                    ):
+                        expected = avenc(text.replace("~", "\n")).ljust(
+                            right - left, b"\0"
+                        )
+                        same(
+                            new[start + left : start + right], expected, "AVCE dialogue"
+                        )
                 checked += 1
+            same(restored, {}, "AVCE missing")
+            stats["AVCE_restored_dialogues"] = 7
             stats["AVCE_verified_blocks"] = checked
             x, y = pair("aikyo/Archive.sar.dat")
             same(
@@ -252,47 +283,105 @@ def check():
                 "AVCE battle",
             )
         if id == "CD6J":
+            from seventh import plan, MESSAGES, GLOBAL_FONTS
+            from collections import Counter
+
+            def check_tiles(old, restored, banks, cells):
+                for bank in banks:
+                    n, w, h = struct.unpack_from("<HBB", old, bank)
+                    same((w, h) in [(12, 10), (12, 12)], True, "CD6J tile geometry")
+                    size = w * h // 4
+                    for _, idx in cells.values():
+                        same(0 < idx < n, True, "CD6J tile offset")
+                        a = bank + 8 + idx * size
+                        restored[a : a + size] = old[a : a + size]
+
+            def read_text(buf, a, n, alphabet):
+                return "".join(alphabet[buf[j : j + 2]] for j in range(a, a + n, 2))
+
             x, y = pair("data/evtdat.bin")
-            a, b = 0x1DA46, 0x1DD8E
-            slots_checked = 0
-            cursor = a
-            for m in re.finditer(rb"(?:[\x81-\x85].){3,}", x[a:b], re.S):
-                s, e = a + m.start(), a + m.end()
-                same(x[cursor:s], y[cursor:s], "CD6J event")
-                same(len(x[s:e]), len(y[s:e]), "CD6J size")
-                cursor = e
-                slots_checked += 1
-            same(x[cursor:b], y[cursor:b], "CD6J end")
-            same(slots_checked, 34, "CD6J count")
-            stats["CD6J_intro_spans"] = slots_checked
+            unchanged = bytearray(y)
+            counts = Counter()
+            for zone, shared, local, banks, segments in plan(x):
+                if zone == 0:
+                    common = {code: chars for chars, (code, _) in shared.items()}
+                    common[b"\x81\x40"] = "  "
+                    font, mod = pair("data/menufont.bin")
+                    restored = bytearray(mod)
+                    check_tiles(font, restored, GLOBAL_FONTS, shared)
+                    same(font, bytes(restored), "CD6J common font")
+                alpha = {
+                    **common,
+                    **{code: chars for chars, (code, _) in local.items()},
+                }
+                check_tiles(x, unchanged, banks, local)
+                for kind, fields in segments.items():
+                    for start, size, word in fields:
+                        if kind == "untranslated_titles":
+                            same(
+                                x[start : start + size],
+                                y[start : start + size],
+                                "CD6J unchanged titles",
+                            )
+                        else:
+                            same(
+                                read_text(y, start, size, alpha),
+                                word.ljust(size),
+                                "CD6J event text",
+                            )
+                            unchanged[start : start + size] = x[start : start + size]
+                        counts[kind] += 1
+            same(x, bytes(unchanged), "CD6J commands, offsets and other text")
+            same(counts["intro"], 34, "CD6J intro")
+            same(counts["events"], 11257, "CD6J events")
+            same(counts["quests"], 4775, "CD6J titles")
+            stats["CD6J_intro_spans"] = counts["intro"]
+            stats["CD6J_event_fields"] = counts["events"]
+            stats["CD6J_quest_titles"] = counts["quests"]
+            stats["CD6J_known_quest_titles_kept"] = counts["untranslated_titles"]
             x, y = pair("data/btlsys2.bin")
-            battle = [
-                (0x261C, 8),
-                (0x2721, 12),
-                (0x2793, 20),
-                (0x27AB, 2),
-                (0x27B1, 20),
-                (0x27E0, 20),
-                (0x2805, 20),
-                (0x281A, 28),
-            ]
             cursor = 0
-            for offset, size in battle:
+            for offset, size, word in MESSAGES:
                 same(x[cursor:offset], y[cursor:offset], "CD6J battle commands")
                 cursor = offset + size
-                same(x[offset:cursor] != y[offset:cursor], True, "CD6J battle text")
-                same(set(y[offset:cursor:2]) <= {0x81, 0x83}, True, "CD6J font")
+                same(
+                    read_text(y, offset, size, common),
+                    word.ljust(size),
+                    "CD6J battle text",
+                )
             same(x[cursor:], y[cursor:], "CD6J battle end")
-            stats["CD6J_battle_fields"] = len(battle)
+            stats["CD6J_battle_fields"] = len(MESSAGES)
     n = 0
     from fonts import bfn
 
     font = Path("out/Wii/files/font/papermarioset_EU.bfn").read_bytes()
     widths = {c: font[77 + 2 * i] for c, i in bfn(font)[0].items()}
+    reviewed_pages = 0
+    positions = {}
+    for line in Path("paper_review.txt").read_text().splitlines():
+        key, pos = line.split(" ", 1)[0].rsplit("/", 1)
+        positions.setdefault(key, set()).add(int(pos))
     for p in sorted(Path("out/Wii/files/msg/UK").glob("*.txt")):
         a = Path("R8PP/files/msg/UK", p.name).read_bytes().split(b"\0")
         b = p.read_bytes().split(b"\0")
         same(len(a), len(b), p.name)
+        for i in range(1, len(a), 2):
+            prefix = p.stem + "/" + a[i - 1].decode("latin1")
+            if prefix not in positions:
+                continue
+            base = 0
+            for old, new in zip(a[i].split(b"<k>"), b[i].split(b"<k>"), strict=True):
+                if old != new and any(
+                    base <= pos < base + len(old) for pos in positions[prefix]
+                ):
+                    same(len(old), len(new), "Wii page boundary")
+                    same(
+                        check_dialogue(widths, old, new, prefix)[0],
+                        1,
+                        "Wii reviewed page",
+                    )
+                    reviewed_pages += 1
+                base += len(old) + 3
         if p.stem in ("stg1", "stg6", "machi"):
             checked = unchanged = 0
             for i in range(1, len(a), 2):
@@ -320,6 +409,8 @@ def check():
         for before, after in zip(a, b):
             same([v for _, v in slots(before)], [v for _, v in slots(after)], p.name)
             n += len(slots(before))
+    same(reviewed_pages >= 3822, True, "Wii review pages")
+    stats["R8PP01_review_pages"] = reviewed_pages
     same(stats["R8PP01_stg6_checked_pages"], 1482, "stg6 windows")
     same(stats["R8PP01_stg6_unchanged_text_pages"], 0, "stg6 English")
     # Compare every byte outside the 9 intended pixel planes, including all
