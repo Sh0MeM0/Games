@@ -1,0 +1,101 @@
+[
+  {
+    "game": 2,
+    "versions": [
+      "0.4",
+      "0.5"
+    ],
+    "same_start_state": true,
+    "frames": 240,
+    "battle_rectangle": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "identical_full": 235,
+    "identical_battle": 238,
+    "differences": [
+      {
+        "frame": 45,
+        "full": 1,
+        "target_bbox": [
+          27,
+          157,
+          28,
+          158
+        ],
+        "battle": 0,
+        "identical_battle_vs_neighbor": []
+      },
+      {
+        "frame": 115,
+        "full": 8,
+        "target_bbox": [
+          156,
+          112,
+          164,
+          113
+        ],
+        "battle": 8,
+        "identical_battle_vs_neighbor": []
+      },
+      {
+        "frame": 118,
+        "full": 1029,
+        "target_bbox": [
+          150,
+          69,
+          199,
+          118
+        ],
+        "battle": 1029,
+        "identical_battle_vs_neighbor": [
+          1
+        ]
+      },
+      {
+        "frame": 119,
+        "full": 20,
+        "target_bbox": [
+          96,
+          151,
+          104,
+          158
+        ],
+        "battle": 0,
+        "identical_battle_vs_neighbor": []
+      },
+      {
+        "frame": 121,
+        "full": 53,
+        "target_bbox": [
+          110,
+          148,
+          117,
+          160
+        ],
+        "battle": 0,
+        "identical_battle_vs_neighbor": []
+      }
+    ]
+  },
+  {
+    "game": 1,
+    "versions": [
+      "0.4",
+      "0.5"
+    ],
+    "same_start_state": true,
+    "frames": 240,
+    "battle_rectangle": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "identical_full": 240,
+    "identical_battle": 240,
+    "differences": []
+  }
+]

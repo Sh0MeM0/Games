@@ -3,37 +3,37 @@
 === RUN   TestLocalCopies
 === RUN   TestLocalCopies/AGSE
     integration_test.go:61: Output changed by one byte rejected before writing
-    integration_test.go:62: Input unchanged, output SHA-256 34f2cb66da1a2b19c5145fbd07e6eba247c53e92689ce02f1d6c676d7f02a1c1, duplicate and overwrite rejected
+    integration_test.go:62: Input unchanged, output SHA-256 4c794944946eee2697dc8cd21f1a2b8962e08ce8da232204ff3393feb958c5ea, duplicate and overwrite rejected
 === RUN   TestLocalCopies/AGFE
     integration_test.go:61: Output changed by one byte rejected before writing
-    integration_test.go:62: Input unchanged, output SHA-256 cd806f7c18b58c2470bb0a6730257a2d161397f824d7fbaa7f39a57ac81307b2, duplicate and overwrite rejected
+    integration_test.go:62: Input unchanged, output SHA-256 9cb4f85809ac02b75440a82c4e1d3eb58fa74b938df91e17030ffc3850e49058, duplicate and overwrite rejected
 === RUN   TestLocalCopies/BO5E
     integration_test.go:61: Output changed by one byte rejected before writing
-    integration_test.go:62: Input unchanged, output SHA-256 131a91453bd11bbf007e6f5aa6cc5ea3e9045f83856cd3af91ae26debec250fd, duplicate and overwrite rejected
+    integration_test.go:62: Input unchanged, output SHA-256 ed57672c52f8a5a3366fc66c3a0e2408e8f12ce4c13361dfa111d7f59e74450a, duplicate and overwrite rejected
 === RUN   TestLocalCopies/BE8P
     integration_test.go:61: Output changed by one byte rejected before writing
-    integration_test.go:62: Input unchanged, output SHA-256 4fe9bc98a803d931ff9ea13cf0225317383959390f560ed0cc4878529f640c4a, duplicate and overwrite rejected
+    integration_test.go:62: Input unchanged, output SHA-256 e68085a84260a65328424f2769e5adeacb1d95d17f81a2174064d0d334075d3e, duplicate and overwrite rejected
 === RUN   TestLocalCopies/YFEP
     integration_test.go:61: Output changed by one byte rejected before writing
-    integration_test.go:62: Input unchanged, output SHA-256 dbf0afb38834837cf7fde67dd007520b73f9265a10a042b5f34a9259e9ff3b69, duplicate and overwrite rejected
+    integration_test.go:62: Input unchanged, output SHA-256 ea49f85b4194d20d0efdabda7f87122568f0cc4e009a418b06068ab624039b49, duplicate and overwrite rejected
 === RUN   TestLocalCopies/AFXP
     integration_test.go:61: Output changed by one byte rejected before writing
-    integration_test.go:62: Input unchanged, output SHA-256 6a7db87773c91a98c04e72c86a2e86c0bdf8073ad2cda95c397d569d254d2a81, duplicate and overwrite rejected
+    integration_test.go:62: Input unchanged, output SHA-256 d4796bd69643bd4c5d2d60b0ea3d592505f1d95186b1ec754ae20a0113462aeb, duplicate and overwrite rejected
 === RUN   TestLocalCopies/AEHE
     integration_test.go:61: Output changed by one byte rejected before writing
-    integration_test.go:62: Input unchanged, output SHA-256 00971645477c86c28b5a4c4383716ac88c0a5946e8eca1acaf063e558181dedd, duplicate and overwrite rejected
+    integration_test.go:62: Input unchanged, output SHA-256 cb7d20646a920097d2d65361a9b643272c2589b654ef19720bb423f4dd9c4b95, duplicate and overwrite rejected
 === RUN   TestLocalCopies/YBSJ
     integration_test.go:61: Output changed by one byte rejected before writing
-    integration_test.go:62: Input unchanged, output SHA-256 c1f99429ea422cc598c1f61c4044430def9dadbbd9b63667e02652ae336194c2, duplicate and overwrite rejected
---- PASS: TestLocalCopies (5.55s)
-    --- PASS: TestLocalCopies/AGSE (0.16s)
-    --- PASS: TestLocalCopies/AGFE (0.15s)
-    --- PASS: TestLocalCopies/BO5E (2.91s)
-    --- PASS: TestLocalCopies/BE8P (0.27s)
-    --- PASS: TestLocalCopies/YFEP (0.46s)
-    --- PASS: TestLocalCopies/AFXP (0.12s)
-    --- PASS: TestLocalCopies/AEHE (0.50s)
-    --- PASS: TestLocalCopies/YBSJ (0.99s)
+    integration_test.go:62: Input unchanged, output SHA-256 6110f2845d89c9c1dbd82cd5eb4fba88734a41043f0a5d5ae3fd7eb12e0f6eaa, duplicate and overwrite rejected
+--- PASS: TestLocalCopies (11.77s)
+    --- PASS: TestLocalCopies/AGSE (0.47s)
+    --- PASS: TestLocalCopies/AGFE (0.28s)
+    --- PASS: TestLocalCopies/BO5E (7.91s)
+    --- PASS: TestLocalCopies/BE8P (0.64s)
+    --- PASS: TestLocalCopies/YFEP (0.81s)
+    --- PASS: TestLocalCopies/AFXP (0.13s)
+    --- PASS: TestLocalCopies/AEHE (0.47s)
+    --- PASS: TestLocalCopies/YBSJ (1.07s)
 === RUN   TestPreviousRelease
 === RUN   TestPreviousRelease/0.1/AGSE
     integration_test.go:88: 0.1 rejected before patching
@@ -83,30 +83,54 @@
     integration_test.go:88: 0.3 rejected before patching
 === RUN   TestPreviousRelease/0.3/YBSJ
     integration_test.go:88: 0.3 rejected before patching
---- PASS: TestPreviousRelease (3.28s)
-    --- PASS: TestPreviousRelease/0.1/AGSE (0.03s)
-    --- PASS: TestPreviousRelease/0.1/AGFE (0.03s)
-    --- PASS: TestPreviousRelease/0.1/BO5E (0.25s)
-    --- PASS: TestPreviousRelease/0.1/BE8P (0.04s)
-    --- PASS: TestPreviousRelease/0.1/YFEP (0.08s)
-    --- PASS: TestPreviousRelease/0.1/AFXP (0.02s)
-    --- PASS: TestPreviousRelease/0.1/AEHE (0.10s)
-    --- PASS: TestPreviousRelease/0.1/YBSJ (0.12s)
-    --- PASS: TestPreviousRelease/0.2/AGSE (0.02s)
-    --- PASS: TestPreviousRelease/0.2/AGFE (0.03s)
-    --- PASS: TestPreviousRelease/0.2/BO5E (0.35s)
-    --- PASS: TestPreviousRelease/0.2/BE8P (0.04s)
-    --- PASS: TestPreviousRelease/0.2/YFEP (0.09s)
-    --- PASS: TestPreviousRelease/0.2/AFXP (0.03s)
-    --- PASS: TestPreviousRelease/0.2/AEHE (0.07s)
-    --- PASS: TestPreviousRelease/0.2/YBSJ (0.12s)
-    --- PASS: TestPreviousRelease/0.3/AGSE (0.05s)
-    --- PASS: TestPreviousRelease/0.3/AGFE (0.05s)
-    --- PASS: TestPreviousRelease/0.3/BO5E (0.92s)
-    --- PASS: TestPreviousRelease/0.3/BE8P (0.09s)
-    --- PASS: TestPreviousRelease/0.3/YFEP (0.20s)
-    --- PASS: TestPreviousRelease/0.3/AFXP (0.06s)
-    --- PASS: TestPreviousRelease/0.3/AEHE (0.19s)
-    --- PASS: TestPreviousRelease/0.3/YBSJ (0.35s)
+=== RUN   TestPreviousRelease/0.4/AGSE
+    integration_test.go:88: 0.4 rejected before patching
+=== RUN   TestPreviousRelease/0.4/AGFE
+    integration_test.go:88: 0.4 rejected before patching
+=== RUN   TestPreviousRelease/0.4/BO5E
+    integration_test.go:88: 0.4 rejected before patching
+=== RUN   TestPreviousRelease/0.4/BE8P
+    integration_test.go:88: 0.4 rejected before patching
+=== RUN   TestPreviousRelease/0.4/YFEP
+    integration_test.go:88: 0.4 rejected before patching
+=== RUN   TestPreviousRelease/0.4/AFXP
+    integration_test.go:88: 0.4 rejected before patching
+=== RUN   TestPreviousRelease/0.4/AEHE
+    integration_test.go:88: 0.4 rejected before patching
+=== RUN   TestPreviousRelease/0.4/YBSJ
+    integration_test.go:88: 0.4 rejected before patching
+--- PASS: TestPreviousRelease (8.42s)
+    --- PASS: TestPreviousRelease/0.1/AGSE (0.04s)
+    --- PASS: TestPreviousRelease/0.1/AGFE (0.04s)
+    --- PASS: TestPreviousRelease/0.1/BO5E (1.03s)
+    --- PASS: TestPreviousRelease/0.1/BE8P (0.12s)
+    --- PASS: TestPreviousRelease/0.1/YFEP (0.55s)
+    --- PASS: TestPreviousRelease/0.1/AFXP (0.07s)
+    --- PASS: TestPreviousRelease/0.1/AEHE (0.25s)
+    --- PASS: TestPreviousRelease/0.1/YBSJ (0.46s)
+    --- PASS: TestPreviousRelease/0.2/AGSE (0.10s)
+    --- PASS: TestPreviousRelease/0.2/AGFE (0.05s)
+    --- PASS: TestPreviousRelease/0.2/BO5E (1.47s)
+    --- PASS: TestPreviousRelease/0.2/BE8P (0.15s)
+    --- PASS: TestPreviousRelease/0.2/YFEP (0.25s)
+    --- PASS: TestPreviousRelease/0.2/AFXP (0.05s)
+    --- PASS: TestPreviousRelease/0.2/AEHE (0.25s)
+    --- PASS: TestPreviousRelease/0.2/YBSJ (0.95s)
+    --- PASS: TestPreviousRelease/0.3/AGSE (0.14s)
+    --- PASS: TestPreviousRelease/0.3/AGFE (0.06s)
+    --- PASS: TestPreviousRelease/0.3/BO5E (0.44s)
+    --- PASS: TestPreviousRelease/0.3/BE8P (0.12s)
+    --- PASS: TestPreviousRelease/0.3/YFEP (0.18s)
+    --- PASS: TestPreviousRelease/0.3/AFXP (0.05s)
+    --- PASS: TestPreviousRelease/0.3/AEHE (0.20s)
+    --- PASS: TestPreviousRelease/0.3/YBSJ (0.24s)
+    --- PASS: TestPreviousRelease/0.4/AGSE (0.02s)
+    --- PASS: TestPreviousRelease/0.4/AGFE (0.02s)
+    --- PASS: TestPreviousRelease/0.4/BO5E (0.31s)
+    --- PASS: TestPreviousRelease/0.4/BE8P (0.05s)
+    --- PASS: TestPreviousRelease/0.4/YFEP (0.17s)
+    --- PASS: TestPreviousRelease/0.4/AFXP (0.20s)
+    --- PASS: TestPreviousRelease/0.4/AEHE (0.15s)
+    --- PASS: TestPreviousRelease/0.4/YBSJ (0.20s)
 PASS
-ok  	local/installer	8.851s
+ok  	local/installer	20.229s

@@ -94,15 +94,25 @@
       },
       {
         "frame": 115,
-        "pixels": 7,
+        "pixels": 15,
         "box_inclusive_xyxy": [
           156,
-          113,
-          162,
+          112,
+          163,
           113
+        ]
+      },
+      {
+        "frame": 118,
+        "pixels": 1029,
+        "box_inclusive_xyxy": [
+          150,
+          69,
+          198,
+          117
         ]
       }
     ],
-    "same": 235
+    "same": 234
   }
 ]

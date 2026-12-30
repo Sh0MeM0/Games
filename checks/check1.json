@@ -2,23 +2,23 @@
   "game": 1,
   "title": "Golden_Sun_AAGSE",
   "sha256": "c14f1151897e8d73f25ffdd67e21eebb6dc57973ff2458872ee89fa9060aaca1",
-  "target_sha256": "34f2cb66da1a2b19c5145fbd07e6eba247c53e92689ce02f1d6c676d7f02a1c1",
+  "target_sha256": "4c794944946eee2697dc8cd21f1a2b8962e08ce8da232204ff3393feb958c5ea",
   "input_bytes": 8388608,
   "output_bytes": 16777216,
   "decoded_entries": 10722,
   "entries": {
-    "manual": 5353,
+    "manual": 6897,
     "excluded": 1074,
-    "mt": 3174,
+    "mt": 1630,
     "glossary": 1121
   },
   "translation": {
-    "extra_pages": 819,
+    "extra_pages": 763,
     "modified": 9621,
     "variables_debug": 27
   },
   "trusted_intervals": 233,
-  "unchanged_bytes_outside_intervals": 16527039,
+  "unchanged_bytes_outside_intervals": 16529740,
   "out_of_bounds_changes": 0,
   "labels": 14,
   "keyboard": [

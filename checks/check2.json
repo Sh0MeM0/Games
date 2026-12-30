@@ -2,23 +2,23 @@
   "game": 2,
   "title": "GOLDEN_SUN_BAGFE",
   "sha256": "4199d82f845edf3e2e92f3783bca00190b5bc102d7c8aa339b951de280b1e6cc",
-  "target_sha256": "cd806f7c18b58c2470bb0a6730257a2d161397f824d7fbaa7f39a57ac81307b2",
+  "target_sha256": "9cb4f85809ac02b75440a82c4e1d3eb58fa74b938df91e17030ffc3850e49058",
   "input_bytes": 16777216,
   "output_bytes": 16777216,
   "decoded_entries": 12461,
   "entries": {
-    "manual": 5635,
+    "manual": 6733,
     "excluded": 1422,
     "glossary": 2158,
-    "mt": 3246
+    "mt": 2148
   },
   "translation": {
-    "extra_pages": 1670,
+    "extra_pages": 1626,
     "modified": 11006,
     "variables_debug": 33
   },
   "trusted_intervals": 235,
-  "unchanged_bytes_outside_intervals": 16430644,
+  "unchanged_bytes_outside_intervals": 16432294,
   "out_of_bounds_changes": 0,
   "labels": 18,
   "keyboard": [
