@@ -1,9 +1,10 @@
-"""Static differences between patches 0.3.1 and 0.4. See README.md for inputs."""
+"""Static differences between patches 0.4 and 0.5. See README.md for inputs."""
 from integrity import *
 def load_file(n):return json.loads(Path(__file__).with_name(n+'.json').read_text(encoding='utf8'))
-permitted={'ch':[2167,2168,2171,2173,2174,2178,2193,2195],
-           'l1':[31,38,39,40,41,42,43,44,45,46,61,62,173,174,176],
-           'l2':[2057,2430,2460,2461,12154,12198,12204,12273],'he':[144,150,151]}
+permitted={'ch':[2167,2187,2193,2195],
+           'l1':[20,31,32,33,34,35,36,38,39,40,41,42,43,44,55,56,60,61,62,173,174],
+           'l2':[2430,6279,12219,12221,12225,12227,12231,12233,12234,12236,12237,12239,12240,12242],
+           'he':[144,150,151]}
 def check(key):
     path=key+('.gba' if key=='sw' else '.nds')
     x=Path('baseline',path).read_bytes()
@@ -13,8 +14,8 @@ def check(key):
     report=dict(previous_sha256=sha(x),out_sha256=sha(y),size=len(x),different_bytes=int(m.sum()))
     require(x[:192]==y[:192],'header')
     if key=='sw':
-        zones=[(a,b)for a,b,*_ in load_file('sw4-zones')['records']]
-        require(sha(y)==load_file('sw4-zones')['target_sha256'],'GBA target')
+        zones=[(a,b)for a,b,*_ in load_file('sw5-zones')['records']]
+        require(sha(y)==load_file('sw5-zones')['target_sha256'],'GBA target')
         require(x[0x3eb0:0x3eb4]==y[0x3eb0:0x3eb4] and x[0xd434e0:0xd434e0+228]==y[0xd434e0:0xd434e0+228],'GBA pointers')
         for p in [u(x,0x3eb0)-0x08000000]+[0xd434d4+j for j in read('57I',x,0xd434e0)]:
             k=6+2*(h(x,p+2) if p==u(x,0x3eb0)-0x08000000 else u(x,p))
@@ -45,10 +46,11 @@ def check(key):
                     require(dpk(src)==dpk(dst),'DPK string positions')
                     dpk_check(src,dst,c)
             report['archives']=dict(c)
+        if key=='ch':zones=load_file('ch5-zones')
         if key=='l1':
-            zones=load_file('la4-1-zones')
+            zones=load_file('la5-1-zones')
         if key=='l2':
-            zones=load_file('la4-2-zones')
+            zones=load_file('la5-2-zones')
             src,dst=a[2430],b[2430]
             require(src[:398]==dst[:398] and (len(src)-398)%256==0,'Message header')
             count=0
@@ -60,11 +62,14 @@ def check(key):
                 require(x0[:2]==y0[:2] and sx==sy and not any(px+py),'Message fields')
                 for t in (tx,ty):
                     require(all(z in (b'$p',b'$n')for z in re.findall(rb'\$.',t)),'Unexpected text command')
+                if (pos-398)//256==10226:
+                    require(tx.endswith(b'$p ') and ty.endswith(b'$p '),'Preserve trailing space')
+                    ty=ty[:-1]
                 require(ty.endswith(b'$p') and all(len(z)<=70 for z in re.split(rb'\$[np]',ty)),'Line limit')
                 count+=1
             report.update(records=(len(src)-398)//256,edited=count)
         if key=='he':
-            zones=load_file('he4-zones')
+            zones=load_file('he5-zones')
             old,new=a[144],b[144]
             require(anad(old)==anad(new),'ANAD tables')
             count=0
@@ -74,7 +79,8 @@ def check(key):
                 count+=n
             report['anad_records']=count
         if key=='l3':
-            zones=load_file('la4-3-zones')
+            require([i for i in ids if not 2064<=i<2204]==[61,63,94,109,111,136,138,1091,1739,1741,1760,1762],'LA3 images')
+            zones=load_file('la5-3-zones')
             c=Counter()
             for i in range(2064,2204):
                 t=a[i];s=b[i]

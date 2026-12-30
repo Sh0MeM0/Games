@@ -1,6 +1,4 @@
-"""Re-read the 0.4 UI sheets of the first two Luminous Arc games.
-Run alongside delta.py. Ranges refer to the uncompressed 4-bit pixel streams.
-"""
+"""Render affected tile maps and check their pixels against 0.4 outside the translated labels."""
 from pathlib import Path
 import ndspy.lz10
 import json
@@ -22,38 +20,9 @@ def layer(x,j):
     off,length=read("II",x,32+j*8)
     return x[off:off+4].decode(),x[off+16:off+length]
 
-
 def rect(mask,x,y,w,h):
     require(0<=x<x+w<=mask.shape[1] and 0<=y<y+h<=mask.shape[0],"Bad rectangle")
     mask[y:y+h,x:x+w]=True
-
-
-def report(a,b,mask,count):
-    require(a.shape==b.shape==mask.shape,"Layer size changed")
-    m=a!=b
-    require(m.any() and not (m & ~mask).any(),"Missing translation or out-of-area pixels")
-    return dict(pixels_changed=int(m.sum()),rectangles=count,outside=0)
-
-
-def ui1(before,after):
-    entries=json.loads(Path(__file__).with_name("battle1.json").read_text(encoding="utf-8"))
-    results={}
-    for i,j,typ,areas in entries:
-        t,x=layer(before[i],j)
-        t1,y=layer(after[i],j)
-        require(t==t1==typ and len(x)==len(y),"Block moved")
-        if t=="pNCG":
-            x,y=map(ndspy.lz10.decompress,(x,y))
-        size=u(x,40)
-        require(x[:48]==y[:48] and x[48+size:]==y[48+size:],"Non-graphic bytes")
-        pixels=[tiles(v[48:48+size]) for v in (x,y)]
-        if t=="NCBR":a,b=[f.reshape(-1,h(x,26)*8) for f in pixels]
-        else:a,b=[tile_order(f,256) for f in pixels]
-        mask=np.zeros(a.shape,bool)
-        for l,r,w,height,name in areas:rect(mask,l,r,w,height)
-        results[f"{i}/{j}"]=report(a,b,mask,len(areas))
-    return results
-
 def inflate(inp):
  assert inp[:2]==b'Le'
  n=unpack_from('<I',inp,2)[0];assert 0<n<65536
@@ -72,65 +41,117 @@ def inflate(inp):
    if len(out)==n:return bytes(out)
    assert len(out)<n
  raise ValueError('incomplete')
-def indices(mp):
- w,h,off,pitch=unpack_from('<IIII',mp)
- for y in range(h*8):
-  for x in range(w*8):
-   val=unpack_from('<H',mp,off+(y//8)*pitch+2*(x//8))[0];assert val<4096
-   u=x%8;v=y%8
-   if val&1024:u=7-u
-   if val&2048:v=7-v
-   yield x,y,(val&1023)*64+v*8+u
-def check(i,x,y):
- if i==12198:
-  if 8<=x<24 and y>=168 and y<184:return False
-  if 27<=x<29 and y in range(173,180):return False
-  if 23<=x<64 and y in (181,182):return False
-  return 123<=x<254 and 0<=y<23 or 3<=x<149 and 169<=y<192 or 153<=x<167 and 171<=y<180 or 85<=x<124 and 73<=y<83 or 75<=x<106 and 93<=y<100 or 80<=x<96 and 105<=y<113
- if i==12204:
-  if 135<=x<167 and y in (38,39):return False
-  if 112<=x<120 and 57<=y<62:return False
-  return 135<=x<254 and 28<=y<45 or 9<=x<23 and 27<=y<36 or 128<=x<162 and 11<=y<21 or 106<=x<128 and 33<=y<38 or 106<=x<132 and (57<=y<62 or 65<=y<70) or 8<=x<20 and 89<=y<94
- assert i==12273
- return 49<=x<119 and 13<=y<24 or 56<=x<112 and 27<=y<40
+
+def board(tex,grid,width):
+    bank=tiles(tex).reshape(-1,8,8)
+    m=np.frombuffer(grid,'<u2').reshape(-1,width)
+    q=bank[m & 1023]
+    for axis,bit in [(2,1024),(1,2048)]:
+        flip=(m&bit)!=0
+        q[flip]=np.flip(q[flip],axis)
+    return (q+(m>>12)[:,:,None,None]*16).transpose(0,2,1,3).reshape(-1,width*8)
 
 
-def ui2(before,after):
-    entries=json.loads(Path(__file__).with_name("battle2.json").read_text(encoding="utf-8"))
-    results={}
-    for i,areas in entries:
-        a,b=[tiles(inflate(g[i])) for g in (before,after)]
-        mask=np.zeros(a.shape,bool)
-        if i in (12198,12204,12273):
-            require(before[i+1]==after[i+1] and before[i+2]==after[i+2],"Palette or map changed")
-            require(np.array_equal(a==0,b==0),"Transparency changed")
-            for x,y,k in indices(inflate(before[i+2])):
-                if a[k]!=b[k]:
-                    require(check(i,x,y),"Unexpected tile reuse")
-                    mask[k]=True
+def compare(pair,areas,palette):
+    a,b=pair
+    require(a.shape==b.shape,'Image size')
+    ok=np.zeros_like(a,bool)
+    for x,y,w,h,t,*_ in areas:
+        rect(ok,x,y,w,h)
+        require(t and np.any(a[y:y+h,x:x+w]!=b[y:y+h,x:x+w]),'Empty label')
+    p=np.frombuffer(palette,'<u2')
+    m=(p[a]!=p[b])|((a%16==0)!=(b%16==0))|(a%16!=b%16)
+    require(not np.any(m & ~ok),'Out-of-area change')
+    return dict(pixels=int(m.sum()),regions=len(areas),outside=0)
+
+
+def ui1(before,after,info):
+    result={}
+    entries={}
+    for i,j,seq,bb in info:
+        entries.setdefault((i,j),{})[seq]=bb
+    for (i,j),maps in entries.items():
+        src,dst=before[i],after[i]
+        if i in (55,56,60):
+            require(len(maps)==1,'Single object')
+            k,area=next(iter(maps.items()))
+            pos=48+32*k
+            left,right=layer(src,j),layer(dst,j)
+            require(left[0]==right[0]=='NCGR','Object bank')
+            a,b=left[1],right[1]
+            require(pos+128<=48+u(a,40) and a[:pos]==b[:pos] and a[pos+128:]==b[pos+128:],'Sprite slot')
+            u0,v0=[tile_order(tiles(t[pos:pos+128]),32) for t in (a,b)]
+            require(np.array_equal(u0==0,v0==0),'Sprite transparency')
+            for rom,window in [(before,u0),(after,v0)]:
+                raw33=ndspy.lz10.decompress(layer(rom[33],8)[1])
+                z=119 if area[0][-1]=='СОВЕТ' else 133
+                ref=tile_order(tiles(raw33[48+z*32:48+(z+4)*32]),32)
+                if z==119:
+                    ref=np.array([0,5,2,4,255,255,255,1,255,3],np.uint8)[np.roll(ref,-1,axis=0)]
+                require(np.array_equal(window,ref),'Sprite duplicate')
+            result[f'{i}/{j}/object']=compare([u0,v0],area,np.arange(16,dtype='<u2').tobytes())
+            continue
+        banks=[]
+        for data in (src,dst):
+            tag,blk=layer(data,j)
+            require(tag=='pNCG' and blk[:1]==b'\x10','Texture type')
+            banks.append(ndspy.lz10.decompress(blk))
+        n=u(banks[0],40)
+        a,b=banks
+        require(a[:48]==b[:48] and a[48+n:]==b[48+n:] and len(a)==len(b),'NCGR structure')
+        if i==33 and j in [52,55]:
+            require(layer(src,53)==layer(dst,53) and layer(src,54)==layer(dst,54),'Direct palette and map')
+            pl=layer(src,53)[1]
+            pal=pl[40:40+u(pl,32)]
+            result[f'{i}/{j}/direct']=compare([tile_order(tiles(t[48:48+n]),256)for t in banks],maps[54],pal)
+            sc=layer(src,54)[1]
+            pair=[board(t[48:48+n],sc[36:36+u(sc,32)],32)for t in banks]
+            result[f'{i}/{j}/view']=compare(pair,[[40,72,184,48,'message']],pal)
+            continue
+        z=j+1 if i in (34,35,36) else j-2
+        tag,p=layer(src,z)
+        require(tag=='NCLR' and layer(dst,z)==(tag,p),'Palette replaced')
+        for k in range(j+1,u(src,4)):
+            typ,ma=layer(src,k)
+            if typ in ('pNCG','NCGR'):break
+            if typ!='NSCR':continue
+            ty,mb=layer(dst,k)
+            q=u(ma,32)
+            require(ty==typ and ma[:36]==mb[:36] and ma[36+q:]==mb[36+q:] and len(ma)==len(mb),'Map structure')
+            pair=[board(t[48:48+n],g[36:36+q],h(g,24)//8)for t,g in zip(banks,(ma,mb))]
+            result[f'{i}/{j}/{k}']=compare(pair,maps.pop(k,[]),p[40:40+u(p,32)])
+        require(not maps,'Map missing')
+    return result
+
+
+def ui23(a,b,info):
+    result={}
+    for i,ls in info:
+        require(a[i+1]==b[i+1],'Palette replaced')
+        tex=[inflate(t[i]) for t in (a,b)]
+        require(len(tex[0])==len(tex[1]),'Bank length')
+        if i in (1091,6279):
+            pair=[tile_order(tiles(z),64)for z in tex]
         else:
-            for index,widths,height,x,y,w,ht,name in areas:
-                window=np.zeros((height,sum(widths)),bool)
-                rect(window,x,y,w,ht)
-                p=index*256
-                left=0
-                for width in widths:
-                    block=window[:,left:left+width]
-                    out=block.reshape(-1,8,width//8,8).transpose(0,2,1,3).ravel()
-                    mask[p:p+len(out)]|=out
-                    p+=len(out)
-                    left+=width
-        results[str(i)]=report(a,b,mask,len(areas))
-    return results
+            tables=[inflate(t[i+2])for t in (a,b)]
+            x,y=tables
+            w,r,off,pitch=unpack_from('<4I',x)
+            stop=off+r*pitch
+            require(off==16 and w*2==pitch and x[:off]==y[:off] and x[stop:]==y[stop:] and len(x)==len(y),'Map size')
+            pair=[board(t,s[off:stop],w) for t,s in zip(tex,tables)]
+        result[str(i)]=compare(pair,ls,a[i+1])
+    return result
 
 
-def main():
-    if not __debug__:raise ValueError("Run without -O")
-    results={}
-    for key,fn in [("l1",ui1),("l2",ui2)]:
-        results[key]=fn(*(DS(Path(root,key+".nds").read_bytes())for root in ["baseline","out"]))
-        print(key,sum(d["rectangles"]for d in results[key].values()))
-    Path("texture_check.json").write_text(json.dumps(results,indent=2)+"\n",encoding="utf-8")
-
-
-if __name__=="__main__":main()
+if __name__=='__main__':
+    report={}
+    for k in range(1,4):
+        game='l'+str(k)
+        a,b=[DS(Path(d,game+'.nds').read_bytes())for d in ('baseline','out')]
+        spec=json.loads(Path(__file__).with_name(f'battle{k}.json').read_text(encoding='utf8'))
+        if k==1:r=ui1(a,b,spec)
+        elif k==2:r=ui23(a,b,[(i,v)for i,j,l,v in spec])
+        else:r=ui23(a,b,[(int(i),o['labels'])for i,o in spec.items()])
+        report[game]=r
+        print(game,len(r),sum(t['pixels']for t in r.values()),sum(t['regions']for t in r.values()))
+    Path('texture_check.json').write_text(json.dumps(report,indent=2)+'\n')

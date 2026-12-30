@@ -3,42 +3,42 @@
     "Name": "Luminous Arc (USA)",
     "ID": "ANIE",
     "Input": "30c8c2bf9eced043c4a993f43076fd8532a2df038d65ae5bed62a8cba8c87bed",
-    "Output": "8d44debcc6d83324a502b9ab24519a9ab5f01c28351b2c26c2127db375638693",
-    "Patch": "Luminous-Arc-USA-RU-0.4.bps"
+    "Output": "a7ce8ba300753af26e4ee10c505353547e6ac1001f96b5bdf634b2d3dff7e976",
+    "Patch": "Luminous-Arc-USA-RU-0.5.bps"
   },
   {
     "Name": "Luminous Arc 2 (USA)",
     "ID": "YL2E",
     "Input": "dd6fc8a1e8a9019f75ec6683bbbdb001ded9fab7328b2e3802260b7a870064aa",
-    "Output": "879560d172d5c17d54f627d14a71ffd631749a2aea3693dc294c3b75ccac0f1b",
-    "Patch": "Luminous-Arc-2-USA-RU-0.4.bps"
+    "Output": "f85c38d99ec34e8d5cd0c10326fe9ea8a71143f5ccd3b9474b3ab2253ddb1dd0",
+    "Patch": "Luminous-Arc-2-USA-RU-0.5.bps"
   },
   {
     "Name": "Luminous Arc 3 — Eyes (Japan, T-En v1.0)",
     "ID": "BLUJ",
     "Input": "fa55e7876b107d8010257b0508e917fa0f7dfd5ba70357cacf562b4145ddad2a",
-    "Output": "ded109c8f8a72701ed97fb6724a48c6576b2be476d26c9a7d928681f0eee430d",
-    "Patch": "Luminous-Arc-3-Eyes-Japan-T-En-1.0-RU-0.4.bps"
+    "Output": "d6f859f5149b83018b455d61fc405959b268132eac84c7b7c1a12d693a438110",
+    "Patch": "Luminous-Arc-3-Eyes-Japan-T-En-1.0-RU-0.5.bps"
   },
   {
     "Name": "Children of Mana (USA)",
     "ID": "ASEE",
     "Input": "78447e7b040e68f71e3f2d6e1cb2d7c3b0e2246e6105d41e1fdbd4d3b050d0d5",
-    "Output": "fb4aaef8691bf86e9fed3d35e57a9545505a0a28ca84c91e1cb4b42bfca1d83d",
-    "Patch": "Children-of-Mana-USA-RU-0.4.bps"
+    "Output": "a0e54a11f82e12abfc9554691868d4c227d1065f610a710fce46e0050fefa461",
+    "Patch": "Children-of-Mana-USA-RU-0.5.bps"
   },
   {
     "Name": "Heroes of Mana (USA)",
     "ID": "AHEE",
     "Input": "6d7dd6028354c1a9596a4eed19954cf32bdc50f1e5e859ec9b6c67e4c89dda42",
-    "Output": "a6576205308b8168c658f5ea5be6599835a930c76d5a3cbf61febb19a044b2d1",
-    "Patch": "Heroes-of-Mana-USA-RU-0.4.bps"
+    "Output": "17722bb78640f614628b4ce52dfa82ac051533efd6fe338b3fb3af283785ce49",
+    "Patch": "Heroes-of-Mana-USA-RU-0.5.bps"
   },
   {
     "Name": "Sword of Mana (USA, Australia)",
     "ID": "AVSE",
     "Input": "767d6139a8d5a9c79514384e77b6c651d31dc86036c6fee05b9ae64697c251b7",
-    "Output": "d40365d36f516aa18f4be4e9d5c9c32d1e8fb7406d877bca6b0d5bb86eacad9d",
-    "Patch": "Sword-of-Mana-USA-Australia-RU-0.4.bps"
+    "Output": "0686cb2b22c977318747bb72eef868fbd63dc7bffd1e28d71355512094272c72",
+    "Patch": "Sword-of-Mana-USA-Australia-RU-0.5.bps"
   }
 ]

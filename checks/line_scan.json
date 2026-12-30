@@ -1,18 +1,18 @@
 {
   "l2": {
-    "output": "879560d172d5c17d54f627d14a71ffd631749a2aea3693dc294c3b75ccac0f1b",
+    "output": "f85c38d99ec34e8d5cd0c10326fe9ea8a71143f5ccd3b9474b3ab2253ddb1dd0",
     "summary": {
       "records": 16736,
-      "pages": 17543,
-      "measured_pages": 17533,
-      "lines": 26252,
+      "pages": 17519,
+      "measured_pages": 17509,
+      "lines": 26220,
       "special_pages": 10,
       "flagged_pages": 0
     },
     "candidates": []
   },
   "l3": {
-    "output": "ded109c8f8a72701ed97fb6724a48c6576b2be476d26c9a7d928681f0eee430d",
+    "output": "d6f859f5149b83018b455d61fc405959b268132eac84c7b7c1a12d693a438110",
     "summary": {
       "records": 28497,
       "pages": 30508,

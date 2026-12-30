@@ -1,0 +1,89 @@
+{
+  "target_sha256": "0686cb2b22c977318747bb72eef868fbd63dc7bffd1e28d71355512094272c72",
+  "v04_sha256": "d40365d36f516aa18f4be4e9d5c9c32d1e8fb7406d877bca6b0d5bb86eacad9d",
+  "v02_sha256": "1034233dde05a28ee50e87a951de2a462128f591f06e8f5d22fa8dc671136e20",
+  "source_sha256": "767d6139a8d5a9c79514384e77b6c651d31dc86036c6fee05b9ae64697c251b7",
+  "bytes": 33554432,
+  "changed_bytes_vs_04": {
+    "action": 205,
+    "story": 51351
+  },
+  "changed_bytes_vs_02": {
+    "glyph": 41,
+    "action": 817,
+    "shop": 574,
+    "badge": 12775,
+    "system": 1015,
+    "wrap": 27838,
+    "story": 128719,
+    "orthography": 5171,
+    "menu": 2439
+  },
+  "outside_intervals": 0,
+  "zones_vs_04": 534,
+  "zones_vs_02": 2835,
+  "story": {
+    "story": 530,
+    "checked": 4372,
+    "commands": 5363,
+    "portrait_px": 156,
+    "lines": 17663,
+    "plain_px": 198
+  },
+  "automatic_layout_flags_before": {
+    "short_last_word": 0,
+    "particle_start": 0,
+    "oneword_tail": 4
+  },
+  "automatic_layout_flags_after": {
+    "short_last_word": 0,
+    "particle_start": 0,
+    "oneword_tail": 0
+  },
+  "remaining_review_ids": [],
+  "menu": {
+    "tables": 57,
+    "entries": 3578,
+    "max_px": 202,
+    "changed_entries": 0
+  },
+  "system": {
+    "records": 124,
+    "changed_bytes": 0,
+    "address_mismatch_vs_US": 0
+  },
+  "command_mismatch": 0,
+  "story_address_mismatch": 0,
+  "story_length_mismatch": 0,
+  "line_count_mismatch": 0,
+  "graphics": {
+    "size": [
+      16,
+      16
+    ],
+    "transparent_pixel_mismatch": 0,
+    "new_palette_indices": 0,
+    "actions": [
+      {
+        "offset": "0xdb199c",
+        "text": "ДА!",
+        "size": 128
+      },
+      {
+        "offset": "0xe58c14",
+        "text": "ДА!",
+        "size": 128
+      },
+      {
+        "offset": "0xe5e394",
+        "text": "АМИГО!",
+        "size": 128
+      },
+      {
+        "offset": "0xe5d814",
+        "text": "МАКС",
+        "size": 128
+      }
+    ]
+  }
+}
