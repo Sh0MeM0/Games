@@ -1,0 +1,5 @@
+ff2a0bab0e07f5a0ccc247a255f138d2c9bd241f9b05a68f15e8ed87328ba5f0  7th Dragon [RU 0.11].nds
+c135429a3ad5b084edeb7ebe4a7aaff9dda1f45599e0bbfe5872c65224a2df7f  Blue Dragon Plus [RU 0.11].nds
+49e60fe0fcff262ed973ca8b3c6eae63ceb86c94b3ac8ab78b8a0a3914708bcd  Contact [RU 0.11].nds
+c9db7b75706c6a37bce13eb2c1229607fde5062b69084edf92deb477fbc90bee  From the Abyss [RU 0.11].nds
+a274728b8fede13a7de850dc3c6a40c315251aa6a83f6c837ff811423254f8e9  Magical Starsign [RU 0.11].nds
