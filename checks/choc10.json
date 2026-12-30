@@ -1,0 +1,410 @@
+{
+  "sha256": "b43b8a8a484bb021933c315617c4b3700af1054c20f34d091d5f41915a9df534",
+  "base_sha256": "903f769110b815e3e01671364c8b76f15b23666757316bf626c580e5ccab3a4f",
+  "total_files": 4176,
+  "changed_vs_stock": 1101,
+  "relocated_vs_stock": 34,
+  "changed_vs_09": [
+    1116,
+    1148,
+    1149,
+    1157,
+    1171,
+    1172,
+    1173,
+    1188,
+    1193,
+    1198,
+    1205,
+    1223,
+    1225,
+    1237,
+    1496,
+    1499,
+    1502,
+    1503,
+    1518,
+    1524,
+    1531,
+    1538,
+    1546,
+    1560,
+    1581,
+    1595,
+    1604,
+    1605,
+    1606,
+    1672,
+    1677,
+    1689,
+    1698,
+    1715,
+    1721,
+    1723,
+    1724,
+    1725,
+    1729,
+    1733,
+    1738,
+    1743,
+    1746,
+    1765,
+    1768,
+    1778,
+    1787,
+    1793,
+    1807,
+    1812,
+    1821,
+    1852,
+    1857,
+    1859,
+    1862,
+    1867,
+    1868,
+    1884,
+    1890,
+    1896,
+    1904,
+    1905,
+    1909,
+    1931,
+    1956,
+    1979,
+    1998,
+    2001,
+    2006,
+    2011,
+    2012,
+    2013,
+    2014,
+    2030,
+    2048,
+    2072,
+    2085,
+    2106,
+    2407,
+    2410,
+    2425,
+    2428,
+    2431,
+    2437,
+    2440,
+    2443,
+    2446,
+    2458,
+    2464,
+    2467,
+    3018,
+    3053,
+    3098,
+    3099,
+    3100,
+    3101,
+    3102,
+    3104,
+    3105,
+    3106,
+    3108,
+    3109,
+    3110,
+    3111,
+    3112,
+    3113,
+    3130,
+    3131,
+    3146,
+    3147,
+    3148,
+    3149,
+    3151,
+    3152,
+    3153,
+    3154,
+    3155,
+    3156,
+    3169,
+    4065,
+    4076,
+    4173
+  ],
+  "relocated_vs_09": 0,
+  "bytes_changed_vs_09": 79589,
+  "bytes_changed_outside_permitted_files_vs_09": 0,
+  "lz10_checked": 7,
+  "changed_script_text": 94,
+  "card_awards": 82,
+  "dialog_and_signs": 94,
+  "ptx_files_edited": 38,
+  "ptx_entries_updated": 48,
+  "act_weak_endings": 0,
+  "ptx_weak_endings": 0,
+  "edited_references": 324,
+  "shared_references": 1,
+  "act_cyrillic_distinct": 63,
+  "card_cyrillic_distinct": 58,
+  "updated_ACT_files": 77,
+  "card_width": 83,
+  "card_numeric_checked": 127,
+  "pobj_count": 7,
+  "pobj_cells": 20,
+  "act_files": 344,
+  "act_dialogs": 1853,
+  "act_unique": 1169,
+  "act_pages": 1775,
+  "act_max_width": 174,
+  "ptx_rows": 393,
+  "ptx_max_width": 139,
+  "fixed_text_slots": 257,
+  "award_slots": 0,
+  "changed_page_occurrences": 294,
+  "zero_padding_bytes": 1166,
+  "unchanged_numeric_sequences": true,
+  "crc32": "2AB30F0D",
+  "act_reworded": 74,
+  "act_reflow_only": 20,
+  "ptx_unique_reflow_or_reword": 39,
+  "ptx_unique_reword": 6,
+  "emulator": {
+    "version": "DeSmuME 0.9.12 JIT",
+    "image_crc32": "2AB30F0D",
+    "game_code": "AEHE",
+    "fresh_boot": true,
+    "opening": "menu and chapter 1 through Croma dialogue",
+    "qa_approach": "stock duel events called in emulator memory",
+    "behemoth_opening": {
+      "player_hp": [
+        20,
+        20
+      ],
+      "opponent_hp": [
+        12,
+        10,
+        8
+      ],
+      "defense_triggered": true
+    },
+    "iron_giant_opening": {
+      "player_hp": [
+        20,
+        17,
+        14
+      ],
+      "opponent_hp": [
+        25,
+        24
+      ]
+    },
+    "checkpoint_replay_vs_09": {
+      "victory": {
+        "prior_version_state_sha256": "6e7115c7f33e96ff948a83c7e7e6b52287eb124be67d07b24dcdb8b2e71e930b",
+        "frames_checked": 29,
+        "identical_frames": 29,
+        "different_frames": []
+      },
+      "defeat": {
+        "prior_version_state_sha256": "9714ad39cc147c9fb60bbec5cde451d8837f406bb8be96fb120479cb2bb5267a",
+        "frames_checked": 21,
+        "identical_frames": 21,
+        "different_frames": []
+      }
+    },
+    "defeat_extra_capture_step_frames": 10,
+    "opening_vs_09": {
+      "frames": 68,
+      "identical": 61,
+      "dialog_changes": {
+        "normal302": [
+          102,
+          346,
+          242,
+          378
+        ],
+        "normal303": [
+          102,
+          346,
+          206,
+          356
+        ],
+        "normal304": [
+          102,
+          346,
+          206,
+          356
+        ],
+        "normal305": [
+          102,
+          346,
+          206,
+          356
+        ],
+        "normal306": [
+          102,
+          346,
+          206,
+          356
+        ],
+        "normal307": [
+          102,
+          346,
+          242,
+          378
+        ],
+        "normal705": [
+          50,
+          335,
+          216,
+          370
+        ]
+      }
+    },
+    "complete_duels_010": {
+      "all_states_010": true,
+      "hp_samples": "changes read from full health counters visible on captured frames",
+      "behemoth_victory": [
+        {
+          "capture": "r100",
+          "player_hp": 20,
+          "opponent_hp": 12
+        },
+        {
+          "capture": "r209",
+          "player_hp": 20,
+          "opponent_hp": 10
+        },
+        {
+          "capture": "r308",
+          "player_hp": 20,
+          "opponent_hp": 8
+        },
+        {
+          "capture": "br506",
+          "player_hp": 16,
+          "opponent_hp": 8
+        },
+        {
+          "capture": "br510",
+          "player_hp": 16,
+          "opponent_hp": 6
+        },
+        {
+          "capture": "br527",
+          "player_hp": 16,
+          "opponent_hp": 4
+        },
+        {
+          "capture": "br611",
+          "player_hp": 12,
+          "opponent_hp": 4
+        },
+        {
+          "capture": "br615",
+          "player_hp": 12,
+          "opponent_hp": 2
+        },
+        {
+          "capture": "br631",
+          "player_hp": 12,
+          "opponent_hp": 0
+        }
+      ],
+      "iron_giant_defeat": [
+        {
+          "capture": "i100",
+          "player_hp": 20,
+          "opponent_hp": 25
+        },
+        {
+          "capture": "i110",
+          "player_hp": 17,
+          "opponent_hp": 25
+        },
+        {
+          "capture": "i115",
+          "player_hp": 17,
+          "opponent_hp": 24
+        },
+        {
+          "capture": "i206",
+          "player_hp": 14,
+          "opponent_hp": 24
+        },
+        {
+          "capture": "i305",
+          "player_hp": 14,
+          "opponent_hp": 23
+        },
+        {
+          "capture": "i406",
+          "player_hp": 14,
+          "opponent_hp": 22
+        },
+        {
+          "capture": "gi504",
+          "player_hp": 12,
+          "opponent_hp": 22
+        },
+        {
+          "capture": "gi517",
+          "player_hp": 9,
+          "opponent_hp": 22
+        },
+        {
+          "capture": "gi539",
+          "player_hp": 4,
+          "opponent_hp": 22
+        },
+        {
+          "capture": "gi624",
+          "player_hp": 4,
+          "opponent_hp": 21
+        },
+        {
+          "capture": "gi640",
+          "player_hp": 4,
+          "opponent_hp": 20
+        },
+        {
+          "capture": "gi736",
+          "player_hp": 4,
+          "opponent_hp": 19
+        },
+        {
+          "capture": "gi808",
+          "player_hp": 4,
+          "opponent_hp": 18
+        },
+        {
+          "capture": "gi824",
+          "player_hp": 4,
+          "opponent_hp": 17
+        },
+        {
+          "capture": "gi835",
+          "player_hp": 1,
+          "opponent_hp": 17
+        },
+        {
+          "capture": "gi907",
+          "player_hp": 1,
+          "opponent_hp": 16
+        },
+        {
+          "capture": "gi923",
+          "player_hp": 0,
+          "opponent_hp": 16
+        }
+      ],
+      "returned_to_field_after_both": true
+    }
+  },
+  "images_sha256": {
+    "choc10-duels.png": "c5f612eaa7583a4045e0039cc923ac628b49fa98bc0f60ff917b398c10b67746",
+    "choc10-layout.png": "92a9b020a9aef606a59a6c913a82a315622a0c50020d7132faee2a2dd2593c06",
+    "choc10-story.png": "22bad260847f0299859520c1db961f154b8fe827eb6b0746846f2082a62385f0",
+    "choc10-ui.png": "d012cdf2d2de7d9e155c16554299a3d2ae9bc672a76caa923bbfbca5670ac3f8",
+    "choc10-outcomes.png": "f36a75dd06cfb416b3e7ea6cb5349086a0c84c18df94369a1aa0b6832e7fd283",
+    "choc10-live.png": "bf585125f95953d476c65d44f71a1b0631c1595dfb95cdaa8996a427befd6ceb",
+    "choc10-full.png": "0e21dac0a05f7c4154ed06155dc5660c25b8be8820ef5b89e42e731e7df90ab3"
+  }
+}

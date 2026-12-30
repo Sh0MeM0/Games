@@ -1,4 +1,4 @@
-"""Сравнение двух локальных копий одной игры после установки 0.8 и 0.9."""
+"""Сравнение двух локальных копий одной игры после установки 0.9 и 0.10."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -69,6 +69,67 @@ def check_status(old, new):
             require(left[pos] == right[pos], f"Изменён защищённый тайл {tile}")
 
 
+def unpack_tiles(data):
+    size = int.from_bytes(data[:4], "big")
+    require(size in (2688, 3168, 7936), "Размер атласа Tactics Advance")
+    raw = bytearray()
+    i = 4
+    while len(raw) < size:
+        tag = data[i]
+        i += 1
+        if tag >= 128:
+            n = 3 + ((tag >> 3) & 15)
+            dist = ((tag & 7) << 8) + data[i] + 1
+            i += 1
+        elif tag >= 64:
+            n = tag - 63
+            raw.extend(data[i:i+n])
+            i += n
+            continue
+        elif tag >= 32:
+            raw.extend(bytes(tag - 30))
+            continue
+        elif tag >= 16:
+            v, = struct.unpack_from(">H", data, i)
+            i += 2
+            n = 4 + 16 * (v >> 14) + (tag & 15)
+            dist = (v & 16383) + 1
+        elif tag in (1, 2):
+            raw.extend(bytes([255 if tag == 1 else 0]) * (data[i]+3))
+            i += 1
+            continue
+        else:
+            require(tag == 0, "Неверная команда сжатия Tactics Advance")
+            n = data[i] + 5
+            dist = struct.unpack_from(">H", data, i+1)[0] + 1
+            i += 3
+        require(0 < dist <= len(raw), "Ссылка за пределы данных Tactics Advance")
+        for _ in range(n):
+            raw.append(raw[-dist])
+    require(len(raw) == size and i == len(data), "Не совпала граница графики Tactics Advance")
+    return raw
+
+
+def check_pictures(old, new):
+    # Адреса и координаты прямоугольников в исходном порядке 4-битных тайлов.
+    regions = [
+        (0x431510, 0x431906, [((9, 23), 0, 0, 61, 16), ((37, 51), 0, 0, 97, 16)]),
+        (0xDF02D4, 0xDF078E, [((73, 83), 8, 5, 17, 9)]),
+        (0x432510, 0x4334A7, [((42,), 9, 0, 16, 8)]),
+    ]
+    for start, end, labels in regions:
+        a, b = [unpack_tiles(v[start:end]) for v in (old, new)]
+        require(len(a) == len(b), "Разные размеры атласов")
+        mask = bytearray(len(a))
+        for rows, x0, y0, w, h in labels:
+            for y in range(y0, y0+h):
+                for x in range(x0, x0+w):
+                    p = (rows[y//8] + x//8)*32 + 4*(y%8) + (x%8)//2
+                    mask[p] |= 15 << ((x%2)*4)
+        require(not any((x ^ y) & ~m for x, y, m in zip(a, b, mask)),
+                "Изменён пиксель вне надписи Tactics Advance")
+
+
 def messages(data):
     """Проверить поток LZ40, границы указателей и завершение UTF-16LE."""
     require(data[0] == 64, "Неверная сигнатура LZ40")
@@ -120,18 +181,20 @@ def check_messages(old, new, info):
         for before, after in zip(a, b):
             if before == after:
                 continue
+            require(len(before.encode("utf-16le")) == len(after.encode("utf-16le")),
+                    "Изменилось смещение строки Dark Dawn")
             total += 1
             x, y = commands.findall(before), commands.findall(after)
             if "\uf016" in x or "\uf016" in y:
                 require(x == y and before.count("\n") == after.count("\n"), "Команды выбора")
-            require([v for v in x if v != "\uf001"] == [v for v in y if v != "\uf001"],
+            require(x == y,
                     "Нарушена последовательность команд Dark Dawn")
-    require(total == 73, "Число исправленных сообщений Dark Dawn")
+    require(total == 2816, "Число исправленных сообщений Dark Dawn")
 
 
 def check(old, new, info):
     require(len(old) == len(new) == info["size"], "Размер игры изменился")
-    require(sha(old) == info["sha256_08"], "Не совпала сумма версии 0.8")
+    require(sha(old) == info["sha256_09"], "Не совпала сумма версии 0.9")
     if "file_ids" in info:
         base, before = fat(old)
         other, after = fat(new)
@@ -145,6 +208,7 @@ def check(old, new, info):
             require((old[a:b] != new[x:y]) == (i in allowed), f"Неожиданное содержимое файла {i}")
     if info["id"] == "AFXP":
         check_status(old, new)
+        check_pictures(old, new)
     if info["id"] == "BO5E":
         check_messages(old, new, info)
     if info["id"] == "YBSJ":
@@ -172,24 +236,24 @@ def check(old, new, info):
         cursor = end
     require(old[cursor:] == new[cursor:], "Изменился конец файла вне разрешённых областей")
     require(total == info["changed_bytes"], "Не совпало число изменённых байтов")
-    require(sha(new) == info["sha256_09"], "Не совпала сумма версии 0.9")
+    require(sha(new) == info["sha256_10"], "Не совпала сумма версии 0.10")
     return total
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("v08", type=Path)
     parser.add_argument("v09", type=Path)
+    parser.add_argument("v10", type=Path)
     args = parser.parse_args()
     table = Path(__file__).resolve().parent / "checks" / "update.json"
     records = json.loads(table.read_text(encoding="utf-8"))["games"]
-    old = args.v08.read_bytes()
-    new = args.v09.read_bytes()
+    old = args.v09.read_bytes()
+    new = args.v10.read_bytes()
     digest = sha(old)
-    info = next((i for i in records if i["sha256_08"] == digest), None)
-    require(info, "Первым файлом должна быть игра с переводом 0.8")
+    info = next((i for i in records if i["sha256_09"] == digest), None)
+    require(info, "Первым файлом должна быть игра с переводом 0.9")
     total = check(old, new, info)
-    print(info["id"], "0.8 → 0.9. Изменено байтов", total)
+    print(info["id"], "0.9 → 0.10. Изменено байтов", total)
     if "file_ids" in info:
         print("Проверено адресов файлов DS", info["files"])
     print("Суммы совпали. За пределами указанных диапазонов отличий нет.")

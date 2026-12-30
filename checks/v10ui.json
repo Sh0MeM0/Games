@@ -3,37 +3,37 @@
     "game": 1,
     "before": {
       "one_letter_end": 0,
-      "proclitic_or_pronoun_end": 120,
+      "proclitic_or_pronoun_end": 0,
       "enclitic_begin": 0,
       "one_word_story_tail": 0,
-      "story_lines": 19746
+      "story_lines": 19719
     },
     "after": {
       "one_letter_end": 0,
       "proclitic_or_pronoun_end": 0,
       "enclitic_begin": 0,
       "one_word_story_tail": 0,
-      "story_lines": 19719
+      "story_lines": 19700
     },
-    "target_sha256": "686c8c861fb338dd47a199b20538f481ee557764300b5a7b91941dd44ff8d714"
+    "target_sha256": "993de316ade480fe4dc73e681c5371ebc1e8bed1eef92665212eabfc3881838e"
   },
   {
     "game": 2,
     "before": {
-      "one_letter_end": 0,
-      "proclitic_or_pronoun_end": 121,
-      "enclitic_begin": 0,
-      "one_word_story_tail": 0,
-      "story_lines": 20681
-    },
-    "after": {
       "one_letter_end": 0,
       "proclitic_or_pronoun_end": 0,
       "enclitic_begin": 0,
       "one_word_story_tail": 0,
       "story_lines": 20671
     },
-    "target_sha256": "e43730a33b4dec5b294deeb86980833506a85715cc76d41bb27c3aa9893727ed",
+    "after": {
+      "one_letter_end": 0,
+      "proclitic_or_pronoun_end": 0,
+      "enclitic_begin": 0,
+      "one_word_story_tail": 0,
+      "story_lines": 20659
+    },
+    "target_sha256": "835fccc2f7b2dd0b4e145f70bf3ba73f90c21006bcaab7684175e795763d7fae",
     "summon": {
       "joined_ids": [
         51,

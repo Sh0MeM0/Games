@@ -1,6 +1,6 @@
 {
   "game": 2,
-  "target_sha256": "e43730a33b4dec5b294deeb86980833506a85715cc76d41bb27c3aa9893727ed",
+  "target_sha256": "835fccc2f7b2dd0b4e145f70bf3ba73f90c21006bcaab7684175e795763d7fae",
   "verified_foreground_bits_per_icon": 128,
   "native_tile_offsets": [
     6824944,

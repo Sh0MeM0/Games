@@ -1,0 +1,80 @@
+[
+  {
+    "game": 1,
+    "target_sha256": "993de316ade480fe4dc73e681c5371ebc1e8bed1eef92665212eabfc3881838e",
+    "tests": [
+      {
+        "text": "Начать",
+        "edge_xyxy": [
+          212,
+          144,
+          216,
+          152
+        ],
+        "pixels": 32,
+        "overwritten": 0
+      },
+      {
+        "text": "Загрузить",
+        "edge_xyxy": [
+          212,
+          144,
+          216,
+          152
+        ],
+        "pixels": 32,
+        "overwritten": 0
+      },
+      {
+        "text": "Копия",
+        "edge_xyxy": [
+          212,
+          144,
+          216,
+          152
+        ],
+        "pixels": 32,
+        "overwritten": 0
+      }
+    ]
+  },
+  {
+    "game": 2,
+    "target_sha256": "835fccc2f7b2dd0b4e145f70bf3ba73f90c21006bcaab7684175e795763d7fae",
+    "tests": [
+      {
+        "text": "Начать",
+        "edge_xyxy": [
+          228,
+          144,
+          232,
+          152
+        ],
+        "pixels": 32,
+        "overwritten": 0
+      },
+      {
+        "text": "Загрузить",
+        "edge_xyxy": [
+          228,
+          144,
+          232,
+          152
+        ],
+        "pixels": 32,
+        "overwritten": 0
+      },
+      {
+        "text": "Копия",
+        "edge_xyxy": [
+          228,
+          144,
+          232,
+          152
+        ],
+        "pixels": 32,
+        "overwritten": 0
+      }
+    ]
+  }
+]

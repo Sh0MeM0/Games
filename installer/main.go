@@ -133,6 +133,14 @@ type Job struct {
 
 // Only digests are retained. The previous patches are not bundled.
 var previousVersion = map[string]string{
+	"686c8c861fb338dd47a199b20538f481ee557764300b5a7b91941dd44ff8d714": "AGSE",
+	"e43730a33b4dec5b294deeb86980833506a85715cc76d41bb27c3aa9893727ed": "AGFE",
+	"d887a36c0c341bbe1abc21f894df41baf02ff58d5bb0a03bcc66db8e00f6d735": "BO5E",
+	"6f6ab2d59b804a8df9ea3c52d5b91043d187cf8c7731d1dfec56af9d88bcb268": "BE8P",
+	"cbf9d78c3db3e5e5f276c5fbb5f3d301dd8655b196e4f918427de693bf7cb9cf": "YFEP",
+	"3aa973b7dd130b640ba9908c3033df9f3442c205fa2ba5aca561ad5cd159278b": "AFXP",
+	"903f769110b815e3e01671364c8b76f15b23666757316bf626c580e5ccab3a4f": "AEHE",
+	"055bc6a2da2af2d950ee8a0b08e6a148b7e9baa5f2198f10530a243528d6eb41": "YBSJ",
 	"159a7b2b7ef6c786ac04e383f2bda40c0aa128f2f507c26fe32a1fe46203307a": "AGSE",
 	"b963ff71138a15824821025a787da6c8a798c70aa409c2dc81adef0d002733d0": "AGFE",
 	"e381773bd43dd3b4bc922c8e88dad7e0fae504e97ce0a58b92a2ad1685c51944": "BO5E",
@@ -198,7 +206,7 @@ var previousVersion = map[string]string{
 	"6ae85fc2cdc9d4e2dd807e03097ac347e812f66481e0f75bda9f2fb1af10e0f9": "AEHE",
 	"0c6d2db24acd9fc264265452ab5f2c4d9f062ffe5cb1cad7adbe7e1ea8780e1b": "YBSJ",
 }
-var previous = errors.New("Это копия с переводом одной из версий 0.1–0.8. Для обновления выберите исходную игру без русификатора. Старая копия и сохранения останутся на месте.")
+var previous = errors.New("Это копия с переводом одной из версий 0.1–0.9. Для обновления выберите исходную игру без русификатора. Старая копия и сохранения останутся на месте.")
 
 func prep(path string) (Job, error) {
 	var none Job
@@ -254,7 +262,7 @@ func prep(path string) (Job, error) {
 			if digest(result) != p.Output || string(result[offset:offset+4]) != p.ID {
 				return none, damaged
 			}
-			dst := path[:len(path)-len(ext)] + " [RU 0.9]" + ext
+			dst := path[:len(path)-len(ext)] + " [RU 0.10]" + ext
 			return Job{path, dst, p, result}, nil
 		}
 	}
@@ -315,7 +323,7 @@ func languageHint(id string) string {
 	case "YFEP":
 		return "В настройках Nintendo DS и в меню выбора языка игры выберите English."
 	case "BE8P":
-		return "В меню выбора языка игры выберите English."
+		return "В меню выбора языка игры выберите «РУССКИЙ»."
 	case "YBSJ", "AEHE", "BO5E":
 		return "В настройках Nintendo DS выберите English."
 	case "AGSE", "AGFE":

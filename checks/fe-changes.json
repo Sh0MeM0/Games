@@ -1,1284 +1,552 @@
 {
-  "base": "0.8",
-  "version": "0.9",
+  "base": "0.9",
+  "version": "0.10",
   "range_end": "exclusive",
   "fe8.gba": {
-    "base_sha256": "1633fa2fbb7b35765afdbcae958258dd458b0d09b30963d4bbd4755a2619b476",
-    "sha256": "6f6ab2d59b804a8df9ea3c52d5b91043d187cf8c7731d1dfec56af9d88bcb268",
+    "sha256_v09": "6f6ab2d59b804a8df9ea3c52d5b91043d187cf8c7731d1dfec56af9d88bcb268",
+    "sha256_v10": "a772ce7353f9d337dd12cc1e87001e6e0ec82b42de903ca05abe13e2f5d81290",
+    "base_sha256": "6f6ab2d59b804a8df9ea3c52d5b91043d187cf8c7731d1dfec56af9d88bcb268",
+    "sha256": "a772ce7353f9d337dd12cc1e87001e6e0ec82b42de903ca05abe13e2f5d81290",
     "bytes": 33554432,
     "assets": [
       {
-        "raw": 384,
-        "packed": 238,
-        "labels": [
-          [
-            "МИМО!",
-            0,
-            0,
-            32,
-            8
-          ],
-          [
-            "МИМО! (сжатие)",
-            32,
-            0,
-            40,
-            8
-          ]
+        "game": "FE8",
+        "start": 1001237,
+        "end_exclusive": 1001767,
+        "packed": 530,
+        "raw": 758,
+        "id": 2270,
+        "changes": [
+          {
+            "chunk": 4,
+            "before": "Нельзя дать ему погибнуть, иначе",
+            "after": "Если враги разобьют этот камень,"
+          }
         ],
-        "start": 10814960,
-        "end_exclusive": 10815198,
-        "changed_tiles": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8
-        ],
-        "changed_packed_bytes": 213,
-        "bpp": 4
+        "changed_packed_bytes": 457
       },
       {
-        "raw": 608,
-        "packed": 323,
-        "labels": [
-          [
-            "БЕЗ УРОНА!",
-            0,
-            0,
-            56,
-            8
-          ],
-          [
-            "БЕЗ УРОНА! (сжатие)",
-            56,
-            0,
-            64,
-            8
-          ]
+        "game": "FE8",
+        "start": 1002186,
+        "end_exclusive": 1002616,
+        "packed": 430,
+        "raw": 617,
+        "id": 2279,
+        "changes": [
+          {
+            "chunk": 48,
+            "before": "Уверен, у/него вы будете в безопасности.",
+            "after": "Уверен,/у него вы будете в безопасности."
+          },
+          {
+            "chunk": 60,
+            "before": "/Градо был нашим верным",
+            "after": "/Мы давно считали Градо"
+          },
+          {
+            "chunk": 60,
+            "before": " союзником./Почему же теперь напал?",
+            "after": " союзником./Почему они идут на нас?"
+          },
+          {
+            "chunk": 86,
+            "before": "Скачите, Сет,",
+            "after": "Быстрее, Сет!"
+          },
+          {
+            "chunk": 86,
+            "before": " скорее! Спаси её!",
+            "after": " Вывези её отсюда!"
+          }
         ],
-        "start": 10818140,
-        "end_exclusive": 10818463,
-        "changed_tiles": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14
-        ],
-        "changed_packed_bytes": 288,
-        "bpp": 4
+        "changed_packed_bytes": 228
       },
       {
-        "raw": 2048,
-        "packed": 529,
-        "labels": [
-          [
-            "Уровень +1",
-            0,
-            0,
-            80,
-            16
-          ]
+        "game": "FE8",
+        "start": 1003189,
+        "end_exclusive": 1003911,
+        "packed": 722,
+        "raw": 1064,
+        "id": 2288,
+        "changes": [
+          {
+            "chunk": 20,
+            "before": "Без тебя я бы не выбралась из/замка.",
+            "after": "Без тебя я бы не выбралась/из замка."
+          },
+          {
+            "chunk": 62,
+            "before": "Доберёмся до Фрелии, и день вашей/встречи непременно настанет.",
+            "after": "Когда мы доберёмся до Фрелии,/вы обязательно увидитесь с ними."
+          },
+          {
+            "chunk": 30,
+            "before": "Не знаю, кто был тот человек, но он/явно искал",
+            "after": "Не знаю, кем был тот человек, но он/явно искал"
+          }
         ],
-        "start": 10822416,
-        "end_exclusive": 10822945,
-        "changed_tiles": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          32,
-          33,
-          34,
-          35,
-          36,
-          37,
-          38,
-          39,
-          40,
-          41
-        ],
-        "changed_packed_bytes": 447,
-        "bpp": 4
+        "changed_packed_bytes": 519
       },
       {
+        "game": "FE8",
+        "start": 1004098,
+        "end_exclusive": 1004230,
+        "packed": 132,
+        "raw": 190,
+        "id": 2291,
+        "changes": [
+          {
+            "chunk": 30,
+            "before": "Брат немного научил меня владеть/мечом.",
+            "after": "Брат немного учил меня/биться на мечах."
+          }
+        ],
+        "changed_packed_bytes": 66
+      },
+      {
+        "game": "FE8",
+        "start": 1004230,
+        "end_exclusive": 1004299,
+        "packed": 69,
+        "raw": 99,
+        "id": 2292,
+        "changes": [
+          {
+            "chunk": 14,
+            "before": "Всё хорошо. Его топор",
+            "after": "Всё хорошо. Он ударил"
+          },
+          {
+            "chunk": 14,
+            "before": " медлителен, а/я проворна.",
+            "after": " топором,/но я увернулась."
+          }
+        ],
+        "changed_packed_bytes": 42
+      },
+      {
+        "game": "FE8",
+        "start": 1004369,
+        "end_exclusive": 1004463,
+        "packed": 94,
+        "raw": 131,
+        "id": 2295,
+        "changes": [
+          {
+            "chunk": 6,
+            "before": "Думаешь, сладить",
+            "after": "Думаешь, сладишь"
+          }
+        ],
+        "changed_packed_bytes": 71
+      },
+      {
+        "game": "FE8",
+        "start": 1006875,
+        "end_exclusive": 1007239,
+        "packed": 364,
+        "raw": 512,
+        "id": 2319,
+        "changes": [
+          {
+            "chunk": 16,
+            "before": " будешь/иметь дело со мной!",
+            "after": "/будешь иметь дело со мной!"
+          }
+        ],
+        "changed_packed_bytes": 321
+      },
+      {
+        "game": "FE8",
+        "start": 1007239,
+        "end_exclusive": 1007691,
+        "packed": 452,
+        "raw": 669,
+        "id": 2320,
+        "changes": [
+          {
+            "chunk": 18,
+            "before": " ехать прямо в/замок.",
+            "after": " ехать прямо/в замок."
+          }
+        ],
+        "changed_packed_bytes": 357
+      },
+      {
+        "start": 4271272,
+        "end_exclusive": 4271279,
+        "kind": "language",
+        "raw": 7,
+        "packed": 7,
+        "labels": [
+          "РУССКИЙ"
+        ],
+        "changed_packed_bytes": 7
+      },
+      {
+        "start": 12141036,
+        "end_exclusive": 12142061,
+        "kind": "flag",
         "raw": 4096,
-        "packed": 1853,
+        "packed": 1025,
         "labels": [
-          [
-            "1-е",
-            32,
-            0,
-            32,
-            15
-          ],
-          [
-            "2-е",
-            64,
-            0,
-            32,
-            15
-          ],
-          [
-            "3-е",
-            96,
-            0,
-            32,
-            15
-          ],
-          [
-            "4-е",
-            128,
-            0,
-            32,
-            15
-          ],
-          [
-            "Очки",
-            166,
-            4,
-            24,
-            12
-          ]
+          "Пиктограмма русского языка"
         ],
-        "start": 8171952,
-        "end_exclusive": 8173805,
-        "changed_tiles": [
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          19,
-          20,
-          21,
-          22,
-          23,
-          36,
-          37,
-          38,
-          39,
-          40,
-          41,
-          42,
-          43,
-          44,
-          45,
-          46,
+        "pixel_box": [
+          1,
+          1,
           47,
-          48,
-          49,
-          50,
-          51,
-          52,
-          53,
-          54,
-          55
+          31
         ],
-        "changed_packed_bytes": 1766,
-        "bpp": 4
-      },
-      {
-        "raw": 1536,
-        "packed": 432,
-        "labels": [
-          [
-            "И1",
-            7,
-            2,
-            18,
-            11
-          ],
-          [
-            "И2",
-            39,
-            2,
-            18,
-            11
-          ],
-          [
-            "И3",
-            71,
-            2,
-            18,
-            11
-          ],
-          [
-            "И4",
-            103,
-            2,
-            18,
-            11
-          ]
-        ],
-        "start": 8182604,
-        "end_exclusive": 8183036,
-        "changed_tiles": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          33,
-          34,
-          35,
-          36,
-          37,
-          38,
-          39,
-          40,
-          41,
-          42,
-          43,
-          44,
-          45,
-          46,
-          47
-        ],
-        "changed_packed_bytes": 395,
-        "bpp": 4
-      },
-      {
-        "raw": 768,
-        "packed": 441,
-        "labels": [
-          [
-            "Очки",
-            13,
-            1,
-            23,
-            7
-          ],
-          [
-            "Очки (низ)",
-            61,
-            0,
-            23,
-            4
-          ]
-        ],
-        "start": 8180256,
-        "end_exclusive": 8180697,
-        "changed_tiles": [
-          1,
-          2,
-          3,
-          4,
-          7,
-          8,
-          9,
-          10
-        ],
-        "changed_packed_bytes": 395,
-        "bpp": 4
-      },
-      {
-        "raw": 4096,
-        "packed": 1370,
-        "labels": [
-          [
-            "ФРЕЛИЯ",
-            178,
-            18,
-            52,
-            13
-          ]
-        ],
-        "start": 17965244,
-        "end_exclusive": 17966614,
-        "changed_tiles": [
-          86,
-          87,
-          88,
-          89,
-          90,
-          91,
-          92,
-          118,
-          119,
-          120,
-          121,
-          122,
-          123,
-          124
-        ],
-        "changed_packed_bytes": 1285,
-        "bpp": 4
-      },
-      {
-        "raw": 5120,
-        "packed": 1729,
-        "labels": [
-          [
-            "ГРАДО",
-            0,
-            32,
-            51,
-            8
-          ],
-          [
-            "ГРАДО (низ)",
-            56,
-            32,
-            51,
-            8
-          ]
-        ],
-        "start": 17972216,
-        "end_exclusive": 17973945,
-        "changed_tiles": [
-          128,
-          129,
-          130,
-          131,
-          132,
-          133,
-          134,
-          135,
-          136,
-          137,
-          138,
-          139,
-          140,
-          141
-        ],
-        "changed_packed_bytes": 1669,
-        "bpp": 4
-      },
-      {
-        "raw": 4096,
-        "packed": 1330,
-        "labels": [
-          [
-            "ДЖЕХАННА",
-            152,
-            16,
-            67,
-            16
-          ]
-        ],
-        "start": 17981184,
-        "end_exclusive": 17982514,
-        "changed_tiles": [
-          83,
-          84,
-          85,
-          86,
-          87,
-          88,
-          89,
-          90,
-          91,
-          115,
-          116,
-          117,
-          118,
-          119,
-          120,
-          121,
-          122,
-          123
-        ],
-        "changed_packed_bytes": 1265,
-        "bpp": 4
-      },
-      {
-        "raw": 4096,
-        "packed": 1142,
-        "labels": [
-          [
-            "КАРСИНО",
-            104,
-            2,
-            64,
-            13
-          ]
-        ],
-        "start": 17987944,
-        "end_exclusive": 17989086,
-        "changed_tiles": [
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          19,
-          20,
-          45,
-          46,
-          47,
-          48,
-          49,
-          50,
-          51,
-          52
-        ],
-        "changed_packed_bytes": 965,
-        "bpp": 4
-      },
-      {
-        "raw": 4096,
-        "packed": 1311,
-        "labels": [
-          [
-            "РАУСТЕН",
-            168,
-            0,
-            68,
-            15
-          ]
-        ],
-        "start": 17994588,
-        "end_exclusive": 17995899,
-        "changed_tiles": [
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          27,
-          28,
-          29,
-          53,
-          54,
-          55,
-          56,
-          57,
-          58,
-          59,
-          60,
-          61
-        ],
-        "changed_packed_bytes": 1175,
-        "bpp": 4
-      },
-      {
-        "raw": 4096,
-        "packed": 992,
-        "labels": [
-          [
-            "КАЭР-ПЕЛИН",
-            16,
-            0,
-            90,
-            15
-          ]
-        ],
-        "start": 18001140,
-        "end_exclusive": 18002132,
-        "changed_tiles": [
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          34,
-          35,
-          36,
-          37,
-          38,
-          39,
-          40,
-          41,
-          42,
-          43,
-          44
-        ],
-        "changed_packed_bytes": 856,
-        "bpp": 4
-      },
-      {
-        "raw": 4096,
-        "packed": 1308,
-        "labels": [
-          [
-            "РЕНЭ",
-            168,
-            2,
-            53,
-            13
-          ],
-          [
-            "РЕНЭ",
-            168,
-            18,
-            48,
-            13
-          ]
-        ],
-        "start": 18006156,
-        "end_exclusive": 18007464,
-        "changed_tiles": [
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          27,
-          53,
-          54,
-          55,
-          56,
-          57,
-          58,
-          59,
-          85,
-          86,
-          87,
-          88,
-          89,
-          90,
-          117,
-          118,
-          119,
-          120,
-          121,
-          122
-        ],
-        "changed_packed_bytes": 1235,
-        "bpp": 4
+        "changed_packed_bytes": 957
       }
     ],
+    "edited_fragments": 15,
     "allowed_half_open_ranges": [
       [
-        8171952,
-        8173805
+        1001237,
+        1001767
       ],
       [
-        8180256,
-        8180697
+        1002186,
+        1002616
       ],
       [
-        8182604,
-        8183036
+        1003189,
+        1003911
       ],
       [
-        10814960,
-        10815198
+        1004098,
+        1004230
       ],
       [
-        10818140,
-        10818463
+        1004230,
+        1004299
       ],
       [
-        10822416,
-        10822945
+        1004369,
+        1004463
       ],
       [
-        17965244,
-        17966614
+        1006875,
+        1007239
       ],
       [
-        17972216,
-        17973945
+        1007239,
+        1007691
       ],
       [
-        17981184,
-        17982514
+        4271272,
+        4271279
       ],
       [
-        17987944,
-        17989086
-      ],
-      [
-        17994588,
-        17995899
-      ],
-      [
-        18001140,
-        18002132
-      ],
-      [
-        18006156,
-        18007464
+        12141036,
+        12142061
       ]
     ],
-    "sha256_v08": "1633fa2fbb7b35765afdbcae958258dd458b0d09b30963d4bbd4755a2619b476",
-    "sha256_v09": "6f6ab2d59b804a8df9ea3c52d5b91043d187cf8c7731d1dfec56af9d88bcb268",
-    "checked_pages": 16018,
-    "checked_frames": 76,
-    "machine_remaining_in_previous_queue": 0,
-    "changed_frames": [],
-    "unchanged_frames": 76,
-    "checked_lines": 24762,
     "checked_pointers": 16906,
-    "road": {
-      "checked_frames": 46,
-      "changed_frames": [
-        30,
-        31,
-        32,
-        34,
-        35,
-        37,
-        39,
-        40,
-        42
+    "checked_pages": 16018,
+    "checked_lines": 24762,
+    "max_line_width": 176,
+    "checked_frames": 299,
+    "unchanged_frames": 294,
+    "changed_frames": {
+      "fe8_standard": [
+        0
+      ],
+      "fe8_boss": [],
+      "fe8_map": [
+        0
+      ],
+      "fe8_field": [
+        67,
+        68,
+        69
       ]
     },
-    "mode": {
-      "checked_frames": 177,
-      "changed_frames": [
-        15,
-        104,
-        163,
-        164,
-        165
-      ]
-    },
-    "all_scenarios_checked_frames": 299,
-    "all_scenarios_unchanged_frames": 285
+    "machine_remaining_in_previous_queue": 0
   },
   "fe11.nds": {
-    "base_sha256": "192a0a11a4a917d6bc5f264a82647e8a008d27f904295945b370044e7330af99",
-    "sha256": "cbf9d78c3db3e5e5f276c5fbb5f3d301dd8655b196e4f918427de693bf7cb9cf",
+    "sha256_v09": "cbf9d78c3db3e5e5f276c5fbb5f3d301dd8655b196e4f918427de693bf7cb9cf",
+    "sha256_v10": "458300082025b8b8291278e1da4c1728614862f9a85cef7bdbc0eabfead85eb9",
+    "base_sha256": "cbf9d78c3db3e5e5f276c5fbb5f3d301dd8655b196e4f918427de693bf7cb9cf",
+    "sha256": "458300082025b8b8291278e1da4c1728614862f9a85cef7bdbc0eabfead85eb9",
     "bytes": 67108864,
     "assets": [
       {
-        "id": 6245,
-        "name": "title/chapterselect.cg",
-        "start": 65916928,
-        "end_exclusive": 65917396,
-        "packed": 468,
-        "compressed": 468,
-        "padding": 0,
-        "raw": 1024,
-        "labels": [
-          "Выбор сложности"
-        ],
-        "changed_tiles": [
-          1,
-          2,
-          3,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          19,
-          20,
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          28,
-          29,
-          30
-        ],
-        "changed_packed_bytes": 452,
-        "bpp": 4
-      },
-      {
-        "id": 6372,
-        "name": "title/linkvs.cg",
-        "start": 65990144,
-        "end_exclusive": 65990478,
-        "packed": 334,
-        "compressed": 332,
-        "padding": 2,
-        "raw": 768,
-        "labels": [
-          "Бой по сети"
-        ],
-        "changed_tiles": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          20,
-          21,
-          22
-        ],
-        "changed_packed_bytes": 318,
-        "bpp": 4
-      },
-      {
-        "id": 6375,
-        "name": "title/mictest.cg",
-        "start": 65991680,
-        "end_exclusive": 65992129,
-        "packed": 449,
-        "compressed": 444,
-        "padding": 5,
-        "raw": 768,
-        "labels": [
-          "Тест микрофона"
-        ],
-        "changed_tiles": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          20,
-          21,
-          22
-        ],
-        "changed_packed_bytes": 420,
-        "bpp": 4
-      },
-      {
-        "id": 6378,
-        "name": "title/pointsave.cg",
-        "start": 66417152,
-        "end_exclusive": 66417722,
-        "packed": 570,
-        "compressed": 566,
-        "padding": 4,
-        "raw": 1024,
-        "labels": [
-          "Точки сохранения"
-        ],
-        "changed_tiles": [
-          1,
-          2,
-          3,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          19,
-          20,
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          28,
-          29,
-          30
-        ],
-        "changed_packed_bytes": 546,
-        "bpp": 4
-      },
-      {
-        "id": 6374,
-        "name": "title/mainsave.cg",
-        "start": 65991168,
-        "end_exclusive": 65991624,
-        "packed": 456,
-        "compressed": 453,
+        "game": "FE11",
+        "id": 5108,
+        "name": "m/e_extra",
+        "start": 39265792,
+        "end_exclusive": 39269324,
+        "packed": 3532,
+        "compressed": 3529,
         "padding": 3,
-        "raw": 1024,
-        "labels": [
-          "Сохранения глав"
+        "raw": 6876,
+        "changes": [
+          {
+            "key": "MIMH_INTRO",
+            "chunk": 0,
+            "before": "Для новичков и тех, кто играет впервые. В/особом прологе вы узнаете предысторию и/освоите основы игры.",
+            "after": "Для тех, кто играет в первый раз./В учебном прологе вы познакомитесь/с героями и научитесь вести бой.",
+            "offset": 683,
+            "length": 148,
+            "widths": [
+              162,
+              171,
+              155
+            ]
+          },
+          {
+            "key": "MIMH_MAIN",
+            "chunk": 0,
+            "before": "Для опытных игроков. Пять уровней/сложности с усиленными врагами. Пролог/пропускается.",
+            "after": "Для опытных игроков. Враги сильнее./Пять уровней сложности./Игра начнётся без пролога.",
+            "offset": 832,
+            "length": 129,
+            "widths": [
+              171,
+              114,
+              127
+            ]
+          },
+          {
+            "key": "MMIC_1",
+            "chunk": 0,
+            "before": "Микрофон не слышит звука.",
+            "after": "Звук с микрофона не идёт.",
+            "offset": 3987,
+            "length": 38,
+            "widths": [
+              124
+            ]
+          }
         ],
-        "changed_tiles": [
-          1,
-          2,
-          3,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          19,
-          20,
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          28,
-          29,
-          30
-        ],
-        "changed_packed_bytes": 444,
-        "bpp": 4
+        "changed_packed_bytes": 3402
       },
       {
-        "id": 6428,
-        "name": "title/troop.cg",
-        "start": 66022400,
-        "end_exclusive": 66022882,
-        "packed": 482,
-        "compressed": 477,
-        "padding": 5,
-        "raw": 768,
-        "labels": [
-          "Правка отрядов"
+        "game": "FE11",
+        "id": 5071,
+        "name": "m/e_001",
+        "start": 39152640,
+        "end_exclusive": 39154793,
+        "packed": 2153,
+        "compressed": 2150,
+        "padding": 3,
+        "raw": 3490,
+        "changes": [
+          {
+            "key": "MS001_H1",
+            "chunk": 12,
+            "before": "В такой броне им любой удар нипочём./Пусть идут впереди и защищают/остальных.",
+            "after": "В такой броне рыцарям удары нипочём./Пусть идут первыми/и защищают остальных.",
+            "offset": 1229,
+            "length": 117,
+            "widths": [
+              183,
+              94,
+              112
+            ]
+          },
+          {
+            "key": "MS001_OP2",
+            "chunk": 20,
+            "before": "/напали на нас, как гром среди ясного/неба...",
+            "after": "/неожиданно напали на нас!/Всё так быстро...",
+            "offset": 363,
+            "length": 62,
+            "widths": [
+              0,
+              127,
+              79
+            ]
+          },
+          {
+            "key": "MS001_OP2",
+            "chunk": 36,
+            "before": " Хорошо, что ты пришла/к нам.",
+            "after": " Хорошо, что ты/пришла к нам.",
+            "offset": 558,
+            "length": 41,
+            "widths": [
+              75,
+              64
+            ]
+          }
         ],
-        "changed_tiles": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          20,
-          21,
-          22
-        ],
-        "changed_packed_bytes": 457,
-        "bpp": 4
+        "changed_packed_bytes": 2096
       },
       {
-        "id": 6431,
-        "name": "title/wirelessvs.cg",
-        "start": 66023936,
-        "end_exclusive": 66024270,
-        "packed": 334,
-        "compressed": 332,
-        "padding": 2,
-        "raw": 768,
-        "labels": [
-          "Игра по сети"
-        ],
-        "changed_tiles": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          20,
-          21,
-          22
-        ],
-        "changed_packed_bytes": 316,
-        "bpp": 4
-      },
-      {
-        "id": 1789,
-        "name": "button/a_start.cg",
-        "start": 22688768,
-        "end_exclusive": 22689077,
-        "packed": 309,
-        "compressed": 304,
-        "padding": 5,
-        "raw": 384,
-        "labels": [
-          "СТАРТ"
-        ],
-        "changed_tiles": [
-          8,
-          9,
-          10,
-          11
-        ],
-        "changed_packed_bytes": 276,
-        "bpp": 4
-      },
-      {
-        "id": 1792,
-        "name": "button/b_cancel.cg",
-        "start": 22690304,
-        "end_exclusive": 22690565,
-        "packed": 261,
-        "compressed": 260,
+        "game": "FE11",
+        "id": 5101,
+        "name": "m/e_201",
+        "start": 39235072,
+        "end_exclusive": 39236916,
+        "packed": 1844,
+        "compressed": 1843,
         "padding": 1,
-        "raw": 384,
-        "labels": [
-          "ОТМЕНА"
+        "raw": 3056,
+        "changes": [
+          {
+            "key": "MS201_EV1_2",
+            "chunk": 62,
+            "before": "Я не сдамся ни вам, ни кому другому на",
+            "after": "Я не сдамся ни вам, ни одной армии на",
+            "offset": 1293,
+            "length": 55,
+            "widths": [
+              185
+            ]
+          },
+          {
+            "key": "MS201_OP1_1",
+            "chunk": 18,
+            "before": " принцесса просила вас зайти/к ней.",
+            "after": " принцесса просила вас/зайти к ней.",
+            "offset": 132,
+            "length": 50,
+            "widths": [
+              111,
+              57
+            ]
+          },
+          {
+            "key": "MS201_EV1_2",
+            "chunk": 66,
+            "before": " крышей собственного/замка!",
+            "after": " крышей/собственного замка!",
+            "offset": 1376,
+            "length": 40,
+            "widths": [
+              36,
+              95
+            ]
+          },
+          {
+            "key": "MS201_OP1_1",
+            "chunk": 36,
+            "before": " и ждать её/у трона.",
+            "after": " и ждать/её у трона.",
+            "offset": 319,
+            "length": 28,
+            "widths": [
+              42,
+              52
+            ]
+          }
         ],
-        "changed_tiles": [
-          9,
-          10,
-          11
-        ],
-        "changed_packed_bytes": 216,
-        "bpp": 4
+        "changed_packed_bytes": 1786
       },
       {
-        "id": 1793,
-        "name": "button/b_end.cg",
-        "start": 22690816,
-        "end_exclusive": 22691091,
-        "packed": 275,
-        "compressed": 268,
-        "padding": 7,
-        "raw": 384,
-        "labels": [
-          "ГОТОВО"
-        ],
-        "changed_tiles": [
-          8,
-          9,
-          10,
-          11
-        ],
-        "changed_packed_bytes": 219,
-        "bpp": 4
-      },
-      {
-        "id": 1795,
-        "name": "button/b_stop.cg",
-        "start": 22691840,
-        "end_exclusive": 22692101,
-        "packed": 261,
-        "compressed": 261,
-        "padding": 0,
-        "raw": 384,
-        "labels": [
-          "СТОП"
-        ],
-        "changed_tiles": [
-          9,
-          10
-        ],
-        "changed_packed_bytes": 221,
-        "bpp": 4
-      },
-      {
-        "id": 1843,
-        "name": "button/r_list.cg",
-        "start": 22716416,
-        "end_exclusive": 22716642,
-        "packed": 226,
-        "compressed": 226,
-        "padding": 0,
-        "raw": 384,
-        "labels": [
-          "СПИСОК"
-        ],
-        "changed_tiles": [
-          8,
-          11
-        ],
-        "changed_packed_bytes": 191,
-        "bpp": 4
-      },
-      {
-        "id": 1842,
-        "name": "button/r_change.cg",
-        "start": 22715904,
-        "end_exclusive": 22716125,
-        "packed": 221,
-        "compressed": 221,
-        "padding": 0,
-        "raw": 384,
-        "labels": [
-          "СМЕНА"
-        ],
-        "changed_tiles": [
-          10,
-          11
-        ],
-        "changed_packed_bytes": 160,
-        "bpp": 4
-      },
-      {
-        "id": 1869,
-        "name": "button/select_random.cg",
-        "start": 22729728,
-        "end_exclusive": 22730024,
-        "packed": 296,
-        "compressed": 296,
-        "padding": 0,
-        "raw": 384,
-        "labels": [
-          "НАУГАД"
-        ],
-        "changed_tiles": [
-          9,
-          11
-        ],
-        "changed_packed_bytes": 195,
-        "bpp": 4
-      },
-      {
-        "id": 1870,
-        "name": "button/start_end.cg",
-        "start": 22730240,
-        "end_exclusive": 22730521,
-        "packed": 281,
-        "compressed": 276,
+        "game": "FE11",
+        "id": 5102,
+        "name": "m/e_202",
+        "start": 39237120,
+        "end_exclusive": 39239108,
+        "packed": 1988,
+        "compressed": 1983,
         "padding": 5,
-        "raw": 384,
-        "labels": [
-          "ГОТОВО"
+        "raw": 3298,
+        "changes": [
+          {
+            "key": "MS202_ED1_4",
+            "chunk": 68,
+            "before": " надеюсь, ты можешь ещё немного/повременить со смертью от потери крови?",
+            "after": " надеюсь, ты продержишься, пока/мы не выберемся, и не истечёшь кровью?",
+            "offset": 1857,
+            "length": 105,
+            "widths": [
+              156,
+              190
+            ]
+          }
         ],
-        "changed_tiles": [
-          8,
-          9,
-          10,
-          11
-        ],
-        "changed_packed_bytes": 243,
-        "bpp": 4
+        "changed_packed_bytes": 1897
       },
       {
-        "id": 1871,
-        "name": "button/start_start.cg",
-        "start": 22730752,
-        "end_exclusive": 22731036,
-        "packed": 284,
-        "compressed": 284,
-        "padding": 0,
-        "raw": 384,
-        "labels": [
-          "СТАРТ"
+        "game": "FE11",
+        "id": 5116,
+        "name": "m/e_tutorial",
+        "start": 39314944,
+        "end_exclusive": 39318127,
+        "packed": 3183,
+        "compressed": 3181,
+        "padding": 2,
+        "raw": 6614,
+        "changes": [
+          {
+            "key": "MTUTB_007",
+            "chunk": 0,
+            "before": "Маги с книгами заклинаний атакуют как/соседние клетки, так и через одну.",
+            "after": "Маги с книгами заклинаний могут/поражать цели вплотную и через клетку.",
+            "offset": 1738,
+            "length": 109,
+            "widths": [
+              158,
+              190
+            ]
+          },
+          {
+            "key": "MTUTB_013",
+            "chunk": 0,
+            "before": "Перед атакой появится окно с прогнозом/боя.",
+            "after": "До начала боя вы увидите/прогноз сражения.",
+            "offset": 2683,
+            "length": 63,
+            "widths": [
+              124,
+              82
+            ]
+          }
         ],
-        "changed_tiles": [
-          8,
-          9,
-          10,
-          11
-        ],
-        "changed_packed_bytes": 257,
-        "bpp": 4
-      },
-      {
-        "id": 1872,
-        "name": "button/x_danger.cg",
-        "start": 22731264,
-        "end_exclusive": 22731513,
-        "packed": 249,
-        "compressed": 245,
-        "padding": 4,
-        "raw": 384,
-        "labels": [
-          "УГРОЗА"
-        ],
-        "changed_tiles": [
-          8,
-          9,
-          10,
-          11
-        ],
-        "changed_packed_bytes": 226,
-        "bpp": 4
+        "changed_packed_bytes": 3008
       }
     ],
+    "edited_fragments": 13,
     "allowed_half_open_ranges": [
       [
-        22688768,
-        22689077
+        39152640,
+        39154793
       ],
       [
-        22690304,
-        22690565
+        39235072,
+        39236916
       ],
       [
-        22690816,
-        22691091
+        39237120,
+        39239108
       ],
       [
-        22691840,
-        22692101
+        39265792,
+        39269324
       ],
       [
-        22715904,
-        22716125
-      ],
-      [
-        22716416,
-        22716642
-      ],
-      [
-        22729728,
-        22730024
-      ],
-      [
-        22730240,
-        22730521
-      ],
-      [
-        22730752,
-        22731036
-      ],
-      [
-        22731264,
-        22731513
-      ],
-      [
-        65916928,
-        65917396
-      ],
-      [
-        65990144,
-        65990478
-      ],
-      [
-        65991168,
-        65991624
-      ],
-      [
-        65991680,
-        65992129
-      ],
-      [
-        66022400,
-        66022882
-      ],
-      [
-        66023936,
-        66024270
-      ],
-      [
-        66417152,
-        66417722
+        39314944,
+        39318127
       ]
     ],
-    "sha256_v08": "192a0a11a4a917d6bc5f264a82647e8a008d27f904295945b370044e7330af99",
-    "sha256_v09": "cbf9d78c3db3e5e5f276c5fbb5f3d301dd8655b196e4f918427de693bf7cb9cf",
-    "checked_pages": 2559,
-    "checked_frames": 86,
-    "machine_remaining_in_previous_queue": 0,
-    "changed_frames": [
-      "4",
-      "5",
-      "6"
-    ],
-    "unchanged_frames": 83,
     "changed_ids": [
-      1789,
-      1792,
-      1793,
-      1795,
-      1842,
-      1843,
-      1869,
-      1870,
-      1871,
-      1872,
-      6245,
-      6372,
-      6374,
-      6375,
-      6378,
-      6428,
-      6431
+      5071,
+      5101,
+      5102,
+      5108,
+      5116
     ],
     "unchanged_fat_entries": 6559,
-    "rtc_unix_start": 1798612727,
-    "clock_tz": "Europe/Moscow"
+    "checked_pages": 2559,
+    "max_line_width": 202,
+    "text_records_in_changed_files": 231,
+    "checked_frames": 86,
+    "unchanged_frames": 83,
+    "changed_frames": {
+      "fe11": [
+        5,
+        6,
+        61
+      ]
+    },
+    "machine_remaining_in_previous_queue": 0,
+    "clock_tz": "Europe/Moscow",
+    "rtc_unix_start": 1798612727
   }
 }
