@@ -1,15 +1,15 @@
 {
   "fe8.gba": {
-    "reviewed": 1925,
-    "revised": 1844,
-    "machine_remaining": 2952,
-    "changed_decoded_records": 101,
+    "reviewed": 2952,
+    "revised": 2844,
+    "machine_remaining": 0,
+    "changed_decoded_records": 136,
     "checked_pages": 16018,
-    "checked_lines": 25364,
+    "checked_lines": 24762,
     "allowed_half_open_ranges": [
       [
         954716,
-        3497813
+        3497743
       ],
       [
         3497988,
@@ -21,30 +21,55 @@
       ],
       [
         14978304,
-        15001466
+        14995184
       ]
     ],
-    "sha256_v05": "e68085a84260a65328424f2769e5adeacb1d95d17f81a2174064d0d334075d3e",
-    "sha256_v06": "12ac5d85f0efb107089d63b5c9a588a68474eafd2f0ab002bd4ba25e186cb090"
+    "sha256_v06": "12ac5d85f0efb107089d63b5c9a588a68474eafd2f0ab002bd4ba25e186cb090",
+    "sha256_v07": "4adc9a9733f231a5e4c944c5d650bc67b20cb864e644f884bf569e1f20736c0d"
   },
   "fe11.nds": {
     "changed_ids": [
-      4844,
-      5405
+      1788,
+      1794,
+      1842,
+      1843,
+      1869,
+      5355,
+      6369
     ],
     "unchanged_fat_entries": 6559,
     "checked_pages": 2559,
     "allowed_half_open_ranges": [
       [
-        38662144,
-        38665830
+        22688256,
+        22688548
       ],
       [
-        45138432,
-        45138773
+        22691328,
+        22691590
+      ],
+      [
+        22715904,
+        22716125
+      ],
+      [
+        22716416,
+        22716642
+      ],
+      [
+        22729728,
+        22730024
+      ],
+      [
+        65988096,
+        65988568
+      ],
+      [
+        66410496,
+        66417117
       ]
     ],
-    "sha256_v05": "ea49f85b4194d20d0efdabda7f87122568f0cc4e009a418b06068ab624039b49",
-    "sha256_v06": "d236ee0caab1d6eefd9e3fdc91b505b76aa3283e202710148982a31d7346d8a8"
+    "sha256_v06": "d236ee0caab1d6eefd9e3fdc91b505b76aa3283e202710148982a31d7346d8a8",
+    "sha256_v07": "8364ddcad2470a75727cfcb9c154660e70fb6f3bba2bf85e4545f3a57712eefa"
   }
 }

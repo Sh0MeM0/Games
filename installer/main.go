@@ -133,6 +133,14 @@ type Job struct {
 
 // Only digests are retained. The previous patches are not bundled.
 var previousVersion = map[string]string{
+	"daad1d96ffc61bccce421812dc6d93d0d4288785698950e9fb054505026d2886": "AGSE",
+	"7217807929ad4e3d6f8b0219dc29a9d7048896a73913b9bfa49de2cd0b3633c0": "AGFE",
+	"5eca2337f49655742df0683c36022ee344824888f89ccf406fec0f5f3f29be80": "BO5E",
+	"12ac5d85f0efb107089d63b5c9a588a68474eafd2f0ab002bd4ba25e186cb090": "BE8P",
+	"d236ee0caab1d6eefd9e3fdc91b505b76aa3283e202710148982a31d7346d8a8": "YFEP",
+	"12edf07bae7e5d1dab24185b85769490c505d7da97cac8aba8aa6324c195a2c9": "AFXP",
+	"eec9cd05dd37a367a1b44bd7c534ca946f4985487aa9870ab09388cc53177c93": "AEHE",
+	"e54170686f18d43a0aa0e0274fee3979f0b36453db081dcca02127607c0c9472": "YBSJ",
 	"4c794944946eee2697dc8cd21f1a2b8962e08ce8da232204ff3393feb958c5ea": "AGSE",
 	"9cb4f85809ac02b75440a82c4e1d3eb58fa74b938df91e17030ffc3850e49058": "AGFE",
 	"ed57672c52f8a5a3366fc66c3a0e2408e8f12ce4c13361dfa111d7f59e74450a": "BO5E",
@@ -174,7 +182,7 @@ var previousVersion = map[string]string{
 	"6ae85fc2cdc9d4e2dd807e03097ac347e812f66481e0f75bda9f2fb1af10e0f9": "AEHE",
 	"0c6d2db24acd9fc264265452ab5f2c4d9f062ffe5cb1cad7adbe7e1ea8780e1b": "YBSJ",
 }
-var previous = errors.New("Это копия с переводом одной из версий 0.1–0.5. Для обновления выберите исходную игру без русификатора. Старая копия и сохранения останутся на месте.")
+var previous = errors.New("Это копия с переводом одной из версий 0.1–0.6. Для обновления выберите исходную игру без русификатора. Старая копия и сохранения останутся на месте.")
 
 func prep(path string) (Job, error) {
 	var none Job
@@ -230,7 +238,7 @@ func prep(path string) (Job, error) {
 			if digest(result) != p.Output || string(result[offset:offset+4]) != p.ID {
 				return none, damaged
 			}
-			dst := path[:len(path)-len(ext)] + " [RU 0.6]" + ext
+			dst := path[:len(path)-len(ext)] + " [RU 0.7]" + ext
 			return Job{path, dst, p, result}, nil
 		}
 	}

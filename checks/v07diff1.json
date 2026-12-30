@@ -2,24 +2,24 @@
   "game": 1,
   "comparisons": {
     "with_substitution": 1407,
-    "revision_rows": 5627,
+    "mt_to_manual": 649,
+    "revision_rows": 6276,
     "terms_tested": 2823,
     "terms_matched": 2823,
-    "mt_to_manual": 981,
-    "changed": 981,
-    "other_wording_changes": 981
+    "changed": 648,
+    "other_wording_changes": 648
   },
   "before": {
-    "lines": 21063,
-    "proclitic": 231,
-    "one_word_tail": 1
-  },
-  "after": {
     "lines": 20542,
     "proclitic": 192,
     "one_word_tail": 4
   },
-  "retained_mt_story": 648,
+  "after": {
+    "lines": 19766,
+    "proclitic": 160,
+    "one_word_tail": 4
+  },
+  "retained_mt_story": 0,
   "substitutions": {
     "localized_rows": 1396,
     "automated_before": 0,
@@ -36,38 +36,38 @@
     ]
   },
   "compression": {
-    "v05": {
-      "start": 8388608,
-      "end_exclusive": 8624917,
-      "record_count": 10722,
-      "largest_compressed": 115,
-      "blocks": 42,
-      "misaligned": 0
-    },
     "v06": {
       "start": 8388608,
       "end_exclusive": 8619670,
       "record_count": 10722,
       "largest_compressed": 115,
       "blocks": 42,
+      "misaligned": 0
+    },
+    "v07": {
+      "start": 8388608,
+      "end_exclusive": 8611939,
+      "record_count": 10722,
+      "largest_compressed": 115,
+      "blocks": 42,
       "misaligned": 0,
-      "space_before_art": 227690
+      "space_before_art": 235421
     }
   },
-  "delta_vs_05": {
+  "delta_vs_06": {
     "changes_inclusive": {
       "0003842c..00038433": 1,
-      "000736b8..00073807": 127,
-      "00800000..00839b14": 233095
+      "000736b8..00073807": 133,
+      "00800000..00838695": 227129
     },
     "outside_changes": 0
   },
-  "v05_control_stream": {
+  "v06_control_stream": {
     "rows_equal_ignoring_layout": 10722,
     "argument_or_command_mismatches": 0,
     "digest_sha256": "ec8e9ea9de8a458b8895495ab7db86889a8813e86820c4a35707c350cf171de6",
     "changed_unapproved_ids": 0,
-    "changed_manual_rows": 981,
+    "changed_manual_rows": 648,
     "checked_group_boundaries": 42,
     "checked_record_lengths": 10722
   }
