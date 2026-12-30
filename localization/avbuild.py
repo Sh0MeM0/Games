@@ -131,11 +131,9 @@ def make():
             continue
         ar = np.frombuffer(raw, "<u2")
         txt = "".join(avtable.get(int(x), "~") for x in ar)
-        # Only join the two stretched syllables in the recurring trivia cue.
-        cue = "trivia ti~yi~yime!"
-        for match in re.finditer(re.escape(cue), txt):
-            if ar[match.start() + 9] == ar[match.start() + 12] == 0x49:
-                txt = txt[: match.start()] + cue.replace("~", "-") + txt[match.end() :]
+        # Treat hyphenated names and stutters as one unit. 0x49 is a printable
+        # hyphen, while "~" can stand for an unknown character or argument.
+        txt = "".join("-" if code == 0x49 else char for char, code in zip(txt, ar))
         out = bytearray(raw)
         cnt = Counter()
         edits = []
@@ -171,6 +169,8 @@ def make():
                     and ar[u - 1]
                     not in [
                         65535,
+                        0xFF09,
+                        0xFF00,
                         0xFF01,
                         0xFF02,
                         0xFF03,
@@ -192,6 +192,11 @@ def make():
                     continue
                 if ru := editor("AVCE", s):
                     known[s] = ru
+                speaker = u > 0 and ar[u - 1] == 0xFF09
+                if s not in known and (
+                    speaker or "-" in s or (u > 0 and ar[u - 1] == 0xFF00)
+                ):
+                    continue
                 tr = known.get(s, mt.get(s, ""))
                 if s not in known and not usable(s, tr):
                     continue
@@ -199,7 +204,18 @@ def make():
                 end = old[len(old.rstrip()) :]
                 n = old.strip().count("\n") + 1
                 maxw = min(35, max(8, max(map(len, old.split("\n")))))
-                rows = wrap_ru(tr, maxw, break_long_words=False, break_on_hyphens=False)
+                rows = []
+                for paragraph in tr.split("~"):
+                    rows.extend(
+                        wrap_ru(
+                            paragraph,
+                            maxw,
+                            break_long_words=False,
+                            break_on_hyphens=False,
+                        )
+                    )
+                if speaker and "\n" in old.strip() and "~" not in tr:
+                    continue
                 if len(rows) > n or max(map(len, rows), default=0) > maxw:
                     continue
                 new = lead + "\n".join(rows) + end
@@ -258,6 +274,19 @@ def make():
                     low = trial
                 else:
                     high = trial
+            # A large entry can fail while a subsequent short one still fits.
+            # Only try the remaining edited lines. Do not evict an accepted line.
+            kept = edits[:low]
+            for candidate in edits[low:]:
+                if not candidate[0]:
+                    break
+                saved = edits
+                edits = kept + [candidate]
+                if len(attempt(len(edits))[2]) <= stop - b:
+                    kept = edits
+                edits = saved
+            edits = kept
+            low = len(kept)
             if not low and not locked:
                 continue
             out, cnt, packed = attempt(low)

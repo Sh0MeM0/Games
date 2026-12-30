@@ -343,7 +343,9 @@ def build():
                 if not en:
                     return t
                 scene = bool(dedicated)
-                if not scene and not re.search("[a-zA-Z]{2}", en):
+                if not scene and not re.search(
+                    "[a-zA-Z]" if f.stem == "stg6" else "[a-zA-Z]{2}", en
+                ):
                     return t
                 count["parts"] += 1
                 if ru := editor("R8PP01", en):
@@ -432,7 +434,7 @@ def build():
                     if not r and not scene and location not in duel:
                         r = fit(tr, min(460, limit), len(s.split("\n")))
                 if location in duel:
-                    if not r or len(r) > len(s):
+                    if not r or (not short and len(r) > len(s)):
                         print("MISS", location, len(s), len(s.split("\n")), tr)
                     else:
                         used.add(location)

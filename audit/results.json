@@ -15,7 +15,7 @@
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 67108864,
-    "changed_bytes": 94760,
+    "changed_bytes": 101621,
     "header_fnt_fat_equal": true,
     "fat_entries": 876,
     "outside_ranges_equal": true,
@@ -26,18 +26,18 @@
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 67108864,
-    "changed_bytes": 79053,
+    "changed_bytes": 78316,
     "header_fnt_fat_equal": true,
     "fat_entries": 5,
     "outside_ranges_equal": true,
-    "ranges": 3005
+    "ranges": 3012
   },
   "AVCE": {
     "input_sha256_verified": true,
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 67108864,
-    "changed_bytes": 298588,
+    "changed_bytes": 307891,
     "header_fnt_fat_equal": true,
     "fat_entries": 123,
     "outside_ranges_equal": true,
@@ -59,10 +59,10 @@
     "output_sha256_verified": true,
     "duplicate_rejected": true,
     "bytes": 446693376,
-    "overlay_files": 15,
-    "segments": 8701,
+    "overlay_files": 20,
+    "segments": 15862,
     "resize": false,
-    "changed_resource_bytes": 272828,
+    "changed_resource_bytes": 860055,
     "tags_at_original_offsets": 38804
   }
 }

@@ -91,6 +91,7 @@ def check():
             stats["YVSE_end_markers"] = n
         if id == "YYBE":
             count = 0
+            checked_fields = longest = 0
             for name in files:
                 if not name.endswith(".bmsg"):
                     continue
@@ -101,6 +102,33 @@ def check():
                 start = 8 + 4 * n
                 same(x[:start], y[:start], name)
                 count += n
+                if Path(name).stem.startswith("mes_") or Path(name).stem == "Tutorial":
+                    from corpus import parts
+
+                    ends = [start + u32(x, 8 + 4 * k) for k in range(n)] + [len(x)]
+                    for a, b in zip(ends, ends[1:]):
+                        old, new = (z[a:b].decode("utf-16le") for z in (x, y))
+                        cursor = 0
+                        for match, source in parts(old):
+                            first, last = match.span()
+                            same(old[cursor:first], new[cursor:first], name + " tokens")
+                            cursor = last
+                            if match[0] == new[first:last]:
+                                continue
+                            lines = new[first:last].split("\ufff0")
+                            longest = max(longest, max(map(len, lines)))
+                            same(
+                                len(lines) <= 3 and longest <= 39,
+                                True,
+                                name + " padding",
+                            )
+                            same(
+                                max(len(row.rstrip()) for row in lines) <= 31,
+                                True,
+                                name + " text",
+                            )
+                            checked_fields += 1
+                        same(old[cursor:], new[cursor:], name + " end")
                 if Path(name).stem == "SkillMsg":
                     translated = 0
                     for j in range(900):
@@ -125,6 +153,8 @@ def check():
             same(stats.get("YYBE_skill_names"), 894, "YYBE skill table")
             x, y = pair("data/aikyo/aikyo_files.farc")
             same(x[: 12 + u32(x, 4) * 4], y[: 12 + u32(x, 4) * 4], "FARC")
+            stats["YYBE_story_fields"] = checked_fields
+            stats["YYBE_story_max_padded_line"] = longest
             stats["YYBE_message_offsets"] = count
             stats["YYBE_farc_entries"] = u32(x, 4)
         if id == "ACOE":
@@ -263,21 +293,58 @@ def check():
         a = Path("R8PP/files/msg/UK", p.name).read_bytes().split(b"\0")
         b = p.read_bytes().split(b"\0")
         same(len(a), len(b), p.name)
-        if p.stem in ("stg1", "stg6"):
+        if p.stem in ("stg1", "stg6", "machi"):
             checked = unchanged = 0
             for i in range(1, len(a), 2):
                 k = a[i - 1]
-                if not k or p.stem == "stg1" and not k.startswith(b"pro_"):
+                if (
+                    not k
+                    or p.stem == "machi"
+                    and not k.startswith(b"mac_0_")
+                    or p.stem == "stg1"
+                    and not k.startswith(b"pro_")
+                ):
                     continue
                 x, y = check_dialogue(widths, a[i], b[i], k.decode("latin1"))
                 checked += x
                 unchanged += y
-            label = "prologue" if p.stem == "stg1" else "stg6"
+            label = (
+                "prologue"
+                if p.stem == "stg1"
+                else "mac_0"
+                if p.stem == "machi"
+                else "stg6"
+            )
             stats[f"R8PP01_{label}_checked_pages"] = checked
             stats[f"R8PP01_{label}_unchanged_text_pages"] = unchanged
         for before, after in zip(a, b):
             same([v for _, v in slots(before)], [v for _, v in slots(after)], p.name)
             n += len(slots(before))
+    same(stats["R8PP01_stg6_checked_pages"], 1482, "stg6 windows")
+    same(stats["R8PP01_stg6_unchanged_text_pages"], 0, "stg6 English")
+    # Compare every byte outside the 9 intended pixel planes, including all
+    # palette, offset, animation and numeric glyph data.
+    planes = 0
+    for name, ids in {
+        "levelup": [0, 2],
+        "samurai": [0, 2],
+        "pure_heart_get": [0, 1],
+        "stage_start": [1],
+        "stage_clear": [0, 1],
+    }.items():
+        rel = Path("eff/uk", "effdata_sub_" + name + ".tpl")
+        original = (Path("R8PP/files") / rel).read_bytes()
+        final = bytearray((Path("out/Wii/files") / rel).read_bytes())
+        for i in ids:
+            off = struct.unpack_from(">I", original, 12 + 8 * i)[0]
+            h, w, k, pos = struct.unpack_from(">HHII", original, off)
+            t = 4 if k == 5 else 8
+            end = pos + ((h + 3) // 4) * ((w + t - 1) // t) * 32
+            same(original[pos:end] != final[pos:end], True, name)
+            final[pos:end] = original[pos:end]
+            planes += 1
+        same(original, bytes(final), name + " TPL")
+    stats["R8PP01_effect_planes"] = planes
     stats["R8PP01_placeholders"] = n
     print(json.dumps(stats))
     Path("../Games/audit/structure.json").write_text(json.dumps(stats, indent=2) + "\n")

@@ -1,5 +1,40 @@
 [
   {
+    "path": "eff/uk/effdata_sub_levelup.tpl",
+    "bytes": 167168,
+    "chunks": 471,
+    "before": "2948706e0531044227cff0910a568431d5d6c8067b1d4289927e5f6dae1ebd25",
+    "after": "3b2a9150c17a3327248aa94cc98ea78192b964454ebbe45cb59d07321a034e9a"
+  },
+  {
+    "path": "eff/uk/effdata_sub_pure_heart_get.tpl",
+    "bytes": 273024,
+    "chunks": 2013,
+    "before": "95a5d54b06ca8a81181f2e0ba7c2ef9fc3fb14f48b03f5741e1dba562312c2d6",
+    "after": "2a6ce75be332042676b6e09226705a78a4930b877ae2de06bdbb1874b2a4307d"
+  },
+  {
+    "path": "eff/uk/effdata_sub_samurai.tpl",
+    "bytes": 573952,
+    "chunks": 1990,
+    "before": "b4cdd4d04783297efa406c5f793bbc094dd45faf1da2f31aa5d9f9965d145dd0",
+    "after": "fc5a6f13b7747c87a60d5925e14e560f9ac4d79de4f6bf03c241995f8c04d9e1"
+  },
+  {
+    "path": "eff/uk/effdata_sub_stage_clear.tpl",
+    "bytes": 125440,
+    "chunks": 560,
+    "before": "999247f4b91f8209b36eed6ce0c00bc78c883a140b2b7c1a004476637955f4b6",
+    "after": "4c30498750ab5fb440dbe1e18e931f2a42f0bcf0728c3ee0c55ed9353bc8f061"
+  },
+  {
+    "path": "eff/uk/effdata_sub_stage_start.tpl",
+    "bytes": 289568,
+    "chunks": 957,
+    "before": "fee5db79f208e8351478ac9ea831b2dc2358ef777491d7c51afc72f1aa3e5d53",
+    "after": "d5f4317853b5f3d87ec032b647c92ecdff8638e228f59647990422ae6445b9f5"
+  },
+  {
     "path": "font/papermarioset_EU.bfn",
     "bytes": 66560,
     "chunks": 290,
@@ -23,9 +58,9 @@
   {
     "path": "msg/UK/machi.txt",
     "bytes": 363876,
-    "chunks": 1880,
+    "chunks": 1999,
     "before": "3523bfad8a33f8f2759fa358dec5179999a2cd6909598efcb4e6adef2a30d0f7",
-    "after": "a0205b6b6b397340ac80e683a09990f0e9400f36001ed844e8aa2f600330030a"
+    "after": "7eb1f09a87db87475ab39c611cd3406e870e23e3fa943653d3824c5111f9d55e"
   },
   {
     "path": "msg/UK/stg1.txt",
@@ -65,9 +100,9 @@
   {
     "path": "msg/UK/stg6.txt",
     "bytes": 122285,
-    "chunks": 970,
+    "chunks": 2021,
     "before": "dbe31b876a02675a1d3dd2ae57ac67e113ac44cb6432f328821780a67c2271fb",
-    "after": "1a975b3294fae668d0ae24ba3eb89ef18495cfa1f2f22f39f43769ed6465add7"
+    "after": "ef1ac1444e15e591a1c206a101b012fa28cb892d8d0a819dff53b7d967e4eec9"
   },
   {
     "path": "msg/UK/stg7.txt",

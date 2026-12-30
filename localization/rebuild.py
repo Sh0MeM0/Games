@@ -81,6 +81,7 @@ def build(images, files, dest, review=False):
             "seventh",
             "wiibuild",
             "wiimenu",
+            "effects",
             "make_wii",
             "bpsgen",
             "mkchecks",

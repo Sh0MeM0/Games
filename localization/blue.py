@@ -94,6 +94,55 @@ def story_replacements():
     return items
 
 
+def story_field(rows, field):
+    """Padding is parsed too. Length 46 hung the scripted encounter with Szabo."""
+    size = len(field)
+    # The longest line in these dialogue slots in the original has 39 units.
+    # Split very short translations that need padding across multiple lines.
+    rows = list(rows)
+    if size > 40 * len(rows) - 1:
+        import itertools
+
+        text = " ".join(rows)
+        separators = [i for i, c in enumerate(text) if c == " "]
+        best = None
+        for split in itertools.combinations(separators, size // 40):
+            positions = (-1, *split, len(text))
+            lines = [text[a + 1 : b] for a, b in zip(positions, positions[1:])]
+            if max(map(len, lines)) > 31:
+                continue
+            score = (
+                sum(
+                    bool(
+                        re.search(
+                            r"(?i)\b(?:в|с|к|у|и|о|а|не|на|под|от|из|но|для|за|по|до|со|во)$",
+                            line,
+                        )
+                    )
+                    for line in lines[:-1]
+                ),
+                sum(len(line) ** 2 for line in lines),
+            )
+            if best is None or score < best[0]:
+                best = score, lines
+        if best is None:
+            raise ValueError(("Не хватает строк", rows, size))
+        rows = best[1]
+    assert len(rows) <= 3
+    # Allocate spaces immediately before line breaks, never after the control.
+    parts = [enc(row) for row in rows]
+    pad = size - sum(map(len, parts)) - len(parts) + 1
+    assert pad >= 0
+    for limit in (36, 39):
+        for i in reversed(range(len(parts))):
+            used = min(pad, max(0, limit - len(parts[i])))
+            parts[i] += " " * used
+            pad -= used
+    out = "\ufff0".join(parts)
+    assert pad == 0 and len(out) == size and max(map(len, parts)) <= 39
+    return rows, out
+
+
 def build():
     g = Game("YYBE")
     font = next(Path("YYBE").rglob("*.NFTR"))
@@ -148,6 +197,7 @@ def build():
     a, b, _ = g.info[str(farc.relative_to("YYBE"))]
     p = g.d.index(font.read_bytes(), a, b)
     g.change("farc/bdp_us.NFTR", p, p + font.stat().st_size, modfont(font))
+
     # Skill labels have a fixed-size UTF-16 slot. Repeated labels must agree.
     labels = {}
     by_id = dict(
@@ -219,9 +269,7 @@ def build():
             width = 31 if story else max(11, max(map(len, m[0].split("\ufff0"))))
             if title and "\ufff0" not in m[0]:
                 width = max(width, len(s) + 1)
-            rows = textwrap.wrap(
-                tr, width, break_long_words=False, break_on_hyphens=False
-            )
+            rows = wrap_ru(tr, width, break_long_words=False, break_on_hyphens=False)
             if chosen and len(rows) > 3:
                 print("rows", i, rows)
             if (
@@ -236,7 +284,7 @@ def build():
                     if chosen:
                         print("over", i, s, tr)
                     continue
-                replacement = replacement.ljust(len(m[0]))
+                rows, replacement = story_field(rows, m[0])
                 out = out[: m.start()] + replacement + out[m.end() :]
             else:
                 if (

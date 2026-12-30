@@ -12,12 +12,12 @@ func prepareWii(src string, p Entry) (Job, error) {
 	// Dolphin resolves relative paths against the descriptor directory.
 	opt := map[string]any{"option-id": "ru", "option-name": "Russian", "section-name": "Language", "choice": 1}
 	patch := map[string]any{"xml": "R8PP.xml", "root": ".", "options": []any{opt}}
-	config := map[string]any{"type": "dolphin-game-mod-descriptor", "version": 1, "display-name": "Super Paper Mario • RU 0.3 (альфа)", "base-file": "../" + filepath.Base(src), "riivolution": map[string]any{"patches": []any{patch}}}
+	config := map[string]any{"type": "dolphin-game-mod-descriptor", "version": 1, "display-name": "Super Paper Mario • RU 0.4 (альфа)", "base-file": "../" + filepath.Base(src), "riivolution": map[string]any{"patches": []any{patch}}}
 	data, e := json.MarshalIndent(config, "", "  ")
 	if e != nil {
 		return Job{}, e
 	}
-	return Job{src, filepath.Join(filepath.Dir(src), "SPM-RU-0.3"), p, data}, nil
+	return Job{src, filepath.Join(filepath.Dir(src), "SPM-RU-0.4"), p, data}, nil
 }
 
 func (j Job) installWii() error {
@@ -31,7 +31,7 @@ func (j Job) installWii() error {
 	}
 	if e = os.Mkdir(j.dst, 0755); e != nil {
 		if os.IsExist(e) {
-			return errors.New("Папка SPM-RU-0.3 уже существует. Её содержимое оставлено без изменений.")
+			return errors.New("Папка SPM-RU-0.4 уже существует. Её содержимое оставлено без изменений.")
 		}
 		return e
 	}
