@@ -1,0 +1,162 @@
+{
+  "old": "d6f859f5149b83018b455d61fc405959b268132eac84c7b7c1a12d693a438110",
+  "output": "cabf2fdcfc9d664b78bbf83a6d28fc185bb8d5443a3bd1a269bdc9af3900f908",
+  "changed_bytes": 23679,
+  "checked": {
+    "pages_checked": 27397,
+    "spelling": 451,
+    "editor": 92
+  },
+  "entries": 537,
+  "sprites": {
+    "1658": {
+      "labels": [
+        [
+          20,
+          6,
+          24,
+          10,
+          "ДА"
+        ],
+        [
+          20,
+          22,
+          24,
+          10,
+          "НЕТ"
+        ],
+        [
+          20,
+          38,
+          24,
+          10,
+          "ДА"
+        ],
+        [
+          20,
+          54,
+          24,
+          10,
+          "НЕТ"
+        ]
+      ],
+      "packed": [
+        1658
+      ],
+      "pixels": 421,
+      "outside": 0
+    },
+    "1733": {
+      "labels": [
+        [
+          6,
+          56,
+          15,
+          8,
+          "ОЗ"
+        ],
+        [
+          6,
+          72,
+          15,
+          8,
+          "ОМ"
+        ],
+        [
+          6,
+          88,
+          15,
+          8,
+          "ДП"
+        ]
+      ],
+      "packed": [
+        1733
+      ],
+      "pixels": 138,
+      "outside": 0
+    },
+    "1727": {
+      "labels": [
+        [
+          63,
+          24,
+          15,
+          8,
+          "ОЗ"
+        ],
+        [
+          63,
+          40,
+          15,
+          8,
+          "ОМ"
+        ],
+        [
+          63,
+          152,
+          15,
+          8,
+          "ОЗ"
+        ],
+        [
+          63,
+          168,
+          15,
+          8,
+          "ОМ"
+        ]
+      ],
+      "packed": [
+        1727
+      ],
+      "pixels": 190,
+      "outside": 0
+    },
+    "1751": {
+      "labels": [
+        [
+          6,
+          0,
+          18,
+          8,
+          "ОЗ"
+        ],
+        [
+          6,
+          8,
+          18,
+          8,
+          "ОМ"
+        ],
+        [
+          6,
+          16,
+          18,
+          8,
+          "ДП"
+        ]
+      ],
+      "packed": [
+        1751
+      ],
+      "pixels": 177,
+      "outside": 0
+    }
+  },
+  "unclassified": 0,
+  "entries_explanation": "Edited standard dialogue entries only. Prompt entries are counted separately.",
+  "prompt_entries_edited": 75,
+  "edited_story_total": 612,
+  "battle_hints": 16,
+  "name_table": {
+    "sha256": "fd1ee2fd731630079445c300a972d59927367b6b280e45aa32e860e8f3931190",
+    "entries": 400,
+    "pair_occurrences": 1181,
+    "unique_pairs": 350,
+    "mini_tiles_changed": 144,
+    "large_font_unchanged": true,
+    "large_and_small_mismatches": 0,
+    "unchanged_payload_starts_terminators_and_pointers": 400
+  }
+}

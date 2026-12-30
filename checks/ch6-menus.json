@@ -1,0 +1,403 @@
+{
+  "2173": {
+    "nonempty": 445,
+    "text": 445,
+    "lines": 890,
+    "revised": 200,
+    "revised_line_delta": -9,
+    "gem_size_verified": 183,
+    "max_width": 212,
+    "special_fields": []
+  },
+  "2174": {
+    "nonempty": 444,
+    "text": 444,
+    "lines": 444,
+    "revised": 10,
+    "revised_line_delta": 0,
+    "max_width": 129,
+    "special_fields": []
+  },
+  "2178": {
+    "nonempty": 366,
+    "text": 366,
+    "lines": 688,
+    "revised": 152,
+    "revised_line_delta": -17,
+    "max_width": 210,
+    "special_fields": []
+  },
+  "2184": {
+    "nonempty": 5,
+    "text": 5,
+    "lines": 9,
+    "revised": 4,
+    "revised_line_delta": 0,
+    "max_width": 130,
+    "special_fields": []
+  },
+  "2185": {
+    "nonempty": 5,
+    "text": 5,
+    "lines": 5,
+    "max_width": 114,
+    "special_fields": []
+  },
+  "2186": {
+    "nonempty": 19,
+    "text": 17,
+    "lines": 50,
+    "special": 2,
+    "max_width": 167,
+    "special_fields": [
+      11,
+      12
+    ]
+  },
+  "2191": {
+    "nonempty": 52,
+    "text": 52,
+    "lines": 92,
+    "max_width": 210,
+    "special_fields": []
+  },
+  "2195": {
+    "nonempty": 503,
+    "text": 446,
+    "lines": 588,
+    "revised": 15,
+    "revised_line_delta": 0,
+    "special": 56,
+    "special_revised": 5,
+    "max_width": 206,
+    "special_fields": [
+      90,
+      97,
+      101,
+      107,
+      148,
+      149,
+      150,
+      151,
+      161,
+      166,
+      167,
+      176,
+      181,
+      218,
+      230,
+      231,
+      232,
+      233,
+      234,
+      235,
+      237,
+      238,
+      239,
+      243,
+      244,
+      245,
+      246,
+      247,
+      249,
+      250,
+      251,
+      301,
+      304,
+      310,
+      311,
+      312,
+      313,
+      314,
+      317,
+      366,
+      377,
+      378,
+      396,
+      461,
+      473,
+      474,
+      482,
+      483,
+      485,
+      486,
+      487,
+      488,
+      502,
+      503,
+      504,
+      508
+    ],
+    "format_tests": {
+      "method": "Для чисел использовано 999, для имени шесть букв Ш. В 366 и 378 опробованы десять значений тайника, в 485–488 шестнадцать названий карт, в 502 и 503 названия предметов. Ширина указана для крупного и малого шрифтов без автоматических переносов. Реальный шрифт, ширина окна и подстановки зависят от игры. Для сравнения с 0.5 взят тот же набор значений.",
+      "templates": 33,
+      "cases": 991,
+      "results": {
+        "97": {
+          "cases": 1,
+          "max_16px_font": 192,
+          "max_10px_font": 154,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 192,
+          "template_modified": false
+        },
+        "101": {
+          "cases": 1,
+          "max_16px_font": 110,
+          "max_10px_font": 87,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 110,
+          "template_modified": false
+        },
+        "107": {
+          "cases": 1,
+          "max_16px_font": 51,
+          "max_10px_font": 32,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 51,
+          "template_modified": false
+        },
+        "148": {
+          "cases": 1,
+          "max_16px_font": 165,
+          "max_10px_font": 146,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 165,
+          "template_modified": false
+        },
+        "149": {
+          "cases": 1,
+          "max_16px_font": 168,
+          "max_10px_font": 140,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 168,
+          "template_modified": false
+        },
+        "150": {
+          "cases": 1,
+          "max_16px_font": 188,
+          "max_10px_font": 159,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 188,
+          "template_modified": false
+        },
+        "151": {
+          "cases": 1,
+          "max_16px_font": 196,
+          "max_10px_font": 167,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 196,
+          "template_modified": false
+        },
+        "161": {
+          "cases": 1,
+          "max_16px_font": 58,
+          "max_10px_font": 43,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 58,
+          "template_modified": false
+        },
+        "166": {
+          "cases": 1,
+          "max_16px_font": 165,
+          "max_10px_font": 146,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 165,
+          "template_modified": false
+        },
+        "167": {
+          "cases": 1,
+          "max_16px_font": 191,
+          "max_10px_font": 159,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 191,
+          "template_modified": false
+        },
+        "218": {
+          "cases": 1,
+          "max_16px_font": 170,
+          "max_10px_font": 137,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 170,
+          "template_modified": false
+        },
+        "249": {
+          "cases": 1,
+          "max_16px_font": 53,
+          "max_10px_font": 34,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 53,
+          "template_modified": false
+        },
+        "301": {
+          "cases": 1,
+          "max_16px_font": 58,
+          "max_10px_font": 41,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 58,
+          "template_modified": false
+        },
+        "304": {
+          "cases": 1,
+          "max_16px_font": 58,
+          "max_10px_font": 41,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 58,
+          "template_modified": false
+        },
+        "310": {
+          "cases": 1,
+          "max_16px_font": 58,
+          "max_10px_font": 43,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 58,
+          "template_modified": false
+        },
+        "311": {
+          "cases": 1,
+          "max_16px_font": 147,
+          "max_10px_font": 110,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 147,
+          "template_modified": false
+        },
+        "312": {
+          "cases": 1,
+          "max_16px_font": 131,
+          "max_10px_font": 100,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 131,
+          "template_modified": false
+        },
+        "313": {
+          "cases": 1,
+          "max_16px_font": 141,
+          "max_10px_font": 108,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 141,
+          "template_modified": false
+        },
+        "314": {
+          "cases": 1,
+          "max_16px_font": 144,
+          "max_10px_font": 110,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 144,
+          "template_modified": false
+        },
+        "317": {
+          "cases": 1,
+          "max_16px_font": 154,
+          "max_10px_font": 120,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 173,
+          "template_modified": true
+        },
+        "366": {
+          "cases": 10,
+          "max_16px_font": 120,
+          "max_10px_font": 98,
+          "sample": "кристалл",
+          "max_16px_font_05_template": 120,
+          "template_modified": false
+        },
+        "378": {
+          "cases": 10,
+          "max_16px_font": 120,
+          "max_10px_font": 98,
+          "sample": "кристалл",
+          "max_16px_font_05_template": 120,
+          "template_modified": false
+        },
+        "396": {
+          "cases": 1,
+          "max_16px_font": 66,
+          "max_10px_font": 63,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 66,
+          "template_modified": false
+        },
+        "482": {
+          "cases": 1,
+          "max_16px_font": 60,
+          "max_10px_font": 54,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 60,
+          "template_modified": false
+        },
+        "483": {
+          "cases": 1,
+          "max_16px_font": 127,
+          "max_10px_font": 113,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 127,
+          "template_modified": false
+        },
+        "485": {
+          "cases": 16,
+          "max_16px_font": 200,
+          "max_10px_font": 159,
+          "sample": "Ледяная цитадель",
+          "max_16px_font_05_template": 200,
+          "template_modified": false
+        },
+        "486": {
+          "cases": 16,
+          "max_16px_font": 174,
+          "max_10px_font": 141,
+          "sample": "Ледяная цитадель",
+          "max_16px_font_05_template": 174,
+          "template_modified": false
+        },
+        "487": {
+          "cases": 16,
+          "max_16px_font": 150,
+          "max_10px_font": 119,
+          "sample": "Башня Маны",
+          "max_16px_font_05_template": 278,
+          "template_modified": true
+        },
+        "488": {
+          "cases": 16,
+          "max_16px_font": 126,
+          "max_10px_font": 101,
+          "sample": "Башня Маны",
+          "max_16px_font_05_template": 254,
+          "template_modified": true
+        },
+        "502": {
+          "cases": 441,
+          "max_16px_font": 194,
+          "max_10px_font": 161,
+          "sample": "Предмет задания 29",
+          "max_16px_font_05_template": 194,
+          "template_modified": false
+        },
+        "503": {
+          "cases": 441,
+          "max_16px_font": 131,
+          "max_10px_font": 109,
+          "sample": "Предмет задания 29",
+          "max_16px_font_05_template": 259,
+          "template_modified": true
+        },
+        "504": {
+          "cases": 1,
+          "max_16px_font": 164,
+          "max_10px_font": 142,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 164,
+          "template_modified": false
+        },
+        "508": {
+          "cases": 1,
+          "max_16px_font": 113,
+          "max_10px_font": 98,
+          "sample": "ШШШШШШ",
+          "max_16px_font_05_template": 236,
+          "template_modified": true
+        }
+      }
+    }
+  }
+}

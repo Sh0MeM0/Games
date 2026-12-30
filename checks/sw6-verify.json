@@ -1,0 +1,22 @@
+{
+  "target_sha256": "98bcabd6d92227fe6bfcb5aea505544b55d2e8d2a71ff088186a2e44c33682aa",
+  "relative_to_05": {
+    "total_changed_bytes": 119465,
+    "regions": 1249,
+    "outside": 0
+  },
+  "relative_to_02": {
+    "total_changed_bytes": 279432,
+    "regions": 3320,
+    "outside": 0
+  },
+  "record_checks": {
+    "rows_with_changed_internal_command_positions": 560,
+    "rows_with_changed_internal_wrap_positions": 1049,
+    "story_offset_changes": 0,
+    "story_size_changes": 0,
+    "command_changes": 0,
+    "physical_line_count_changes": 0
+  },
+  "orthography_only": {}
+}

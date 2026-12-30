@@ -1,4 +1,4 @@
-"""Render affected tile maps and check their pixels against 0.4 outside the translated labels."""
+"""Render affected tile maps and check their pixels against 0.5 outside the translated labels."""
 from pathlib import Path
 import ndspy.lz10
 import json
@@ -72,6 +72,17 @@ def ui1(before,after,info):
         entries.setdefault((i,j),{})[seq]=bb
     for (i,j),maps in entries.items():
         src,dst=before[i],after[i]
+        if i==63:
+            require(j==18 and list(maps)==[20] and layer(src,19)==layer(dst,19),'Demo label bank')
+            _,pl=layer(src,19)
+            pair=[]
+            for t in (src,dst):
+                tag,tex=layer(t,18)
+                ty,grid=layer(t,20)
+                require(tag=='NCGR' and ty=='NSCR' and u(tex,40)==32768 and u(grid,32)==1536,'Demo map')
+                pair.append(board(tex[48:48+32768],grid[36:36+1536],32))
+            result['63/18/20']=compare(pair,maps[20],pl[40:40+u(pl,32)])
+            continue
         if i in (55,56,60):
             require(len(maps)==1,'Single object')
             k,area=next(iter(maps.items()))
@@ -108,11 +119,17 @@ def ui1(before,after,info):
             pair=[board(t[48:48+n],sc[36:36+u(sc,32)],32)for t in banks]
             result[f'{i}/{j}/view']=compare(pair,[[40,72,184,48,'message']],pal)
             continue
-        z=j+1 if i in (34,35,36) else j-2
+        z=6 if i==31 and j==7 else j+1 if i in (34,35,36) else j-2
         tag,p=layer(src,z)
         require(tag=='NCLR' and layer(dst,z)==(tag,p),'Palette replaced')
         for k in range(j+1,u(src,4)):
             typ,ma=layer(src,k)
+            if (i,j,k)==(31,7,13):
+                # The next bank is NCLR/NSCR/pNCG, with a separate 256-colour sheet.
+                for j0,kind in [(13,'NCLR'),(14,'NSCR'),(15,'pNCG')]:
+                    require(layer(src,j0)==layer(dst,j0) and layer(dst,j0)[0]==kind,'Adjacent bank')
+                require(u(ndspy.lz10.decompress(layer(src,15)[1]),28)==4,'Adjacent NCGR depth')
+                break
             if typ in ('pNCG','NCGR'):break
             if typ!='NSCR':continue
             ty,mb=layer(dst,k)
@@ -130,6 +147,16 @@ def ui23(a,b,info):
         require(a[i+1]==b[i+1],'Palette replaced')
         tex=[inflate(t[i]) for t in (a,b)]
         require(len(tex[0])==len(tex[1]),'Bank length')
+        if i==1658:
+            pair=[]
+            for t in tex:
+                f=tiles(t).reshape(4,24,8,8)
+                require(f.size==6144,'Buttons')
+                pair.append(np.vstack([np.hstack([tile_order(part[:8],32),tile_order(part[8:16],32)]) for part in f]))
+            require(np.array_equal(tiles(tex[0]).reshape(4,24,8,8)[:,16:],tiles(tex[1]).reshape(4,24,8,8)[:,16:]),'Button edges')
+            require(np.array_equal(pair[0]==0,pair[1]==0),'Button transparency')
+            result[str(i)]=compare(pair,ls,np.arange(16,dtype='<u2').tobytes())
+            continue
         if i in (1091,6279):
             pair=[tile_order(tiles(z),64)for z in tex]
         else:

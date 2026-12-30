@@ -1,10 +1,7 @@
-"""Static differences between patches 0.4 and 0.5. See README.md for inputs."""
+"""Static differences between patches 0.5 and 0.6. See README.md for inputs."""
 from integrity import *
 def load_file(n):return json.loads(Path(__file__).with_name(n+'.json').read_text(encoding='utf8'))
-permitted={'ch':[2167,2187,2193,2195],
-           'l1':[20,31,32,33,34,35,36,38,39,40,41,42,43,44,55,56,60,61,62,173,174],
-           'l2':[2430,6279,12219,12221,12225,12227,12231,12233,12234,12236,12237,12239,12240,12242],
-           'he':[144,150,151]}
+permitted={'ch': [2167, 2173, 2174, 2178, 2184, 2188, 2193, 2195], 'he': [134, 141, 144, 146, 147, 151, 152], 'l1': [31, 38, 39, 40, 41, 42, 43, 44, 61, 62, 63, 173, 174], 'l2': [2430, 12195, 12197, 12198, 12204]}
 def check(key):
     path=key+('.gba' if key=='sw' else '.nds')
     x=Path('baseline',path).read_bytes()
@@ -14,8 +11,8 @@ def check(key):
     report=dict(previous_sha256=sha(x),out_sha256=sha(y),size=len(x),different_bytes=int(m.sum()))
     require(x[:192]==y[:192],'header')
     if key=='sw':
-        zones=[(a,b)for a,b,*_ in load_file('sw5-zones')['records']]
-        require(sha(y)==load_file('sw5-zones')['target_sha256'],'GBA target')
+        zones=[(a,b)for a,b,*_ in load_file('sw6-zones')['records']]
+        require(sha(y)==load_file('sw6-zones')['target_sha256'],'GBA target')
         require(x[0x3eb0:0x3eb4]==y[0x3eb0:0x3eb4] and x[0xd434e0:0xd434e0+228]==y[0xd434e0:0xd434e0+228],'GBA pointers')
         for p in [u(x,0x3eb0)-0x08000000]+[0xd434d4+j for j in read('57I',x,0xd434e0)]:
             k=6+2*(h(x,p+2) if p==u(x,0x3eb0)-0x08000000 else u(x,p))
@@ -42,15 +39,15 @@ def check(key):
                         if tag==b'mind':
                             require(src[p:q]==dst[p:q],'mind references')
                             la1_index(src,dst,old,old,j,c)
-                elif key=='ch' and i in (2173,2174,2178,2195):
+                elif key=='ch' and i in (2173,2174,2178,2184,2195):
                     require(dpk(src)==dpk(dst),'DPK string positions')
                     dpk_check(src,dst,c)
             report['archives']=dict(c)
-        if key=='ch':zones=load_file('ch5-zones')
+        if key=='ch':zones=load_file('ch6-zones')
         if key=='l1':
-            zones=load_file('la5-1-zones')
+            zones=load_file('la6-1-zones')
         if key=='l2':
-            zones=load_file('la5-2-zones')
+            zones=load_file('la6-2-zones')
             src,dst=a[2430],b[2430]
             require(src[:398]==dst[:398] and (len(src)-398)%256==0,'Message header')
             count=0
@@ -60,6 +57,7 @@ def check(key):
                 sx,tx,px=x0[2:].split(b'\0',2)
                 sy,ty,py=y0[2:].split(b'\0',2)
                 require(x0[:2]==y0[:2] and sx==sy and not any(px+py),'Message fields')
+                require(tx.count(b'$p')==ty.count(b'$p'),'Keep page count')
                 for t in (tx,ty):
                     require(all(z in (b'$p',b'$n')for z in re.findall(rb'\$.',t)),'Unexpected text command')
                 if (pos-398)//256==10226:
@@ -69,7 +67,7 @@ def check(key):
                 count+=1
             report.update(records=(len(src)-398)//256,edited=count)
         if key=='he':
-            zones=load_file('he5-zones')
+            zones=load_file('he6-zones')
             old,new=a[144],b[144]
             require(anad(old)==anad(new),'ANAD tables')
             count=0
@@ -78,9 +76,26 @@ def check(key):
                 require(old[p:stop]==new[p:stop],'ANAD addresses')
                 count+=n
             report['anad_records']=count
+            report['chapter_screens_verified']=chapter_check(a[146],b[146])
         if key=='l3':
-            require([i for i in ids if not 2064<=i<2204]==[61,63,94,109,111,136,138,1091,1739,1741,1760,1762],'LA3 images')
-            zones=load_file('la5-3-zones')
+            require([i for i in ids if not 2064<=i<2204]==[2,290,1393,1658,1727,1733,1751],'LA3 assets')
+            zones=load_file('la6-3-zones')
+            report['names_verified']=check_names(a,b)
+            tips=[]
+            for j in range(18):
+                p=j*400
+                raw1=a[1393][p:p+400]
+                raw2=b[1393][p:p+400]
+                if j>=16:require(raw1==raw2,'Unused hints')
+                if raw1==raw2:continue
+                t1,v=raw1.split(b'\0',1)
+                t2,w=raw2.split(b'\0',1)
+                require(v==w and not any(w),'Hint padding')
+                require([(m.start(),m.group())for m in re.finditer(rb'\$p',t1)]==[(m.start(),m.group())for m in re.finditer(rb'\$p',t2)],'Hint pages')
+                lines=[p.split(b'$n')for p in t2.split(b'$p')if p]
+                require(all(len(s)<=2 and all(len(l)<=38 and len(l)%2==0 for l in s) for s in lines),'Hint bounds')
+                tips.append([j,len(lines),sum(map(len,lines))])
+            report['hints']=tips
             c=Counter()
             for i in range(2064,2204):
                 t=a[i];s=b[i]
@@ -93,7 +108,8 @@ def check(key):
                     tn,tmsg=t[p:q].split(b'\0',1)
                     sn,smsg=s[p:q].split(b'\0',1)
                     require(tn==sn and [len(z) for z in tmsg.split(b'$p')]==[len(z) for z in smsg.split(b'$p')],'Edited page boundary')
-                    for z in smsg[:-1].split(b'$p'):
+                    require(tmsg.count(b'$e3')==smsg.count(b'$e3'),'Prompt command')
+                    for z in smsg[:-1].replace(b'$e3',b'').split(b'$p'):
                         require(all(len(l)<=38 for l in z.split(b'$n')),'Edited line width')
             require(not c['hyphens_to_doublebyte'],'Command drift')
             report['story']=dict(c)

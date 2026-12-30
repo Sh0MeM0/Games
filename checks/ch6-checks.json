@@ -1,0 +1,146 @@
+{
+  "sha256": "c510e43d81b9b7f28f13f94d9685e5014f81c25bf4d2c9d9588c60537baac14e",
+  "crc32": "1C12BEF6",
+  "source_sha256": "a0e54a11f82e12abfc9554691868d4c227d1065f610a710fce46e0050fefa461",
+  "changed_vs_05": [
+    2167,
+    2173,
+    2174,
+    2178,
+    2184,
+    2188,
+    2193,
+    2195
+  ],
+  "rom_size": 67108864,
+  "fat_files": 2653,
+  "changed_outside_regions": 0,
+  "relocations_vs_05": 0,
+  "regions": [
+    {
+      "id": 2188,
+      "path": "eng/Shop.rax",
+      "start": 62959104,
+      "end_exclusive": 63055415,
+      "bytes_changed": 143
+    },
+    {
+      "id": 2193,
+      "path": "eng/title.rax",
+      "start": 63086592,
+      "end_exclusive": 63133735,
+      "bytes_changed": 4903
+    },
+    {
+      "id": 2174,
+      "path": "eng/ItemParameter.dpk",
+      "start": 63409664,
+      "end_exclusive": 63438097,
+      "bytes_changed": 99
+    },
+    {
+      "id": 2178,
+      "path": "eng/QuestTable.dpk",
+      "start": 63438336,
+      "end_exclusive": 63457805,
+      "bytes_changed": 8837
+    },
+    {
+      "id": 2184,
+      "path": "eng/RuckInfo.dpk",
+      "start": 63467520,
+      "end_exclusive": 63467725,
+      "bytes_changed": 92
+    },
+    {
+      "id": 2195,
+      "path": "eng/TXTRES.dpk",
+      "start": 63472640,
+      "end_exclusive": 63485049,
+      "bytes_changed": 358
+    },
+    {
+      "id": 2173,
+      "path": "eng/ItemInfo.dpk",
+      "start": 63488000,
+      "end_exclusive": 63511508,
+      "bytes_changed": 7009
+    },
+    {
+      "id": 2167,
+      "path": "eng/event.rax",
+      "start": 63511552,
+      "end_exclusive": 66117383,
+      "bytes_changed": 914726
+    }
+  ],
+  "arm9_arm7_match_stock": true,
+  "header_fnt_fat_identical": true,
+  "relocations_vs_stock": 2,
+  "rax": {
+    "2167": {
+      "members": 1254,
+      "modified": 410
+    },
+    "2188": {
+      "members": 49,
+      "modified": 1
+    },
+    "2193": {
+      "members": 46,
+      "modified": 1
+    }
+  },
+  "script_changes": {
+    "compressed_blocks_checked": 411,
+    "manual": 2805,
+    "spelling": 84
+  },
+  "manually_revised_variants": 930,
+  "spelling_only_variants": 38,
+  "wrap_only_variants": 0,
+  "max_event_width_with_space_padding": 195,
+  "weak_ends_before": 0,
+  "weak_ends_after": 0,
+  "graphics": {
+    "QUEST_ART_FONT_01_A.NCGR": {
+      "labels": [
+        "Принято"
+      ],
+      "pixels": 232
+    },
+    "Title_04.NCGR": {
+      "labels": [
+        "МИР МАНЫ"
+      ],
+      "pixels": 1036
+    }
+  },
+  "spirit_and_weapon_widths": {},
+  "map_prompts": {},
+  "dpk": {
+    "2173": {
+      "manual": 200,
+      "max_width_with_space_padding": 212
+    },
+    "2174": {
+      "manual": 10,
+      "max_width_with_space_padding": 102
+    },
+    "2178": {
+      "manual": 152,
+      "max_width_with_space_padding": 210
+    },
+    "2184": {
+      "manual": 4,
+      "max_width_with_space_padding": 130
+    },
+    "2195": {
+      "manual": 15,
+      "max_width_with_space_padding": 203
+    }
+  },
+  "unchanged_field_extents": true,
+  "unchanged_control_sequences": true,
+  "unchanged_nul_positions": true
+}

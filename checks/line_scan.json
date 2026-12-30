@@ -1,24 +1,26 @@
 {
   "l2": {
-    "output": "f85c38d99ec34e8d5cd0c10326fe9ea8a71143f5ccd3b9474b3ab2253ddb1dd0",
+    "output": "756fc79b7205705e7cb547cbee2f8765fea645b21a497fca47de56f7c9450585",
     "summary": {
       "records": 16736,
       "pages": 17519,
       "measured_pages": 17509,
-      "lines": 26220,
-      "special_pages": 10,
+      "lines": 26148,
+      "padding_after_page": 6,
+      "legacy_pages_bounded_at_16px": 4,
       "flagged_pages": 0
     },
     "candidates": []
   },
   "l3": {
-    "output": "d6f859f5149b83018b455d61fc405959b268132eac84c7b7c1a12d693a438110",
+    "output": "cabf2fdcfc9d664b78bbf83a6d28fc185bb8d5443a3bd1a269bdc9af3900f908",
     "summary": {
       "records": 28497,
       "pages": 30508,
-      "measured_pages": 30233,
-      "lines": 41152,
-      "special_pages": 275,
+      "measured_pages": 30508,
+      "lines": 41520,
+      "prompt_pages": 275,
+      "prompt_commands": 279,
       "empty": 3,
       "flagged_pages": 0
     },

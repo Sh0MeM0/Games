@@ -1,0 +1,321 @@
+{
+  "target_sha256": "98bcabd6d92227fe6bfcb5aea505544b55d2e8d2a71ff088186a2e44c33682aa",
+  "v05_sha256": "0686cb2b22c977318747bb72eef868fbd63dc7bffd1e28d71355512094272c72",
+  "v02_sha256": "1034233dde05a28ee50e87a951de2a462128f591f06e8f5d22fa8dc671136e20",
+  "source_sha256": "767d6139a8d5a9c79514384e77b6c651d31dc86036c6fee05b9ae64697c251b7",
+  "bytes": 33554432,
+  "changed_bytes_vs_05": {
+    "action": 4264,
+    "story": 115201
+  },
+  "changed_bytes_vs_02": {
+    "glyph": 41,
+    "action": 5081,
+    "shop": 574,
+    "badge": 12775,
+    "system": 1015,
+    "wrap": 11236,
+    "story": 244578,
+    "orthography": 1693,
+    "menu": 2439
+  },
+  "outside_intervals": 0,
+  "zones_vs_05": 1249,
+  "zones_vs_02": 3320,
+  "story": {
+    "story": 1199,
+    "checked": 4372,
+    "commands": 5363,
+    "portrait_px": 156,
+    "lines": 17663,
+    "plain_px": 198
+  },
+  "automatic_layout_flags_before": {
+    "short_last_word": 0,
+    "particle_start": 0,
+    "oneword_tail": 0
+  },
+  "automatic_layout_flags_after": {
+    "short_last_word": 0,
+    "particle_start": 0,
+    "oneword_tail": 1
+  },
+  "remaining_review_ids": [
+    3562
+  ],
+  "menu": {
+    "tables": 57,
+    "entries": 3578,
+    "max_px": 202,
+    "changed_entries": 0
+  },
+  "system": {
+    "records": 124,
+    "changed_bytes": 0,
+    "address_mismatch_vs_US": 0
+  },
+  "command_mismatch": 0,
+  "story_address_mismatch": 0,
+  "story_length_mismatch": 0,
+  "line_count_mismatch": 0,
+  "graphics": {
+    "size": [
+      16,
+      16
+    ],
+    "alpha": "updated in fixed-size labels",
+    "new_palette_indices": 0,
+    "actions": [
+      {
+        "offset": "0xdac61c",
+        "text": "СИЛ выше",
+        "size": 128
+      },
+      {
+        "offset": "0xe5af94",
+        "text": "СИЛ выше",
+        "size": 128
+      },
+      {
+        "offset": "0xdac69c",
+        "text": "СИЛ выше",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b014",
+        "text": "СИЛ выше",
+        "size": 128
+      },
+      {
+        "offset": "0xdac71c",
+        "text": "СИЛ ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b094",
+        "text": "СИЛ ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xdac79c",
+        "text": "СИЛ ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b114",
+        "text": "СИЛ ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xdac81c",
+        "text": "ЗАЩ выше",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b194",
+        "text": "ЗАЩ выше",
+        "size": 128
+      },
+      {
+        "offset": "0xdac89c",
+        "text": "ЗАЩ выше",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b214",
+        "text": "ЗАЩ выше",
+        "size": 128
+      },
+      {
+        "offset": "0xdac91c",
+        "text": "ЗАЩ ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b294",
+        "text": "ЗАЩ ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xdac99c",
+        "text": "ЗАЩ ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b314",
+        "text": "ЗАЩ ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xdaca1c",
+        "text": "СКР выше",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b394",
+        "text": "СКР выше",
+        "size": 128
+      },
+      {
+        "offset": "0xdaca9c",
+        "text": "СКР выше",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b414",
+        "text": "СКР выше",
+        "size": 128
+      },
+      {
+        "offset": "0xdacb1c",
+        "text": "СКР ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b494",
+        "text": "СКР ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xdacb9c",
+        "text": "СКР ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b514",
+        "text": "СКР ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xdacc1c",
+        "text": "МЗ выше",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b594",
+        "text": "МЗ выше",
+        "size": 128
+      },
+      {
+        "offset": "0xdacc9c",
+        "text": "МЗ выше",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b614",
+        "text": "МЗ выше",
+        "size": 128
+      },
+      {
+        "offset": "0xdacd1c",
+        "text": "МЗ ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b694",
+        "text": "МЗ ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xdacd9c",
+        "text": "МЗ ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b714",
+        "text": "МЗ ниже",
+        "size": 128
+      },
+      {
+        "offset": "0xdace1c",
+        "text": "СТОП",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b794",
+        "text": "СТОП",
+        "size": 128
+      },
+      {
+        "offset": "0xdace9c",
+        "text": "СТОП",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b814",
+        "text": "СТОП",
+        "size": 128
+      },
+      {
+        "offset": "0xdacf1c",
+        "text": "МГ",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b894",
+        "text": "МГ",
+        "size": 128
+      },
+      {
+        "offset": "0xdacf9c",
+        "text": "МГ",
+        "size": 128
+      },
+      {
+        "offset": "0xe5b914",
+        "text": "МГ",
+        "size": 128
+      },
+      {
+        "offset": "0xe5ba94",
+        "text": "ЛУЧ.",
+        "size": 128
+      },
+      {
+        "offset": "0xe5bb14",
+        "text": "ЛУЧ.",
+        "size": 128
+      },
+      {
+        "offset": "0xdad31c",
+        "text": "ОЗ",
+        "size": 128
+      },
+      {
+        "offset": "0xe5bc94",
+        "text": "ОЗ",
+        "size": 128
+      },
+      {
+        "offset": "0xdad39c",
+        "text": "ОЗ",
+        "size": 128
+      },
+      {
+        "offset": "0xe5bd14",
+        "text": "ОЗ",
+        "size": 128
+      },
+      {
+        "offset": "0xdad41c",
+        "text": "ОМ",
+        "size": 128
+      },
+      {
+        "offset": "0xe5bd94",
+        "text": "ОМ",
+        "size": 128
+      },
+      {
+        "offset": "0xdad49c",
+        "text": "ОМ",
+        "size": 128
+      },
+      {
+        "offset": "0xe5be14",
+        "text": "ОМ",
+        "size": 128
+      }
+    ]
+  }
+}

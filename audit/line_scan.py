@@ -36,6 +36,20 @@ def pages(game):
         for idx,page in enumerate(chunks):
             if not page:continue
             summary['pages']+=1
+            if game=='l3' and b'$e3' in page:
+                require(all(s.endswith(b'$e3') for s in page.split(b'$n') if b'$e3' in s),'Prompt position')
+                summary['prompt_pages']+=1
+                summary['prompt_commands']+=page.count(b'$e3')
+                page=page.replace(b'$e3',b'')
+            if game=='l2' and page==b' ':
+                summary['padding_after_page']+=1
+                continue
+            if game=='l2' and page in (bytes.fromhex('88fd'),bytes.fromhex('81698260819582618ba492ca816a')):
+                # These unchanged fields use full-width Japanese symbols, outside the Latin advance table.
+                require(len(page)//2*16<=180,'Special page bound')
+                summary['legacy_pages_bounded_at_16px']+=1
+                summary['lines']+=1
+                continue
             lines=page.split(b'$n')
             if any(len(x)%2 or any(c<128 for c in x[::2])for x in lines):
                 summary['special_pages']+=1

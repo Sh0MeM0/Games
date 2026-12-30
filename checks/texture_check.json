@@ -1,462 +1,72 @@
 {
   "l1": {
-    "20/48/49": {
-      "pixels": 3801,
-      "regions": 1,
-      "outside": 0
-    },
-    "20/48/51": {
+    "31/7/8": {
       "pixels": 0,
       "regions": 0,
       "outside": 0
     },
-    "31/27/28": {
-      "pixels": 945,
-      "regions": 2,
+    "31/7/9": {
+      "pixels": 261,
+      "regions": 6,
       "outside": 0
     },
-    "31/27/30": {
+    "31/7/10": {
       "pixels": 0,
       "regions": 0,
       "outside": 0
     },
-    "31/31/32": {
-      "pixels": 3662,
-      "regions": 1,
-      "outside": 0
-    },
-    "31/31/34": {
+    "31/7/11": {
       "pixels": 0,
       "regions": 0,
       "outside": 0
     },
-    "31/47/48": {
-      "pixels": 5578,
-      "regions": 14,
-      "outside": 0
-    },
-    "31/47/49": {
-      "pixels": 739,
-      "regions": 3,
-      "outside": 0
-    },
-    "32/23/24": {
-      "pixels": 1015,
-      "regions": 2,
-      "outside": 0
-    },
-    "33/22/23": {
-      "pixels": 2353,
-      "regions": 1,
-      "outside": 0
-    },
-    "33/22/25": {
+    "31/7/12": {
       "pixels": 0,
       "regions": 0,
       "outside": 0
     },
-    "33/36/37": {
-      "pixels": 2186,
-      "regions": 1,
-      "outside": 0
-    },
-    "33/36/39": {
-      "pixels": 0,
-      "regions": 0,
-      "outside": 0
-    },
-    "33/45/46": {
-      "pixels": 3237,
-      "regions": 1,
-      "outside": 0
-    },
-    "33/45/48": {
-      "pixels": 0,
-      "regions": 0,
-      "outside": 0
-    },
-    "34/2/4": {
-      "pixels": 5176,
-      "regions": 2,
-      "outside": 0
-    },
-    "34/5/7": {
-      "pixels": 5342,
-      "regions": 2,
-      "outside": 0
-    },
-    "34/8/10": {
-      "pixels": 5481,
-      "regions": 2,
-      "outside": 0
-    },
-    "34/11/13": {
-      "pixels": 5239,
-      "regions": 2,
-      "outside": 0
-    },
-    "34/14/16": {
-      "pixels": 5311,
-      "regions": 2,
-      "outside": 0
-    },
-    "34/17/19": {
-      "pixels": 5608,
-      "regions": 2,
-      "outside": 0
-    },
-    "34/20/22": {
-      "pixels": 5389,
-      "regions": 2,
-      "outside": 0
-    },
-    "35/2/4": {
-      "pixels": 5688,
-      "regions": 2,
-      "outside": 0
-    },
-    "35/5/7": {
-      "pixels": 5577,
-      "regions": 2,
-      "outside": 0
-    },
-    "35/8/10": {
-      "pixels": 5560,
-      "regions": 2,
-      "outside": 0
-    },
-    "35/11/13": {
-      "pixels": 5925,
-      "regions": 2,
-      "outside": 0
-    },
-    "35/14/16": {
-      "pixels": 6326,
-      "regions": 2,
-      "outside": 0
-    },
-    "35/17/19": {
-      "pixels": 5442,
-      "regions": 2,
-      "outside": 0
-    },
-    "35/20/22": {
-      "pixels": 5384,
-      "regions": 2,
-      "outside": 0
-    },
-    "35/23/25": {
-      "pixels": 5260,
-      "regions": 2,
-      "outside": 0
-    },
-    "35/26/28": {
-      "pixels": 5538,
-      "regions": 2,
-      "outside": 0
-    },
-    "36/2/4": {
-      "pixels": 5537,
-      "regions": 2,
-      "outside": 0
-    },
-    "36/5/7": {
-      "pixels": 5304,
-      "regions": 2,
-      "outside": 0
-    },
-    "36/8/10": {
-      "pixels": 5340,
-      "regions": 2,
-      "outside": 0
-    },
-    "36/11/13": {
-      "pixels": 5339,
-      "regions": 2,
-      "outside": 0
-    },
-    "36/14/16": {
-      "pixels": 5381,
-      "regions": 2,
-      "outside": 0
-    },
-    "36/17/19": {
-      "pixels": 5720,
-      "regions": 2,
-      "outside": 0
-    },
-    "36/20/22": {
-      "pixels": 5350,
-      "regions": 2,
-      "outside": 0
-    },
-    "36/23/25": {
-      "pixels": 6271,
-      "regions": 2,
-      "outside": 0
-    },
-    "36/26/28": {
-      "pixels": 5547,
-      "regions": 2,
-      "outside": 0
-    },
-    "36/29/31": {
-      "pixels": 4902,
-      "regions": 2,
-      "outside": 0
-    },
-    "33/52/direct": {
-      "pixels": 3548,
-      "regions": 1,
-      "outside": 0
-    },
-    "33/52/view": {
-      "pixels": 2107,
-      "regions": 1,
-      "outside": 0
-    },
-    "33/55/direct": {
-      "pixels": 985,
-      "regions": 1,
-      "outside": 0
-    },
-    "33/55/view": {
-      "pixels": 985,
-      "regions": 1,
-      "outside": 0
-    },
-    "33/8/9": {
-      "pixels": 267,
-      "regions": 2,
-      "outside": 0
-    },
-    "33/8/10": {
-      "pixels": 0,
-      "regions": 0,
-      "outside": 0
-    },
-    "33/8/12": {
-      "pixels": 0,
-      "regions": 0,
-      "outside": 0
-    },
-    "55/2/object": {
-      "pixels": 154,
-      "regions": 1,
-      "outside": 0
-    },
-    "55/6/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "55/10/object": {
-      "pixels": 154,
-      "regions": 1,
-      "outside": 0
-    },
-    "55/14/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "55/54/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "56/2/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "56/18/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "56/22/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "56/26/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/2/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/6/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/10/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/14/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/18/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/22/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/26/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/30/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/34/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/38/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/42/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/46/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/49/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/52/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/56/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/60/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/63/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/67/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/71/object": {
-      "pixels": 113,
-      "regions": 1,
-      "outside": 0
-    },
-    "60/75/object": {
-      "pixels": 113,
+    "63/18/20": {
+      "pixels": 6269,
       "regions": 1,
       "outside": 0
     }
   },
   "l2": {
-    "12219": {
-      "pixels": 1476,
+    "12195": {
+      "pixels": 888,
       "regions": 1,
       "outside": 0
     },
-    "12225": {
-      "pixels": 1275,
-      "regions": 1,
+    "12198": {
+      "pixels": 150,
+      "regions": 4,
       "outside": 0
     },
-    "12231": {
-      "pixels": 4009,
-      "regions": 1,
-      "outside": 0
-    },
-    "12234": {
-      "pixels": 2719,
-      "regions": 1,
-      "outside": 0
-    },
-    "12237": {
-      "pixels": 2732,
-      "regions": 1,
-      "outside": 0
-    },
-    "12240": {
-      "pixels": 4466,
-      "regions": 1,
-      "outside": 0
-    },
-    "6279": {
-      "pixels": 289,
+    "12204": {
+      "pixels": 58,
       "regions": 2,
       "outside": 0
     }
   },
   "l3": {
-    "94": {
-      "pixels": 430,
-      "regions": 1,
+    "1658": {
+      "pixels": 421,
+      "regions": 4,
       "outside": 0
     },
-    "109": {
-      "pixels": 5150,
-      "regions": 6,
+    "1733": {
+      "pixels": 138,
+      "regions": 3,
       "outside": 0
     },
-    "136": {
-      "pixels": 1069,
-      "regions": 1,
+    "1727": {
+      "pixels": 190,
+      "regions": 4,
       "outside": 0
     },
-    "1739": {
-      "pixels": 4635,
-      "regions": 1,
-      "outside": 0
-    },
-    "1760": {
-      "pixels": 1151,
-      "regions": 2,
-      "outside": 0
-    },
-    "61": {
-      "pixels": 1476,
-      "regions": 1,
-      "outside": 0
-    },
-    "1091": {
-      "pixels": 567,
-      "regions": 2,
+    "1751": {
+      "pixels": 177,
+      "regions": 3,
       "outside": 0
     }
   }

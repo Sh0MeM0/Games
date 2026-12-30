@@ -24,7 +24,7 @@
         "beta": []
       },
       "vs_roms": {
-        "changed_bytes_in_common_length": 2803570,
+        "changed_bytes_in_common_length": 2808115,
         "length_delta": 0,
         "files_changed": 34,
         "file_ids": "909,911,1911-1914,2165-2168,2170-2175,2177-2181,2184-2193,2195-2197",
@@ -50,10 +50,10 @@
         "unclassified_outside": 0
       },
       "vs_beta": {
-        "changed_bytes_in_common_length": 2648642,
+        "changed_bytes_in_common_length": 2668359,
         "length_delta": 0,
-        "files_changed": 25,
-        "file_ids": "2166-2168,2170-2175,2177-2181,2186-2193,2195-2197",
+        "files_changed": 26,
+        "file_ids": "2166-2168,2170-2175,2177-2181,2184,2186-2193,2195-2197",
         "fat_entries_changed": 7,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -72,8 +72,8 @@
       "nested": {
         "RAX2": 20,
         "members": 1870,
-        "modified_members": 1307,
-        "LZSS": 1267,
+        "modified_members": 1309,
+        "LZSS": 1268,
         "DPK": 8,
         "DPK_changed_refs": 1818,
         "DPK_terminators": 1846
@@ -82,7 +82,7 @@
       "sha256": {
         "roms": "78447e7b040e68f71e3f2d6e1cb2d7c3b0e2246e6105d41e1fdbd4d3b050d0d5",
         "beta": "5b817be7a9359525470e40eaa0c35aafafd01a87eaabcb8b37021c924091a460",
-        "out": "a0e54a11f82e12abfc9554691868d4c227d1065f610a710fce46e0050fefa461"
+        "out": "c510e43d81b9b7f28f13f94d9685e5014f81c25bf4d2c9d9588c60537baac14e"
       }
     },
     "he.nds": {
@@ -108,10 +108,10 @@
         "beta": []
       },
       "vs_roms": {
-        "changed_bytes_in_common_length": 945546,
+        "changed_bytes_in_common_length": 1410108,
         "length_delta": 0,
-        "files_changed": 8,
-        "file_ids": "131,140-141,144,147-148,150-151",
+        "files_changed": 11,
+        "file_ids": "131,134,140-141,144,146-148,150-152",
         "fat_entries_changed": 0,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -128,10 +128,10 @@
         "unclassified_outside": 0
       },
       "vs_beta": {
-        "changed_bytes_in_common_length": 729012,
+        "changed_bytes_in_common_length": 1217678,
         "length_delta": 0,
-        "files_changed": 8,
-        "file_ids": "131,140-141,144,147-148,150-151",
+        "files_changed": 11,
+        "file_ids": "131,134,140-141,144,146-148,150-152",
         "fat_entries_changed": 1,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -148,16 +148,17 @@
         "unclassified_outside": 0
       },
       "nested": {
-        "LZ10": 7,
+        "LZ10": 9,
         "ANAD_tables_shifted_vs_orig": 41,
         "ANAD_tables": 45,
-        "ANAD_rows": 22133
+        "ANAD_rows": 22133,
+        "chapter_screens_verified": 27
       },
       "exceptions": [],
       "sha256": {
         "roms": "6d7dd6028354c1a9596a4eed19954cf32bdc50f1e5e859ec9b6c67e4c89dda42",
         "beta": "9a8a8b88333e3613003e4f5efabe9a4f3bf2cda994bbc2220dc06ec84f85f884",
-        "out": "17722bb78640f614628b4ce52dfa82ac051533efd6fe338b3fb3af283785ce49"
+        "out": "92a6bc52c2c8102043451f15e36e9ad7850e6a72bce2e6495129f4880ff5825d"
       }
     },
     "l1.nds": {
@@ -183,10 +184,10 @@
         "beta": []
       },
       "vs_roms": {
-        "changed_bytes_in_common_length": 1553135,
+        "changed_bytes_in_common_length": 1554943,
         "length_delta": 0,
-        "files_changed": 32,
-        "file_ids": "20,31-36,38-49,55-56,60-62,65,158-159,173-176,179",
+        "files_changed": 33,
+        "file_ids": "20,31-36,38-49,55-56,60-63,65,158-159,173-176,179",
         "fat_entries_changed": 12,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -203,10 +204,10 @@
         "unclassified_outside": 0
       },
       "vs_beta": {
-        "changed_bytes_in_common_length": 417364,
+        "changed_bytes_in_common_length": 425939,
         "length_delta": 0,
-        "files_changed": 30,
-        "file_ids": "20,31-36,38-49,55-56,60-62,65,159,173-174,176,179",
+        "files_changed": 31,
+        "file_ids": "20,31-36,38-49,55-56,60-63,65,159,173-174,176,179",
         "fat_entries_changed": 0,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -223,9 +224,9 @@
         "unclassified_outside": 0
       },
       "nested": {
-        "MAIN": 32,
-        "members": 1405,
-        "modified_members": 389,
+        "MAIN": 33,
+        "members": 1426,
+        "modified_members": 391,
         "mind_tables": 146,
         "mind_records": 31174
       },
@@ -233,7 +234,7 @@
       "sha256": {
         "roms": "30c8c2bf9eced043c4a993f43076fd8532a2df038d65ae5bed62a8cba8c87bed",
         "beta": "9a073e1b45c38d90e83a24305aa2fc3dd96a562766dec808a816c447e181d241",
-        "out": "a7ce8ba300753af26e4ee10c505353547e6ac1001f96b5bdf634b2d3dff7e976"
+        "out": "ab43a7df2cec7e3a8c576a8630329539c39ad659650aed1ed0a02094b227233b"
       }
     },
     "l2.nds": {
@@ -259,10 +260,10 @@
         "beta": []
       },
       "vs_roms": {
-        "changed_bytes_in_common_length": 1705432,
+        "changed_bytes_in_common_length": 1707110,
         "length_delta": 0,
-        "files_changed": 259,
-        "file_ids": "3,195-208,211,250,410,412-413,415-416,418-419,421-422,424-425,427-428,430-431,433-434,436-437,439-440,442-443,445-446,448-449,451-452,454-455,457-458,460-461,463-464,466-467,469-470,472-473,475-476,478-479,481-482,484-485,487-488,490-491,493-494,496-497,499-500,502-503,505-506,508-509,511-512,514-515,517,1497-1532,1536,1539,1555-1571,1575-1578,1582-1589,1595-1598,1631-1632,1649-1692,1985,1993,2001,2013,2021,2031,2044,2049,2054,2057,2430,2450,2455,2460-2461,2469,2476,2527-2528,2530-2531,6110-6115,6279,6313,12154-12155,12157,12159,12161,12163,12167,12170,12173,12198,12204,12219,12221,12225,12227,12231,12233-12234,12236-12237,12239-12240,12242,12273",
+        "files_changed": 261,
+        "file_ids": "3,195-208,211,250,410,412-413,415-416,418-419,421-422,424-425,427-428,430-431,433-434,436-437,439-440,442-443,445-446,448-449,451-452,454-455,457-458,460-461,463-464,466-467,469-470,472-473,475-476,478-479,481-482,484-485,487-488,490-491,493-494,496-497,499-500,502-503,505-506,508-509,511-512,514-515,517,1497-1532,1536,1539,1555-1571,1575-1578,1582-1589,1595-1598,1631-1632,1649-1692,1985,1993,2001,2013,2021,2031,2044,2049,2054,2057,2430,2450,2455,2460-2461,2469,2476,2527-2528,2530-2531,6110-6115,6279,6313,12154-12155,12157,12159,12161,12163,12167,12170,12173,12195,12197-12198,12204,12219,12221,12225,12227,12231,12233-12234,12236-12237,12239-12240,12242,12273",
         "fat_entries_changed": 0,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -293,10 +294,10 @@
         "unclassified_outside": 0
       },
       "vs_beta": {
-        "changed_bytes_in_common_length": 455165,
+        "changed_bytes_in_common_length": 481858,
         "length_delta": 0,
-        "files_changed": 115,
-        "file_ids": "410,412-413,415-416,418-419,421-422,424-425,427-428,430-431,433-434,436-437,439-440,442-443,445-446,448-449,451-452,454-455,457-458,460-461,463-464,466-467,469-470,472-473,475-476,478-479,481-482,484-485,487-488,490-491,493-494,496-497,499-500,502-503,505-506,508-509,511-512,514-515,517,1985,1993,2001,2013,2021,2031,2044,2049,2054,2057,2430,2450,2455,2460-2461,2469,2476,6279,6313,12154-12155,12157,12159,12161,12163,12167,12170,12173,12198,12204,12219,12221,12225,12227,12231,12233-12234,12236-12237,12239-12240,12242,12273",
+        "files_changed": 117,
+        "file_ids": "410,412-413,415-416,418-419,421-422,424-425,427-428,430-431,433-434,436-437,439-440,442-443,445-446,448-449,451-452,454-455,457-458,460-461,463-464,466-467,469-470,472-473,475-476,478-479,481-482,484-485,487-488,490-491,493-494,496-497,499-500,502-503,505-506,508-509,511-512,514-515,517,1985,1993,2001,2013,2021,2031,2044,2049,2054,2057,2430,2450,2455,2460-2461,2469,2476,6279,6313,12154-12155,12157,12159,12161,12163,12167,12170,12173,12195,12197-12198,12204,12219,12221,12225,12227,12231,12233-12234,12236-12237,12239-12240,12242,12273",
         "fat_entries_changed": 0,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -315,13 +316,13 @@
       "nested": {
         "command_files": 132,
         "commands": 76200,
-        "Le": 114
+        "Le": 116
       },
       "exceptions": [],
       "sha256": {
         "roms": "dd6fc8a1e8a9019f75ec6683bbbdb001ded9fab7328b2e3802260b7a870064aa",
         "beta": "ecbb44f3a867376b5f1340ea914bae1a19f23cf9ca8095c695217810bab0027c",
-        "out": "f85c38d99ec34e8d5cd0c10326fe9ea8a71143f5ccd3b9474b3ab2253ddb1dd0"
+        "out": "756fc79b7205705e7cb547cbee2f8765fea645b21a497fca47de56f7c9450585"
       }
     },
     "l3.nds": {
@@ -347,10 +348,10 @@
         "beta": []
       },
       "vs_roms": {
-        "changed_bytes_in_common_length": 1789969,
+        "changed_bytes_in_common_length": 1795761,
         "length_delta": 45568,
-        "files_changed": 239,
-        "file_ids": "10,52,54-55,57,61,63,79,81,94,103,105-106,108-109,111,115,118,136,138,231,233,256-264,287,290,341,348,350,388-389,391,415,417,1067,1069-1070,1091,1131,1133,1353,1391-1395,1634-1644,1650-1651,1653,1656,1660,1669,1721,1724,1727,1729,1733,1739,1741,1760,1762,1772,1793,1795,1799,1801,1805,1808,1810-1811,1814,1816,1823,1835,1891-1895,2064-2203,2207-2208",
+        "files_changed": 242,
+        "file_ids": "2,10,52,54-55,57,61,63,79,81,94,103,105-106,108-109,111,115,118,136,138,231,233,256-264,287,290,341,348,350,388-389,391,415,417,1067,1069-1070,1091,1131,1133,1353,1391-1395,1634-1644,1650-1651,1653,1656,1658,1660,1669,1721,1724,1727,1729,1733,1739,1741,1751,1760,1762,1772,1793,1795,1799,1801,1805,1808,1810-1811,1814,1816,1823,1835,1891-1895,2064-2203,2207-2208",
         "fat_entries_changed": 157,
         "moved_ids": "10,348,350,415,2083,2167,2174,2184-2185,2187,2189-2190",
         "nonpadding_consumed": 0,
@@ -364,20 +365,23 @@
         "arm7_identical": true,
         "fnt_identical": true,
         "ovt_identical": true,
-        "overlay_ids_changed": [],
+        "overlay_ids_changed": [
+          2
+        ],
         "banner_identical": true,
         "outside_target_files_and_fat": 3498,
         "additional_fields_checked": 234,
         "battle_label_fields_checked": 15,
         "battle_label_storage_bytes": 154,
         "unreferenced_tail_matching_other_input": 0,
-        "unclassified_outside": 0
+        "unclassified_outside": 0,
+        "verified_names": 400
       },
       "vs_beta": {
-        "changed_bytes_in_common_length": 480520,
+        "changed_bytes_in_common_length": 499312,
         "length_delta": 0,
-        "files_changed": 177,
-        "file_ids": "52,54-55,57,61,63,79,81,94,103,105-106,108-109,111,115,118,136,138,231,233,290,1091,1131,1133,1650,1653,1656,1660,1669,1721,1724,1727,1729,1733,1739,1741,1760,1762,1772,1793,1795,1799,1801,1805,1808,1810-1811,1814,1816,1823,1835,2064-2068,2070-2089,2099,2103-2201",
+        "files_changed": 181,
+        "file_ids": "2,52,54-55,57,61,63,79,81,94,103,105-106,108-109,111,115,118,136,138,231,233,290,1091,1131,1133,1393,1650,1653,1656,1658,1660,1669,1721,1724,1727,1729,1733,1739,1741,1751,1760,1762,1772,1793,1795,1799,1801,1805,1808,1810-1811,1814,1816,1823,1835,2064-2068,2070-2089,2099,2103-2201",
         "fat_entries_changed": 2,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -387,17 +391,20 @@
         "arm7_identical": true,
         "fnt_identical": true,
         "ovt_identical": true,
-        "overlay_ids_changed": [],
+        "overlay_ids_changed": [
+          2
+        ],
         "banner_identical": true,
         "outside_target_files_and_fat": 3495,
         "additional_fields_checked": 234,
         "battle_label_fields_checked": 15,
         "battle_label_storage_bytes": 154,
         "unreferenced_tail_matching_other_input": 0,
-        "unclassified_outside": 0
+        "unclassified_outside": 0,
+        "verified_names": 400
       },
       "nested": {
-        "Le": 65,
+        "Le": 67,
         "LA3_strings": 28497,
         "layout_changes": 4294,
         "LA3_tables": 140,
@@ -407,7 +414,7 @@
       "sha256": {
         "roms": "fa55e7876b107d8010257b0508e917fa0f7dfd5ba70357cacf562b4145ddad2a",
         "beta": "a4c6be461d300bc3bd58b5b92562f84b926d5dbf65dd8f9e52516013a2498255",
-        "out": "d6f859f5149b83018b455d61fc405959b268132eac84c7b7c1a12d693a438110"
+        "out": "cabf2fdcfc9d664b78bbf83a6d28fc185bb8d5443a3bd1a269bdc9af3900f908"
       }
     },
     "sw.gba": {
@@ -418,12 +425,12 @@
       "header_complement": true,
       "story_entries": 4372,
       "command_mismatches": 0,
-      "story_entries_changed_vs_beta": 2792,
+      "story_entries_changed_vs_beta": 3227,
       "menu_tables": 57,
       "menu_entries": 3578,
       "graphics_blocks_changed_vs_beta": 56,
       "vs_roms": {
-        "changed_bytes_in_common_length": 72984,
+        "changed_bytes_in_common_length": 77248,
         "length_delta": 16777216,
         "regions_vs_ff_padding": {
           "graphics": 4862,
@@ -437,7 +444,7 @@
           "name_entry_and_preexisting_art": 50095,
           "menus": 81186,
           "v03_glyph": 41,
-          "v03_action": 765,
+          "v03_action": 5029,
           "v03_shop": 574,
           "v03_badge": 12775,
           "v03_system": 0,
@@ -449,13 +456,13 @@
         "unclassified_bytes": 0
       },
       "vs_beta": {
-        "changed_bytes_in_common_length": 502155,
+        "changed_bytes_in_common_length": 507625,
         "length_delta": 0,
         "regions_vs_ff_padding": {
           "graphics": 4862,
-          "story": 479684,
+          "story": 480890,
           "v03_glyph": 41,
-          "v03_action": 765,
+          "v03_action": 5029,
           "v03_shop": 574,
           "v03_badge": 12775,
           "v03_system": 1015,
@@ -470,7 +477,7 @@
       "sha256": {
         "roms": "767d6139a8d5a9c79514384e77b6c651d31dc86036c6fee05b9ae64697c251b7",
         "beta": "edb75779d55f2c087bd2f6eea48eb271714c796985d91465bb5e5424be77717d",
-        "out": "0686cb2b22c977318747bb72eef868fbd63dc7bffd1e28d71355512094272c72"
+        "out": "98bcabd6d92227fe6bfcb5aea505544b55d2e8d2a71ff088186a2e44c33682aa"
       }
     }
   }

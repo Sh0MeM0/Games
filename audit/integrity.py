@@ -236,6 +236,31 @@ def la3_index(x,y,results):
         results['LA3_strings']+=1
     results['LA3_tables']+=1
 
+def chapter_check(x,y):
+    # The entries are LZ10 streams with a shared fixed directory.
+    import ndspy.lz10
+    require(len(x)==len(y) and x[:108]==y[:108] and u(x)==108,'Chapter directory')
+    offsets=read('27I',x)+(len(x),)
+    pg=0
+    for p,q in zip(offsets,offsets[1:]):
+        require(p<q and x[p]==16 and x[p:p+4]==y[p:p+4],'Title offset')
+        a,b=x[p:q],y[p:q]
+        bitstream(b,'LZ10')
+        orig,new=map(ndspy.lz10.decompress,(a,b))
+        require(len(orig)==len(new)==u(a)>>8 and len(orig)>=0xb200 and orig!=new,'Chapter size')
+        for s,e in ((0,0x600),(0x4600,0x8a00),(0x9200,len(orig))):
+            require(orig[s:e]==new[s:e],'Chapter unrelated layer')
+        ma,mb=(np.frombuffer(v[0x8a00:0x9200],'<u2')for v in (orig,new))
+        require(np.array_equal(ma&0xfc00,mb&0xfc00),'Chapter tile flags')
+        ta,tb=(raw(v[0x600:0x4600]).reshape(512,32)for v in (orig,new))
+        used=set(ma&1023)
+        shared=set(np.frombuffer(orig[0x9200:0xb200],'<u2')&1023)
+        changed=set(np.where(np.any(ta!=tb,axis=1))[0])
+        require(changed and changed<=used-shared and set(mb&1023)<=used and max(used)<512,'Shared or out-of-range tile')
+        pg+=1
+    require(pg==27,'Number of chapter screens')
+    return pg
+
 def archive_scan(game,a,b,ids):
     results=Counter();errors=[]
     for i in ids:
@@ -259,6 +284,8 @@ def archive_scan(game,a,b,ids):
                 dpk_check(x,y,results)
             elif game=='l3' and 2064<=i<=2203:
                 la3_index(x,y,results)
+            elif game=='he' and i==146:
+                results['chapter_screens_verified']=chapter_check(x,y)
             elif game=='he' and i==144:
                 require(x[:4]==y[:4]==b'ANAG','ANAG container')
                 rows=anad(y)
@@ -364,6 +391,27 @@ def compare(game,a,b,reference=None):
     if mask.any():result['first_unclassified']=hex(int(np.argmax(mask)))
     return result,changed
 
+def check_names(a,b):
+    # A pointer table inside an uncompressed module. Only the name payloads may change.
+    require(a.fat[2]==b.fat[2]==(2069852,2282140),'Name table position')
+    require(a.overlays[2]==b.overlays[2]==(2,35487424,212288,160,35685904,35685908,2,0),'Name module')
+    require(sha(a[2])=='71e64f4d71995e563ec63986ce503eb92e0f93a6e2ae3f15095d8596446c4da8','Name module input')
+    require(sha(b[2])=='daa87d714c969aec4ab50240e0b95002d575251c53162c133695382e82dfea4c','Name module result')
+    lo,hi=b.fat[2]
+    base=35487424-lo
+    prev=2274787
+    check=bytearray(a[2])
+    for ptr in range(2280520,2282120,4):
+        p=u(a.d,ptr)-base
+        require(u(b.d,ptr)==u(a.d,ptr) and prev+1==p,'Name pointer')
+        q=a.d.index(0,p,p+15)
+        require(q==b.d.index(0,p,p+15) and p<q<2280520 and (q-p)%2==0,'Name length')
+        require(a.d[p-1]==b.d[p-1]==0 and all(137<=v<=159 for v in b.d[p:q:2]),'Name encoding')
+        check[p-lo:q-lo]=b.d[p:q]
+        prev=q
+    require(check==b[2] and prev==2277549,'Unapproved name module bytes')
+    return 400
+
 def scan_ds(game,images):
     a,c,b=map(DS,images)
     res={'title_id':b.d[12:16].decode(),'image_bytes':len(b.d),'used_bytes':b.used,'capacity_bytes':b.capacity,
@@ -376,8 +424,10 @@ def scan_ds(game,images):
         ids.update(changed)
         res['vs_'+name]=row
         if row['nonpadding_consumed'] or row['unclassified_outside'] or not all(row[k] for k in ('arm7_identical','fnt_identical','ovt_identical','banner_identical')):failures.append(name+' unexpected bytes')
-        if name=='beta' and (row['overlay_ids_changed'] or (row['arm9_changed_bytes'] and row.get('battle_label_fields_checked')!=15)):failures.append('New executable differences')
-        if row['overlay_ids_changed'] and not (game=='l2' and row['overlay_ids_changed']==[3] and row.get('overlay3_text_scan',{}).get('unclassified')==0):failures.append('Overlay modifications')
+        names_ok=game=='l3' and row['overlay_ids_changed']==[2] and check_names(obj,b)==400
+        if names_ok:row['verified_names']=400
+        if name=='beta' and ((row['overlay_ids_changed'] and not names_ok) or (row['arm9_changed_bytes'] and row.get('battle_label_fields_checked')!=15)):failures.append('New executable differences')
+        if row['overlay_ids_changed'] and not names_ok and not (game=='l2' and row['overlay_ids_changed']==[3] and row.get('overlay3_text_scan',{}).get('unclassified')==0):failures.append('Overlay modifications')
     res['nested'],err=archive_scan(game,a,b,sorted(ids))
     failures.extend(err);failures.extend(k for k,v in b.checks.items() if not v)
     res['exceptions']=failures
