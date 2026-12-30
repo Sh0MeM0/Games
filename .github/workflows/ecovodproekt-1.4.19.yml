@@ -1,0 +1,24 @@
+name: ЭкоВодПроект 1.4.19 · проверка сетевых служб Windows
+on:
+  push:
+    branches: [ecovodproekt-1.4.19-downloads]
+permissions:
+  contents: read
+jobs:
+  net:
+    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0'
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Проверить совместимость WinHTTP и WinINet
+        run: |
+          go build -o EcoNetwork.exe main_windows.go
+          if ($LASTEXITCODE) {throw 'Build failed'}
+          node native19.cjs
