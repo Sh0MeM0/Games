@@ -4,7 +4,7 @@
 === RUN   TestLocalCopies/CFRE
     integration_test.go:45: Input unchanged, output SHA-256 1dc4e99289b9eb9bb8bd57424b76540d109880256a31880b63326037f3698ae5, duplicate and overwrite rejected
 === RUN   TestLocalCopies/COZE
-    integration_test.go:45: Input unchanged, output SHA-256 f3886bf81086bb4f4eaa3c0b84f796d1f04eb3ecf8724fc16b996f8e8c5e1563, duplicate and overwrite rejected
+    integration_test.go:45: Input unchanged, output SHA-256 ef3f7dc5e080988a8df4398a14cfde76020ff281c783c74da6ac331c8735c875, duplicate and overwrite rejected
 === RUN   TestLocalCopies/YSLE
     integration_test.go:45: Input unchanged, output SHA-256 e87417042315984a96b74f124a30d1bd0194553db4ded597e626d56a28b3af07, duplicate and overwrite rejected
 === RUN   TestLocalCopies/C6CE
@@ -13,12 +13,12 @@
     integration_test.go:45: Input unchanged, output SHA-256 56476a12c8506d893116a96970fd34f57a14fe37c4556f25f84421e42942a7fe, duplicate and overwrite rejected
 === RUN   TestLocalCopies/BRJE
     integration_test.go:45: Input unchanged, output SHA-256 bcbb457f5b39cb90b45db477fa5918d88d0c1bbb0f0ce9b305b484cde9fdc1f0, duplicate and overwrite rejected
---- PASS: TestLocalCopies (34.13s)
-    --- PASS: TestLocalCopies/CFRE (7.44s)
-    --- PASS: TestLocalCopies/COZE (4.40s)
-    --- PASS: TestLocalCopies/YSLE (7.98s)
-    --- PASS: TestLocalCopies/C6CE (5.62s)
-    --- PASS: TestLocalCopies/YBUE (3.20s)
-    --- PASS: TestLocalCopies/BRJE (5.50s)
+--- PASS: TestLocalCopies (34.98s)
+    --- PASS: TestLocalCopies/CFRE (4.64s)
+    --- PASS: TestLocalCopies/COZE (3.97s)
+    --- PASS: TestLocalCopies/YSLE (9.19s)
+    --- PASS: TestLocalCopies/C6CE (8.54s)
+    --- PASS: TestLocalCopies/YBUE (3.50s)
+    --- PASS: TestLocalCopies/BRJE (5.14s)
 PASS
-ok  	local/installer	34.348s
+ok  	local/installer	35.017s

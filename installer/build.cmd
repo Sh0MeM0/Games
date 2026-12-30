@@ -7,4 +7,4 @@ copy /y "..\patches\index.json" "assets\" >nul || exit /b 1
 set GOOS=windows
 set GOARCH=amd64
 go test -count=1 . || exit /b 1
-go build -trimpath -buildvcs=false -ldflags="-s -w -H windowsgui" -o ".\NDS-6-RU-0.1.exe" .
+go build -trimpath -buildvcs=false -ldflags="-s -w -H windowsgui" -o ".\NDS-6-RU-0.1a.exe" .

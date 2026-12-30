@@ -1,0 +1,16 @@
+{
+  "fonts_checked": [
+    1149,
+    1150,
+    1151,
+    1152,
+    1153
+  ],
+  "cyrillic_characters_each": 66,
+  "verified_encoded_fields": 266,
+  "verified_terminators": 266,
+  "verified_controls": 266,
+  "fields_in_text_extraction": 266,
+  "additional_ui_and_name_fields": 0,
+  "distinct_source_strings": 221
+}
