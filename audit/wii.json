@@ -37,9 +37,9 @@
   {
     "path": "font/papermarioset_EU.bfn",
     "bytes": 66560,
-    "chunks": 312,
+    "chunks": 322,
     "before": "aee48b5d82260b336c1fbebccb42e817cec40e14da104d710a1399b9b1f03509",
-    "after": "a7de6b587b825815591a5df56434fb24a9e609f55890848ad59767351b34134b"
+    "after": "401a872a33e14ab229fb94e9bf0d35ac0bbc94ac41eb72ab51bd388d47580662"
   },
   {
     "path": "lyt/title.bin.uk",
@@ -51,16 +51,16 @@
   {
     "path": "msg/UK/global.txt",
     "bytes": 251359,
-    "chunks": 2572,
+    "chunks": 4338,
     "before": "1baa31c5ec1427a201539c1d01580d1fef8d54595cdb286551b23aca4bb89138",
-    "after": "4c22fab12778ea32ad850a21d3b3bf19976487e21c969421ccd32f6b1440c261"
+    "after": "cb5ac2353893b7733c4bb69360e3850f8978aafb1a71d24c415d94232700472d"
   },
   {
     "path": "msg/UK/machi.txt",
     "bytes": 363876,
     "chunks": 3038,
     "before": "3523bfad8a33f8f2759fa358dec5179999a2cd6909598efcb4e6adef2a30d0f7",
-    "after": "12ac771d715345ae61672d2b3f5d19518c656d740630eaaffd3dd0c781ceecc6"
+    "after": "f357ebe6fd8448ae06068c675497c2842d45b837f8a62b5dda6d918aa8e33e44"
   },
   {
     "path": "msg/UK/stg1.txt",

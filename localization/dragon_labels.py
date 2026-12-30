@@ -42,6 +42,15 @@ TINY = {
 
 
 def text_bitmap(text, height):
+    if height > 14 or height == 8:
+        # The region names, short mottoes and class labels occupy padded
+        # tiles of different heights. Keep the original indexed background.
+        size = 14 if height >= 24 else 7
+        word = text_bitmap(text, size)
+        if height == 8 and word.shape[1] > 48:
+            word = np.delete(word, np.arange(5, word.shape[1], 6), axis=1)
+        pad = (height - size) // 2
+        return np.pad(word, ((pad, height - size - pad), (0, 0)))
     cols = []
     for c in text:
         if height == 5:
@@ -173,6 +182,77 @@ def labels():
     ]:
         yield menu, 0x36D30, *spec
     yield menu, 0x3ADD0, 8, 0, 22, 5, 2, 0, "ЛИШН."
+
+    yield menu, 0x16700, 10, 27, 24, 5, 3, 0, "НАВЫК"
+    for j, (w, t) in enumerate([(26, "ОТРЯД"), (27, "ФРОНТ"), (20, "ТЫЛ")]):
+        yield menu, 0x2BB20, 0, 8 * j, w, 5, 1 if j == 0 else 2, 0, t
+    # Regional splash screens. Match the native texture rectangles,
+    # including both instances of the Capitol and its submerged variant.
+    for p in (0x3E350, 0x433B0):
+        for x, y, w, h, t in [
+            (0, 0, 152, 29, "КАЗАН"),
+            (169, 0, 87, 19, "ЗЕМЛЯ ГЕРОЯ"),
+            (156, 20, 100, 9, "РЕСПУБЛИКА КАЗАН"),
+            (0, 35, 64, 26, "КРАХ"),
+            (68, 36, 148, 7, "КАЗАН ПОД ВОДОЙ"),
+            (158, 44, 98, 19, "РОДИНА В ЦВЕТАХ"),
+        ]:
+            yield menu, p, x, y, w, h, 15, 0, t
+
+    for p, items in [
+        (
+            0x48100,
+            [
+                (0, 8, 147, 24, "МИРОС"),
+                (107, 0, 147, 7, "ФЕДЕРАЦИЯ МИРОС"),
+                (172, 11, 71, 20, "ЧУДНЫЙ САД"),
+            ],
+        ),
+        (
+            0x4BB50,
+            [
+                (0, 2, 149, 28, "АЙЗЕН"),
+                (169, 2, 83, 18, "СОН ЛЬВА"),
+                (154, 22, 98, 7, "КОРОЛЕВСТВО"),
+            ],
+        ),
+        (
+            0x4F900,
+            [
+                (0, 7, 188, 25, "НЕВАНПЛЕСС"),
+                (113, 0, 143, 7, "ИМПЕРИЯ НЕВАНПЛЕСС"),
+                (188, 13, 68, 19, "КРАЙ ВОЙНЫ"),
+            ],
+        ),
+        (
+            0x535F0,
+            [
+                (0, 8, 187, 24, "МАРЕЙЯ"),
+                (136, 0, 120, 8, "ОСТРОВА МАРЕЙИ"),
+                (187, 13, 69, 18, "ПЕСНЬ ЮГА"),
+            ],
+        ),
+        (
+            0x57610,
+            [
+                (0, 8, 104, 24, "ПЛЕРОМА"),
+                (85, 1, 168, 7, "ОБЩЕСТВО АЛХИМИКОВ ПЛЕРОМЫ"),
+                (104, 10, 75, 19, "ЦЕНТР НАУК"),
+            ],
+        ),
+    ]:
+        for x, y, w, h, t in items:
+            yield menu, p, x, y, w, h, 15, 0, t
+
+    # These four titles have a first letter extending above the baseline
+    # rectangle. Its ascender is separated from the neighbouring subtitle.
+    for p, w, h in [
+        (0x48100, 21, 8),
+        (0x4F900, 24, 7),
+        (0x535F0, 33, 8),
+        (0x57610, 32, 8),
+    ]:
+        yield menu, p, 0, 0, w, h, 0, 0, " "
 
 
 def render_labels(g):

@@ -107,6 +107,37 @@ def check():
                     "YVSE substitutions",
                 )
             stats["YVSE_arm_fields"] = len(arm | shop)
+            from items import items
+
+            fields = Path("item_ru.txt").read_text().splitlines()
+            same(len(fields), 190, "YVSE item and skill count")
+            originals, restored = {}, {}
+            used = set()
+            for kind, idx, f, a, b, c, d, _, __ in items():
+                key = str(f.relative_to(id))
+                if key not in restored:
+                    original, modified = pair(key)
+                    originals[key] = original
+                    restored[key] = bytearray(modified)
+                offset = idx - 1 + (140 if kind == "skill" else 0)
+                same(offset in used, False, "YVSE duplicate item")
+                used.add(offset)
+                for (start, end), word in zip(
+                    ((a, b), (c, d)), fields[offset].split("|"), strict=True
+                ):
+                    expected = enc(word).encode("latin1").ljust(end - start, b" ")
+                    same(
+                        restored[key][start:end], expected, "YVSE listdata field " + key
+                    )
+                    restored[key][start:end] = originals[key][start:end]
+            same(used, set(range(190)), "YVSE missing items or skills")
+            for key, raw in restored.items():
+                same(
+                    bytes(raw),
+                    originals[key],
+                    "YVSE listdata lengths, ends and metadata",
+                )
+            stats["YVSE_item_skill_fields"] = 2 * len(used)
         if id == "YYBE":
             count = 0
             checked_fields = longest = 0
@@ -496,7 +527,7 @@ def check():
             same(counts["quests"], 4828, "CD6J titles")
             same(counts["untranslated_titles"], 0, "CD6J missing titles")
             same(len(MESSAGES), 37, "CD6J battle count")
-            same(counts["extra"], 4752, "CD6J additional fields")
+            same(counts["extra"], 5398, "CD6J additional fields")
             stats["CD6J_extra"] = counts["extra"]
             stats["CD6J_intro_spans"] = counts["intro"]
             stats["CD6J_event_fields"] = counts["events"]
@@ -596,6 +627,16 @@ def check():
                 )
                 return count
 
+            # These full title textures contain only text on a clear background.
+            # Check all pixels, including gaps outside the label rectangles.
+            regions = (0x3E350, 0x433B0, 0x48100, 0x4BB50, 0x4F900, 0x535F0, 0x57610)
+            for pos in regions:
+                start = pos + 520
+                size = int.from_bytes(x[pos + 6 : pos + 8], "little") * 16
+                pixels = y[start : start + size]
+                colors = {c & 15 for c in pixels} | {c >> 4 for c in pixels}
+                same(colors, {0, 15}, f"CD6J regional title {pos:x}")
+            stats["CD6J_region_textures"] = len(regions)
             stats["CD6J_extra_menu"] = check_labels("menudat", x, restored)
             x, y = pair("data/titledata.bin")
             stats["CD6J_title"] = check_labels("titledata", x, bytearray(y))

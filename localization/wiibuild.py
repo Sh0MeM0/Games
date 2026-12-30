@@ -61,7 +61,12 @@ clist = [
 wc = dict(zip(codes, clist))
 # Unused in the PAL English message banks. Reserve a double glyph only for
 # short UI fields, never for a name embedded in ordinary dialogue.
-compact = {"Луиджи": ("уи", 161), "Назад": ("за", 164)}
+compact = {
+    "Луиджи": ("уи", 161),
+    "Назад": ("за", 164),
+    "Пиксл": ("ик", 251),
+    "Держи": ("ер", 252),
+}
 map_pairs = {"ар": 170, "та": 171}
 item_pairs = {"ый": 246, "ий": 249, "ри": 250}
 short_items = {
@@ -562,11 +567,14 @@ def build():
                 if reviewed:
                     limit = max(limit, 350)
                 short = (
-                    tr in compact and len(s) == len(tr) - 1 and en in ("Back", "Luigi")
+                    tr in compact
+                    and len(s) == len(tr) - 1
+                    and en in ("Back", "Luigi", "Pixl", "Hold")
                 )
                 is_map = location.startswith("global/mapshop_name_") and en.startswith(
                     "Map "
                 )
+                is_title_map = location == "global/msg_window_title_3/0" and en == "Map"
                 short_item = reviewed and tr in short_items and len(tr) > len(s)
                 if short_item:
                     raw = we(tr)
@@ -578,17 +586,17 @@ def build():
                     )
                     short = True
                     r = tr
-                elif short or is_map:
+                elif short or is_map or is_title_map:
                     short = True
-                    if is_map:
-                        assert tr == "Карта " + en[4:]
+                    if is_map or is_title_map:
+                        assert tr == ("Карта" if is_title_map else "Карта " + en[4:])
                         raw = we(tr)
                         for pair, code in map_pairs.items():
                             raw = raw.replace(we(pair), bytes([code]))
                     else:
                         raw = ui_label(tr)
                     assert len(raw) == len(s) and sum(width[x] for x in raw) <= limit
-                    compact_count["Карта" if is_map else tr] += 1
+                    compact_count["Карта" if is_map or is_title_map else tr] += 1
                     r = tr
                 else:
                     # A terminal ~ reserves one padding byte for a break before an inline tag.
@@ -643,6 +651,8 @@ def build():
                 if (
                     loc in revisions
                     and r not in short_items
+                    and r not in compact
+                    and r != "Карта"
                     and not loc.startswith("global/mapshop_name_")
                 ):
                     visible = v[j][a:b].rstrip(" ")
@@ -666,7 +676,13 @@ def build():
         out.write_bytes("\0".join(v).encode("latin1"))
         assert len(out.read_bytes()) == len(f.read_bytes()) and v[::2] == orig[::2]
         logs[f.name] = sum(a != b for a, b in zip(v, orig))
-    assert compact_count == {"Луиджи": 2, "Назад": 3, "Карта": 48}, compact_count
+    assert compact_count == {
+        "Луиджи": 2,
+        "Назад": 3,
+        "Карта": 49,
+        "Пиксл": 1,
+        "Держи": 1,
+    }, compact_count
     assert set(revisions) == seen_revisions, len(set(revisions) - seen_revisions)
     assert len(revisions) >= 4361 and not count["auto"]
     print("Gates", gates, "Duel lines", len(used))
