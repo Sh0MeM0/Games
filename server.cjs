@@ -108,7 +108,7 @@ function createRelay(allowed){
  },18000)
  pulse.unref()
  function interrupt(){for(const ws of sockets.clients)ws.terminate()}
- return {http,interrupt,stats:()=>({connections:sockets.clients.size,hosts:hosts.size,pending:routes.size,queued}),
+ return {http,interrupt,stats:()=>({connections:[...sockets.clients].filter(ws=>ws.readyState===WebSocket.OPEN).length,hosts:hosts.size,pending:routes.size,queued}),
    close(){clearInterval(pulse);interrupt();sockets.close();return new Promise(ok=>http.close(ok))}}
 }
 if(require.main===module){
