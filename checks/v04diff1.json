@@ -2,30 +2,30 @@
   "game": 1,
   "comparisons": {
     "with_substitution": 1407,
-    "changed": 1634,
-    "layout_and_packing_only": 631,
-    "revision_rows": 2324,
-    "other_wording_changes": 1003,
+    "changed": 1015,
+    "other_wording_changes": 754,
+    "layout_and_packing_only": 260,
+    "revision_rows": 3102,
     "terms_tested": 2823,
     "terms_matched": 2823,
-    "mt_to_manual": 1001,
-    "mt_substitution_before": 528,
+    "mt_to_manual": 778,
+    "yo_only": 1,
     "short_mt": 3
   },
   "before": {
-    "lines": 21730,
-    "one_word_tail": 774,
-    "proclitic": 426
-  },
-  "after": {
     "lines": 21545,
     "proclitic": 403,
     "one_word_tail": 116
   },
-  "retained_mt_story": 3951,
+  "after": {
+    "lines": 21389,
+    "proclitic": 236,
+    "one_word_tail": 1
+  },
+  "retained_mt_story": 3173,
   "substitutions": {
     "localized_rows": 1396,
-    "automated_before": 528,
+    "automated_before": 0,
     "automated_after": 0
   },
   "bounds": {
@@ -39,14 +39,6 @@
     ]
   },
   "compression": {
-    "v02": {
-      "start": 8388608,
-      "end_exclusive": 8631474,
-      "record_count": 10722,
-      "largest_compressed": 114,
-      "blocks": 42,
-      "misaligned": 0
-    },
     "v03": {
       "start": 8388608,
       "end_exclusive": 8630129,
@@ -54,13 +46,21 @@
       "largest_compressed": 115,
       "blocks": 42,
       "misaligned": 0
+    },
+    "v04": {
+      "start": 8388608,
+      "end_exclusive": 8627618,
+      "record_count": 10722,
+      "largest_compressed": 115,
+      "blocks": 42,
+      "misaligned": 0
     }
   },
-  "delta_vs_02": {
+  "delta_vs_03": {
     "changes_inclusive": {
       "0003842c..00038433": 1,
-      "000736b8..00073807": 131,
-      "00800000..0083b4b1": 240550
+      "000736b8..00073807": 121,
+      "00800000..0083af70": 236809
     },
     "outside_changes": 0
   }

@@ -2,25 +2,25 @@
   "game": 2,
   "title": "GOLDEN_SUN_BAGFE",
   "sha256": "4199d82f845edf3e2e92f3783bca00190b5bc102d7c8aa339b951de280b1e6cc",
-  "target_sha256": "c35c5b6c522a93c41055399c18c5aba3f177e4facfda015125c87366408d01fa",
+  "target_sha256": "cd806f7c18b58c2470bb0a6730257a2d161397f824d7fbaa7f39a57ac81307b2",
   "input_bytes": 16777216,
   "output_bytes": 16777216,
   "decoded_entries": 12461,
   "entries": {
-    "manual": 4932,
+    "manual": 5635,
     "excluded": 1422,
     "glossary": 2158,
-    "mt": 3949
+    "mt": 3246
   },
   "translation": {
-    "extra_pages": 1787,
+    "extra_pages": 1670,
     "modified": 11006,
     "variables_debug": 33
   },
-  "trusted_intervals": 234,
-  "unchanged_bytes_outside_intervals": 16448791,
+  "trusted_intervals": 235,
+  "unchanged_bytes_outside_intervals": 16430644,
   "out_of_bounds_changes": 0,
-  "labels": 16,
+  "labels": 18,
   "keyboard": [
     "АБВГД ЕЁЖЗИ ЙКЛМН",
     "ОПРСТ УФХЦЧ ШЩЪЫЬ",
@@ -46,5 +46,23 @@
       144,
       91
     ]
+  },
+  "presentation": {
+    "start": "0x692cf8",
+    "original_bytes": 20560,
+    "translated_bytes": 20551,
+    "decoded_bytes": 39936,
+    "diff_pixels": 2811,
+    "rows": [
+      [
+        0,
+        15
+      ],
+      [
+        40,
+        55
+      ]
+    ],
+    "outside": 0
   }
 }

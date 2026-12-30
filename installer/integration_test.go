@@ -32,6 +32,9 @@ func TestLocalCopies(t *testing.T) {
 			if job.game != entry || digest(job.result) != entry.Output {
 				t.Fatal("Unexpected output digest")
 			}
+			if languageHint(entry.ID) == "" || job.dst != src[:len(src)-len(ext)]+" [RU 0.4]"+ext {
+				t.Fatal("No language hint or incorrect output path")
+			}
 			job.dst = filepath.Join(t.TempDir(), "Проверка "+entry.ID+ext)
 			if err = job.run(); err != nil {
 				t.Fatal(err)
@@ -46,6 +49,16 @@ func TestLocalCopies(t *testing.T) {
 			if err != nil || digest(after) != entry.Input {
 				t.Fatal("Source changed")
 			}
+			job.result[len(job.result)/2] ^= 1
+			reject := filepath.Join(t.TempDir(), "Повреждённая копия"+ext)
+			job.dst = reject
+			if e := job.run(); !errors.Is(e, damaged) {
+				t.Fatalf("Changed byte passed verification: %v", e)
+			}
+			if _, e := os.Stat(reject); !errors.Is(e, os.ErrNotExist) {
+				t.Fatal("Bad copy written to disk")
+			}
+			t.Log("Output changed by one byte rejected before writing")
 			t.Logf("Input unchanged, output SHA-256 %s, duplicate and overwrite rejected", entry.Output)
 		})
 	}
@@ -53,14 +66,14 @@ func TestLocalCopies(t *testing.T) {
 
 // Optional. The file names follow the same convention as RU_TEST_INPUTS.
 func TestPreviousRelease(t *testing.T) {
-	for _, version := range []struct{ tag, env string }{{"0.1", "RU_TEST_PREVIOUS"}, {"0.2", "RU_TEST_PREVIOUS02"}} {
+	for _, version := range []struct{ tag, env string }{{"0.1", "RU_TEST_PREVIOUS"}, {"0.2", "RU_TEST_PREVIOUS02"}, {"0.3", "RU_TEST_PREVIOUS03"}} {
 		dir := os.Getenv(version.env)
 		if dir == "" {
 			t.Run(version.tag, func(t *testing.T) { t.Skipf("Set %s to verify upgrade protection", version.env) })
 			continue
 		}
 		entries, err := list()
-		if err != nil || len(entries) != 8 || len(previousVersion) != 2*len(entries) {
+		if err != nil || len(entries) != 8 || len(previousVersion) != 3*len(entries) {
 			t.Fatal("Invalid index")
 		}
 		for _, game := range entries {

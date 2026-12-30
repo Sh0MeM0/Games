@@ -1,0 +1,108 @@
+[
+  {
+    "game": 1,
+    "window_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "frames": 240,
+    "differences": [
+      {
+        "frame": 1,
+        "pixels": 143,
+        "box_inclusive_xyxy": [
+          80,
+          108,
+          115,
+          115
+        ]
+      },
+      {
+        "frame": 2,
+        "pixels": 132,
+        "box_inclusive_xyxy": [
+          80,
+          108,
+          115,
+          115
+        ]
+      },
+      {
+        "frame": 3,
+        "pixels": 132,
+        "box_inclusive_xyxy": [
+          80,
+          108,
+          115,
+          115
+        ]
+      }
+    ],
+    "same": 237
+  },
+  {
+    "game": 2,
+    "window_xyxy": [
+      0,
+      32,
+      240,
+      120
+    ],
+    "frames": 240,
+    "differences": [
+      {
+        "frame": 1,
+        "pixels": 193,
+        "box_inclusive_xyxy": [
+          76,
+          108,
+          117,
+          115
+        ]
+      },
+      {
+        "frame": 2,
+        "pixels": 158,
+        "box_inclusive_xyxy": [
+          76,
+          108,
+          117,
+          115
+        ]
+      },
+      {
+        "frame": 3,
+        "pixels": 158,
+        "box_inclusive_xyxy": [
+          76,
+          108,
+          117,
+          115
+        ]
+      },
+      {
+        "frame": 5,
+        "pixels": 236,
+        "box_inclusive_xyxy": [
+          0,
+          48,
+          239,
+          48
+        ]
+      },
+      {
+        "frame": 115,
+        "pixels": 7,
+        "box_inclusive_xyxy": [
+          156,
+          113,
+          162,
+          113
+        ]
+      }
+    ],
+    "same": 235
+  }
+]

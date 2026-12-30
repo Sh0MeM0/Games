@@ -16,7 +16,7 @@ var (
 	errorCode = dlg.NewProc("CommDlgExtendedError")
 )
 
-const title = "8 RPG    •    GBA и NDS   •   Русификатор 0.3"
+const title = "8 RPG    •    GBA и NDS   •   Русификатор 0.4"
 
 func u(s string) *uint16 { v, _ := syscall.UTF16PtrFromString(s); return v }
 func box(s string, flags uintptr) uintptr {
@@ -95,7 +95,7 @@ func run() error {
 	if e = j.run(); e != nil {
 		return e
 	}
-	box("Готово. Записанная копия проверена.\n\n"+j.dst+"\n\nОткройте новую игру без восстановления мгновенного состояния старой версии. Для переноса прогресса сделайте копию обычного сохранения с именем нового образа, сохранив расширение .sav или .dsv.", 0x40)
+	box("Готово. Записанная копия проверена.\n\n"+j.dst+"\n\n"+languageHint(j.game.ID)+"\n\nЗапустите игру без загрузки быстрого сохранения старой версии. Для переноса прогресса сделайте копию обычного сохранения с именем нового образа, сохранив расширение .sav или .dsv.", 0x40)
 	return nil
 }
 func main() {

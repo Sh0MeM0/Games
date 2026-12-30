@@ -133,6 +133,14 @@ type Job struct {
 
 // Only digests are retained. The previous patches are not bundled.
 var previousVersion = map[string]string{
+	"d931d02df7d3edbd566069597e8b3594593f9e26f6416b3acde969cef367d7e9": "AGSE",
+	"c35c5b6c522a93c41055399c18c5aba3f177e4facfda015125c87366408d01fa": "AGFE",
+	"cf95f1f1dd793f528b58ccdd53d5193baa6491e8d72ebb6c2219868896fa1242": "BO5E",
+	"c0a66aa9e05a823a4ad71d38240b9d6f0b81d745382ac858622b4da4c7a774c8": "BE8P",
+	"77bd4b3d3264d251e5de55710701b97ef6bf27ad4d61997fc7e2bae8be14d29f": "YFEP",
+	"53b143100ba1700c128068660a963485a908027f2d6ee881a7a41d8497b3bc22": "AFXP",
+	"ba6249d587dec198c2feb281cd2b6759cd3a731ef1aadd597e0a97c0fa550d43": "AEHE",
+	"56e3b2ddf04f2cd1f91f0d538991de93db7d0d708b4f03e29635fa4183511e12": "YBSJ",
 	"27f4cdc05de8ad833ac2dc55d3ee2bb66f9c9dd22adefec820040165bf174813": "AGSE",
 	"699215684f87ebf25c4ee5826e9eee9c4876b2a4d7afe09a85d4b907d0aef489": "AGFE",
 	"670a170573bee1033fb5d7dd0454659df661fd71cebc0bb8961b109a01a6781c": "BO5E",
@@ -150,7 +158,7 @@ var previousVersion = map[string]string{
 	"6ae85fc2cdc9d4e2dd807e03097ac347e812f66481e0f75bda9f2fb1af10e0f9": "AEHE",
 	"0c6d2db24acd9fc264265452ab5f2c4d9f062ffe5cb1cad7adbe7e1ea8780e1b": "YBSJ",
 }
-var previous = errors.New("Это копия с переводом 0.1 или 0.2. Для обновления выберите исходную игру без русификатора. Старая копия и сохранения останутся на месте.")
+var previous = errors.New("Это копия с переводом 0.1, 0.2 или 0.3. Для обновления выберите исходную игру без русификатора. Старая копия и сохранения останутся на месте.")
 
 func prep(path string) (Job, error) {
 	var none Job
@@ -206,7 +214,7 @@ func prep(path string) (Job, error) {
 			if digest(result) != p.Output || string(result[offset:offset+4]) != p.ID {
 				return none, damaged
 			}
-			dst := path[:len(path)-len(ext)] + " [RU 0.3]" + ext
+			dst := path[:len(path)-len(ext)] + " [RU 0.4]" + ext
 			return Job{path, dst, p, result}, nil
 		}
 	}
@@ -258,4 +266,20 @@ func (j Job) run() error {
 	}
 	ok = true
 	return nil
+}
+
+func languageHint(id string) string {
+	switch id {
+	case "AFXP":
+		return "В меню выбора языка выберите «Русский»."
+	case "YFEP":
+		return "В настройках Nintendo DS и в меню выбора языка игры выберите English."
+	case "BE8P":
+		return "В меню выбора языка игры выберите English."
+	case "YBSJ", "AEHE", "BO5E":
+		return "В настройках Nintendo DS выберите English."
+	case "AGSE", "AGFE":
+		return "Русский язык включён по умолчанию."
+	}
+	return ""
 }

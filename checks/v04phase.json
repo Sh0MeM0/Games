@@ -8,15 +8,15 @@
       120
     ],
     "sampled": 240,
-    "identical_same_frame": 151,
-    "identical_any_frame": 151,
-    "identical_within15": 151,
+    "identical_same_frame": 235,
+    "identical_any_frame": 235,
+    "identical_within15": 235,
     "original_unique": 147,
-    "translated_unique": 145,
-    "shared_unique": 79,
+    "translated_unique": 147,
+    "shared_unique": 142,
     "max_abs_shift": 0,
     "original_keyframes": 147,
-    "translated_keyframes": 145,
+    "translated_keyframes": 147,
     "same_keyframe_sequence": false,
     "shifts_1based": [
       [
@@ -36,16 +36,16 @@
       ],
       [
         6,
-        88,
+        114,
         0
       ],
       [
-        89,
-        173,
+        115,
+        115,
         null
       ],
       [
-        174,
+        116,
         240,
         0
       ]
