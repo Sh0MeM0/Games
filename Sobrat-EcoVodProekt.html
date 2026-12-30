@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>ЭкоВодПроект 1.4.13 · Сборка архива</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:5vh 16px 30px;background:#f2f5fc;color:#172444;font:16px/1.48 'Segoe UI',system-ui,sans-serif}
+main{max-width:685px;margin:auto}
+header{display:flex;align-items:center;margin:0 0 25px;gap:12px}
+header b{font-size:23px;letter-spacing:-.7px}header span{font-size:14px;color:#516388;margin-left:auto}
+section{padding:clamp(20px,5vw,36px);background:#fff;border:1px solid #dfe5f5;border-radius:22px;box-shadow:0 7px 30px #13275d08}
+h1{font-size:clamp(24px,5vw,31px);letter-spacing:-.7px;margin:0 0 12px;line-height:1.2}
+p{margin:0 0 18px}small,footer{font-size:14px;color:#526486}footer{margin:18px 4px}
+#drop{border:2px dashed #c5cef4;border-radius:14px;background:#f7f9ff;padding:22px 10px;text-align:center;margin:22px 0}
+#drop.over{border-color:#415de7;background:#eff3ff}
+small{display:block;margin:10px 0 0}
+button,a{display:inline-block;line-height:1.4;font-family:inherit;font-weight:600;font-size:16px;border:0;border-radius:10px;color:white;background:#4059ed;cursor:pointer;text-decoration:none;padding:13px 22px}
+button:hover,a:hover{background:#3049d2}button:disabled{opacity:.65;cursor:progress}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}
+li{background:#eef1f7;color:#526382;padding:11px 5px;text-align:center;border-radius:9px;font-size:14px;font-weight:600}
+li.ok{background:#def6eb;color:#086346}
+#state{font-weight:600;color:#2d4062;margin:0}
+#error{color:#aa2936;overflow-wrap:anywhere;white-space:pre-line;margin-top:8px}
+#result{margin-top:20px}#result p{margin:15px 0 0}
+[hidden]{display:none}
+@media(max-width:470px){ul{grid-template-columns:repeat(2,1fr)}header span{font-size:12px}body{padding:16px 10px}}
+</style>
+</head>
+<body><main>
+<header>
+<svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#435df1"/><circle cx="21" cy="21" r="10" stroke="white" fill="none" stroke-width="3"/><ellipse cx="21" cy="21" rx="18" ry="5.6" transform="rotate(-37 21 21)" fill="none" stroke="#90e4ff" stroke-width="2.4"/><circle cx="33" cy="10" r="3" fill="white"/></svg>
+<b>ЭкоВодПроект</b><span>1.4.13 &nbsp;·&nbsp; Windows x64</span>
+</header>
+<section>
+<h1>Соберите установочный архив</h1>
+<p>Выберите все части скачанного архива. Можно добавлять их по очереди в любом порядке. Страница проверит каждый файл и подготовит один ZIP.</p>
+<div id="drop">
+<input type="file" id="files" multiple hidden>
+<button id="choose" type="button">Выбрать части архива</button>
+<small>или перетащите их сюда</small>
+</div>
+<ul id="list"></ul>
+<p id="state" role="status">Выбрано 0 из 9</p>
+<div id="error" role="alert"></div>
+<div id="result" hidden><a id="download" download="EcoVodProekt-1.4.13-Windows-x64.zip">Сохранить ZIP</a>
+<p>Распакуйте ZIP через Проводник Windows. Прочитайте <b>INSTALL-RU.txt</b> и запустите <b>EcoVodProekt-Setup.exe</b>. Перед обновлением сделайте резервную копию базы и полностью закройте ЭкоВодПроект.</p></div>
+</section>
+<footer>Файлы остаются на вашем компьютере. Интернет для сборки не нужен. Если страница открылась в окне предпросмотра, сохраните её на диск и откройте в Microsoft Edge или Chrome.</footer>
+<noscript>Для проверки файлов откройте страницу в браузере с включённым JavaScript.</noscript>
+</main>
+<script>
+'use strict'
+const parts=[{"number":"001","name":"EcoVodProekt-1.4.13.zip.001","hash":"7589ee8240da980c555b4fca0ea43c433431a5e0a4bfb43a73753e35b94c4c5e","length":19922944},{"number":"002","name":"EcoVodProekt-1.4.13.zip.002","hash":"05a1627e9a5653d16e3d21495e9bf16381cfa548b48687b7b8fe167007d8c24e","length":19922944},{"number":"003","name":"EcoVodProekt-1.4.13.zip.003","hash":"4ab886d6d12fcd03bffdeb56a81e791c8fba91817179aa04883970766619e639","length":19922944},{"number":"004","name":"EcoVodProekt-1.4.13.zip.004","hash":"c5b85efc22cfdab0b39e683d217e1c129c50a0a7483346bb8dcbee621a33de6c","length":19922944},{"number":"005","name":"EcoVodProekt-1.4.13.zip.005","hash":"534279e171bad15b6ef849824934cc57a3ae3df0bb1cca33bfacbe5be4a71e76","length":19922944},{"number":"006","name":"EcoVodProekt-1.4.13.zip.006","hash":"61a1ede7e02971de5c442d22bcf421ab9cda3be657d9a370b7fb4f445207eaa2","length":19922944},{"number":"007","name":"EcoVodProekt-1.4.13.zip.007","hash":"0c060cda08a145e2812a0851d28f0903bb8c302ea9202a281a1f2067fb5cb44c","length":19922944},{"number":"008","name":"EcoVodProekt-1.4.13.zip.008","hash":"0d446ae7177977aae946f3022d2c2c4eb56efb22e68a7e5118cd2b5cfa20a7ee","length":19922944},{"number":"009","name":"EcoVodProekt-1.4.13.zip.009","hash":"39a6432f6bbfd81cca378dfa386139e1db507bbaaa576246bc646a4eea56f2b5","length":8204032}]
+const byId=id=>document.getElementById(id)
+const found=new Map()
+const boxes=parts.map(p=>{
+  const item=document.createElement('li')
+  item.textContent='Часть '+p.number
+  byId('list').append(item)
+  return item
+})
+let working=false
+async function accept(files){
+  if(working||found.size===parts.length)return
+  working=true
+  byId('choose').disabled=true
+  byId('error').textContent=''
+  const issues=[]
+  try{
+    if(!window.crypto?.subtle)throw Error('Сохраните эту страницу на диск и откройте её в Edge или Chrome.')
+    for(const file of files){
+      byId('state').textContent='Проверяем '+file.name
+      if(!parts.some(p=>p.length===file.size)){issues.push(file.name+' — размер не совпадает.');continue}
+      const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
+      const hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
+      const index=parts.findIndex(p=>p.hash===hex)
+      if(index===-1){issues.push(file.name+' — файл не прошёл проверку. Скачайте эту часть ещё раз.');continue}
+      for(let i=0;i<parts.length;i++){
+        if(parts[i].hash!==hex)continue
+        found.set(i,file)
+        boxes[i].className='ok'
+        boxes[i].textContent='✓ '+parts[i].number
+      }
+    }
+    const missing=parts.filter((p,i)=>!found.has(i))
+    if(missing.length){
+      byId('state').textContent='Проверено '+found.size+' из '+parts.length+'. Добавьте '+missing.map(p=>p.number).join(', ')+'.'
+      byId('error').textContent=issues.join('\n')
+    }else{
+      const data=new Blob(parts.map((p,i)=>found.get(i)),{type:'application/zip'})
+      byId('download').href=URL.createObjectURL(data)
+      byId('drop').hidden=true
+      byId('state').textContent='Все части проверены. Архив готов.'
+      byId('result').hidden=false
+    }
+  }catch(e){byId('error').textContent=e.message;byId('state').textContent='Не удалось закончить проверку.'}
+  finally{byId('choose').disabled=false;working=false}
+}
+byId('choose').onclick=()=>byId('files').click()
+byId('files').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';accept(files)}
+const drop=byId('drop')
+document.ondragover=e=>{e.preventDefault();drop.classList.add('over')}
+document.ondragleave=()=>drop.classList.remove('over')
+document.ondrop=e=>{e.preventDefault();drop.classList.remove('over');accept(Array.from(e.dataTransfer.files))}
+</script></body></html>
