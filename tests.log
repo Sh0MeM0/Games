@@ -2,23 +2,23 @@
 --- PASS: TestAllBPSCommands (0.00s)
 === RUN   TestLocalCopies
 === RUN   TestLocalCopies/ANIE
-    integration_test.go:49: Input unchanged, output SHA-256 83e3587f43856cae92aa1b83f1f1fc5008efadc327c9809a51a6bb65706797ed, duplicate and overwrite rejected
+    integration_test.go:49: Input unchanged, output SHA-256 8d44debcc6d83324a502b9ab24519a9ab5f01c28351b2c26c2127db375638693, duplicate and overwrite rejected
 === RUN   TestLocalCopies/YL2E
-    integration_test.go:49: Input unchanged, output SHA-256 5cf5292dcb3633cc9698938b65d622071ccbb73a6d8b29069ffaf480181d8b14, duplicate and overwrite rejected
+    integration_test.go:49: Input unchanged, output SHA-256 879560d172d5c17d54f627d14a71ffd631749a2aea3693dc294c3b75ccac0f1b, duplicate and overwrite rejected
 === RUN   TestLocalCopies/BLUJ
-    integration_test.go:49: Input unchanged, output SHA-256 8ef05ab4c6d078f0af4111b8bb28dfe7bd941fdbe9d92adf59cac69443fd0592, duplicate and overwrite rejected
+    integration_test.go:49: Input unchanged, output SHA-256 ded109c8f8a72701ed97fb6724a48c6576b2be476d26c9a7d928681f0eee430d, duplicate and overwrite rejected
 === RUN   TestLocalCopies/ASEE
-    integration_test.go:49: Input unchanged, output SHA-256 3c0bcd8d644101c5d902a8d0763dc29482464ef0f6ab99bd71d9ba3ecbc1baa1, duplicate and overwrite rejected
+    integration_test.go:49: Input unchanged, output SHA-256 fb4aaef8691bf86e9fed3d35e57a9545505a0a28ca84c91e1cb4b42bfca1d83d, duplicate and overwrite rejected
 === RUN   TestLocalCopies/AHEE
-    integration_test.go:49: Input unchanged, output SHA-256 07c267bfb3b853f228f92cc876bdf0e568ea358ea83d18c446cbb739a30212d6, duplicate and overwrite rejected
+    integration_test.go:49: Input unchanged, output SHA-256 a6576205308b8168c658f5ea5be6599835a930c76d5a3cbf61febb19a044b2d1, duplicate and overwrite rejected
 === RUN   TestLocalCopies/AVSE
-    integration_test.go:49: Input unchanged, output SHA-256 5f8561b5f93de242863348d5d4d39e67d885d7a8416bb738037098055b05924b, duplicate and overwrite rejected
---- PASS: TestLocalCopies (9.21s)
-    --- PASS: TestLocalCopies/ANIE (2.81s)
-    --- PASS: TestLocalCopies/YL2E (1.53s)
-    --- PASS: TestLocalCopies/BLUJ (1.08s)
-    --- PASS: TestLocalCopies/ASEE (0.99s)
-    --- PASS: TestLocalCopies/AHEE (2.44s)
-    --- PASS: TestLocalCopies/AVSE (0.36s)
+    integration_test.go:49: Input unchanged, output SHA-256 d40365d36f516aa18f4be4e9d5c9c32d1e8fb7406d877bca6b0d5bb86eacad9d, duplicate and overwrite rejected
+--- PASS: TestLocalCopies (8.87s)
+    --- PASS: TestLocalCopies/ANIE (2.28s)
+    --- PASS: TestLocalCopies/YL2E (1.79s)
+    --- PASS: TestLocalCopies/BLUJ (1.29s)
+    --- PASS: TestLocalCopies/ASEE (0.73s)
+    --- PASS: TestLocalCopies/AHEE (2.30s)
+    --- PASS: TestLocalCopies/AVSE (0.48s)
 PASS
-ok  	local/installer	9.240s
+ok  	local/installer	8.913s

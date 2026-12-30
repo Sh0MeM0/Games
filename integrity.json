@@ -24,10 +24,10 @@
         "beta": []
       },
       "vs_roms": {
-        "changed_bytes_in_common_length": 2796673,
+        "changed_bytes_in_common_length": 2803782,
         "length_delta": 0,
-        "files_changed": 33,
-        "file_ids": "909,911,1911-1914,2165-2168,2170,2172-2175,2177-2181,2184-2193,2195-2197",
+        "files_changed": 34,
+        "file_ids": "909,911,1911-1914,2165-2168,2170-2175,2177-2181,2184-2193,2195-2197",
         "fat_entries_changed": 16,
         "moved_ids": "2167,2173",
         "nonpadding_consumed": 0,
@@ -50,10 +50,10 @@
         "unclassified_outside": 0
       },
       "vs_beta": {
-        "changed_bytes_in_common_length": 2626448,
+        "changed_bytes_in_common_length": 2647478,
         "length_delta": 0,
-        "files_changed": 23,
-        "file_ids": "2166-2168,2170,2172-2175,2177-2181,2186-2192,2195-2197",
+        "files_changed": 25,
+        "file_ids": "2166-2168,2170-2175,2177-2181,2186-2193,2195-2197",
         "fat_entries_changed": 7,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -70,10 +70,10 @@
         "unclassified_outside": 0
       },
       "nested": {
-        "RAX2": 19,
-        "members": 1840,
-        "modified_members": 1301,
-        "LZSS": 1262,
+        "RAX2": 20,
+        "members": 1870,
+        "modified_members": 1306,
+        "LZSS": 1266,
         "DPK": 8,
         "DPK_changed_refs": 1818,
         "DPK_terminators": 1846
@@ -82,7 +82,7 @@
       "sha256": {
         "roms": "78447e7b040e68f71e3f2d6e1cb2d7c3b0e2246e6105d41e1fdbd4d3b050d0d5",
         "beta": "5b817be7a9359525470e40eaa0c35aafafd01a87eaabcb8b37021c924091a460",
-        "out": "3c0bcd8d644101c5d902a8d0763dc29482464ef0f6ab99bd71d9ba3ecbc1baa1"
+        "out": "fb4aaef8691bf86e9fed3d35e57a9545505a0a28ca84c91e1cb4b42bfca1d83d"
       }
     },
     "he.nds": {
@@ -108,7 +108,7 @@
         "beta": []
       },
       "vs_roms": {
-        "changed_bytes_in_common_length": 960910,
+        "changed_bytes_in_common_length": 948311,
         "length_delta": 0,
         "files_changed": 8,
         "file_ids": "131,140-141,144,147-148,150-151",
@@ -128,7 +128,7 @@
         "unclassified_outside": 0
       },
       "vs_beta": {
-        "changed_bytes_in_common_length": 699010,
+        "changed_bytes_in_common_length": 687109,
         "length_delta": 0,
         "files_changed": 8,
         "file_ids": "131,140-141,144,147-148,150-151",
@@ -157,7 +157,7 @@
       "sha256": {
         "roms": "6d7dd6028354c1a9596a4eed19954cf32bdc50f1e5e859ec9b6c67e4c89dda42",
         "beta": "9a8a8b88333e3613003e4f5efabe9a4f3bf2cda994bbc2220dc06ec84f85f884",
-        "out": "07c267bfb3b853f228f92cc876bdf0e568ea358ea83d18c446cbb739a30212d6"
+        "out": "a6576205308b8168c658f5ea5be6599835a930c76d5a3cbf61febb19a044b2d1"
       }
     },
     "l1.nds": {
@@ -183,10 +183,10 @@
         "beta": []
       },
       "vs_roms": {
-        "changed_bytes_in_common_length": 1288039,
+        "changed_bytes_in_common_length": 1315509,
         "length_delta": 0,
-        "files_changed": 22,
-        "file_ids": "38-49,55,61-62,65,158-159,173-175,179",
+        "files_changed": 24,
+        "file_ids": "31,38-49,55,61-62,65,158-159,173-176,179",
         "fat_entries_changed": 12,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -203,10 +203,10 @@
         "unclassified_outside": 0
       },
       "vs_beta": {
-        "changed_bytes_in_common_length": 126039,
+        "changed_bytes_in_common_length": 163244,
         "length_delta": 0,
-        "files_changed": 10,
-        "file_ids": "38,45-49,55,65,159,179",
+        "files_changed": 22,
+        "file_ids": "31,38-49,55,61-62,65,159,173-174,176,179",
         "fat_entries_changed": 0,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -223,9 +223,9 @@
         "unclassified_outside": 0
       },
       "nested": {
-        "MAIN": 22,
-        "members": 1021,
-        "modified_members": 316,
+        "MAIN": 24,
+        "members": 1077,
+        "modified_members": 320,
         "mind_tables": 146,
         "mind_records": 31174
       },
@@ -233,7 +233,7 @@
       "sha256": {
         "roms": "30c8c2bf9eced043c4a993f43076fd8532a2df038d65ae5bed62a8cba8c87bed",
         "beta": "9a073e1b45c38d90e83a24305aa2fc3dd96a562766dec808a816c447e181d241",
-        "out": "83e3587f43856cae92aa1b83f1f1fc5008efadc327c9809a51a6bb65706797ed"
+        "out": "8d44debcc6d83324a502b9ab24519a9ab5f01c28351b2c26c2127db375638693"
       }
     },
     "l2.nds": {
@@ -259,10 +259,10 @@
         "beta": []
       },
       "vs_roms": {
-        "changed_bytes_in_common_length": 1692433,
+        "changed_bytes_in_common_length": 1695973,
         "length_delta": 0,
-        "files_changed": 239,
-        "file_ids": "3,195-208,211,250,410,412-413,415-416,418-419,421-422,424-425,427-428,430-431,433-434,436-437,439-440,442-443,445-446,448-449,451-452,454-455,457-458,460-461,463-464,466-467,469-470,472-473,475-476,478-479,481-482,484-485,487-488,490-491,493-494,496-497,499-500,502-503,505-506,508-509,511-512,514-515,517,1497-1532,1536,1539,1555-1571,1575-1578,1582-1589,1595-1598,1631-1632,1649-1692,1985,1993,2001,2013,2021,2031,2044,2049,2054,2430,2450,2455,2469,2476,2527-2528,2530-2531,6110-6115,6313,12155,12157,12159,12161,12163,12167,12170,12173",
+        "files_changed": 246,
+        "file_ids": "3,195-208,211,250,410,412-413,415-416,418-419,421-422,424-425,427-428,430-431,433-434,436-437,439-440,442-443,445-446,448-449,451-452,454-455,457-458,460-461,463-464,466-467,469-470,472-473,475-476,478-479,481-482,484-485,487-488,490-491,493-494,496-497,499-500,502-503,505-506,508-509,511-512,514-515,517,1497-1532,1536,1539,1555-1571,1575-1578,1582-1589,1595-1598,1631-1632,1649-1692,1985,1993,2001,2013,2021,2031,2044,2049,2054,2057,2430,2450,2455,2460-2461,2469,2476,2527-2528,2530-2531,6110-6115,6313,12154-12155,12157,12159,12161,12163,12167,12170,12173,12198,12204,12273",
         "fat_entries_changed": 0,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -293,10 +293,10 @@
         "unclassified_outside": 0
       },
       "vs_beta": {
-        "changed_bytes_in_common_length": 336032,
+        "changed_bytes_in_common_length": 426971,
         "length_delta": 0,
-        "files_changed": 95,
-        "file_ids": "410,412-413,415-416,418-419,421-422,424-425,427-428,430-431,433-434,436-437,439-440,442-443,445-446,448-449,451-452,454-455,457-458,460-461,463-464,466-467,469-470,472-473,475-476,478-479,481-482,484-485,487-488,490-491,493-494,496-497,499-500,502-503,505-506,508-509,511-512,514-515,517,1985,1993,2001,2013,2021,2031,2044,2049,2054,2430,2450,2455,2469,2476,6313,12155,12157,12159,12161,12163,12167,12170,12173",
+        "files_changed": 102,
+        "file_ids": "410,412-413,415-416,418-419,421-422,424-425,427-428,430-431,433-434,436-437,439-440,442-443,445-446,448-449,451-452,454-455,457-458,460-461,463-464,466-467,469-470,472-473,475-476,478-479,481-482,484-485,487-488,490-491,493-494,496-497,499-500,502-503,505-506,508-509,511-512,514-515,517,1985,1993,2001,2013,2021,2031,2044,2049,2054,2057,2430,2450,2455,2460-2461,2469,2476,6313,12154-12155,12157,12159,12161,12163,12167,12170,12173,12198,12204,12273",
         "fat_entries_changed": 0,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -315,13 +315,13 @@
       "nested": {
         "command_files": 132,
         "commands": 76200,
-        "Le": 94
+        "Le": 101
       },
       "exceptions": [],
       "sha256": {
         "roms": "dd6fc8a1e8a9019f75ec6683bbbdb001ded9fab7328b2e3802260b7a870064aa",
         "beta": "ecbb44f3a867376b5f1340ea914bae1a19f23cf9ca8095c695217810bab0027c",
-        "out": "5cf5292dcb3633cc9698938b65d622071ccbb73a6d8b29069ffaf480181d8b14"
+        "out": "879560d172d5c17d54f627d14a71ffd631749a2aea3693dc294c3b75ccac0f1b"
       }
     },
     "l3.nds": {
@@ -347,10 +347,10 @@
         "beta": []
       },
       "vs_roms": {
-        "changed_bytes_in_common_length": 1771082,
+        "changed_bytes_in_common_length": 1773133,
         "length_delta": 45568,
-        "files_changed": 222,
-        "file_ids": "10,52,54-55,57,79,81,103,105-106,108,115,118,256-264,287,290,341,348,350,388-389,391,415,417,1067,1069-1070,1131,1133,1353,1391-1395,1634-1644,1651,1653,1656,1721,1724,1727,1729,1733,1772,1793,1795,1799,1801,1805,1808,1810-1811,1814,1816,1823,1835,1891-1895,2064-2203,2207-2208",
+        "files_changed": 227,
+        "file_ids": "10,52,54-55,57,79,81,103,105-106,108,115,118,231,233,256-264,287,290,341,348,350,388-389,391,415,417,1067,1069-1070,1131,1133,1353,1391-1395,1634-1644,1650-1651,1653,1656,1660,1669,1721,1724,1727,1729,1733,1772,1793,1795,1799,1801,1805,1808,1810-1811,1814,1816,1823,1835,1891-1895,2064-2203,2207-2208",
         "fat_entries_changed": 157,
         "moved_ids": "10,348,350,415,2083,2167,2174,2184-2185,2187,2189-2190",
         "nonpadding_consumed": 0,
@@ -374,10 +374,10 @@
         "unclassified_outside": 0
       },
       "vs_beta": {
-        "changed_bytes_in_common_length": 432246,
+        "changed_bytes_in_common_length": 447627,
         "length_delta": 0,
-        "files_changed": 160,
-        "file_ids": "52,54-55,57,79,81,103,105-106,108,115,118,290,1131,1133,1653,1656,1721,1724,1727,1729,1733,1772,1793,1795,1799,1801,1805,1808,1810-1811,1814,1816,1823,1835,2064-2068,2070-2089,2099,2103-2201",
+        "files_changed": 165,
+        "file_ids": "52,54-55,57,79,81,103,105-106,108,115,118,231,233,290,1131,1133,1650,1653,1656,1660,1669,1721,1724,1727,1729,1733,1772,1793,1795,1799,1801,1805,1808,1810-1811,1814,1816,1823,1835,2064-2068,2070-2089,2099,2103-2201",
         "fat_entries_changed": 2,
         "moved_ids": "",
         "nonpadding_consumed": 0,
@@ -397,7 +397,7 @@
         "unclassified_outside": 0
       },
       "nested": {
-        "Le": 48,
+        "Le": 53,
         "LA3_strings": 28497,
         "layout_changes": 4294,
         "LA3_tables": 140,
@@ -407,7 +407,7 @@
       "sha256": {
         "roms": "fa55e7876b107d8010257b0508e917fa0f7dfd5ba70357cacf562b4145ddad2a",
         "beta": "a4c6be461d300bc3bd58b5b92562f84b926d5dbf65dd8f9e52516013a2498255",
-        "out": "8ef05ab4c6d078f0af4111b8bb28dfe7bd941fdbe9d92adf59cac69443fd0592"
+        "out": "ded109c8f8a72701ed97fb6724a48c6576b2be476d26c9a7d928681f0eee430d"
       }
     },
     "sw.gba": {
@@ -418,12 +418,12 @@
       "header_complement": true,
       "story_entries": 4372,
       "command_mismatches": 0,
-      "story_entries_changed_vs_beta": 2277,
+      "story_entries_changed_vs_beta": 2587,
       "menu_tables": 57,
       "menu_entries": 3578,
       "graphics_blocks_changed_vs_beta": 56,
       "vs_roms": {
-        "changed_bytes_in_common_length": 72214,
+        "changed_bytes_in_common_length": 72826,
         "length_delta": 16777216,
         "regions_vs_ff_padding": {
           "graphics": 4857,
@@ -438,26 +438,30 @@
           "menus": 81186,
           "v03_glyph": 41,
           "v03_shop": 574,
+          "v03_action": 612,
           "v03_badge": 12775,
           "v03_system": 0,
           "v03_wrap": 0,
           "v03_story": 0,
+          "v03_orthography": 0,
           "v03_menu": 0
         },
         "unclassified_bytes": 0
       },
       "vs_beta": {
-        "changed_bytes_in_common_length": 500424,
+        "changed_bytes_in_common_length": 501367,
         "length_delta": 0,
         "regions_vs_ff_padding": {
           "graphics": 4857,
-          "story": 478723,
+          "story": 479054,
           "v03_glyph": 41,
           "v03_shop": 574,
+          "v03_action": 612,
           "v03_badge": 12775,
           "v03_system": 1015,
           "v03_wrap": 0,
           "v03_story": 0,
+          "v03_orthography": 0,
           "v03_menu": 2439
         },
         "unclassified_bytes": 0
@@ -466,7 +470,7 @@
       "sha256": {
         "roms": "767d6139a8d5a9c79514384e77b6c651d31dc86036c6fee05b9ae64697c251b7",
         "beta": "edb75779d55f2c087bd2f6eea48eb271714c796985d91465bb5e5424be77717d",
-        "out": "5f8561b5f93de242863348d5d4d39e67d885d7a8416bb738037098055b05924b"
+        "out": "d40365d36f516aa18f4be4e9d5c9c32d1e8fb7406d877bca6b0d5bb86eacad9d"
       }
     }
   }

@@ -1,62 +1,80 @@
 {
   "l1": {
-    "previous_sha256": "0da0cb945e5a483e5e19d9c6109d23e08d4682e647b91fd5194f9efc897f1aa8",
-    "out_sha256": "83e3587f43856cae92aa1b83f1f1fc5008efadc327c9809a51a6bb65706797ed",
+    "previous_sha256": "83e3587f43856cae92aa1b83f1f1fc5008efadc327c9809a51a6bb65706797ed",
+    "out_sha256": "8d44debcc6d83324a502b9ab24519a9ab5f01c28351b2c26c2127db375638693",
     "size": 134217728,
-    "different_bytes": 8055,
+    "different_bytes": 37323,
     "fat_entries": 2495,
-    "resource_ids": "38,55,179",
+    "resource_ids": "31,38-46,61-62,173-174,176",
+    "archives": {
+      "MAIN_entries": 706,
+      "mind_tables": 143,
+      "mind_records": 29450
+    },
+    "allowed_regions": 3914,
     "unclassified_bytes": 0
   },
   "l2": {
-    "previous_sha256": "3b60af012eef6f535cdc4f54f12d14a86ab7c5b4f34522d55bf3aac3f54ce2ce",
-    "out_sha256": "5cf5292dcb3633cc9698938b65d622071ccbb73a6d8b29069ffaf480181d8b14",
+    "previous_sha256": "5cf5292dcb3633cc9698938b65d622071ccbb73a6d8b29069ffaf480181d8b14",
+    "out_sha256": "879560d172d5c17d54f627d14a71ffd631749a2aea3693dc294c3b75ccac0f1b",
     "size": 134217728,
-    "different_bytes": 18398,
+    "different_bytes": 91092,
     "fat_entries": 12403,
-    "resource_ids": "1985,2001,2044,2049,2430,2469,2476,12173",
+    "resource_ids": "2057,2430,2460-2461,12154,12198,12204,12273",
+    "records": 16736,
+    "edited": 3751,
+    "allowed_regions": 3758,
     "unclassified_bytes": 0
   },
   "l3": {
-    "previous_sha256": "5feb7092b396202aa70f4103d2deb5d4ba8f6eb3ee2e365cd541a54defd079d4",
-    "out_sha256": "8ef05ab4c6d078f0af4111b8bb28dfe7bd941fdbe9d92adf59cac69443fd0592",
+    "previous_sha256": "8ef05ab4c6d078f0af4111b8bb28dfe7bd941fdbe9d92adf59cac69443fd0592",
+    "out_sha256": "ded109c8f8a72701ed97fb6724a48c6576b2be476d26c9a7d928681f0eee430d",
     "size": 105500160,
-    "different_bytes": 111564,
+    "different_bytes": 19210,
     "fat_entries": 2223,
-    "resource_ids": "52,54-55,57,79,81,103,105-106,108,115,118,290,1131,1133,1656,1724,1727,1729,1733,1772,1793,1795,1799,1801,1805,1808,1810-1811,1814,1816,1823,1835,2064-2068,2070-2089,2099,2103-2201",
-    "font8x8_tiles_checked": 414,
+    "resource_ids": "231,233,1650,1660,1669,2064-2068,2070,2072-2080,2082-2089,2099,2103-2201",
     "story": {
       "LA3_strings": 28497,
       "LA3_tables": 140,
-      "new_edits": 3282
+      "new_edits": 1709
     },
+    "allowed_regions": 1722,
     "unclassified_bytes": 0
   },
   "ch": {
-    "previous_sha256": "6b78ace238fb2a501694ec9677503643944fb99a2996091a3c82e0881d7fb859",
-    "out_sha256": "3c0bcd8d644101c5d902a8d0763dc29482464ef0f6ab99bd71d9ba3ecbc1baa1",
+    "previous_sha256": "3c0bcd8d644101c5d902a8d0763dc29482464ef0f6ab99bd71d9ba3ecbc1baa1",
+    "out_sha256": "fb4aaef8691bf86e9fed3d35e57a9545505a0a28ca84c91e1cb4b42bfca1d83d",
     "size": 67108864,
-    "different_bytes": 1890345,
+    "different_bytes": 1285550,
     "fat_entries": 2653,
-    "resource_ids": "2167,2173-2174,2178-2179,2186,2191,2195,2197",
+    "resource_ids": "2167-2168,2171,2173-2174,2178,2193,2195",
+    "archives": {
+      "RAX2_entries": 1334,
+      "DPK": 4,
+      "DPK_changed_refs": 0,
+      "DPK_terminators": 1765
+    },
+    "allowed_regions": 8,
     "unclassified_bytes": 0
   },
   "he": {
-    "previous_sha256": "e8ddf45caa5689d2cb6a897b1e89c2e51ea82308245f2bf1688be38a1feb6075",
-    "out_sha256": "07c267bfb3b853f228f92cc876bdf0e568ea358ea83d18c446cbb739a30212d6",
+    "previous_sha256": "07c267bfb3b853f228f92cc876bdf0e568ea358ea83d18c446cbb739a30212d6",
+    "out_sha256": "a6576205308b8168c658f5ea5be6599835a930c76d5a3cbf61febb19a044b2d1",
     "size": 134217728,
-    "different_bytes": 101189,
+    "different_bytes": 171897,
     "fat_entries": 156,
     "resource_ids": "144,150-151",
     "anad_records": 22133,
+    "allowed_regions": 2267,
     "unclassified_bytes": 0
   },
   "sw": {
-    "previous_sha256": "1034233dde05a28ee50e87a951de2a462128f591f06e8f5d22fa8dc671136e20",
-    "out_sha256": "5f8561b5f93de242863348d5d4d39e67d885d7a8416bb738037098055b05924b",
+    "previous_sha256": "5f8561b5f93de242863348d5d4d39e67d885d7a8416bb738037098055b05924b",
+    "out_sha256": "d40365d36f516aa18f4be4e9d5c9c32d1e8fb7406d877bca6b0d5bb86eacad9d",
     "size": 33554432,
-    "different_bytes": 89765,
+    "different_bytes": 52319,
     "story_and_menu_indices": 58,
+    "allowed_regions": 747,
     "unclassified_bytes": 0
   }
 }

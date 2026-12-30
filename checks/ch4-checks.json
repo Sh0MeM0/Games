@@ -1,0 +1,373 @@
+{
+  "sha256": "fb4aaef8691bf86e9fed3d35e57a9545505a0a28ca84c91e1cb4b42bfca1d83d",
+  "crc32": "7D4169FC",
+  "source_sha256": "3c0bcd8d644101c5d902a8d0763dc29482464ef0f6ab99bd71d9ba3ecbc1baa1",
+  "changed_vs_031": [
+    2167,
+    2168,
+    2171,
+    2173,
+    2174,
+    2178,
+    2193,
+    2195
+  ],
+  "rom_size": 67108864,
+  "fat_files": 2653,
+  "changed_outside_regions": 0,
+  "relocations_vs_031": 0,
+  "regions": [
+    {
+      "id": 2168,
+      "path": "eng/EventScreen.rax",
+      "start": 59588096,
+      "end_exclusive": 59591279,
+      "bytes_changed": 1273
+    },
+    {
+      "id": 2171,
+      "path": "eng/GemPartsScreen.rax",
+      "start": 62026752,
+      "end_exclusive": 62509929,
+      "bytes_changed": 527
+    },
+    {
+      "id": 2193,
+      "path": "eng/title.rax",
+      "start": 63086592,
+      "end_exclusive": 63133735,
+      "bytes_changed": 6045
+    },
+    {
+      "id": 2174,
+      "path": "eng/ItemParameter.dpk",
+      "start": 63409664,
+      "end_exclusive": 63438097,
+      "bytes_changed": 1667
+    },
+    {
+      "id": 2178,
+      "path": "eng/QuestTable.dpk",
+      "start": 63438336,
+      "end_exclusive": 63457805,
+      "bytes_changed": 9
+    },
+    {
+      "id": 2195,
+      "path": "eng/TXTRES.dpk",
+      "start": 63472640,
+      "end_exclusive": 63485049,
+      "bytes_changed": 1087
+    },
+    {
+      "id": 2173,
+      "path": "eng/ItemInfo.dpk",
+      "start": 63488000,
+      "end_exclusive": 63511508,
+      "bytes_changed": 9457
+    },
+    {
+      "id": 2167,
+      "path": "eng/event.rax",
+      "start": 63511552,
+      "end_exclusive": 66117383,
+      "bytes_changed": 1265485
+    }
+  ],
+  "arm9_arm7_match_stock": true,
+  "header_fnt_fat_identical": true,
+  "relocations_vs_stock": 2,
+  "rax": {
+    "2167": {
+      "members": 1254,
+      "modified": 514
+    },
+    "2168": {
+      "members": 4,
+      "modified": 1
+    },
+    "2171": {
+      "members": 30,
+      "modified": 1
+    },
+    "2193": {
+      "members": 46,
+      "modified": 3
+    }
+  },
+  "script_changes": {
+    "compressed_blocks_checked": 518,
+    "wrap": 515,
+    "manual": 3238
+  },
+  "manually_revised_variants": 924,
+  "wrap_only_variants": 188,
+  "max_event_width_with_space_padding": 195,
+  "weak_ends_before": 70,
+  "weak_ends_after": 0,
+  "graphics": {
+    "TRAINING_BG_DOWN_00.NCGR": {
+      "labels": [
+        "Оружие"
+      ],
+      "pixels": 1027
+    },
+    "GEM_BG_DOWN_01.NCGR": {
+      "labels": [
+        "Камни"
+      ],
+      "pixels": 997
+    },
+    "Title_03.NCGR": {
+      "labels": [
+        "представляет"
+      ],
+      "pixels": 659
+    },
+    "Title_06.NCGR": {
+      "labels": [
+        "Ошибка чтения.",
+        "Выключите Nintendo DS",
+        "и вставьте картридж заново."
+      ],
+      "pixels": 4943
+    },
+    "Title_08.NCGR": {
+      "labels": [
+        "Издатель"
+      ],
+      "pixels": 836
+    }
+  },
+  "spirit_and_weapon_widths": {
+    "419": {
+      "before": 125,
+      "after": 107,
+      "offset": 9566,
+      "length": 34,
+      "rows": 2
+    },
+    "420": {
+      "before": 109,
+      "after": 114,
+      "offset": 9601,
+      "length": 33,
+      "rows": 2
+    },
+    "421": {
+      "before": 127,
+      "after": 105,
+      "offset": 9635,
+      "length": 44,
+      "rows": 3
+    },
+    "422": {
+      "before": 141,
+      "after": 115,
+      "offset": 9680,
+      "length": 57,
+      "rows": 3
+    },
+    "423": {
+      "before": 136,
+      "after": 114,
+      "offset": 9738,
+      "length": 36,
+      "rows": 2
+    },
+    "424": {
+      "before": 125,
+      "after": 115,
+      "offset": 9775,
+      "length": 39,
+      "rows": 2
+    },
+    "425": {
+      "before": 128,
+      "after": 103,
+      "offset": 9815,
+      "length": 52,
+      "rows": 3
+    },
+    "426": {
+      "before": 146,
+      "after": 84,
+      "offset": 9868,
+      "length": 28,
+      "rows": 2
+    },
+    "427": {
+      "before": 120,
+      "after": 102,
+      "offset": 9897,
+      "length": 25,
+      "rows": 2
+    },
+    "428": {
+      "before": 143,
+      "after": 99,
+      "offset": 9923,
+      "length": 28,
+      "rows": 2
+    },
+    "430": {
+      "before": 126,
+      "after": 108,
+      "offset": 9979,
+      "length": 26,
+      "rows": 2
+    },
+    "431": {
+      "before": 130,
+      "after": 107,
+      "offset": 10006,
+      "length": 45,
+      "rows": 3
+    },
+    "433": {
+      "before": 130,
+      "after": 98,
+      "offset": 10080,
+      "length": 29,
+      "rows": 2
+    },
+    "434": {
+      "before": 108,
+      "after": 107,
+      "offset": 10110,
+      "length": 33,
+      "rows": 2
+    },
+    "439": {
+      "before": 139,
+      "after": 112,
+      "offset": 10199,
+      "length": 72,
+      "rows": 4
+    },
+    "440": {
+      "before": 121,
+      "after": 110,
+      "offset": 10272,
+      "length": 71,
+      "rows": 4
+    },
+    "441": {
+      "before": 134,
+      "after": 114,
+      "offset": 10344,
+      "length": 70,
+      "rows": 4
+    },
+    "442": {
+      "before": 137,
+      "after": 104,
+      "offset": 10415,
+      "length": 65,
+      "rows": 4
+    },
+    "443": {
+      "before": 131,
+      "after": 117,
+      "offset": 10481,
+      "length": 93,
+      "rows": 5
+    },
+    "444": {
+      "before": 142,
+      "after": 114,
+      "offset": 10575,
+      "length": 72,
+      "rows": 4
+    },
+    "445": {
+      "before": 121,
+      "after": 108,
+      "offset": 10648,
+      "length": 70,
+      "rows": 4
+    },
+    "446": {
+      "before": 135,
+      "after": 110,
+      "offset": 10719,
+      "length": 70,
+      "rows": 4
+    },
+    "447": {
+      "before": 135,
+      "after": 118,
+      "offset": 10790,
+      "length": 59,
+      "rows": 3
+    },
+    "448": {
+      "before": 124,
+      "after": 109,
+      "offset": 10850,
+      "length": 72,
+      "rows": 4
+    },
+    "449": {
+      "before": 146,
+      "after": 119,
+      "offset": 10923,
+      "length": 69,
+      "rows": 4
+    },
+    "450": {
+      "before": 126,
+      "after": 115,
+      "offset": 10993,
+      "length": 71,
+      "rows": 4
+    },
+    "451": {
+      "before": 122,
+      "after": 112,
+      "offset": 11065,
+      "length": 64,
+      "rows": 4
+    }
+  },
+  "map_prompts": {
+    "485": {
+      "before": "Вернуться в %s?",
+      "after": "Вернуться? (%s)",
+      "offset": 12102,
+      "length": 15,
+      "placeholder_position": 12,
+      "delta_pixels": -3
+    },
+    "486": {
+      "before": "Войти в %s?",
+      "after": "Войти? (%s)",
+      "offset": 12118,
+      "length": 11,
+      "placeholder_position": 8,
+      "delta_pixels": -3
+    }
+  },
+  "dpk": {
+    "2173": {
+      "manual": 171,
+      "max_width_with_space_padding": 217
+    },
+    "2174": {
+      "manual": 167,
+      "max_width_with_space_padding": 129
+    },
+    "2178": {
+      "wrap": 2,
+      "max_width_with_space_padding": 211
+    },
+    "2195": {
+      "wrap": 5,
+      "manual": 29,
+      "max_width_with_space_padding": 192
+    }
+  },
+  "unchanged_field_extents": true,
+  "unchanged_control_sequences": true,
+  "unchanged_nul_positions": true
+}

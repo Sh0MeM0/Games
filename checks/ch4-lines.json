@@ -1,0 +1,16 @@
+{
+  "sha256": "fb4aaef8691bf86e9fed3d35e57a9545505a0a28ca84c91e1cb4b42bfca1d83d",
+  "measurement": "Программная оценка ширины по таблице глифов. Для имени взяты шесть Ш. Короткие части речи и ширина свыше 195 пикселей отмечены для проверки, это не обязательно ошибки показа.",
+  "scenario_members": 1254,
+  "non_ascii_fields": 35533,
+  "duplicate_pn_candidates_before": 226,
+  "duplicate_pn_candidates_after": 0,
+  "lines": 59170,
+  "lines_above_195px": 650,
+  "lines_above_210px": 4,
+  "revised": 3753,
+  "weak_tail_candidates": 224,
+  "weak_tail_candidates_031": 294,
+  "name_markers_moved_inside_field": 16,
+  "distinct_non_ascii_fields": 5303
+}

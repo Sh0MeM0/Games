@@ -1,0 +1,61 @@
+{
+  "old": "8ef05ab4c6d078f0af4111b8bb28dfe7bd941fdbe9d92adf59cac69443fd0592",
+  "output": "ded109c8f8a72701ed97fb6724a48c6576b2be476d26c9a7d928681f0eee430d",
+  "changed_bytes": 19210,
+  "checked": {
+    "pages_checked": 27397,
+    "layout": 761,
+    "spelling": 799,
+    "editor": 157
+  },
+  "entries": 1709,
+  "sprites": {
+    "1660": {
+      "labels": [
+        "НАЗАД",
+        "НАЗАД"
+      ],
+      "compressed": 516,
+      "raw": 768,
+      "pixels": 365
+    },
+    "233": {
+      "labels": [
+        "СТЕР.",
+        "СТЕР."
+      ],
+      "compressed": 532,
+      "raw": 768,
+      "pixels": 427
+    },
+    "1650": {
+      "labels": [
+        "КРИТ!"
+      ],
+      "compressed": 112,
+      "raw": 256,
+      "pixels": 284
+    },
+    "231": {
+      "labels": [
+        "СВЯЗЬ...",
+        "ОЖИДАНИЕ"
+      ],
+      "compressed": 428,
+      "raw": 1024,
+      "pixels": 893
+    },
+    "1669": {
+      "labels": [
+        "ВРЕМЯ",
+        "С.",
+        "ХОД",
+        "ВРАГА"
+      ],
+      "compressed": 540,
+      "raw": 2048,
+      "pixels": 950
+    }
+  },
+  "unclassified": 0
+}
