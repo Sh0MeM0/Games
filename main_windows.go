@@ -35,7 +35,7 @@ type response struct {
 
 var action = regexp.MustCompile("^(time|diagnostic|find|online|register|poll|take|send|result|put|done|hints)$")
 var header = regexp.MustCompile("^(content-type|x-eco-(hub|secret|id|part|last|lookup|locator|time|auth|public|signature|session|check))$")
-var value = regexp.MustCompile("^[a-zA-Z0-9,./-]{0,4160}$")
+var value = regexp.MustCompile("^[a-zA-Z0-9,./-]*$")
 
 func system(name string) *syscall.LazyDLL {
 	var dir [512]uint16
@@ -119,7 +119,7 @@ func (b *backend) fetch(r *request, out *response) {
 	}
 	headers := ""
 	for k, v := range r.Headers {
-		if !header.MatchString(k) || !value.MatchString(v) {
+		if !header.MatchString(k) || len(v) > 4160 || !value.MatchString(v) {
 			return
 		}
 		headers += k + ": " + v + "\r\n"
