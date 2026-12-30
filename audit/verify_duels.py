@@ -22,11 +22,22 @@ def check(log, resources):
             raise ValueError(f"Изменён ресурс {path}")
     if not set(RESOURCES.values()).isdisjoint(log["candidate_changes_before_release"]):
         raise ValueError("Изменены файлы, по которым сверяли дуэли")
-    played, won = set(), set()
+    changes = log["series_changes_before_release"]
+    if set(changes) != set(log["runs"]) or not set(changes) >= {
+        "0.11-first", "0.11-release", "0.11-boundaries"
+    }:
+        raise ValueError("Не все серии сопоставлены со сборкой")
+    if changes["0.11-first"] != log["candidate_changes_before_release"]:
+        raise ValueError("Не совпадают данные первой проверки")
+    if changes["0.11-release"] or changes["0.11-boundaries"]:
+        raise ValueError("Серия итоговой сборки помечена как предварительная")
+    played, won, final_wins = set(), set(), set()
     required = set(range(1, 101))
     attempts = 0
     for series, rows in log["runs"].items():
-        rounds = set()
+        if not set(changes[series]) <= {"msg/UK/stg1.txt", "msg/UK/stg3.txt"}:
+            raise ValueError(f"В серии {series} изменились другие ресурсы")
+        rounds, wins = set(), set()
         for row in rows:
             n = row["round"]
             gate = n + 1 if n <= 25 else 1 + (n - 1) % 25
@@ -51,15 +62,23 @@ def check(log, resources):
                 raise ValueError(f"Проверить результат {series}, раунд {n}")
             if victory:
                 won.add(n)
+                wins.add(n)
+                if not changes[series]:
+                    final_wins.add(n)
             attempts += 1
             rounds.add(n)
             played.add(n)
+        if series == "0.11-first" and wins != required:
+            raise ValueError("Не подтверждён полный прогон")
+        if series == "0.11-boundaries" and wins != {1, 25, 26, 50, 51, 75, 76, 100}:
+            raise ValueError("Не подтверждены поединки на границах четырёх зон")
     if len(played) != log["rounds_with_damage"] or len(won) != log["rounds_with_win"]:
         raise ValueError("Итоги расходятся с журналом")
     if won != required:
         raise ValueError(f"Нет подтверждения победы в раундах {sorted(required - won)}")
     return {
         "attempts": attempts,
+        "rounds_won_on_release": len(final_wins),
         "rounds_with_damage": len(played),
         "rounds_with_win": len(won),
     }

@@ -313,6 +313,21 @@ def check():
                     "ACOE terminal palette",
                 )
             stats["ACOE_terminal_glyphs"] = 48
+            lab, size = struct.unpack_from("<II", x, 16 + 3560 * 8)
+            same(size, 32832, "ACOE laboratory")
+            base = 4 * lab
+            restored = bytearray(y[base : base + size])
+            colors = set()
+            for v in range(5, 13):
+                for u in range(69, 133):
+                    a = 48 + (v // 8 * 32 + u // 8) * 32 + v % 8 * 4 + u % 8 // 2
+                    shift = 4 * (u % 2)
+                    colors.add((restored[a] >> shift) & 15)
+                    restored[a] ^= (restored[a] ^ x[base + a]) & (15 << shift)
+            same(colors, {0, 1, 15}, "ACOE lab caption palette")
+            same(restored != y[base : base + size], True, "ACOE lab caption")
+            same(bytes(restored), x[base : base + size], "ACOE other lab pixels")
+            stats["ACOE_lab_heading"] = 1
             n = 0
             for i in range(2051, 2082):
                 start, size = struct.unpack_from("<II", x, 16 + i * 8)
@@ -527,7 +542,7 @@ def check():
             same(counts["quests"], 4828, "CD6J titles")
             same(counts["untranslated_titles"], 0, "CD6J missing titles")
             same(len(MESSAGES), 37, "CD6J battle count")
-            same(counts["extra"], 6232, "CD6J additional fields")
+            same(counts["extra"], 7299, "CD6J additional fields")
             stats["CD6J_extra"] = counts["extra"]
             stats["CD6J_intro_spans"] = counts["intro"]
             stats["CD6J_event_fields"] = counts["events"]
@@ -649,7 +664,7 @@ def check():
             x, y = pair("data/titledata.bin")
             stats["CD6J_title"] = check_labels("titledata", x, bytearray(y))
             stats["CD6J_menu_labels"] = labels
-            from dragon_hud import BATTLE, MAP_BASE, MAPS
+            from dragon_hud import BATTLE, MAP_BASE, MAPS, RING_BASE, RING
             x, y = pair("data/btldata.bvb")
             hud = bytearray(y)
 
@@ -658,6 +673,18 @@ def check():
                 mask = 15 << shift
                 hud[off] = (hud[off] & ~mask) | (x[off] & mask)
 
+            for i, text in enumerate(RING):
+                glyph = text_bitmap(text, 5)
+                left = (33 - glyph.shape[1]) // 2
+                dots = {(r + 1, col + left) for r, col in zip(*glyph.nonzero())}
+                border = {(y + dy, x0 + dx) for y, x0 in dots
+                          for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+                for r in range(8):
+                    start = RING_BASE + (i * 8 + r) * 64
+                    for col in range(32):
+                        value = 14 if (r, col) in dots else 12 if (r, col) in border else 0
+                        pixel_at(start + col // 2, 4 * (col % 2), value)
+            stats["CD6J_battle_ring"] = len(RING)
             for start, pitch, first, w, h, ink, bg, text in BATTLE:
                 glyphs = text_bitmap(text, h)
                 dx = (w - glyphs.shape[1]) // 2
@@ -692,6 +719,7 @@ def check():
     all_changed_pages = 0
     reviewed_pages = 0
     underchomp = 0
+    menus = options = 0
     positions = {}
     for line in Path("paper_review.txt").read_text().splitlines():
         key, pos = line.split(" ", 1)[0].rsplit("/", 1)
@@ -704,6 +732,20 @@ def check():
             prefix = p.stem + "/" + a[i - 1].decode("latin1")
             if prefix == "global/msg_window_item_cancel" and b"PAD_2 " in a[i]:
                 prefix += "@2"
+            if re.search(rb"<(?:adv_)?select ", a[i]):
+                def choices(msg):
+                    plain = re.sub(rb"<[^>]*>", b"", msg)
+                    return [line for line in plain.splitlines() if line.strip()]
+
+                old_choices, new_choices = choices(a[i]), choices(b[i])
+                same(len(new_choices), len(old_choices), prefix + " option count")
+                for old_choice, new_choice in zip(old_choices, new_choices):
+                    same(re.findall(rb"%[ds]|[0-9]+", old_choice),
+                         re.findall(rb"%[ds]|[0-9]+", new_choice), prefix + " option values")
+                    if re.search(rb"[A-Za-z]{2}", old_choice):
+                        same(new_choice != old_choice, True, prefix + " English choice")
+                menus += 1
+                options += len(new_choices)
             if a[i] != b[i]:
                 same(len(a[i]), len(b[i]), prefix + " budget")
                 expected = a[i]
@@ -751,28 +793,22 @@ def check():
                     )
                     reviewed_pages += 1
                 base += len(old) + 3
-        if p.stem in ("stg1", "stg4", "stg6", "machi"):
+        labels = []
+        if p.stem in ("stg1", "stg3", "stg4", "stg6"):
+            labels.append((p.stem, b""))
+        if p.stem == "stg1":
+            labels.append(("prologue", b"pro_"))
+        if p.stem == "machi":
+            labels.append(("mac_0", b"mac_0_"))
+        for label, scope in labels:
             checked = unchanged = 0
             for i in range(1, len(a), 2):
                 k = a[i - 1]
-                if (
-                    not k
-                    or p.stem == "machi"
-                    and not k.startswith(b"mac_0_")
-                    or p.stem == "stg1"
-                    and not k.startswith(b"pro_")
-                ):
+                if not k or not k.startswith(scope):
                     continue
                 x, y = check_dialogue(widths, a[i], b[i], k.decode("latin1"))
                 checked += x
                 unchanged += y
-            label = (
-                "prologue"
-                if p.stem == "stg1"
-                else "mac_0"
-                if p.stem == "machi"
-                else p.stem
-            )
             stats[f"R8PP01_{label}_checked_pages"] = checked
             stats[f"R8PP01_{label}_unchanged_text_pages"] = unchanged
         for before, after in zip(a, b):
@@ -783,6 +819,10 @@ def check():
     stats["R8PP01_underchomp_fields"] = underchomp
     same(reviewed_pages >= 3822, True, "Wii review pages")
     stats["R8PP01_review_pages"] = reviewed_pages
+    stats["R8PP01_menus"] = menus
+    stats["R8PP01_options"] = options
+    same(stats["R8PP01_stg1_unchanged_text_pages"], 0, "stg1 English")
+    same(stats["R8PP01_stg3_unchanged_text_pages"], 0, "stg3 English")
     same(stats["R8PP01_stg4_unchanged_text_pages"], 0, "stg4 English")
     same(stats["R8PP01_stg6_checked_pages"], 1482, "stg6 windows")
     same(stats["R8PP01_stg6_unchanged_text_pages"], 0, "stg6 English")

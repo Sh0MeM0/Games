@@ -34,6 +34,30 @@ def cfont(n):
     return buf[:48] + np.uint8(ar[:, 0] + ar[:, 1] * 16).tobytes() + buf[-16:]
 
 
+def lab_heading(g, start):
+    block = 3560
+    original = data(block)
+    assert original[:4] == b"RGCN" and original[28] == 3 and len(original) == 32832
+    # The upper row contains the antenna, lab heading and date. Use the same
+    # white foreground and single-pixel drop shadow as the original heading.
+    sheet = imgtiles(rgc(original[:-16])).copy()
+    title = sheet[5:13, 69:133]
+    assert set(np.unique(title)) == {0, 1, 15}
+    title[:] = 0
+    for i, ch in enumerate("ЛАБОРАТОРИЯ"):
+        x = i * 6 - int(i > 5)
+        title[:7, x:x+5] = glyph(ch, 7) * 15
+    title[1:, 1:] = np.maximum(title[1:, 1:], (title[:-1, :-1] == 15).astype(np.uint8))
+    # Keep the last column inside the original bounds.
+    for y in range(2):
+        for x in range(8, 17):
+            tile = sheet[y*8:y*8+8, x*8:x*8+8]
+            packed = np.uint8(tile[:, ::2] + 16 * tile[:, 1::2]).tobytes()
+            offset = start + ptr[block][0] + 48 + (y * 32 + x) * 32
+            g.change("lab/%d/%d" % (x, y), offset, offset + 32, packed)
+    g.count["lab_heading"] += 1
+
+
 def terminal_font(g, start):
     # The save terminal stores one 8x8, 4-bit tile per glyph in the second bank.
     block = 3184
@@ -296,6 +320,7 @@ def build():
     mt = readmt("contactmt.txt")
     mt.update(readmt("mt.txt"))
     terminal_font(g, start)
+    lab_heading(g, start)
     for k in (3795, 3799):
         a, n = ptr[k]
         g.change("font/%d" % k, start + a, start + a + n, cfont(k))

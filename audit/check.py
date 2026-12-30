@@ -1,4 +1,4 @@
-"""Проверка альфы 0.10. Запускать в Linux x86-64 с Python 3.10+."""
+"""Проверка альфы 0.11. Запускать в Linux x86-64 с Python 3.10+."""
 import argparse
 import hashlib
 import json
@@ -60,7 +60,7 @@ def compare_nds(src, dst, game, ranges):
 
 
 def check_wii(path, game, origdir):
-    mod = path.parent / "SPM-RU-0.10"
+    mod = path.parent / "SPM-RU-0.11"
     desc = json.loads((mod / "SPM-RU.json").read_bytes())
     require((mod / desc["base-file"]).resolve() == path, "путь до оригинала")
     patch = desc["riivolution"]["patches"][0]
@@ -151,7 +151,7 @@ def main():
             if key == "R8PP01":
                 rec = check_wii(path, game, args.files)
             else:
-                dst = path.with_stem(path.stem + " [RU альфа 0.10]")
+                dst = path.with_stem(path.stem + " [RU альфа 0.11]")
                 run([dst], False)  # повторный патч уже изменённой копии
                 rec = compare_nds(path, dst, game, ranges[key])
             require(path.stat().st_size == before and digest(path) == game["Input"], key)

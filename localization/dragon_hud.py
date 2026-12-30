@@ -16,6 +16,27 @@ MAPS = ("МИР", "ОБЗОР", "ГОРОД", "ПОДЗЕМ.")
 MAP_BASE = 0x3D0
 
 
+
+# Seven 32 by 8 frames share a 128-pixel sheet. The eighth is the EX
+# gauge with a separate arrow. Leave it and the neighbouring icons intact.
+RING_BASE = 0x26FBEC
+RING = ("АТАКА", "БЛОК", "НАВЫК", "ВЕЩИ", "ТЫЛ", "ФРОНТ", "ПОБЕГ")
+
+
+def ring_frame(text):
+    glyph = text_bitmap(text, 5).astype(bool)
+    left = (33 - glyph.shape[1]) // 2
+    assert left > 0
+    mask = np.zeros((8, 32), bool)
+    mask[1:6, left : left + glyph.shape[1]] = glyph
+    frame = np.zeros_like(mask, np.uint8)
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            frame[np.roll(mask, (dy, dx), axis=(0, 1))] = 12
+    frame[mask] = 14
+    return frame
+
+
 def vertical(text, height):
     z = np.zeros((height, 5), np.uint8)
     for i, c in enumerate(text):
@@ -30,6 +51,14 @@ def render_hud(game):
         data = Path("CD6J/data", filename).read_bytes()
         base = game.info["data/" + filename][0]
         if filename == "btldata.bvb":
+            for i, label in enumerate(RING):
+                for j, pixels in enumerate(ring_frame(label)):
+                    start = RING_BASE + (i * 8 + j) * 64
+                    raw = np.frombuffer(data[start : start + 16], np.uint8)
+                    assert set(raw & 15) | set(raw >> 4) <= {0, 12, 13, 14}
+                    out = (pixels[::2] | (pixels[1::2] << 4)).tobytes()
+                    game.change(filename, base + start, base + start + 16, out)
+                game.count["ring_labels"] += 1
             for pos, stride, first, w, h, ink, bg, text in BATTLE:
                 for y, row in enumerate(text_bitmap(text, h)):
                     x = (w - len(row)) // 2
