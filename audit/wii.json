@@ -51,9 +51,9 @@
   {
     "path": "msg/UK/global.txt",
     "bytes": 251359,
-    "chunks": 4338,
+    "chunks": 4343,
     "before": "1baa31c5ec1427a201539c1d01580d1fef8d54595cdb286551b23aca4bb89138",
-    "after": "cb5ac2353893b7733c4bb69360e3850f8978aafb1a71d24c415d94232700472d"
+    "after": "641d3bc56c6df5680e67742c3185e697b19136bacc6871367e75abd7b247ee70"
   },
   {
     "path": "msg/UK/machi.txt",
@@ -86,9 +86,9 @@
   {
     "path": "msg/UK/stg4.txt",
     "bytes": 42817,
-    "chunks": 283,
+    "chunks": 790,
     "before": "962a16dc01e1a4e7c68e003cb15ce21fa513cdd166534745f2b92fda8f71d275",
-    "after": "2abf158d0b4d25533c0f5e18f1b5829c2aa9319191514c13c2679b3f0ad5532e"
+    "after": "dc6f37026a682faad3f6da0f9f0c6dbe4bde388c90a5f9199ea21c940e0f3bb3"
   },
   {
     "path": "msg/UK/stg5.txt",

@@ -458,6 +458,35 @@ def build():
         )
         orig = v.copy()
         for j in range(1, len(v), 2):
+            # <AN> inserts an English article at runtime. Both reward labels
+            # replace the complete 12-byte prefix, retaining the colour and
+            # item substitution at their exact original byte offsets.
+            key = v[j - 1]
+            if f.stem == "global" and key in ("card_get", "item_get"):
+                card = key == "card_get"
+                tail = " card!" if card else "!"
+                field = "<col c00000ff><ITEM></col>"
+                assert orig[j] == "You got <AN>" + field + tail
+                loc = f"global/{key}/0"
+                text = revisions[loc]
+                # In Russian the noun comes before the name. Keep the two
+                # source locations in the review export and compose one label.
+                # Names are space-padded, so no punctuation follows <ITEM>.
+                label = text
+                seen_revisions.add(loc)
+                record_text("R8PP01", loc, "You got", text, True)
+                if card:
+                    end = "global/card_get/38"
+                    label += " " + revisions[end]
+                    seen_revisions.add(end)
+                    record_text("R8PP01", end, "card!", revisions[end], True)
+                assert len(we(label)) == 11
+                v[j] = we(label).decode("latin1") + " " + field + " " * len(tail)
+                assert len(v[j]) == len(orig[j]) and v[j][12:38] == orig[j][12:38]
+                count["parts"] += 1 + card
+                count["manual"] += 1 + card
+                count["entries"] += 1
+                continue
             dedicated = list(prologue.get(v[j - 1], [])) if f.stem == "stg1" else []
 
             puzzle = f.stem == "stg5" and v[j - 1] in block_keys

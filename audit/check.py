@@ -1,4 +1,4 @@
-"""Проверка альфы 0.9. Запускать в Linux x86-64 с Python 3.10+."""
+"""Проверка альфы 0.10. Запускать в Linux x86-64 с Python 3.10+."""
 import argparse
 import hashlib
 import json
@@ -60,7 +60,7 @@ def compare_nds(src, dst, game, ranges):
 
 
 def check_wii(path, game, origdir):
-    mod = path.parent / "SPM-RU-0.9"
+    mod = path.parent / "SPM-RU-0.10"
     desc = json.loads((mod / "SPM-RU.json").read_bytes())
     require((mod / desc["base-file"]).resolve() == path, "путь до оригинала")
     patch = desc["riivolution"]["patches"][0]
@@ -101,7 +101,23 @@ def check_wii(path, game, origdir):
             require(list(map(len, left)) == list(map(len, right)), "длины " + name)
             def controls(buf):
                 return [(m.start(), m[0]) for m in re.finditer(rb"<[^>\0]*>", buf)]
-            src_tags = controls(old)
+            expected = old
+            if name == "msg/UK/global.txt":
+                # Only these two 12-byte prefixes replace English articles.
+                # Require the exact colour command, item and padding.
+                expected = bytearray(old)
+                for key, prefix, tail in (
+                    (b"card_get", "486fd461f420e06170e86120", b" card!"),
+                    (b"item_get", "42ef20e76fe179ebdce1dc20", b"!"),
+                ):
+                    field = b"<col c00000ff><ITEM></col>"
+                    src = b"\0" + key + b"\0You got <AN>" + field + tail + b"\0"
+                    require(old.count(src) == 1, "оригинал " + key.decode())
+                    pos = old.index(src) + len(key) + 2
+                    end = pos + 12 + len(field) + len(tail)
+                    expected[pos:end] = bytes.fromhex(prefix) + field + b" " * len(tail)
+                    require(expected[pos:end] == new[pos:end], "награда " + key.decode())
+            src_tags = controls(expected)
             require(src_tags == controls(new), "команды " + name)
             tags += len(src_tags)
         changed += sum(x != y for x, y in zip(old, new))
@@ -135,7 +151,7 @@ def main():
             if key == "R8PP01":
                 rec = check_wii(path, game, args.files)
             else:
-                dst = path.with_stem(path.stem + " [RU альфа 0.9]")
+                dst = path.with_stem(path.stem + " [RU альфа 0.10]")
                 run([dst], False)  # повторный патч уже изменённой копии
                 rec = compare_nds(path, dst, game, ranges[key])
             require(path.stat().st_size == before and digest(path) == game["Input"], key)

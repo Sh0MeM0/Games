@@ -188,7 +188,7 @@ func prep(path string) (Job, error) {
 			if digest(result) != p.Output || string(result[offset:offset+4]) != p.ID {
 				return none, damaged
 			}
-			dst := path[:len(path)-len(ext)] + " [RU альфа 0.9]" + ext
+			dst := path[:len(path)-len(ext)] + " [RU альфа 0.10]" + ext
 			return Job{path, dst, p, result}, nil
 		}
 	}

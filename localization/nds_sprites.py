@@ -57,6 +57,21 @@ from tabs import stamp
 from abyss_labels import BUTTONS, town_button
 
 
+def equipment_panel(z):
+    # The glyphs are sprites drawn on top of the equipment window.
+    # Erase only the old strokes, restoring the two-colour background.
+    assert z.shape == (40, 256)
+    for x, y, w, word in [
+        (13, 8, 20, "АТК"), (13, 17, 20, "ЗАЩ"), (13, 26, 20, "ИНТ"),
+        (62, 8, 21, "ДУХ"), (62, 17, 21, "ЛОВ"), (62, 26, 21, "УДЧ"),
+        (114, 8, 36, "СТ.АТК"), (186, 8, 36, "СТ.ЗАЩ"),
+    ]:
+        zone = z[y - 1 : y + 6, x : x + w]
+        assert set(np.unique(zone)) <= {1, 18, 20, 24, 26, 98, 99, 100, 143, 153, 154}
+        zone[:] = z[y - 1 : y + 6, x - 4 : x - 2][:, np.arange(w) % 2]
+        stamp(z, x, y - 1, word, 154 if x < 90 else 98)
+
+
 def buttons(g):
     for name, targets in [
         (
@@ -74,6 +89,8 @@ def buttons(g):
             "town/objCommon_s",
             {1: "НАЗАД", 2: "ДАЛЕЕ", 3: "ДА", 4: "НЕТ", 5: "ОК", 6: "НАЗАД"},
         ),
+        ("game/down_obj_item", {28: "СРАВНЕНИЕ", 59: "ВЫБОР"}),
+        ("game/down_obj_status", {j: "ГОТОВО" if j < 40 else "СБРОС" for j in range(36, 44)}),
         ("game/down_obj_map", {38: "БЕЗДНА", 39: "ЭТАЖ"}),
         *(("town/" + name, labels) for name, labels in BUTTONS.items()),
     ]:
@@ -103,6 +120,18 @@ def buttons(g):
             elif label == "ДАЛЕЕ":
                 z[15:32, 15:58] = 251
                 stamp(z, 21, 20, label, 27, None, 245)
+            elif name == "game/down_obj_item":
+                if j == 28:
+                    equipment_panel(z)
+                else:
+                    # Keep the original icon to the left of the word SELECT.
+                    assert z.shape == (8, 40)
+                    z[:, 6:38] = 130
+                    stamp(z, 8, 0, label, 197)
+            elif name == "game/down_obj_status":
+                assert z.shape == (16, 48)
+                z[3:10, 3:38] = 82 if j < 40 else 76
+                stamp(z, 21 - 3 * len(label), 3, label, 255)
             elif name.startswith("game"):
                 z.fill(0)
                 stamp(z, 19 - 3 * len(label), 1, label, 244, 52, 52)
@@ -152,7 +181,35 @@ def decode(f, s, d):
     return z.reshape(-1, 32, 8, 8).transpose(0, 2, 1, 3).reshape(-1, 256)
 
 
+def town_gear(g):
+    # Shop and inn use separate copies of the same panel and different palettes.
+    for stem, bg, ink, outline, gold_bg, gold_ink in (
+        ("Inn/bgInnProcedure_s", 41, 254, 11, 1, 255),
+        ("Shop/bgShop_s", 18, 65, 122, 12, 77),
+    ):
+        f = Path("YVSE/town", stem + ".NCGR")
+        d = f.read_bytes()
+        s = f.with_suffix(".NSCR").read_bytes()
+        assert np.array_equal(np.arange(768), np.frombuffer(s, "<u2", offset=36))
+        z = decode(f, s, d)
+        for x, words in ((11, ("АТК", "ЗАЩ", "ИНТ")), (90, ("ДУХ", "ЛОВ", "УДЧ"))):
+            for i, t in enumerate(words):
+                y = 123 + i * 13
+                z[y : y + 9, x : x + 23] = bg
+                stamp(z, x + 1, y + 1, t, ink, outline)
+        for y, t in ((123, "АТК"), (142, "ЗАЩ")):
+            z[y : y + 15, 171:188] = bg
+            stamp(z, 171, y, "СТ.", ink)
+            stamp(z, 171, y + 8, t, ink)
+        z[165:173, 14:47] = gold_bg
+        stamp(z, 15, 165, "ЛЮФИЯ", gold_ink)
+        raw = z.reshape(24, 8, 32, 8).transpose(0, 2, 1, 3).tobytes()
+        g.resource(f, d[:48] + raw + d[48 + len(raw) :])
+        g.count["town_gear"] += 9
+
+
 def backgrounds(g):
+    town_gear(g)
     for path, labels in [
         ("charMake/bgCharMakeCharSel_s", [(56, 11, 200, 26, "ВЫБОР ГЕРОЯ", 2, 254)]),
         ("charMake/bgCharMakeColorSel_s", [(56, 11, 200, 26, "ВЫБОР ЦВЕТА", 2, 253)]),

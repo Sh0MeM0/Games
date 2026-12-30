@@ -527,7 +527,7 @@ def check():
             same(counts["quests"], 4828, "CD6J titles")
             same(counts["untranslated_titles"], 0, "CD6J missing titles")
             same(len(MESSAGES), 37, "CD6J battle count")
-            same(counts["extra"], 5398, "CD6J additional fields")
+            same(counts["extra"], 6232, "CD6J additional fields")
             stats["CD6J_extra"] = counts["extra"]
             stats["CD6J_intro_spans"] = counts["intro"]
             stats["CD6J_event_fields"] = counts["events"]
@@ -540,12 +540,20 @@ def check():
             fields, battle_cells = battle_plan(
                 x, enemy, {v: k for k, v in common.items()}
             )
-            same(len(fields), 142, "CD6J battle messages")
+            same(len(fields), 149, "CD6J battle messages")
             restored = bytearray(mod)
             check_tiles(enemy, restored, (BATTLE_BANK,), battle_cells)
             common.update({c: w for w, (c, _) in battle_cells.items()})
+            enemy_slots = {
+                0xA7CC + m.start(): len(m[0])
+                for m in re.finditer(rb"(?:[\x81-\x86].)+", enemy[0xA7CC:0xB4F0], re.S)
+            }
+            same(len(set(a for a, _, _ in FOES)), len(FOES), "CD6J duplicate name")
             for a, n, t in FOES:
-                same(read_text(mod, a, n, common), t, "CD6J enemy name")
+                same(enemy_slots.get(a), n, "CD6J original name field")
+                same(mod[a - 1], 0, "CD6J name start")
+                same(mod[a + n], 0, "CD6J name end")
+                same(read_text(mod, a, n, common), t.ljust(n), "CD6J enemy name")
                 restored[a : a + n] = enemy[a : a + n]
             same(bytes(restored), enemy, "CD6J other enemy and skill data")
             stats["CD6J_enemy_names"] = len(FOES)
@@ -641,6 +649,41 @@ def check():
             x, y = pair("data/titledata.bin")
             stats["CD6J_title"] = check_labels("titledata", x, bytearray(y))
             stats["CD6J_menu_labels"] = labels
+            from dragon_hud import BATTLE, MAP_BASE, MAPS
+            x, y = pair("data/btldata.bvb")
+            hud = bytearray(y)
+
+            def pixel_at(off, shift, color):
+                same((hud[off] >> shift) & 15, color, "CD6J HUD pixel")
+                mask = 15 << shift
+                hud[off] = (hud[off] & ~mask) | (x[off] & mask)
+
+            for start, pitch, first, w, h, ink, bg, text in BATTLE:
+                glyphs = text_bitmap(text, h)
+                dx = (w - glyphs.shape[1]) // 2
+                for row in range(h):
+                    for col in range(w):
+                        idx = first + col
+                        lit = 0 <= col - dx < glyphs.shape[1] and glyphs[row, col - dx]
+                        pixel_at(start + pitch * row + idx // 2, 4 * (idx & 1), ink if lit else bg)
+            same(bytes(hud), x, "CD6J battle archive outside labels")
+            stats["CD6J_battle_hud"] = len(BATTLE)
+            x, y = pair("data/submapobj.bin")
+            hud = bytearray(y)
+            for i, word in enumerate(MAPS):
+                for left, label in ((2, "КАРТА"), (9, word)):
+                    for row in range(41 if i == 3 and left == 9 else 29):
+                        letter, ry = divmod(row, 6)
+                        shape = text_bitmap(label[letter] if letter < len(label) else " ", 5)
+                        dx = (5 - shape.shape[1]) // 2
+                        for col in range(5):
+                            lit = ry < 5 and 0 <= col - dx < shape.shape[1] and shape[ry, col - dx]
+                            px, py = left + col, row + 4
+                            tile = 2 * (py // 8) + px // 8
+                            off = MAP_BASE + i * 384 + 32 * tile + 4 * (py % 8) + (px % 8) // 2
+                            pixel_at(off, 4 * (px & 1), 15 if lit else 0)
+            same(bytes(hud), x, "CD6J map outside labels")
+            stats["CD6J_map_labels"] = len(MAPS) * 2
     n = 0
     from fonts import bfn
 
@@ -663,8 +706,20 @@ def check():
                 prefix += "@2"
             if a[i] != b[i]:
                 same(len(a[i]), len(b[i]), prefix + " budget")
+                expected = a[i]
+                if prefix in ("global/card_get", "global/item_get"):
+                    from wiibuild import we
+                    is_card = prefix == "global/card_get"
+                    tail = b" card!" if is_card else b"!"
+                    field = b"<col c00000ff><ITEM></col>"
+                    same(a[i], b"You got <AN>" + field + tail, prefix + " source")
+                    translated = we("Новая карта " if is_card else "Вы получили ")
+                    same(len(translated), 12, prefix + " prefix")
+                    expected = translated + field + b" " * len(tail)
+                    same(b[i], expected, prefix + " substitution")
+                    stats["R8PP01_english_articles_replaced"] = stats.get("R8PP01_english_articles_replaced", 0) + 1
                 same(
-                    [(m.start(), m[0]) for m in re.finditer(rb"<[^>]*>", a[i])],
+                    [(m.start(), m[0]) for m in re.finditer(rb"<[^>]*>", expected)],
                     [(m.start(), m[0]) for m in re.finditer(rb"<[^>]*>", b[i])],
                     prefix + " tags",
                 )
@@ -696,7 +751,7 @@ def check():
                     )
                     reviewed_pages += 1
                 base += len(old) + 3
-        if p.stem in ("stg1", "stg6", "machi"):
+        if p.stem in ("stg1", "stg4", "stg6", "machi"):
             checked = unchanged = 0
             for i in range(1, len(a), 2):
                 k = a[i - 1]
@@ -716,7 +771,7 @@ def check():
                 if p.stem == "stg1"
                 else "mac_0"
                 if p.stem == "machi"
-                else "stg6"
+                else p.stem
             )
             stats[f"R8PP01_{label}_checked_pages"] = checked
             stats[f"R8PP01_{label}_unchanged_text_pages"] = unchanged
@@ -728,6 +783,7 @@ def check():
     stats["R8PP01_underchomp_fields"] = underchomp
     same(reviewed_pages >= 3822, True, "Wii review pages")
     stats["R8PP01_review_pages"] = reviewed_pages
+    same(stats["R8PP01_stg4_unchanged_text_pages"], 0, "stg4 English")
     same(stats["R8PP01_stg6_checked_pages"], 1482, "stg6 windows")
     same(stats["R8PP01_stg6_unchanged_text_pages"], 0, "stg6 English")
     # Compare every byte outside the 9 intended pixel planes, including all

@@ -294,7 +294,25 @@ def plan(original):
 
 
 BATTLE_BANK = 0x22E40
-FOES = [(0xA7FF, 4, "Раби"), (0xAB07, 4, "Раби")]
+# Battle names are terminated by one zero byte. Keep the table, all original
+# name widths and the separator after every field intact.
+ENEMY_NAMES = {
+    0xA7FF: ("ラビ", "Раби"),
+    0xA811: ("ブルーグラス", "Синяя трава"),
+    0xA81E: ("ジャンパー", " Скакун"),
+    0xA829: ("スライム", "Слизняк"),
+    0xA832: ("ギロ", "Гиро"),
+    0xA848: ("ドードー", " Додо"),
+    0xA851: ("マッシュ", " Грибок"),
+    0xA863: ("ホーネット", "Оса"),
+    0xA889: ("ケイブオウル", " Сова"),
+    0xA896: ("シャドウ", "Призрак"),
+    0xA89F: ("マッドレオ", " Злой лев"),
+    0xA8CD: ("ブルーウルフ", " Синий волк"),
+    0xAB03: ("クロラビ", " Ч. Раби"),
+    0xB33A: ("ニアラ", "Ниара"),
+}
+FOES = [(p, len(jp.encode("cp932")), ru) for p, (jp, ru) in ENEMY_NAMES.items()]
 
 
 def battle_plan(btl, font, shared):
@@ -325,6 +343,9 @@ def build():
 
     paint_menu(g)
     render_labels(g)
+    from dragon_hud import render_hud
+
+    render_hud(g)
     evt = Path("CD6J/data/evtdat.bin")
     menu = Path("CD6J/data/menufont.bin")
     battle = Path("CD6J/data/btlsys2.bin")
@@ -346,7 +367,8 @@ def build():
                 paint(foe, (BATTLE_BANK,), idx, word)
                 battle_table[word] = code
             for p, n, w in FOES:
-                assert foe[p : p + n] == bytes.fromhex("83 89 83 72")
+                expected = ENEMY_NAMES[p][0].encode("cp932")
+                assert foe[p - 1 : p + n + 1] == b"\0" + expected + b"\0"
                 foe[p : p + n] = encode(w, n, battle_table)
                 g.count["enemy_names"] += 1
             for p, n, w in fields:

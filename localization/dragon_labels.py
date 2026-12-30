@@ -42,6 +42,29 @@ TINY = {
 
 
 def text_bitmap(text, height):
+    if height == 4:
+        # LF, MN and LV use four rows on the field HUD.
+        small = {
+            "О": (3, "7557"), "З": (3, "6136"), "М": (4, "9fd9"),
+            "У": (3, "5531"), "Р": (3, "7574"), "Х": (3, "5225"),
+            "Д": (5, "0e0a1f11"), "Е": (3, "7467"), "Н": (3, "5755"),
+            "Ю": (4, "bddb"), "И": (4, "9bd9"), "Ф": (5, "0e150e04"),
+            ".": (1, "0001"),
+        }
+        if text == "МЕНЮ":
+            small["М"] = (3, "5755")
+        glyphs = []
+        for c in text:
+            w, code = small[c]
+            step = len(code) // 4
+            bits = np.array([int(code[i : i + step], 16) for i in range(0, len(code), step)], dtype=np.uint8)
+            glyphs.extend((np.unpackbits(bits).reshape(4, 8)[:, -w:], np.zeros((4, 1))))
+        return np.hstack(glyphs[:-1])
+    if height in (6, 12):
+        size = 5 if height == 6 else 7
+        word = text_bitmap(text, size)
+        pad = (height - size) // 2
+        return np.pad(word, ((pad, height - size - pad), (0, 0)))
     if height > 14 or height == 8:
         # The region names, short mottoes and class labels occupy padded
         # tiles of different heights. Keep the original indexed background.
@@ -186,6 +209,41 @@ def labels():
     yield menu, 0x16700, 10, 27, 24, 5, 3, 0, "НАВЫК"
     for j, (w, t) in enumerate([(26, "ОТРЯД"), (27, "ФРОНТ"), (20, "ТЫЛ")]):
         yield menu, 0x2BB20, 0, 8 * j, w, 5, 1 if j == 0 else 2, 0, t
+    # These three panels use different heights but share the same abbreviations.
+    for y, w, text in [(4, 10, "ОЗ"), (12, 12, "ОМ")]:
+        yield menu, 0x24E0, 16, y, w, 4, 7, 0, text
+    yield menu, 0x2BF30, 0, 16, 9, 4, 3, 0, "ОЗ"
+    yield menu, 0x2BF30, 0, 24, 10, 4, 3, 0, "ОМ"
+    yield menu, 0x24E0, 0, 27, 9, 4, 6, 0, "УР"
+    for spec in [
+        (0, 0, 34, 5, 1, 0, "СТАТУС"),
+        (44, 0, 20, 5, 1, 0, "ВЕЩИ"),
+        (0, 5, 35, 5, 1, 0, "РАЗВИТИЕ"),
+        (39, 5, 25, 5, 1, 0, "ЭКИП."),
+        (41, 10, 23, 5, 1, 0, "НАВЫК"),
+    ]:
+        yield menu, 0xAE10, *spec
+    yield menu, 0x22140, 0, 1, 40, 5, 4, 3, "РАЗВИТИЕ"
+    yield menu, 0x22140, 0, 10, 34, 5, 1, 0, "ДО УР."
+    yield menu, 0x28870, 17, 16, 44, 7, 1, 6, "НЕИЗВ."
+    # The large class initial is a separate sprite. Two texture sets
+    # carry the rest of each word. The smaller class icons use two palettes.
+    from dragon_menu import JOBS
+    for j, job in enumerate(JOBS):
+        x, y = 24 * (j % 5), 24 * (j // 5)
+        yield menu, 0xE820, x, y, 20, 18, 6, 1, job[0]
+        x, y = 64 * (j % 2), 48 + 16 * (j // 2)
+        yield menu, 0xE820, x, y, 60, 12, 7, 12, job[1:]
+        w = (44, 32, 44, 38, 25, 36, 48)[j]
+        yield menu, 0x1F520, 0, 8 * j, w, 8, 15, 0, job[1:]
+    yield menu, 0x1F520, 0, 56, 48, 8, 15, 0, JOBS[6][1:]
+    for j, (bg, ink) in enumerate([(14, 6), (10, 3), (12, 3), (13, 5), (8, 2), (11, 4), (15, 7), (9, 1)]):
+        yield menu, 0x1E1F0, j * 8, 1, 8, 6, ink, bg, JOBS[min(j, 6)][0]
+    for x, y, w, job in [
+        (64, 96, 64, 6), (0, 112, 64, 0), (64, 112, 42, 1),
+        (0, 128, 52, 2), (64, 128, 41, 3), (0, 144, 42, 4), (64, 144, 52, 5),
+    ]:
+        yield menu, 0xE820, x, y, w, 12, 1, 14, JOBS[job]
     # Regional splash screens. Match the native texture rectangles,
     # including both instances of the Capitol and its submerged variant.
     for p in (0x3E350, 0x433B0):
