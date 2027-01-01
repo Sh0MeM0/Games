@@ -1,22 +1,22 @@
 {
-  "version": "0.6",
+  "version": "0.7",
   "id": "COZE",
-  "input_sha256": "3b0c84b8fcc2cb4a77a3286ad53dcf1d6fefbe07e07cb4c4e9894c4ea80e1d91",
-  "output_sha256": "029816e747f0cc887ef708468801aeb1613d0a5dd7a4aa5c44b3474af331355c",
+  "input_sha256": "029816e747f0cc887ef708468801aeb1613d0a5dd7a4aa5c44b3474af331355c",
+  "output_sha256": "3bcdedd78a343ddeb11ba748a9757d2db467fc1cd14e1371065843dd3f0ba759",
   "edits": {
-    "dialogue": 78,
-    "labels": 40
+    "dialogue": 68,
+    "labels": 16
   },
   "files": 671,
-  "line_breaks": 276,
-  "all_controls_and_line_breaks": 276,
-  "fixed_slots": 78,
-  "graphics_containers": 14,
-  "changed_bytes_against_input": 106530,
-  "unique_result_texts": 72,
+  "line_breaks": 180,
+  "all_controls_and_line_breaks": 180,
+  "fixed_slots": 68,
+  "graphics_containers": 2,
+  "changed_bytes_against_input": 6602,
+  "unique_result_texts": 66,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
   "changed_text_files": 1,
-  "max_line_px_dialogue_including_padding": 204
+  "max_line_px_dialogue_including_padding": 190
 }

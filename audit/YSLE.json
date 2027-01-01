@@ -1,153 +1,786 @@
 {
-  "revised": 432,
-  "94": 427,
-  "repeat": 10,
-  "95": 2,
-  "96": 3,
-  "stats": 42,
-  "changed_fields": 474,
+  "revised": 315,
+  "94": 12,
+  "repeat": 23,
+  "95": 250,
+  "96": 53,
+  "stats": 43,
+  "changed_bytes": 20760,
+  "changed_fields": 1594,
   "outside": 0,
   "controls_shifted": 0,
   "newlines_shifted": 0,
-  "changed_bytes": 44449,
-  "sha256": "4dca3546413efdf7f71d0e335a994fd511c880cc734a86825d3cb3fd8c0d7fe7",
-  "source_sha256": "a23169b08438245ffaa5a481db07149f7f39a8ada125f98cd11a7375dc189aad",
-  "size": 268435456,
-  "files": 50,
-  "changed_text_bytes": 12169,
-  "graphics_labels": 73,
-  "graphics_resources": 48,
-  "graphics_bytes": 32280,
-  "graphics_pixels": 55646,
-  "protected_graphics_containers": {
-    "NANR": 66,
-    "NCER": 65,
-    "NCLR": 119,
-    "NSCR": 46
+  "sha256": "84632bf9c2a972673baa045c3d50696d720aeb295c30c1a13c862d670112c0bc",
+  "glyph_copies": 30,
+  "glyph_bytes": 168,
+  "battle_text_bytes": 12100,
+  "battle_text_fields": 1236,
+  "battle_actions": 613,
+  "battle_stats": 221,
+  "battle_names": 402,
+  "battle_text_unique": 731,
+  "battle_glyph_slots": {
+    "Ж": 35,
+    "Ш": 36,
+    "З": 60,
+    "Ы": 61,
+    "Й": 62,
+    "Д": 92,
+    "У": 124,
+    "Л": 126,
+    "Я": 123,
+    "Ч": 125,
+    "П": 94,
+    "И": 95,
+    "Б": 64,
+    "Г": 91,
+    "Ь": 93
   },
-  "linebreaks": 564,
+  "battle_text_widths": [
+    70,
+    85
+  ],
+  "base_text_fields": 358,
+  "source_sha256": "4dca3546413efdf7f71d0e335a994fd511c880cc734a86825d3cb3fd8c0d7fe7",
+  "size": 268435456,
+  "files": 55,
+  "changed_text_bytes": 19939,
+  "graphics_labels": 3,
+  "graphics_resources": 3,
+  "graphics_bytes": 653,
+  "graphics_pixels": 1078,
+  "protected_graphics_containers": {
+    "NCLR": 74,
+    "NANR": 3,
+    "NCER": 3,
+    "NSCR": 1
+  },
+  "linebreaks": 358,
   "controls": 0,
-  "digits": 30,
+  "digits": 0,
   "max_chars": 26,
-  "max_menu_chars": 31,
+  "max_menu_chars": 14,
   "menu_controls": 0,
   "font_metrics": {
     "2": {
-      "lines": 1038,
-      "menu_lines": 42,
-      "max_menu_px": 118,
-      "unique_codes": 78,
-      "max_visible_px": 120,
-      "max_padded_px": 120,
-      "max_baseline_px": 135,
+      "lines": 716,
+      "menu_lines": 43,
+      "max_menu_px": 56,
+      "unique_codes": 68,
+      "max_visible_px": 116,
+      "max_padded_px": 116,
+      "max_baseline_px": 122,
       "missing": 0
     },
     "3": {
-      "lines": 1038,
-      "menu_lines": 42,
-      "max_menu_px": 140,
-      "unique_codes": 78,
-      "max_visible_px": 143,
-      "max_padded_px": 143,
-      "max_baseline_px": 160,
+      "lines": 716,
+      "menu_lines": 43,
+      "max_menu_px": 67,
+      "unique_codes": 68,
+      "max_visible_px": 138,
+      "max_padded_px": 138,
+      "max_baseline_px": 146,
       "missing": 0
     }
   },
   "arm_overlay_fat_fnt_identical": true,
   "palettes_identical": true,
   "pixels_outside": 0,
-  "crosscheck": {
-    "by_category": {
-      "skill_description": 8,
-      "item_other": 15,
-      "item_ingredient": 19,
-      "dialogue": 432
-    },
-    "all_plain_crlf": 4663,
-    "changed_dialogue_max_signs": 26,
-    "assets_reconstructed": 73,
-    "untouched_files": [
-      0,
-      1,
-      2,
-      6,
-      130
-    ],
+  "extra_checks": {
     "examined_fields": 8531,
-    "changed_menu_lines": 42,
-    "menu_changed": 42,
+    "changed_menu_lines": 43,
+    "menu_changed": 43,
     "menu_with_placeholders": 0,
     "menu_highlights": 0,
-    "changed_menu_over26": 1,
     "scenario_fields": 5840,
     "plain_fields": 5590,
     "all_plain_lines": 10253,
-    "changed_dialogue_lines": 996,
-    "wording_or_punctuation": 431,
-    "orphan_before": 38,
+    "changed_dialogue_lines": 673,
+    "wording_or_punctuation": 314,
+    "orphan_before": 18,
     "orphan_after": 0,
     "tagged_fields": 58,
     "all_tagged_lines": 111,
+    "case_only_or_breaks": 1,
     "other_scenario_unchanged": 175,
     "tutorial_colored_fields": 17,
     "tutorial_lines": 34,
-    "case_only_or_breaks": 1,
-    "changed_menu_max_px_2": 117,
-    "changed_menu_max_px_3": 139,
+    "changed_menu_max_px_2": 56,
+    "changed_menu_max_px_3": 67,
     "all_plain_max_px_2": 122,
     "all_plain_max_px_3": 146,
-    "changed_dialogue_max_px_2": 120,
-    "changed_dialogue_max_px_3": 143,
+    "changed_dialogue_max_px_2": 116,
+    "changed_dialogue_max_px_3": 138,
     "all_tagged_max_px_2": 112,
     "all_tagged_max_px_3": 133,
     "tutorial_max_px_2": 116,
     "tutorial_max_px_3": 138
   },
-  "graphics_titles": 40,
-  "graphics_small_locations": 31,
-  "graphics_other": 2,
-  "battle_labels_kept": true,
-  "trial_excluded": true,
-  "compared_frames": 60,
-  "identical_frames": 46,
-  "hp_checks": 18,
-  "options_check": {
-    "changed": 0,
-    "bounds": [],
-    "purple_before": 0,
-    "purple_after": 0,
-    "new_colors": 0
-  },
   "emulator": "DeSmuME 0.9.12 libretro",
-  "extra_frames": 13,
-  "extra_frames_with_gameplay": 12,
-  "options_branch_frames": 6,
-  "settings_visible_frames": 3,
-  "settings_pixel_mismatches": 0,
-  "battle_check": {
-    "crit": 10,
-    "rajiv_hp": [
+  "compared_frames": 64,
+  "identical_frames": 52,
+  "changed_outside_battle_labels": 0,
+  "capture_comparison": [
+    {
+      "capture": "n-01",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-02",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-03",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-04",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-05",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-06",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-07",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-08",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-09",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-10",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-11",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-12",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-13",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-14",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-15",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-16",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-17",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-18",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-19",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-20",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-21",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-22",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-23",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-24",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-25",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-26",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-27",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-28",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-29",
+      "delta": 232,
+      "box": [
+        4,
+        329,
+        72,
+        338
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-30",
+      "delta": 232,
+      "box": [
+        4,
+        329,
+        72,
+        338
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-31",
+      "delta": 232,
+      "box": [
+        4,
+        329,
+        72,
+        338
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-32",
+      "delta": 226,
+      "box": [
+        224,
+        330,
+        256,
+        353
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-33",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-34",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-35",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-36",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-37",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-38",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-39",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-40",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-41",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-42",
+      "delta": 320,
+      "box": [
+        155,
+        330,
+        213,
+        353
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-43",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-44",
+      "delta": 126,
+      "box": [
+        4,
+        329,
+        47,
+        338
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-45",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-46",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-47",
+      "delta": 366,
+      "box": [
+        155,
+        330,
+        218,
+        353
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-48",
+      "delta": 320,
+      "box": [
+        155,
+        330,
+        213,
+        353
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-49",
+      "delta": 366,
+      "box": [
+        155,
+        330,
+        218,
+        353
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-50",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-51",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-52",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-53",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-54",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-55",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-56",
+      "delta": 126,
+      "box": [
+        4,
+        329,
+        47,
+        338
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-57",
+      "delta": 366,
+      "box": [
+        155,
+        330,
+        218,
+        353
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-58",
+      "delta": 366,
+      "box": [
+        155,
+        330,
+        218,
+        353
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "n-59",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "opt-01",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "opt-02",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "opt-03",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "opt-04",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    },
+    {
+      "capture": "opt-05",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0
+    }
+  ],
+  "menu_colors": "all five options frames identical",
+  "glyphs_verified": {
+    "game": [
+      {
+        "frame": "n-29",
+        "text": "АЛАЯ ЧУМА",
+        "different": 0,
+        "ink_pixels": 154,
+        "y": 329,
+        "x": 3
+      },
+      {
+        "frame": "n-44",
+        "text": "РАЗГОН",
+        "different": 0,
+        "ink_pixels": 99,
+        "y": 329,
+        "x": 3
+      },
+      {
+        "frame": "n-49",
+        "text": "ДВА УДАРА",
+        "different": 0,
+        "ink_pixels": 152,
+        "y": 344,
+        "x": 159
+      },
+      {
+        "frame": "n-42",
+        "text": "КОГОТЬ",
+        "different": 0,
+        "ink_pixels": 90,
+        "y": 330,
+        "x": 153
+      },
+      {
+        "frame": "n-42",
+        "text": "КРОВОРЕЗ",
+        "different": 0,
+        "ink_pixels": 139,
+        "y": 344,
+        "x": 159
+      }
+    ],
+    "separate_test": [
+      {
+        "frame": "c-21",
+        "text": "ЖШЗЫЙДУЛЯ",
+        "different": 0,
+        "ink_pixels": 182,
+        "y": 330,
+        "x": 153
+      },
+      {
+        "frame": "c-21",
+        "text": "ШИП СВЕТА",
+        "different": 0,
+        "ink_pixels": 152,
+        "y": 344,
+        "x": 159
+      }
+    ]
+  },
+  "gameplay": {
+    "first_critical": 10,
+    "Rajiv_HP": [
       130,
-      113,
-      67,
+      112,
       49
     ],
-    "naja_hp": [
+    "Naja_HP": [
       150,
-      136
+      150
     ],
-    "battle_reached_dialogue": true,
-    "battle_complete": false,
-    "hp_crops_matched": 18,
-    "hp_crops_total": 27
+    "progressed_to_Morte_dialogue": true
   },
-  "early_battle_frame_differences": 14,
+  "battle_visible_widths_using_four_pixel_spaces": [
+    74,
+    88
+  ],
   "screenshots": {
-    "01-title.png": "c3cf65126c3625c11a006e896ad5b4fc355d77510940e22b953341cede82e460",
+    "01-plague.png": "dd8e9be695e3faf3081ce2de890e8c987b1de2e9764a20289556dd14003248d3",
     "02-options.png": "c0695fa2a28c4d5105f2cf99dfd2004e7f0a45b7563c29b1e131f33932eb6fa3",
-    "03-prologue.png": "f00a2a0ab126f81ab2a57b04bb2eb39cdb7119de369c514c97cd372e0c785074",
-    "04-critical.png": "cc940573c14c173a734c2c3963c3efeadb4967e3513d84cc0cc7e364984ba1ec",
-    "05-counterattack.png": "4d86ab2295372a8be2964a71a6ea412b39e0aaeed220dbfbbdd84cb68ec86d31",
-    "06-damage.png": "a0342b82a6a18952ae137d93da7748d8a8418276818dd5b16e2a25deec151f69"
-  }
+    "03-critical.png": "cc940573c14c173a734c2c3963c3efeadb4967e3513d84cc0cc7e364984ba1ec",
+    "04-claw.png": "5a1d3bc1da7ee18983fb76be3066a23582b2a941f99714050926bfa3bc573eec",
+    "05-slash.png": "989e36bdee0a1fb1b2594bced13511cfb93f04dd4a5020bdc1106b908ebcfe0b",
+    "06-damage.png": "8b958d905d7a4770ea901895eb67f5bbf164cb1ab6ed61d1666821bbc5d31f29"
+  },
+  "battle_text_nonmatching_punctuation": 0
 }

@@ -1,47 +1,46 @@
 {
-  "text_only_sha256": "dd23bf7a4632cb2bb92803b8b6d6fb1df8013df8b33e44b71bf8ca305e78678b",
-  "button_areas": 50,
-  "button_labels": 22,
-  "button_bytes_changed": 4702,
-  "base_sha256": "6338f3626f029b1cdaf1d813febd5f9a37bd5e5d595b39dcae9b8a467770c3f7",
-  "result_sha256": "000d0030c7e229a65764508887816c643401979f66f4ee61a935757f3ec977f7",
+  "text_only_sha256": "21da1c49d2a737c660f8ac83643e75e7a8b725f29fcecdd8b143297871b66dc4",
+  "button_areas": 12,
+  "button_labels": 8,
+  "button_bytes_changed": 1650,
+  "base_sha256": "000d0030c7e229a65764508887816c643401979f66f4ee61a935757f3ec977f7",
+  "result_sha256": "bb82ec3c88f6090073f8f8d27ec26509531c3c93fa035ea9962c8e8e00f7385e",
   "file_size": 134217728,
   "records_total": 27707,
-  "records_changed": 1417,
-  "bytes_changed": 59102,
-  "different_strings": 1375,
-  "newlines_kept": 1802,
-  "waits_kept": 521,
-  "textures_changed": 14,
-  "pixel_indices_changed": 9876,
+  "records_changed": 2043,
+  "bytes_changed": 98074,
+  "different_strings": 1580,
+  "newlines_kept": 3162,
+  "waits_kept": 774,
+  "textures_changed": 8,
+  "pixel_indices_changed": 2473,
   "archive_entries_checked": 25258,
-  "preserved_terminators": 1417,
+  "preserved_terminators": 2043,
   "non_whitelisted_bytes_changed": 0,
   "control_position_changes": 0,
   "palette_changes": 0,
-  "fields_with_prior_cyrillic": 23,
+  "fields_with_prior_cyrillic": 9,
   "text_by_bank": {
-    "2614": 1,
-    "2635": 1,
-    "2637": 3,
-    "2638": 1,
-    "2649": 1
+    "2632": 1,
+    "2633": 3,
+    "2638": 4,
+    "2700": 1
   },
-  "script_fields": 1410,
+  "script_fields": 2034,
   "longest_new_line": 28,
   "longest_new_dialog_line": 28,
   "counts": {
-    "text_bytes": 59102,
-    "likely_english": 10668,
-    "initial_likely_english": 11843
+    "text_bytes": 98074,
+    "likely_english": 8808,
+    "initial_likely_english": 10668
   },
-  "changed_event_titles": 3,
+  "changed_event_titles": 0,
   "independent_recheck": {
-    "texture_pixels": 9876,
-    "ranges": 1431,
-    "item_or_objective_fields": 7,
-    "narrative_10038_11068": 1367,
-    "other_narrative": 43,
+    "texture_pixels": 2473,
+    "ranges": 2051,
+    "item_or_objective_fields": 9,
+    "narrative_11069_11907": 1120,
+    "other_narrative": 914,
     "non_whitelisted_bytes_changed": 0,
     "latin_words_in_new_dialogue_source": 0
   },
@@ -52,37 +51,38 @@
     "novel_menu_colors": 0,
     "unrelated_pixel_changes": 0,
     "novel_combat_colors": 0,
-    "level_abbreviation_changed_frames": 26,
+    "level_abbreviation_changed_frames": 1,
     "hp": [
       146,
       134
     ],
     "damage_dodo": 13,
     "identical_menu_frames": 21,
-    "identical_combat_frames": 12,
+    "identical_combat_frames": 37,
     "battle_state_before_entry": true,
     "desmume_version": "0.9.12",
-    "level_changed_region_width_px": 8,
-    "level_changed_region_height_px": 7,
-    "unique_label_deltas": {
-      "00111110001111110010101011100110110000110111111100100010": 56
+    "changed_bands": {
+      "shots34.png": [
+        [
+          195,
+          197,
+          216,
+          210
+        ]
+      ]
     }
   },
   "journal_summaries": 0,
-  "history_and_skills": 3,
+  "history_and_skills": 0,
   "menu_and_events": 0,
-  "narrative_fields": 1407,
+  "narrative_fields": 2034,
   "encoded_roundtrip": {
-    "line_count": 2698,
-    "lines_at_capacity": 174,
-    "used_chars": 49299,
-    "padded_spaces": 15528,
-    "spd_corrections": 2,
-    "name_corrections": 21,
-    "previous_latin": 1394,
-    "already_russian": 16,
-    "help_fields": 19,
-    "label_rectangles_rechecked": 50
+    "line_count": 4431,
+    "used_chars": 80534,
+    "padded_spaces": 25500,
+    "lines_at_capacity": 312,
+    "previous_latin": 2034,
+    "label_rectangles_rechecked": 12
   },
   "evidence_sha256": {
     "01-items.png": "9ce53512d7ac00da75bda4e0194c94804dbd2bd007430aa48272684af2a6f4c2",
@@ -90,12 +90,12 @@
     "03-turn.png": "bd8ae93236accaf30e489cd2948b0e5227738a7090e081177d775cb2c38a662a",
     "04-target.png": "e49bffaecaf9c0ee9c4ff4b6faf757668b6fc332ee081ab905c534ba9f5e42da",
     "05-hp-134.png": "7e89a829f4828cfe8faaf3e9fefca9f5b76a03f56ffad96cf1c161a740344377",
-    "06-dodo.png": "71ad573e2c54a51b25f54df6267b71f4b536e6a9a1d5607d3ebbcb2e7edd9f65"
+    "06-dodo.png": "157385bb90d8ade5026d7bf831efe8b278715c58a41778ddcd692bf639d7356b"
   },
   "categories": {
-    "dialogue_10038_11068": 1367,
-    "recurring_dialogue": 8,
-    "white_chronicle_help": 19,
-    "russian_consistency": 23
+    "russian_consistency": 9,
+    "npc_and_location": 908,
+    "misc_dialogue": 6,
+    "narrative_11069_11907": 1120
   }
 }

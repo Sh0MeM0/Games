@@ -1,12 +1,90 @@
 {
   "title": "CFRE",
-  "base": "0.5",
-  "test": "0.6",
+  "base": "0.6",
+  "test": "0.7",
   "scene": "first battle",
   "first_capture": 1,
   "captured_pairs": 49,
-  "identical": 49,
-  "changed": [],
+  "identical": 42,
+  "changed": [
+    {
+      "frame": 43,
+      "changed_pixels": 250,
+      "bounds_xy_inclusive": [
+        40,
+        240,
+        63,
+        287
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 44,
+      "changed_pixels": 250,
+      "bounds_xy_inclusive": [
+        40,
+        240,
+        63,
+        287
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 45,
+      "changed_pixels": 250,
+      "bounds_xy_inclusive": [
+        40,
+        240,
+        63,
+        287
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 46,
+      "changed_pixels": 250,
+      "bounds_xy_inclusive": [
+        40,
+        240,
+        63,
+        287
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 47,
+      "changed_pixels": 250,
+      "bounds_xy_inclusive": [
+        40,
+        240,
+        63,
+        287
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 48,
+      "changed_pixels": 250,
+      "bounds_xy_inclusive": [
+        40,
+        240,
+        63,
+        287
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 49,
+      "changed_pixels": 250,
+      "bounds_xy_inclusive": [
+        40,
+        240,
+        63,
+        287
+      ],
+      "outside_text": 0
+    }
+  ],
   "pixels_outside_caption_rectangles": 0,
   "bright_magenta_new_pixels": 0,
   "magenta_threshold_rgb": "R>=200 B>=200 G<=96",

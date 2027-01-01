@@ -1,22 +1,33 @@
 {
-  "version": "0.6",
+  "version": "0.7",
   "id": "CFRE",
-  "input_sha256": "6af86d98e626b396b99153843c33a207838b9076de5868caa4c75c49e0cb986a",
-  "output_sha256": "e113f17fb6c207b21a1c2885e2a0419915c830dc6d306ffbcb758e92f7da5ce6",
+  "input_sha256": "e113f17fb6c207b21a1c2885e2a0419915c830dc6d306ffbcb758e92f7da5ce6",
+  "output_sha256": "1e5d6dc37e54758afa0157e13b82661f7138e005b4c4266fe27c8f1bc0908e9b",
   "edits": {
-    "dialogue": 67,
-    "labels": 33
+    "dialogue": 140,
+    "arrows": 2,
+    "spirits": 52,
+    "contents": 79,
+    "aux": 232,
+    "labels": 1
   },
   "files": 8872,
-  "line_breaks": 100,
-  "all_controls_and_line_breaks": 167,
-  "fixed_slots": 67,
-  "graphics_containers": 3,
-  "changed_bytes_against_input": 23057,
-  "unique_result_texts": 67,
+  "line_breaks": 1454,
+  "all_controls_and_line_breaks": 1825,
+  "fixed_slots": 505,
+  "graphics_containers": 1,
+  "changed_bytes_against_input": 53405,
+  "unique_result_texts": 343,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 21,
-  "max_line_px_dialogue_including_padding": 225
+  "changed_text_files": 204,
+  "max_line_px_dialogue_including_padding": 212,
+  "reference_and_auxiliary_text": {
+    "lines": 1674,
+    "max_visible_px": 218,
+    "sjis_icons_width": 12,
+    "tutorial_pages": 232,
+    "per_line_totals_px": "CFRE-widths.json"
+  }
 }

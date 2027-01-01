@@ -2,120 +2,120 @@
   {
     "id": "CFRE",
     "length": 134217728,
-    "delta_bytes": 23057,
-    "input_sha256": "6af86d98e626b396b99153843c33a207838b9076de5868caa4c75c49e0cb986a",
-    "output_sha256": "e113f17fb6c207b21a1c2885e2a0419915c830dc6d306ffbcb758e92f7da5ce6",
+    "delta_bytes": 53405,
+    "input_sha256": "e113f17fb6c207b21a1c2885e2a0419915c830dc6d306ffbcb758e92f7da5ce6",
+    "output_sha256": "1e5d6dc37e54758afa0157e13b82661f7138e005b4c4266fe27c8f1bc0908e9b",
     "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
     "usa": {
-      "sha256": "a21929e0184d7690dab8e90bf90ebcdb6ce8f542ad46c5e3bdf1dc793f5dab58",
-      "literal_bytes": 645547,
-      "bytes": 665396,
+      "sha256": "a05b12366a19c682501333bd8c7123bff68b3dd0135ae2da3bd64782404a1082",
+      "literal_bytes": 692461,
+      "bytes": 713760,
       "literals_and_source_reads_verified": true
     },
     "update": {
-      "sha256": "1d6f0e2a70971e2983992d64d66528e906bb36c80286a854160ef02c5073d2c0",
-      "literal_bytes": 23990,
-      "bytes": 24672,
+      "sha256": "cb9ac31158afe71b919841009b037f3c98c51bf158f83f5a14e3de0064cd377a",
+      "literal_bytes": 57669,
+      "bytes": 60143,
       "literals_and_source_reads_verified": true
     }
   },
   {
     "id": "COZE",
     "length": 134217728,
-    "delta_bytes": 106530,
-    "input_sha256": "3b0c84b8fcc2cb4a77a3286ad53dcf1d6fefbe07e07cb4c4e9894c4ea80e1d91",
-    "output_sha256": "029816e747f0cc887ef708468801aeb1613d0a5dd7a4aa5c44b3474af331355c",
+    "delta_bytes": 6602,
+    "input_sha256": "029816e747f0cc887ef708468801aeb1613d0a5dd7a4aa5c44b3474af331355c",
+    "output_sha256": "3bcdedd78a343ddeb11ba748a9757d2db467fc1cd14e1371065843dd3f0ba759",
     "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
     "usa": {
-      "sha256": "ef3ef5d043ac828cdcba6ed496c49e02f6ec229a6fad5f7dbc43250b93959255",
-      "literal_bytes": 325345,
-      "bytes": 334889,
+      "sha256": "ce76fda490affb8cb27734e8ec2fc25f3ba7ec7adc472b66b508681dcac92f8d",
+      "literal_bytes": 329391,
+      "bytes": 338939,
       "literals_and_source_reads_verified": true
     },
     "update": {
-      "sha256": "9da2d43e732292b3c871feb0208def4bd474478a1f50b1878f0f62a006fbf253",
-      "literal_bytes": 111305,
-      "bytes": 112362,
+      "sha256": "766569b230ab17921f673c3d7157e061e229fa84de5745c49ffa61d7eacaacd2",
+      "literal_bytes": 6910,
+      "bytes": 7343,
       "literals_and_source_reads_verified": true
     }
   },
   {
     "id": "YSLE",
     "length": 268435456,
-    "delta_bytes": 44449,
-    "input_sha256": "a23169b08438245ffaa5a481db07149f7f39a8ada125f98cd11a7375dc189aad",
-    "output_sha256": "4dca3546413efdf7f71d0e335a994fd511c880cc734a86825d3cb3fd8c0d7fe7",
+    "delta_bytes": 20760,
+    "input_sha256": "4dca3546413efdf7f71d0e335a994fd511c880cc734a86825d3cb3fd8c0d7fe7",
+    "output_sha256": "84632bf9c2a972673baa045c3d50696d720aeb295c30c1a13c862d670112c0bc",
     "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
     "usa": {
-      "sha256": "e185a26830cd5f1264b5b0795d38524f9e06f415ddff10bd4cf907e63935ea57",
-      "literal_bytes": 386189,
-      "bytes": 412801,
+      "sha256": "ddf6544bfa2ec49eef7cfab2111fa1c53b655663d120c37dc3925a4307c5fa85",
+      "literal_bytes": 399314,
+      "bytes": 429732,
       "literals_and_source_reads_verified": true
     },
     "update": {
-      "sha256": "a6169e7612e57140470663e5e2a4b9543e31626a9dba24ff1ec96f310598861b",
-      "literal_bytes": 50604,
-      "bytes": 56074,
+      "sha256": "1d9e3f8a614155677389bb514ca3b703dcd514c05507c7f4eb87b6a7fe89996d",
+      "literal_bytes": 21648,
+      "bytes": 26826,
       "literals_and_source_reads_verified": true
     }
   },
   {
     "id": "C6CE",
     "length": 268435456,
-    "delta_bytes": 75029,
-    "input_sha256": "ed70534d7869cb5d616cd6776cc81888a5d0cdae18fa8bd8c3386069a4376907",
-    "output_sha256": "424840fb85a494d524bf6807241b102c9d7dd8cf14a8d9322671c4fa60273efe",
+    "delta_bytes": 109613,
+    "input_sha256": "424840fb85a494d524bf6807241b102c9d7dd8cf14a8d9322671c4fa60273efe",
+    "output_sha256": "da851bc74076ee2690e84bf306b4854a28201fad8e83d2724ed280e654d29487",
     "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
     "usa": {
-      "sha256": "6477089cf3b47c433237dc9409f9e8861c61e2890ce2b19bfc1791d861578f68",
-      "literal_bytes": 906323,
-      "bytes": 974956,
+      "sha256": "ff01ed5f40978a8cc13466536834a74f26ebb4e261c00363ca63339f890731a9",
+      "literal_bytes": 1124531,
+      "bytes": 1207902,
       "literals_and_source_reads_verified": true
     },
     "update": {
-      "sha256": "39755edd0851dd5dd5db9445a503f8f782737ad0d50cc8e72533b3b3cee5bbbb",
-      "literal_bytes": 149672,
-      "bytes": 160993,
+      "sha256": "64a8df344be75d806dd9d99b6d89380811b1aea4b76ba8265f5138a41945da96",
+      "literal_bytes": 218880,
+      "bytes": 234486,
       "literals_and_source_reads_verified": true
     }
   },
   {
     "id": "YBUE",
     "length": 134217728,
-    "delta_bytes": 17502,
-    "input_sha256": "ec1340740dbe14b523d4bc94d07a55c9a7fa6770a0da069b167b605c48bfee5c",
-    "output_sha256": "923e4d0cf77383ed44d839c72f56d199d58668c07d6e15d042369984aad42170",
+    "delta_bytes": 5567,
+    "input_sha256": "923e4d0cf77383ed44d839c72f56d199d58668c07d6e15d042369984aad42170",
+    "output_sha256": "7637233d7ee01d4bced5a7c142e759f9a19848fddc5d152fb0478e356c330921",
     "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
     "usa": {
-      "sha256": "dc4e1c878ba6ce93f23f74ad30a60ac04b42afb5bd0895d2da7192454880a878",
-      "literal_bytes": 10091807,
-      "bytes": 10119133,
+      "sha256": "48b471a5b956fc772c85b630829f6b24979c315327ab75d13fe4a68ad1ca9a69",
+      "literal_bytes": 10094491,
+      "bytes": 10122085,
       "literals_and_source_reads_verified": true
     },
     "update": {
-      "sha256": "6f5e794ffdbdaf84e9f9b66088d161e3b462c2c2c8374d3580cfcf1a125c09e9",
-      "literal_bytes": 21278,
-      "bytes": 24256,
+      "sha256": "993b6829547a7a091c4fe5ba43a0473310099a52f54f515762e7ef645c226347",
+      "literal_bytes": 7110,
+      "bytes": 7784,
       "literals_and_source_reads_verified": true
     }
   },
   {
     "id": "BRJE",
     "length": 134217728,
-    "delta_bytes": 63804,
-    "input_sha256": "6338f3626f029b1cdaf1d813febd5f9a37bd5e5d595b39dcae9b8a467770c3f7",
-    "output_sha256": "000d0030c7e229a65764508887816c643401979f66f4ee61a935757f3ec977f7",
+    "delta_bytes": 99724,
+    "input_sha256": "000d0030c7e229a65764508887816c643401979f66f4ee61a935757f3ec977f7",
+    "output_sha256": "bb82ec3c88f6090073f8f8d27ec26509531c3c93fa035ea9962c8e8e00f7385e",
     "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
     "usa": {
-      "sha256": "c4a9d7bf6daa87b967d5dc354ac664120bd022905a92fdb2e2c44f6e907e82ba",
-      "literal_bytes": 497337,
-      "bytes": 529447,
+      "sha256": "4b5e3e062b1cd73c58ab0be599deb0a467678e2023edb8253795c4dafc6956e1",
+      "literal_bytes": 608734,
+      "bytes": 647314,
       "literals_and_source_reads_verified": true
     },
     "update": {
-      "sha256": "3b7b89462ea970ae81ded4540bd396b44d5e0c3d8715e00f370fafd0c2f0f069",
-      "literal_bytes": 71223,
-      "bytes": 76306,
+      "sha256": "6ca73e9dbcbbb4d7c21875b2946039d3e6e2254f411208b468c45bd1d6a65f14",
+      "literal_bytes": 111470,
+      "bytes": 118389,
       "literals_and_source_reads_verified": true
     }
   }

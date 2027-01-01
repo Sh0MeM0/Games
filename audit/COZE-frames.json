@@ -1,35 +1,12 @@
 {
   "title": "COZE",
-  "base": "0.5",
-  "test": "0.6",
+  "base": "0.6",
+  "test": "0.7",
   "scene": "first battle",
   "first_capture": 1,
   "captured_pairs": 449,
-  "identical": 447,
-  "changed": [
-    {
-      "frame": 422,
-      "changed_pixels": 308,
-      "bounds_xy_inclusive": [
-        190,
-        30,
-        234,
-        119
-      ],
-      "outside_text": 0
-    },
-    {
-      "frame": 423,
-      "changed_pixels": 308,
-      "bounds_xy_inclusive": [
-        190,
-        30,
-        234,
-        119
-      ],
-      "outside_text": 0
-    }
-  ],
+  "identical": 449,
+  "changed": [],
   "pixels_outside_caption_rectangles": 0,
   "bright_magenta_new_pixels": 0,
   "magenta_threshold_rgb": "R>=200 B>=200 G<=96",
