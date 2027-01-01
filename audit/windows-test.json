@@ -1,0 +1,43 @@
+{
+  "run": "https://github.com/Sh0MeM0/Games/actions/runs/53175082071",
+  "runner": [
+    "windows-latest"
+  ],
+  "installer_sha256": "3a102724b2f52c35df427ca03d90b963ec711f49361ba804a4ac9452b973a422",
+  "intro_and_cancel": true,
+  "unicode_paths": true,
+  "previous_version": "0.10",
+  "new_version": "0.11",
+  "outputs": {
+    "CFRE": {
+      "source_retained": true,
+      "sha256": "052cb0e84a8f2262a4be5ada9d08681c9cb5aca9a6e65373eedc8494c0686ad1",
+      "repeated_install_detected": true
+    },
+    "COZE": {
+      "source_retained": true,
+      "sha256": "0145c658bcee36c1ac921bcc0fce1f359d074e6812c1a01735bee5c2fcbdb670",
+      "repeated_install_detected": true
+    },
+    "YSLE": {
+      "source_retained": true,
+      "sha256": "f0b8fd0df6a8a8309ea67b226e84e838ae65ea5ff10e3f564a0f8e038ed929ca",
+      "repeated_install_detected": true
+    },
+    "C6CE": {
+      "source_retained": true,
+      "sha256": "5b278b380efbc3e0caa61c4d2dd0c2532c2a7b5ac8fc18e1a13783607d51a4f1",
+      "repeated_install_detected": true
+    },
+    "YBUE": {
+      "source_retained": true,
+      "sha256": "5f9553eaef85494a04b0752baac27dd8fba0aa0cd7095413c892e13f24a18539",
+      "repeated_install_detected": true
+    },
+    "BRJE": {
+      "source_retained": true,
+      "sha256": "565d3f9a311e010c1eb3388f9c0048d41581149a4ad5f16a7fb572f0bc619e90",
+      "repeated_install_detected": true
+    }
+  }
+}
