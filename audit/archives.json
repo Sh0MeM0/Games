@@ -1,7 +1,7 @@
 {
-  "NDS-6-RU-Ready-0.3.zip": {
-    "sha256": "5c533ccfdf7625150630ebe2c56a7c8fc6860570670a5b24219d2508f1ecdd02",
-    "bytes": 565169817,
-    "download_verified": true
+  "NDS-6-RU-Ready-0.4.zip": {
+    "sha256": "7b1dc68e0cca7be9c4867cb402798b98f361229d00b2b46dbacb16db6e57461d",
+    "bytes": 565048105,
+    "entries": 6
   }
 }

@@ -73,8 +73,8 @@ func TestEmbeddedCatalog(t *testing.T) {
 
 func TestOutputNames(t *testing.T) {
 	for _, tc := range []struct{ id, src, dst string }{
-		{"C6CE", "Космос.nds", "Космос [RU 0.3].nds"},
-		{"BRJE", "Хроники [RU 0.2].nds", "Хроники [RU 0.3].nds"},
+		{"C6CE", "Космос.nds", "Космос [RU 0.4].nds"},
+		{"BRJE", "Хроники [RU 0.3].nds", "Хроники [RU 0.4].nds"},
 	} {
 		if got := (Entry{ID: tc.id}).destination(tc.src); got != tc.dst {
 			t.Errorf("%s: got %q, want %q", tc.id, got, tc.dst)
@@ -82,7 +82,7 @@ func TestOutputNames(t *testing.T) {
 	}
 }
 
-// RU_TEST_INPUTS contains one RU 0.2 .nds per ID and YBUE-0.2.1.nds.
+// RU_TEST_INPUTS contains one RU 0.3 .nds per ID.
 func TestLocalCopies(t *testing.T) {
 	dir := os.Getenv("RU_TEST_INPUTS")
 	if dir == "" {
@@ -100,9 +100,6 @@ func TestLocalCopies(t *testing.T) {
 		}
 		t.Run(entry.ID, func(t *testing.T) {
 			id := entry.ID
-			if entry.previous() == "0.2.1" {
-				id += "-0.2.1"
-			}
 			src := filepath.Join(dir, id+".nds")
 			job, err := prep(src)
 			if err != nil {

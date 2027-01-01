@@ -1,0 +1,276 @@
+{
+  "title": "CFRE",
+  "base": "0.3",
+  "test": "0.4",
+  "scene": "first battle",
+  "first_capture": 1,
+  "captured_pairs": 49,
+  "identical": 25,
+  "changed": [
+    {
+      "frame": 16,
+      "changed_pixels": 445,
+      "bounds_xy_inclusive": [
+        13,
+        163,
+        152,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 17,
+      "changed_pixels": 269,
+      "bounds_xy_inclusive": [
+        13,
+        163,
+        61,
+        170
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 19,
+      "changed_pixels": 78,
+      "bounds_xy_inclusive": [
+        13,
+        147,
+        31,
+        152
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 20,
+      "changed_pixels": 475,
+      "bounds_xy_inclusive": [
+        13,
+        163,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 21,
+      "changed_pixels": 483,
+      "bounds_xy_inclusive": [
+        13,
+        163,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 22,
+      "changed_pixels": 561,
+      "bounds_xy_inclusive": [
+        13,
+        147,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 23,
+      "changed_pixels": 809,
+      "bounds_xy_inclusive": [
+        9,
+        20,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 24,
+      "changed_pixels": 845,
+      "bounds_xy_inclusive": [
+        13,
+        2,
+        237,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 25,
+      "changed_pixels": 845,
+      "bounds_xy_inclusive": [
+        13,
+        2,
+        237,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 26,
+      "changed_pixels": 845,
+      "bounds_xy_inclusive": [
+        13,
+        2,
+        237,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 27,
+      "changed_pixels": 784,
+      "bounds_xy_inclusive": [
+        13,
+        24,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 28,
+      "changed_pixels": 784,
+      "bounds_xy_inclusive": [
+        13,
+        12,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 29,
+      "changed_pixels": 801,
+      "bounds_xy_inclusive": [
+        9,
+        20,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 30,
+      "changed_pixels": 475,
+      "bounds_xy_inclusive": [
+        13,
+        163,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 31,
+      "changed_pixels": 913,
+      "bounds_xy_inclusive": [
+        0,
+        20,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 32,
+      "changed_pixels": 879,
+      "bounds_xy_inclusive": [
+        9,
+        20,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 33,
+      "changed_pixels": 475,
+      "bounds_xy_inclusive": [
+        13,
+        163,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 34,
+      "changed_pixels": 553,
+      "bounds_xy_inclusive": [
+        13,
+        147,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 35,
+      "changed_pixels": 553,
+      "bounds_xy_inclusive": [
+        13,
+        147,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 36,
+      "changed_pixels": 801,
+      "bounds_xy_inclusive": [
+        9,
+        20,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 37,
+      "changed_pixels": 483,
+      "bounds_xy_inclusive": [
+        13,
+        163,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 38,
+      "changed_pixels": 475,
+      "bounds_xy_inclusive": [
+        13,
+        163,
+        157,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 39,
+      "changed_pixels": 3472,
+      "bounds_xy_inclusive": [
+        0,
+        20,
+        184,
+        178
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 40,
+      "changed_pixels": 1099,
+      "bounds_xy_inclusive": [
+        9,
+        20,
+        157,
+        178
+      ],
+      "outside_text": 0
+    }
+  ],
+  "pixels_outside_caption_rectangles": 0
+}

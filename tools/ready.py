@@ -30,15 +30,15 @@ def store(z,name,d):
  z.writestr(zi,d,compress_type=zipfile.ZIP_DEFLATED,compresslevel=2)
 def run(src):
  index=json.loads((P/'index.json').read_text())
- assert len(index)==13 and index[-1]["ID"]=="YBUE"
- archive='NDS-6-RU-Ready-0.3.zip'
- readme='Шесть RPG для Nintendo DS. Русская тестовая версия 0.3.'
+ assert len(index)==12
+ archive='NDS-6-RU-Ready-0.4.zip'
+ readme='Шесть RPG для Nintendo DS. Русская тестовая версия 0.4.'
  sums=''
  with zipfile.ZipFile(src) as z,zipfile.ZipFile(archive,'w')as result:
   for row in index[1::2]:
    stem=row['Patch'].split('-RU-')[0]
-   name=stem+'-RU-0.2.nds'
-   out=stem+'-RU-0.3.nds'
+   name=stem+'-RU-0.3.nds'
+   out=stem+'-RU-0.4.nds'
    old=z.read(name)
    assert sha(old)==row['Input']
    d=patch(old,(P/row['Patch']).read_bytes());del old

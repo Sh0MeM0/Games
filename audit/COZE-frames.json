@@ -1,0 +1,144 @@
+{
+  "title": "COZE",
+  "base": "0.3",
+  "test": "0.4",
+  "scene": "first battle",
+  "first_capture": 1,
+  "captured_pairs": 449,
+  "identical": 437,
+  "changed": [
+    {
+      "frame": 424,
+      "changed_pixels": 4248,
+      "bounds_xy_inclusive": [
+        41,
+        273,
+        215,
+        303
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 425,
+      "changed_pixels": 4249,
+      "bounds_xy_inclusive": [
+        41,
+        273,
+        215,
+        303
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 427,
+      "changed_pixels": 390,
+      "bounds_xy_inclusive": [
+        190,
+        205,
+        218,
+        319
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 428,
+      "changed_pixels": 390,
+      "bounds_xy_inclusive": [
+        190,
+        205,
+        218,
+        319
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 429,
+      "changed_pixels": 390,
+      "bounds_xy_inclusive": [
+        190,
+        205,
+        218,
+        319
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 430,
+      "changed_pixels": 389,
+      "bounds_xy_inclusive": [
+        190,
+        205,
+        218,
+        319
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 431,
+      "changed_pixels": 389,
+      "bounds_xy_inclusive": [
+        190,
+        205,
+        218,
+        319
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 432,
+      "changed_pixels": 389,
+      "bounds_xy_inclusive": [
+        190,
+        205,
+        218,
+        319
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 433,
+      "changed_pixels": 389,
+      "bounds_xy_inclusive": [
+        190,
+        205,
+        218,
+        319
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 434,
+      "changed_pixels": 389,
+      "bounds_xy_inclusive": [
+        190,
+        205,
+        218,
+        319
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 435,
+      "changed_pixels": 389,
+      "bounds_xy_inclusive": [
+        190,
+        205,
+        218,
+        319
+      ],
+      "outside_text": 0
+    },
+    {
+      "frame": 436,
+      "changed_pixels": 389,
+      "bounds_xy_inclusive": [
+        190,
+        205,
+        218,
+        319
+      ],
+      "outside_text": 0
+    }
+  ],
+  "pixels_outside_caption_rectangles": 0
+}

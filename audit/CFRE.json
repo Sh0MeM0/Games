@@ -1,23 +1,23 @@
 {
-  "version": "0.3",
+  "version": "0.4",
   "id": "CFRE",
-  "input_sha256": "fa5f4ff92e7a3a07e2dc221b8bf6baccf87800ae7500ba773e32978605e918e0",
-  "output_sha256": "b7bec02a40be581e14cb453547bf972c94922a09c3ef0bbdbece72879b34cb24",
+  "input_sha256": "b7bec02a40be581e14cb453547bf972c94922a09c3ef0bbdbece72879b34cb24",
+  "output_sha256": "e436539f1c84528822a924a70fb5be77d3cca977bc8dde633dcd55476d5582a5",
   "edits": {
-    "dialogue": 2431,
-    "aux": 845,
-    "labels": 8
+    "dialogue": 2971,
+    "aux": 31,
+    "labels": 31
   },
   "files": 8872,
-  "line_breaks": 2485,
-  "all_controls_and_line_breaks": 4765,
-  "fixed_slots": 3276,
+  "line_breaks": 3292,
+  "all_controls_and_line_breaks": 6369,
+  "fixed_slots": 3002,
   "graphics_containers": 1,
-  "changed_bytes_against_input": 156332,
-  "unique_result_texts": 2870,
+  "changed_bytes_against_input": 181912,
+  "unique_result_texts": 2948,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 136,
+  "changed_text_files": 91,
   "max_line_px_dialogue_including_padding": 230
 }

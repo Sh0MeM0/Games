@@ -1,26 +1,23 @@
 {
-  "version": "0.3",
+  "version": "0.4",
   "id": "YBUE",
-  "input_sha256": "09cdf866202a24e1e2ad6ad5a155a5d17a7ca1a1b0f189302c0165e9c4577449",
-  "output_sha256": "9819e813861694066ee25ee828d27da2ffd030228907d2d4f18068f257e93888",
+  "input_sha256": "9819e813861694066ee25ee828d27da2ffd030228907d2d4f18068f257e93888",
+  "output_sha256": "2d9e89caca3d78e9fd47e1344c1bb292226128f2e236f7f20d815067a5b888dc",
   "edits": {
-    "dialogue": 3992,
-    "maps": 6245,
-    "labels": 209
+    "dialogue": 1348,
+    "labels": 124
   },
   "files": 4852,
-  "line_breaks": 96,
-  "all_controls_and_line_breaks": 13324,
-  "fixed_slots": 3992,
-  "map_slots": 6245,
-  "map_containers": 221,
-  "graphics_containers": 5,
-  "tutorial_images": 67,
-  "changed_bytes_against_input": 9489707,
-  "unique_result_texts": 3513,
+  "line_breaks": 36,
+  "all_controls_and_line_breaks": 902,
+  "fixed_slots": 1348,
+  "tutorial_images": 32,
+  "graphics_containers": 1,
+  "changed_bytes_against_input": 776724,
+  "unique_result_texts": 1222,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 194,
-  "max_word_px_first_line_autoflow": 96
+  "changed_text_files": 180,
+  "max_word_px_first_line_autoflow": 116
 }

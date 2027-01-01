@@ -1,49 +1,80 @@
 {
-  "revised": 351,
-  "94": 23,
-  "translated": 1926,
-  "95": 822,
-  "repeat": 415,
-  "96": 1432,
-  "marked": 51,
-  "changed_bytes": 81451,
-  "changed_fields": 2277,
+  "revised": 523,
+  "94": 81,
+  "repeat": 9,
+  "95": 345,
+  "translated": 8,
+  "96": 105,
+  "marked": 6,
+  "changed_bytes": 30492,
+  "changed_fields": 531,
   "outside": 0,
   "controls_shifted": 0,
   "newlines_shifted": 0,
-  "sha256": "7ccd9d24fe079a3f9cc394449450ecd4fd6011ea3cd65b8ffc295745ffb8ccca",
-  "source_sha256": "157719a06da2d166b181746de7b498f7ae207c37baf3ff1196aa78de4aef198e",
-  "files": 172,
-  "lines": 4491,
+  "sha256": "149730f9bacd0d04710ae989ab14ed8fb139e3a63296cc58f8d775457cc25ab1",
+  "source_sha256": "7ccd9d24fe079a3f9cc394449450ecd4fd6011ea3cd65b8ffc295745ffb8ccca",
   "size": 268435456,
-  "newlines": 2214,
-  "fonts": {
+  "files": 131,
+  "changed_text_bytes": 14514,
+  "graphics_labels": 173,
+  "graphics_resources": 29,
+  "graphics_bytes": 15978,
+  "graphics_pixels": 23609,
+  "protected_graphics_containers": {
+    "NCLR": 121,
+    "NANR": 17,
+    "NCER": 17,
+    "NSCR": 21
+  },
+  "linebreaks": 567,
+  "controls": 18,
+  "digits": 0,
+  "max_chars": 26,
+  "font_metrics": {
     "2": {
-      "lines": 4491,
-      "unique_codes": 76,
-      "max_visible_px": 118,
-      "max_padded_px": 118,
-      "max_baseline_px": 134,
+      "lines": 1098,
+      "unique_codes": 68,
+      "max_visible_px": 117,
+      "max_padded_px": 117,
+      "max_baseline_px": 122,
       "missing": 0
     },
     "3": {
-      "lines": 4491,
-      "unique_codes": 76,
-      "max_visible_px": 141,
-      "max_padded_px": 141,
-      "max_baseline_px": 160,
+      "lines": 1098,
+      "unique_codes": 68,
+      "max_visible_px": 140,
+      "max_padded_px": 140,
+      "max_baseline_px": 146,
       "missing": 0
     }
   },
-  "equivalent_frames": 51,
-  "hp": {
-    "Rajiv": [
-      130,
-      112
+  "arm_overlay_fat_fnt_identical": true,
+  "palettes_identical": true,
+  "pixels_outside": 0,
+  "compared_frames": 60,
+  "identical_frames": 26,
+  "hp_checks": 27,
+  "options_check": {
+    "changed": 1941,
+    "bounds": [
+      20,
+      219,
+      106,
+      307
     ],
-    "Naja": [
-      150,
-      112
-    ]
-  }
+    "purple_before": 0,
+    "purple_after": 0,
+    "new_colors": 0
+  },
+  "hp_sampled": 27,
+  "hp_matching": 23,
+  "hp_start": [
+    130,
+    150
+  ],
+  "hp_end": [
+    112,
+    112
+  ],
+  "critical_damage": 10
 }

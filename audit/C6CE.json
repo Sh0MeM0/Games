@@ -1,373 +1,440 @@
 {
   "graphics": [
     {
-      "id": 254,
-      "filename": "data/Cg/Bgd/title.bgd",
+      "id": 239,
+      "filename": "data/Cg/Bgd/Q000BG3.bgd",
       "labels": [
         [
-          "Please touch the screen",
-          "КОСНИТЕСЬ ЭКРАНА"
+          "Victory",
+          "ПОБЕДА"
         ],
         [
-          "Please touch the screen",
-          "КОСНИТЕСЬ ЭКРАНА"
+          "Draw",
+          "НИЧЬЯ"
+        ],
+        [
+          "Lose",
+          "ПРОВАЛ"
+        ],
+        [
+          "Game Over",
+          "КОНЕЦ ИГРЫ"
+        ],
+        [
+          "Battle",
+          "ИТОГИ"
+        ],
+        [
+          "Result",
+          "БОЯ"
+        ],
+        [
+          "Result",
+          "БОЯ"
+        ],
+        [
+          "Close",
+          "ЗАКР."
         ]
       ],
       "tile_span": [
-        9644600,
-        9673272
+        4844088,
+        4876856
       ],
       "palette_span": [
-        9673272,
-        9673464
+        4876856,
+        4877144
       ],
-      "changed_bytes": 1752,
+      "changed_bytes": 4373,
       "header_palette_animations_intact": true
     },
     {
-      "id": 256,
-      "filename": "data/Cg/Bgd/TITLE000BG2.bgd",
+      "id": 242,
+      "filename": "data/Cg/Bgd/S000BG1.bgd",
       "labels": [
         [
-          "MODE SELECT",
-          "ВЫБОР ИГРЫ"
+          "Save",
+          "ЗАПИСЬ"
+        ],
+        [
+          "Load",
+          "ЗАГРУЗКА"
+        ],
+        [
+          "Save",
+          "ЗАПИСЬ"
+        ],
+        [
+          "Load",
+          "ЧТЕНИЕ"
+        ],
+        [
+          "Back",
+          "НАЗАД"
         ]
       ],
       "tile_span": [
-        5520952,
-        5535288
+        5016120,
+        5044792
       ],
       "palette_span": [
-        5535288,
-        5535384
+        5044792,
+        5044888
       ],
-      "changed_bytes": 98,
+      "changed_bytes": 1528,
       "header_palette_animations_intact": true
     },
     {
-      "id": 257,
-      "filename": "data/Cg/Bgd/TITLE000BG3.bgd",
+      "id": 209,
+      "filename": "data/Cg/Bgd/I000BG1.bgd",
       "labels": [
         [
-          "MODE SELECT",
-          "ВЫБОР ИГРЫ"
+          "Config",
+          "НАСТРОЙКИ"
+        ],
+        [
+          "Launch Scenes",
+          "СЦЕНЫ ВЫЛЕТА"
+        ],
+        [
+          "Encounter Scenes",
+          "СЦЕНЫ ВСТРЕЧ"
+        ],
+        [
+          "Cruise Scenes",
+          "СЦЕНЫ ПУТИ"
+        ],
+        [
+          "Encounter Rate",
+          "ЧАСТОТА БОЁВ"
+        ],
+        [
+          "AutoSave",
+          "АВТОЗАП."
+        ],
+        [
+          "Default",
+          "СБРОС"
+        ],
+        [
+          "Cancel",
+          "ОТМЕНА"
+        ],
+        [
+          "Done",
+          "ГОТОВО"
+        ],
+        [
+          "On",
+          "ВКЛ."
+        ],
+        [
+          "Off",
+          "ВЫКЛ."
+        ],
+        [
+          "Type 1",
+          "ТИП 1"
+        ],
+        [
+          "Type 2",
+          "ТИП 2"
+        ],
+        [
+          "Normal",
+          "НОРМА"
+        ],
+        [
+          "Quick",
+          "БЫСТР."
+        ],
+        [
+          "Up",
+          "ВЫШЕ"
         ]
       ],
       "tile_span": [
-        5538872,
-        5553208
+        2918968,
+        2947640
       ],
       "palette_span": [
-        5553208,
-        5553304
+        2947640,
+        2947768
       ],
-      "changed_bytes": 98,
+      "changed_bytes": 3615,
       "header_palette_animations_intact": true
     },
     {
-      "id": 429,
-      "filename": "data/Cg/Bgd/W000BG1.bgd",
+      "id": 206,
+      "filename": "data/Cg/Bgd/H000BG1.bgd",
       "labels": [
         [
-          "ENEMY UNKNOWN SKILL",
-          "ВРАГ: НАВЫК СКРЫТ"
+          "Help G",
+          "СПРАВКА"
         ],
         [
-          "Spcl",
-          "ОСОБ."
+          "Selection mode",
+          "ВЫБОР"
         ],
         [
-          "Spcl",
-          "ОСОБ."
+          "Exit Help",
+          "ЗАКРЫТЬ"
         ],
         [
-          "Spcl",
-          "ОСОБ."
+          "Back",
+          "НАЗАД"
+        ]
+      ],
+      "tile_span": [
+        2609720,
+        2636344
+      ],
+      "palette_span": [
+        2636344,
+        2636440
+      ],
+      "changed_bytes": 936,
+      "header_palette_animations_intact": true
+    },
+    {
+      "id": 29,
+      "filename": "data/Cg/Bgd/F000BG1.bgd",
+      "labels": [
+        [
+          "Enemy Unit",
+          "ОТРЯД"
         ],
         [
-          "AA",
+          "Enemy Commander",
+          "КОМАНДИР ВРАГА"
+        ],
+        [
+          "Enemy Information",
+          "ДАННЫЕ О ВРАГЕ"
+        ],
+        [
+          "No Melee",
+          "БЕЗ АБОРД."
+        ],
+        [
+          "No Escape",
+          "НЕТ ОТХОДА"
+        ],
+        [
+          "Escape",
+          "УЙТИ"
+        ],
+        [
+          "Battle",
+          "БОЙ"
+        ]
+      ],
+      "tile_span": [
+        2311736,
+        2342456
+      ],
+      "palette_span": [
+        2342456,
+        2342776
+      ],
+      "changed_bytes": 1019,
+      "header_palette_animations_intact": true
+    },
+    {
+      "id": 226,
+      "filename": "data/Cg/Bgd/N000BG1.bgd",
+      "labels": [
+        [
+          "By Type",
+          "ПО ТИПУ"
+        ],
+        [
+          "Sort",
+          "СОРТ."
+        ],
+        [
+          "Buy",
+          "ЦЕНА"
+        ],
+        [
+          "Battleship",
+          "ЛИНКОР"
+        ],
+        [
+          "Carrier",
+          "АВИАНОС."
+        ],
+        [
+          "Cruiser",
+          "КРЕЙСЕР"
+        ],
+        [
+          "Destroyer",
+          "ЭСМИНЕЦ"
+        ],
+        [
+          "All",
+          "ВСЕ"
+        ],
+        [
+          "Other",
+          "ПРОЧЕЕ"
+        ],
+        [
+          "Anti-Air",
           "ПВО"
         ],
         [
-          "Secede",
-          "ВЫХОД"
+          "Anti-Ship",
+          "ПКО"
+        ],
+        [
+          "Battle Spd",
+          "СКОР.БОЯ"
+        ],
+        [
+          "Mobility",
+          "МАНЁВР."
+        ],
+        [
+          "Durability",
+          "ПРОЧНОСТЬ"
+        ],
+        [
+          "Price",
+          "ЦЕНА"
+        ],
+        [
+          "Back",
+          "НАЗАД"
+        ],
+        [
+          "Sell",
+          "СБЫТЬ"
+        ],
+        [
+          "Remod",
+          "ДОРАБ."
+        ],
+        [
+          "Buy",
+          "КУПИТЬ"
         ]
       ],
       "tile_span": [
-        7753784,
-        7766072
+        3861048,
+        3877432
       ],
       "palette_span": [
-        7766072,
-        7766328
+        3877432,
+        3877624
       ],
-      "changed_bytes": 648,
+      "changed_bytes": 3038,
       "header_palette_animations_intact": true
     },
     {
-      "id": 430,
-      "filename": "data/Cg/Bgd/W000BG2.bgd",
+      "id": 233,
+      "filename": "data/Cg/Bgd/O000BG1.bgd",
       "labels": [
         [
-          "NO UNIT",
-          "ПУСТО"
+          "By Type",
+          "ПО ТИПУ"
         ],
         [
-          "NO UNIT",
-          "ПУСТО"
+          "Sort",
+          "СОРТ."
         ],
         [
-          "NO UNIT",
-          "ПУСТО"
+          "Formation",
+          "ПОСТРОЕНИЕ"
         ],
         [
-          "NO UNIT",
-          "ПУСТО"
+          "Battleship",
+          "ЛИНКОР"
         ],
         [
-          "NO UNIT",
-          "ПУСТО"
+          "Carrier",
+          "АВИАНОС."
+        ],
+        [
+          "Cruiser",
+          "КРЕЙСЕР"
+        ],
+        [
+          "Destroyer",
+          "ЭСМИНЕЦ"
+        ],
+        [
+          "All",
+          "ВСЕ"
+        ],
+        [
+          "Other",
+          "ПРОЧЕЕ"
+        ],
+        [
+          "Anti-Air",
+          "ПВО"
+        ],
+        [
+          "Anti-Ship",
+          "ПКО"
+        ],
+        [
+          "Battle Spd",
+          "СКОР.БОЯ"
+        ],
+        [
+          "Mobility",
+          "МАНЁВР."
+        ],
+        [
+          "Durability",
+          "ПРОЧНОСТЬ"
+        ],
+        [
+          "Price",
+          "ЦЕНА"
+        ],
+        [
+          "Back",
+          "НАЗАД"
+        ],
+        [
+          "Done",
+          "ГОТОВО"
+        ],
+        [
+          "Equip",
+          "ОСНАСТ."
         ]
       ],
       "tile_span": [
-        7781432,
-        7797816
+        4382264,
+        4398648
       ],
       "palette_span": [
-        7797816,
-        7798040
+        4398648,
+        4398776
       ],
-      "changed_bytes": 43,
+      "changed_bytes": 2982,
       "header_palette_animations_intact": true
-    },
-    {
-      "id": 431,
-      "filename": "data/Cg/Bgd/W001BG1.bgd",
-      "labels": [
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "NO DATA",
-          "ПУСТО"
-        ],
-        [
-          "PLAYER",
-          "ИГРОК"
-        ],
-        [
-          "ENEMY",
-          "ВРАГ"
-        ],
-        [
-          "Leader",
-          "ВОЖАК"
-        ],
-        [
-          "Slash",
-          "УДАР"
-        ],
-        [
-          "Shoot",
-          "ВЫСТР."
-        ],
-        [
-          "Commander",
-          "КОМАНДИР"
-        ],
-        [
-          "Retreat",
-          "ОТХОД"
-        ],
-        [
-          "Death Blow",
-          "УДАР СМЕРТИ"
-        ],
-        [
-          "Marksman",
-          "СНАЙПЕР"
-        ]
-      ],
-      "tile_span": [
-        7818808,
-        7831096
-      ],
-      "palette_span": [
-        7831096,
-        7831320
-      ],
-      "changed_bytes": 2390,
-      "header_palette_animations_intact": true
-    },
-    {
-      "id": 5827,
-      "filename": "data/Cg/Obd/T000OBJ.obd",
-      "labels": [
-        [
-          "START",
-          "СТАРТ"
-        ],
-        [
-          "START",
-          "СТАРТ"
-        ],
-        [
-          "PUSH",
-          "ЖМИ"
-        ],
-        [
-          "PUSH",
-          "ЖМИ"
-        ]
-      ],
-      "tile_span": [
-        100572716,
-        100573740
-      ],
-      "palette_span": [
-        100581932,
-        100582284
-      ],
-      "changed_bytes": 56,
-      "header_palette_animations_intact": true,
-      "glyph_bank_intact": true
     }
   ],
-  "graphic_bytes": 5085,
-  "text_bytes": 71897,
-  "graphic_labels": 60,
-  "unique_graphic_labels": 18,
-  "input_sha256": "7115b6e87fb07ff3c5f83bccd6315a80b09015f05b36a92bb0bc54d217223969",
-  "output_sha256": "97ba6bf73bbd3f6a009b06f9ec918905596ecfb1f718d5ec734980abafa10dd8",
-  "output_crc32": "35131890",
-  "changed_bytes": 76982,
-  "changed_fragment_count": 1847,
-  "distinct_phrases": 1047,
+  "graphic_bytes": 17491,
+  "text_bytes": 75913,
+  "graphic_labels": 77,
+  "unique_graphic_labels": 56,
+  "input_sha256": "97ba6bf73bbd3f6a009b06f9ec918905596ecfb1f718d5ec734980abafa10dd8",
+  "output_sha256": "0172f999d1642b5ddc1800c83dc9817e88ed672bdeaacdda6ec948809d037d0f",
+  "output_crc32": "FD2F6F8E",
+  "changed_bytes": 93404,
+  "changed_fragment_count": 1363,
+  "distinct_phrases": 1123,
   "max_line_width": 232,
-  "changed_lines": 3763,
-  "edited_russian": 271,
-  "from_english": 1576,
+  "changed_lines": 3300,
+  "edited_russian": 126,
+  "from_english": 1237,
   "breaks_intact": 41376,
   "nuls_intact": 9349,
   "same_size": true,
@@ -376,6 +443,51 @@
   "same_fonts": true,
   "same_palette": true,
   "same_executable": true,
+  "all_changed_visible_lines_checked": true,
+  "long_original_fragments": 721,
+  "long_originals_adjusted": 721,
+  "trailing_blank_padding_only": [
+    {
+      "relative_offset": 632574,
+      "original_width": 616,
+      "original_cells": 90,
+      "new_width_with_spaces": 452,
+      "visible_width": 204,
+      "visible_text": "Голос: Доступны все корабли."
+    },
+    {
+      "relative_offset": 1679586,
+      "original_width": 410,
+      "original_cells": 62,
+      "new_width_with_spaces": 337,
+      "visible_width": 205,
+      "visible_text": "Всё, сдаюсь! Больше не трону!"
+    },
+    {
+      "relative_offset": 3104433,
+      "original_width": 391,
+      "original_cells": 60,
+      "new_width_with_spaces": 316,
+      "visible_width": 172,
+      "visible_text": "Слушай! Дважды не скажу."
+    },
+    {
+      "relative_offset": 3105069,
+      "original_width": 391,
+      "original_cells": 60,
+      "new_width_with_spaces": 316,
+      "visible_width": 172,
+      "visible_text": "Слушай! Дважды не скажу."
+    },
+    {
+      "relative_offset": 4663612,
+      "original_width": 393,
+      "original_cells": 57,
+      "new_width_with_spaces": 308,
+      "visible_width": 176,
+      "visible_text": "Секретарь: Леннокса нет."
+    }
+  ],
   "text_block_bounds": [
     159746312,
     164553049
@@ -386,69 +498,463 @@
   "all_fragments_round_trip": true,
   "all_changed_lines_checked": true,
   "total_nonempty_fragments": 39712,
-  "remaining_probable_english_fragments": 30772,
-  "unchanged_fragments_over_232px": 721,
-  "byte_changed_lines": 3556,
-  "changed_breaks_preserved": 1916,
+  "remaining_probable_english_fragments": 29537,
+  "unchanged_fragments_over_232px": 0,
+  "byte_changed_lines": 3200,
+  "changed_breaks_preserved": 1937,
   "size": 268435456,
   "emulator": "DeSmuME libretro JIT cold launch",
   "hp_before": 12000,
   "hp_after": 11894,
   "damage": 106,
   "enemy_ship_destroyed": true,
+  "first_battle_complete": true,
+  "post_battle_dialog": true,
+  "frames_compared": 98,
+  "frames_different": 0,
   "screenshot_comparison": {
+    "0": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "1": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "2": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "3": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "4": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "5": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "6": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "7": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "8": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "9": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
     "10": {
-      "pixels_different_vs_0.2": 1403,
-      "changed_bounds_xyxy": [
-        28,
-        272,
-        228,
-        283
-      ]
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "11": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "12": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "13": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "14": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "15": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
     },
     "16": {
-      "pixels_different_vs_0.2": 138,
-      "changed_bounds_xyxy": [
-        203,
-        369,
-        248,
-        376
-      ]
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "17": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "18": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "19": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "20": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "21": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "22": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "23": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "24": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "25": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
     },
     "26": {
-      "pixels_different_vs_0.2": 1345,
-      "changed_bounds_xyxy": [
-        9,
-        354,
-        247,
-        379
-      ]
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "27": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "28": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "29": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "30": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "31": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "32": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "33": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "34": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "35": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
     },
     "36": {
-      "pixels_different_vs_0.2": 216,
-      "changed_bounds_xyxy": [
-        78,
-        182,
-        244,
-        186
-      ]
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "37": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "38": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "39": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "40": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "41": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "42": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
     },
     "43": {
-      "pixels_different_vs_0.2": 216,
-      "changed_bounds_xyxy": [
-        78,
-        182,
-        244,
-        186
-      ]
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "44": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "45": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
     },
     "46": {
-      "pixels_different_vs_0.2": 0,
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "47": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "48": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "49": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "50": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "51": {
+      "pixels_different_vs_0.3": 0,
       "changed_bounds_xyxy": []
     },
     "52": {
-      "pixels_different_vs_0.2": 0,
+      "pixels_different_vs_0.3": 0,
       "changed_bounds_xyxy": []
+    },
+    "53": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "54": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "55": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "56": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "57": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "58": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "59": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "60": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "61": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "62": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "63": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "64": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "65": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "66": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "67": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "68": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "69": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "70": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "71": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "72": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "73": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "74": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "75": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "76": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "77": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "78": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "79": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "80": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "81": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "82": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "83": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "84": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "85": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "86": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "87": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "88": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "89": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "90": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "91": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "92": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "93": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "94": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "95": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "96": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    },
+    "97": {
+      "pixels_different_vs_0.3": 0,
+      "changed_bounds_xyxy": []
+    }
+  },
+  "color_check": {
+    "239": {
+      "changed_tiles": 215,
+      "palette_untouched": true,
+      "nontransparent_magenta_inks": 0,
+      "nontransparent_magenta_inks_original": 0,
+      "all_changed_tiles_mapped": true
+    },
+    "242": {
+      "changed_tiles": 85,
+      "palette_untouched": true,
+      "nontransparent_magenta_inks": 0,
+      "nontransparent_magenta_inks_original": 0,
+      "all_changed_tiles_mapped": true
+    },
+    "209": {
+      "changed_tiles": 217,
+      "palette_untouched": true,
+      "nontransparent_magenta_inks": 0,
+      "nontransparent_magenta_inks_original": 0,
+      "all_changed_tiles_mapped": true
+    },
+    "206": {
+      "changed_tiles": 57,
+      "palette_untouched": true,
+      "nontransparent_magenta_inks": 0,
+      "nontransparent_magenta_inks_original": 0,
+      "all_changed_tiles_mapped": true
+    },
+    "29": {
+      "changed_tiles": 68,
+      "palette_untouched": true,
+      "nontransparent_magenta_inks": 0,
+      "nontransparent_magenta_inks_original": 0,
+      "all_changed_tiles_mapped": true
+    },
+    "226": {
+      "changed_tiles": 203,
+      "palette_untouched": true,
+      "nontransparent_magenta_inks": 0,
+      "nontransparent_magenta_inks_original": 0,
+      "all_changed_tiles_mapped": true
+    },
+    "233": {
+      "changed_tiles": 200,
+      "palette_untouched": true,
+      "nontransparent_magenta_inks": 0,
+      "nontransparent_magenta_inks_original": 0,
+      "all_changed_tiles_mapped": true
     }
   }
 }

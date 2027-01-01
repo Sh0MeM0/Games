@@ -35,13 +35,6 @@
     "overlay_bytes_verified": 0
   },
   {
-    "input": "YBUE-0.2.1.nds",
-    "origin": 0,
-    "header_arm9_arm7_fat_fnt_overlay_tables_banner": true,
-    "overlay_files_verified": 16,
-    "overlay_bytes_verified": 712976
-  },
-  {
     "input": "YBUE.nds",
     "origin": 0,
     "header_arm9_arm7_fat_fnt_overlay_tables_banner": true,
