@@ -1,0 +1,31 @@
+name: Проверка установленной версии ЭкоВодПроекта
+on:
+  push:
+    branches: [ecovodproekt-1.4.20-checks]
+    paths: [.github/workflows/installed-bench.yml, desktop/test/installed-bench.cjs]
+permissions:
+  contents: read
+jobs:
+  bench:
+    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Install verified release on fresh runner
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri 'https://github.com/Sh0MeM0/Games/releases/download/ecovodproekt-v1.4.20/EcoVodProekt-Setup.exe' -OutFile setup.exe
+          if ((Get-FileHash setup.exe).Hash -ne '81a0d1b78dfa87e231d094c24ce38b30a594fe318a7fabb409e11650ff87a1f9') {throw 'Bad setup checksum'}
+          if ((Start-Process -FilePath .\setup.exe -ArgumentList '/S' -Wait -PassThru).ExitCode) {throw 'Setup failed'}
+      - name: Measure startup and local TLS clients
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: node desktop/test/installed-bench.cjs
