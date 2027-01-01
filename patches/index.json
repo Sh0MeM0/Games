@@ -3,84 +3,84 @@
     "Name": "Super Robot Taisen OG Saga - Endless Frontier",
     "ID": "CFRE",
     "Input": "5e30261f1836f98152bf809fad0f72e70de5547616e34abd08ffe6783f571301",
-    "Output": "e436539f1c84528822a924a70fb5be77d3cca977bc8dde633dcd55476d5582a5",
-    "Patch": "Super-Robot-Taisen-OG-Saga-Endless-Frontier-USA-to-RU-0.4.bps"
+    "Output": "6af86d98e626b396b99153843c33a207838b9076de5868caa4c75c49e0cb986a",
+    "Patch": "Super-Robot-Taisen-OG-Saga-Endless-Frontier-USA-to-RU-0.5.bps"
   },
   {
     "Name": "Super Robot Taisen OG Saga - Endless Frontier",
     "ID": "CFRE",
-    "Input": "b7bec02a40be581e14cb453547bf972c94922a09c3ef0bbdbece72879b34cb24",
-    "Output": "e436539f1c84528822a924a70fb5be77d3cca977bc8dde633dcd55476d5582a5",
-    "Patch": "Super-Robot-Taisen-OG-Saga-Endless-Frontier-RU-0.3-to-RU-0.4.bps"
+    "Input": "e436539f1c84528822a924a70fb5be77d3cca977bc8dde633dcd55476d5582a5",
+    "Output": "6af86d98e626b396b99153843c33a207838b9076de5868caa4c75c49e0cb986a",
+    "Patch": "Super-Robot-Taisen-OG-Saga-Endless-Frontier-RU-0.4-to-RU-0.5.bps"
   },
   {
     "Name": "The Wizard of Oz - Beyond the Yellow Brick Road",
     "ID": "COZE",
     "Input": "05c474eafb91a270eeed2cf67e0cf27099e873e61ff205e41f1eed921e4a8fb3",
-    "Output": "064a4190a85197f8ea9998449d4125232112bae89915f4c56c93983fb17cd84c",
-    "Patch": "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-USA-to-RU-0.4.bps"
+    "Output": "3b0c84b8fcc2cb4a77a3286ad53dcf1d6fefbe07e07cb4c4e9894c4ea80e1d91",
+    "Patch": "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-USA-to-RU-0.5.bps"
   },
   {
     "Name": "The Wizard of Oz - Beyond the Yellow Brick Road",
     "ID": "COZE",
-    "Input": "c52d2057cd2fc86b13c1ee6e828a45779087b4def7b250f26cd5eac4c442c5b1",
-    "Output": "064a4190a85197f8ea9998449d4125232112bae89915f4c56c93983fb17cd84c",
-    "Patch": "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-RU-0.3-to-RU-0.4.bps"
+    "Input": "064a4190a85197f8ea9998449d4125232112bae89915f4c56c93983fb17cd84c",
+    "Output": "3b0c84b8fcc2cb4a77a3286ad53dcf1d6fefbe07e07cb4c4e9894c4ea80e1d91",
+    "Patch": "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-RU-0.4-to-RU-0.5.bps"
   },
   {
     "Name": "Sands of Destruction",
     "ID": "YSLE",
     "Input": "4a2478cedda4b3634354e3f14e104d84e5f062d86a652e6e7ba6ae465edf8df9",
-    "Output": "149730f9bacd0d04710ae989ab14ed8fb139e3a63296cc58f8d775457cc25ab1",
-    "Patch": "Sands-of-Destruction-USA-to-RU-0.4.bps"
+    "Output": "a23169b08438245ffaa5a481db07149f7f39a8ada125f98cd11a7375dc189aad",
+    "Patch": "Sands-of-Destruction-USA-to-RU-0.5.bps"
   },
   {
     "Name": "Sands of Destruction",
     "ID": "YSLE",
-    "Input": "7ccd9d24fe079a3f9cc394449450ecd4fd6011ea3cd65b8ffc295745ffb8ccca",
-    "Output": "149730f9bacd0d04710ae989ab14ed8fb139e3a63296cc58f8d775457cc25ab1",
-    "Patch": "Sands-of-Destruction-RU-0.3-to-RU-0.4.bps"
+    "Input": "149730f9bacd0d04710ae989ab14ed8fb139e3a63296cc58f8d775457cc25ab1",
+    "Output": "a23169b08438245ffaa5a481db07149f7f39a8ada125f98cd11a7375dc189aad",
+    "Patch": "Sands-of-Destruction-RU-0.4-to-RU-0.5.bps"
   },
   {
     "Name": "Infinite Space",
     "ID": "C6CE",
     "Input": "2700264e6b7de69a80806d6f6eaacd74af9120ce2c70d75636dbfea8138c70fa",
-    "Output": "0172f999d1642b5ddc1800c83dc9817e88ed672bdeaacdda6ec948809d037d0f",
-    "Patch": "Infinite-Space-USA-to-RU-0.4.bps"
+    "Output": "ed70534d7869cb5d616cd6776cc81888a5d0cdae18fa8bd8c3386069a4376907",
+    "Patch": "Infinite-Space-USA-to-RU-0.5.bps"
   },
   {
     "Name": "Infinite Space",
     "ID": "C6CE",
-    "Input": "97ba6bf73bbd3f6a009b06f9ec918905596ecfb1f718d5ec734980abafa10dd8",
-    "Output": "0172f999d1642b5ddc1800c83dc9817e88ed672bdeaacdda6ec948809d037d0f",
-    "Patch": "Infinite-Space-RU-0.3-to-RU-0.4.bps"
+    "Input": "0172f999d1642b5ddc1800c83dc9817e88ed672bdeaacdda6ec948809d037d0f",
+    "Output": "ed70534d7869cb5d616cd6776cc81888a5d0cdae18fa8bd8c3386069a4376907",
+    "Patch": "Infinite-Space-RU-0.4-to-RU-0.5.bps"
   },
   {
     "Name": "Blue Dragon - Awakened Shadow",
     "ID": "YBUE",
     "Input": "b607b05755e3a36c9811c7ec10b8c4b10119bd1809e4c86b936c00f0c767d387",
-    "Output": "2d9e89caca3d78e9fd47e1344c1bb292226128f2e236f7f20d815067a5b888dc",
-    "Patch": "Blue-Dragon-Awakened-Shadow-USA-to-RU-0.4.bps"
+    "Output": "ec1340740dbe14b523d4bc94d07a55c9a7fa6770a0da069b167b605c48bfee5c",
+    "Patch": "Blue-Dragon-Awakened-Shadow-USA-to-RU-0.5.bps"
   },
   {
     "Name": "Blue Dragon - Awakened Shadow",
     "ID": "YBUE",
-    "Input": "9819e813861694066ee25ee828d27da2ffd030228907d2d4f18068f257e93888",
-    "Output": "2d9e89caca3d78e9fd47e1344c1bb292226128f2e236f7f20d815067a5b888dc",
-    "Patch": "Blue-Dragon-Awakened-Shadow-RU-0.3-to-RU-0.4.bps"
+    "Input": "2d9e89caca3d78e9fd47e1344c1bb292226128f2e236f7f20d815067a5b888dc",
+    "Output": "ec1340740dbe14b523d4bc94d07a55c9a7fa6770a0da069b167b605c48bfee5c",
+    "Patch": "Blue-Dragon-Awakened-Shadow-RU-0.4-to-RU-0.5.bps"
   },
   {
     "Name": "Radiant Historia",
     "ID": "BRJE",
     "Input": "2dfb6544317750bc2bed23612f1cd946c96a06966514952c5f28d34d464155ba",
-    "Output": "8a8c3836a5687d8efa73d491764148525f962179bfe83cc44f6b1b3690c48be4",
-    "Patch": "Radiant-Historia-USA-to-RU-0.4.bps"
+    "Output": "6338f3626f029b1cdaf1d813febd5f9a37bd5e5d595b39dcae9b8a467770c3f7",
+    "Patch": "Radiant-Historia-USA-to-RU-0.5.bps"
   },
   {
     "Name": "Radiant Historia",
     "ID": "BRJE",
-    "Input": "2af69e81f761a0ded46020c719d7b767a4a6665a55d40e1685918ba666d5b755",
-    "Output": "8a8c3836a5687d8efa73d491764148525f962179bfe83cc44f6b1b3690c48be4",
-    "Patch": "Radiant-Historia-RU-0.3-to-RU-0.4.bps"
+    "Input": "8a8c3836a5687d8efa73d491764148525f962179bfe83cc44f6b1b3690c48be4",
+    "Output": "6338f3626f029b1cdaf1d813febd5f9a37bd5e5d595b39dcae9b8a467770c3f7",
+    "Patch": "Radiant-Historia-RU-0.4-to-RU-0.5.bps"
   }
 ]

@@ -1,28 +1,28 @@
 === RUN   TestAllBPSCommands
 --- PASS: TestAllBPSCommands (0.00s)
 === RUN   TestEmbeddedCatalog
---- PASS: TestEmbeddedCatalog (0.02s)
+--- PASS: TestEmbeddedCatalog (0.03s)
 === RUN   TestOutputNames
 --- PASS: TestOutputNames (0.00s)
 === RUN   TestLocalCopies
 === RUN   TestLocalCopies/CFRE
-    integration_test.go:128: RU 0.3 to 0.4, input unchanged, output SHA-256 e436539f1c84528822a924a70fb5be77d3cca977bc8dde633dcd55476d5582a5, duplicate and overwrite rejected
+    integration_test.go:128: RU 0.4 to 0.5, input unchanged, output SHA-256 6af86d98e626b396b99153843c33a207838b9076de5868caa4c75c49e0cb986a, duplicate and overwrite rejected
 === RUN   TestLocalCopies/COZE
-    integration_test.go:128: RU 0.3 to 0.4, input unchanged, output SHA-256 064a4190a85197f8ea9998449d4125232112bae89915f4c56c93983fb17cd84c, duplicate and overwrite rejected
+    integration_test.go:128: RU 0.4 to 0.5, input unchanged, output SHA-256 3b0c84b8fcc2cb4a77a3286ad53dcf1d6fefbe07e07cb4c4e9894c4ea80e1d91, duplicate and overwrite rejected
 === RUN   TestLocalCopies/YSLE
-    integration_test.go:128: RU 0.3 to 0.4, input unchanged, output SHA-256 149730f9bacd0d04710ae989ab14ed8fb139e3a63296cc58f8d775457cc25ab1, duplicate and overwrite rejected
+    integration_test.go:128: RU 0.4 to 0.5, input unchanged, output SHA-256 a23169b08438245ffaa5a481db07149f7f39a8ada125f98cd11a7375dc189aad, duplicate and overwrite rejected
 === RUN   TestLocalCopies/C6CE
-    integration_test.go:128: RU 0.3 to 0.4, input unchanged, output SHA-256 0172f999d1642b5ddc1800c83dc9817e88ed672bdeaacdda6ec948809d037d0f, duplicate and overwrite rejected
+    integration_test.go:128: RU 0.4 to 0.5, input unchanged, output SHA-256 ed70534d7869cb5d616cd6776cc81888a5d0cdae18fa8bd8c3386069a4376907, duplicate and overwrite rejected
 === RUN   TestLocalCopies/YBUE
-    integration_test.go:128: RU 0.3 to 0.4, input unchanged, output SHA-256 2d9e89caca3d78e9fd47e1344c1bb292226128f2e236f7f20d815067a5b888dc, duplicate and overwrite rejected
+    integration_test.go:128: RU 0.4 to 0.5, input unchanged, output SHA-256 ec1340740dbe14b523d4bc94d07a55c9a7fa6770a0da069b167b605c48bfee5c, duplicate and overwrite rejected
 === RUN   TestLocalCopies/BRJE
-    integration_test.go:128: RU 0.3 to 0.4, input unchanged, output SHA-256 8a8c3836a5687d8efa73d491764148525f962179bfe83cc44f6b1b3690c48be4, duplicate and overwrite rejected
---- PASS: TestLocalCopies (42.09s)
-    --- PASS: TestLocalCopies/CFRE (8.42s)
-    --- PASS: TestLocalCopies/COZE (3.91s)
-    --- PASS: TestLocalCopies/YSLE (12.53s)
-    --- PASS: TestLocalCopies/C6CE (10.21s)
-    --- PASS: TestLocalCopies/YBUE (3.69s)
-    --- PASS: TestLocalCopies/BRJE (3.30s)
+    integration_test.go:128: RU 0.4 to 0.5, input unchanged, output SHA-256 6338f3626f029b1cdaf1d813febd5f9a37bd5e5d595b39dcae9b8a467770c3f7, duplicate and overwrite rejected
+--- PASS: TestLocalCopies (33.20s)
+    --- PASS: TestLocalCopies/CFRE (6.77s)
+    --- PASS: TestLocalCopies/COZE (3.03s)
+    --- PASS: TestLocalCopies/YSLE (9.77s)
+    --- PASS: TestLocalCopies/C6CE (7.20s)
+    --- PASS: TestLocalCopies/YBUE (3.01s)
+    --- PASS: TestLocalCopies/BRJE (3.35s)
 PASS
-ok  	local/installer	42.194s
+ok  	local/installer	33.285s

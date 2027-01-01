@@ -1,144 +1,125 @@
 {
   "title": "COZE",
-  "base": "0.3",
-  "test": "0.4",
+  "base": "0.4",
+  "test": "0.5",
   "scene": "first battle",
   "first_capture": 1,
   "captured_pairs": 449,
-  "identical": 437,
+  "identical": 439,
   "changed": [
     {
-      "frame": 424,
-      "changed_pixels": 4248,
+      "frame": 437,
+      "changed_pixels": 102,
       "bounds_xy_inclusive": [
-        41,
-        273,
-        215,
-        303
+        16,
+        219,
+        40,
+        225
       ],
       "outside_text": 0
     },
     {
-      "frame": 425,
-      "changed_pixels": 4249,
+      "frame": 438,
+      "changed_pixels": 102,
       "bounds_xy_inclusive": [
-        41,
-        273,
-        215,
-        303
+        16,
+        219,
+        40,
+        225
       ],
       "outside_text": 0
     },
     {
-      "frame": 427,
-      "changed_pixels": 390,
+      "frame": 439,
+      "changed_pixels": 102,
       "bounds_xy_inclusive": [
-        190,
-        205,
-        218,
-        319
+        16,
+        219,
+        40,
+        225
       ],
       "outside_text": 0
     },
     {
-      "frame": 428,
-      "changed_pixels": 390,
+      "frame": 440,
+      "changed_pixels": 102,
       "bounds_xy_inclusive": [
-        190,
-        205,
-        218,
-        319
+        16,
+        219,
+        40,
+        225
       ],
       "outside_text": 0
     },
     {
-      "frame": 429,
-      "changed_pixels": 390,
+      "frame": 441,
+      "changed_pixels": 102,
       "bounds_xy_inclusive": [
-        190,
-        205,
-        218,
-        319
+        16,
+        219,
+        40,
+        225
       ],
       "outside_text": 0
     },
     {
-      "frame": 430,
-      "changed_pixels": 389,
+      "frame": 442,
+      "changed_pixels": 102,
       "bounds_xy_inclusive": [
-        190,
-        205,
-        218,
-        319
+        16,
+        219,
+        40,
+        225
       ],
       "outside_text": 0
     },
     {
-      "frame": 431,
-      "changed_pixels": 389,
+      "frame": 443,
+      "changed_pixels": 102,
       "bounds_xy_inclusive": [
-        190,
-        205,
-        218,
-        319
+        16,
+        219,
+        40,
+        225
       ],
       "outside_text": 0
     },
     {
-      "frame": 432,
-      "changed_pixels": 389,
+      "frame": 444,
+      "changed_pixels": 102,
       "bounds_xy_inclusive": [
-        190,
-        205,
-        218,
-        319
+        16,
+        219,
+        40,
+        225
       ],
       "outside_text": 0
     },
     {
-      "frame": 433,
-      "changed_pixels": 389,
+      "frame": 445,
+      "changed_pixels": 102,
       "bounds_xy_inclusive": [
-        190,
-        205,
-        218,
-        319
+        16,
+        219,
+        40,
+        225
       ],
       "outside_text": 0
     },
     {
-      "frame": 434,
-      "changed_pixels": 389,
+      "frame": 446,
+      "changed_pixels": 102,
       "bounds_xy_inclusive": [
-        190,
-        205,
-        218,
-        319
-      ],
-      "outside_text": 0
-    },
-    {
-      "frame": 435,
-      "changed_pixels": 389,
-      "bounds_xy_inclusive": [
-        190,
-        205,
-        218,
-        319
-      ],
-      "outside_text": 0
-    },
-    {
-      "frame": 436,
-      "changed_pixels": 389,
-      "bounds_xy_inclusive": [
-        190,
-        205,
-        218,
-        319
+        16,
+        219,
+        40,
+        225
       ],
       "outside_text": 0
     }
   ],
-  "pixels_outside_caption_rectangles": 0
+  "pixels_outside_caption_rectangles": 0,
+  "bright_magenta_new_pixels": 0,
+  "magenta_threshold_rgb": "R>=200 B>=200 G<=96",
+  "frames_with_new_magenta": []
 }

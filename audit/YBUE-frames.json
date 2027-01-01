@@ -1,11 +1,14 @@
 {
   "title": "YBUE",
-  "base": "0.3",
-  "test": "0.4",
+  "base": "0.4",
+  "test": "0.5",
   "scene": "first battle",
   "first_capture": 1,
   "captured_pairs": 42,
   "identical": 42,
   "changed": [],
-  "pixels_outside_caption_rectangles": 0
+  "pixels_outside_caption_rectangles": 0,
+  "bright_magenta_new_pixels": 0,
+  "magenta_threshold_rgb": "R>=200 B>=200 G<=96",
+  "frames_with_new_magenta": []
 }

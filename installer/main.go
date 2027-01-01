@@ -21,13 +21,13 @@ var resources embed.FS
 type Entry struct{ Name, ID, Input, Output, Patch string }
 
 const (
-	packageVersion = "0.4"
+	packageVersion = "0.5"
 	gameCount      = 6
 )
 
 func (e Entry) version() string { return packageVersion }
 func (e Entry) previous() string {
-	return "0.3"
+	return "0.4"
 }
 
 func (e Entry) destination(path string) string {
@@ -55,7 +55,7 @@ func list() ([]Entry, error) {
 	return index, nil
 }
 
-// Each title has USA and RU 0.3 inputs.
+// Each title has USA and RU 0.4 inputs.
 // Entries do not need to be adjacent. Only a full SHA-256 match selects a patch.
 func validIndex(entries []Entry) bool {
 	if len(entries) != gameCount*2 {
