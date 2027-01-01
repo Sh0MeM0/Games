@@ -15,11 +15,40 @@ import (
 	"strings"
 )
 
-//go:embed assets
+//go:embed assets/index.json assets/*.bps
 var resources embed.FS
 
 type Entry struct{ Name, ID, Input, Output, Patch string }
 
+const (
+	packageVersion = "0.2"
+	luminousArc    = "ANIE"
+	gameCount      = 7
+)
+
+func (e Entry) version() string {
+	if e.ID == luminousArc {
+		return "0.6.1"
+	}
+	return packageVersion
+}
+
+func (e Entry) previous() string {
+	if e.ID == luminousArc {
+		return "0.6"
+	}
+	return "0.1a"
+}
+
+func (e Entry) destination(path string) string {
+	stem := strings.TrimSuffix(path, filepath.Ext(path))
+	// Installing an update over a copy made by the previous installer
+	// should replace its version suffix without changing the source path.
+	stem = strings.TrimSuffix(stem, " [RU "+e.previous()+"]")
+	return stem + " [RU " + e.version() + "].nds"
+}
+
+var badInput = errors.New("Образ не совпадает с поддерживаемыми версиями. Выберите исходный образ USA или русскую копию предыдущей версии.")
 var damaged = errors.New("Не удалось проверить патч. Загрузите установщик заново.")
 var duplicate = errors.New("В выбранной копии уже установлен актуальный перевод этой игры.")
 
@@ -30,11 +59,73 @@ func list() ([]Entry, error) {
 		return nil, damaged
 	}
 	var index []Entry
-	if json.Unmarshal(raw, &index) != nil || len(index) == 0 {
+	if json.Unmarshal(raw, &index) != nil || !validIndex(index) {
 		return nil, damaged
 	}
 	return index, nil
 }
+
+// Each title has two inputs (USA first, previous RU second) and one output.
+// Entries do not need to be adjacent. Only a full SHA-256 match selects a patch.
+func validIndex(entries []Entry) bool {
+	if len(entries) != gameCount*2 {
+		return false
+	}
+	counts := make(map[string]int)
+	outputs := make(map[string]string)
+	inputs := make(map[string]bool)
+	for _, e := range entries {
+		if len(e.ID) != 4 || e.Name == "" || e.Patch == "" || strings.ContainsAny(e.Patch, "/\\") || !strings.HasSuffix(e.Patch, ".bps") {
+			return false
+		}
+		for _, h := range []string{e.Input, e.Output} {
+			if _, err := hex.DecodeString(h); err != nil || len(h) != sha256.Size*2 || h != strings.ToLower(h) {
+				return false
+			}
+		}
+		if inputs[e.Input] || counts[e.ID] >= 2 || (counts[e.ID] > 0 && outputs[e.ID] != e.Output) {
+			return false
+		}
+		counts[e.ID]++
+		outputs[e.ID] = e.Output
+		inputs[e.Input] = true
+	}
+	if len(counts) != gameCount {
+		return false
+	}
+	for _, h := range outputs {
+		if inputs[h] {
+			return false
+		}
+	}
+	return true
+}
+
+// Show each game exactly once in the Windows dialog.
+func titles(entries []Entry) []Entry {
+	seen := make(map[string]bool)
+	var games []Entry
+	for _, e := range entries {
+		if !seen[e.ID] {
+			games = append(games, e)
+			seen[e.ID] = true
+		}
+	}
+	return games
+}
+
+func selectPatch(entries []Entry, id, hash string) (Entry, error) {
+	for _, e := range entries {
+		if hash == e.Output {
+			return Entry{}, duplicate
+		}
+		if hash == e.Input && id == e.ID {
+			return e, nil
+		}
+	}
+	return Entry{}, fmt.Errorf("%w\n\nSHA-256 выбранного файла\n%s", badInput, hash)
+}
+
 func apply(source, blob []byte) ([]byte, error) {
 	end := len(blob) - 12
 	if end < 7 || string(blob[:4]) != "BPS1" {
@@ -137,7 +228,6 @@ func prep(path string) (Job, error) {
 	if ext != ".nds" {
 		return none, errors.New("Распакуйте архив и выберите образ с расширением .nds.")
 	}
-	badInput := errors.New("Образ не совпадает с поддерживаемыми версиями. Проверьте регион и версию игры.")
 	f, e := os.Open(path)
 	if e != nil {
 		return none, e
@@ -154,37 +244,28 @@ func prep(path string) (Job, error) {
 	if _, e = io.ReadFull(f, data); e != nil {
 		return none, e
 	}
-	offset := 12
-	h := digest(data)
 	idx, e := list()
 	if e != nil {
 		return none, e
 	}
-	for _, p := range idx {
-		if p.Output == h {
-			return none, duplicate
-		}
-		if p.Input == h {
-			if p.ID != string(data[offset:offset+4]) {
-				return none, badInput
-			}
-			blob, e := resources.ReadFile("assets/" + p.Patch)
-			if e != nil {
-				return none, damaged
-			}
-			result, e := apply(data, blob)
-			if e != nil {
-				return none, e
-			}
-			if digest(result) != p.Output || string(result[offset:offset+4]) != p.ID {
-				return none, damaged
-			}
-			dst := path[:len(path)-len(ext)] + " [RU 0.1a]" + ext
-			return Job{path, dst, p, result}, nil
-		}
+	p, e := selectPatch(idx, string(data[12:16]), digest(data))
+	if e != nil {
+		return none, e
 	}
-	return none, fmt.Errorf("%w\n\nSHA-256 выбранного файла\n%s", badInput, h)
+	blob, e := resources.ReadFile("assets/" + p.Patch)
+	if e != nil {
+		return none, damaged
+	}
+	result, e := apply(data, blob)
+	if e != nil {
+		return none, e
+	}
+	if digest(result) != p.Output || string(result[12:16]) != p.ID {
+		return none, damaged
+	}
+	return Job{path, p.destination(path), p, result}, nil
 }
+
 func (j Job) run() error {
 	if len(j.result) < 512 || digest(j.result) != j.game.Output {
 		return damaged

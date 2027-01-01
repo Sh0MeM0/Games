@@ -1,0 +1,15 @@
+{
+  "text_only_sha256": "973b1bbab68f8c31f0b5e66e4b4c4206ec8978a150f65a0a0ac37b990cbd2b35",
+  "button_areas": 53,
+  "button_labels": 12,
+  "button_bytes_changed": 6918,
+  "base_sha256": "bcbb457f5b39cb90b45db477fa5918d88d0c1bbb0f0ce9b305b484cde9fdc1f0",
+  "result_sha256": "47f581373e65d99245cc3dd6bcc42112761d47f933bbd27d5732ceae15cf74b0",
+  "file_size": 134217728,
+  "records_total": 27707,
+  "records_changed": 880,
+  "bytes_changed": 21835,
+  "different_strings": 515,
+  "newlines_kept": 516,
+  "waits_kept": 67
+}

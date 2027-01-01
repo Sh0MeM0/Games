@@ -16,7 +16,7 @@ var (
 	errorCode = dlg.NewProc("CommDlgExtendedError")
 )
 
-const title = "Nintendo DS   •   Шесть RPG   •   Перевод 0.1a"
+const title = "Nintendo DS   •   Семь RPG   •   Русификатор " + packageVersion
 
 func u(s string) *uint16 { v, _ := syscall.UTF16PtrFromString(s); return v }
 func box(s string, flags uintptr) uintptr {
@@ -51,7 +51,7 @@ func pick() (string, error) {
 	d.File = &f[0]
 	d.MaxFile = uint32(len(f))
 	d.Index = 1
-	d.Title = u("Выберите распакованную игру")
+	d.Title = u("Выберите исходный образ USA или русскую копию предыдущей версии")
 	d.Flags = 0x80000 | 0x1800 | 0x08 | 4
 	result, _, _ := choose.Call(uintptr(unsafe.Pointer(&d)))
 	runtime.KeepAlive(&d)
@@ -69,15 +69,15 @@ func run() error {
 	if len(os.Args) == 2 {
 		path = os.Args[1]
 	} else {
-		intro := "Выберите распакованный образ .nds одной из этих игр.\n"
+		intro := "Выберите распакованный образ .nds одной из семи игр.\n"
 		index, e := list()
 		if e != nil {
 			return e
 		}
-		for _, p := range index {
-			intro += "\n•  " + p.Name
+		for _, p := range titles(index) {
+			intro += "\n•  " + p.Name + "   (RU " + p.version() + ")"
 		}
-		if box(intro+"\n\nЗакройте эмулятор и сделайте резервную копию сохранения. Это частичный перевод. Большая часть сценария пока на английском. В черновых русских репликах возможны ошибки.", 0x41) != 1 {
+		if box(intro+"\n\nПодойдёт исходная версия USA или предыдущий перевод RU 0.1a. Для Luminous Arc подойдёт USA или RU 0.6. Установщик сам выберет патч по контрольной сумме.\n\nЗакройте эмулятор и сделайте резервную копию сохранения. Переводы частичные. В играх остались английские надписи и диалоги, возможны ошибки.", 0x41) != 1 {
 			return nil
 		}
 		path, e = pick()
@@ -89,13 +89,13 @@ func run() error {
 	if e != nil {
 		return e
 	}
-	if box(fmt.Sprintf("%s  •  %s\n%s\n\nСоздать русскую копию?\n%s\n\nДля записи нужно %d МиБ. Исходная игра и сохранения останутся без изменений.", j.game.Name, j.game.ID, j.src, j.dst, (len(j.result)+(1<<20)-1)>>20), 0x24) != 6 {
+	if box(fmt.Sprintf("%s  •  %s\n%s\n\nСоздать копию с переводом RU %s?\n%s\n\nДля записи нужно %d МиБ. Исходная игра и сохранения останутся без изменений.", j.game.Name, j.game.ID, j.src, j.game.version(), j.dst, (len(j.result)+(1<<20)-1)>>20), 0x24) != 6 {
 		return nil
 	}
 	if e = j.run(); e != nil {
 		return e
 	}
-	box("Готово. Записанная копия проверена.\n\n"+j.dst+"\n\nОткройте новую игру без восстановления мгновенного состояния старой версии. Для переноса прогресса сделайте копию обычного сохранения с именем нового образа, сохранив расширение .sav или .dsv.", 0x40)
+	box("Готово. Записанная копия проверена.\n\n"+j.dst+"\n\nОткройте новый образ без загрузки быстрого сохранения старой версии. Для переноса прогресса сделайте копию обычного сохранения с именем нового образа, сохранив расширение .sav или .dsv.", 0x40)
 	return nil
 }
 func main() {

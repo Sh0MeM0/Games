@@ -1,0 +1,51 @@
+{
+  "sha256": "94fe0251e1868985390f6016a47af140bac5e9ded97a1f9330c85f71986088e8",
+  "source": "RU 0.6",
+  "file": "data/ADV2.iear",
+  "file_id": 31,
+  "changed_members": [
+    47,
+    48,
+    49
+  ],
+  "header_archives_offsets_unchanged": true,
+  "changed_bytes": 4267,
+  "palette_unchanged": true,
+  "all_768_background_cells_match_RU_02": true,
+  "arrow_tiles_match_RU_02": true,
+  "lower_screen_magenta_pixels_before": 20394,
+  "lower_screen_magenta_pixels_after": {
+    "14": 0,
+    "15": 0,
+    "16": 0,
+    "17": 0,
+    "18": 0,
+    "19": 0,
+    "20": 0,
+    "21": 0,
+    "22": 0,
+    "23": 0,
+    "24": 0,
+    "25": 0,
+    "26": 0,
+    "27": 0,
+    "28": 0,
+    "29": 0,
+    "30": 0,
+    "32": 0
+  },
+  "settings_values": [
+    "Вправо",
+    "Влево",
+    "Стерео",
+    "Тихо",
+    "Вкл",
+    "Выкл",
+    "Стилус (Л)",
+    "Стилус (П)",
+    "Обычно",
+    "Кнопки",
+    "Наушники"
+  ],
+  "emulator": "DeSmuME libretro, no frameskip"
+}

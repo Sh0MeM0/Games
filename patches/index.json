@@ -3,42 +3,98 @@
     "Name": "Super Robot Taisen OG Saga - Endless Frontier",
     "ID": "CFRE",
     "Input": "5e30261f1836f98152bf809fad0f72e70de5547616e34abd08ffe6783f571301",
-    "Output": "1dc4e99289b9eb9bb8bd57424b76540d109880256a31880b63326037f3698ae5",
-    "Patch": "Super-Robot-Taisen-OG-Saga-Endless-Frontier-RU-0.1.bps"
+    "Output": "fa5f4ff92e7a3a07e2dc221b8bf6baccf87800ae7500ba773e32978605e918e0",
+    "Patch": "Super-Robot-Taisen-OG-Saga-Endless-Frontier-USA-to-RU-0.2.bps"
+  },
+  {
+    "Name": "Super Robot Taisen OG Saga - Endless Frontier",
+    "ID": "CFRE",
+    "Input": "1dc4e99289b9eb9bb8bd57424b76540d109880256a31880b63326037f3698ae5",
+    "Output": "fa5f4ff92e7a3a07e2dc221b8bf6baccf87800ae7500ba773e32978605e918e0",
+    "Patch": "Super-Robot-Taisen-OG-Saga-Endless-Frontier-RU-0.1a-to-RU-0.2.bps"
   },
   {
     "Name": "The Wizard of Oz - Beyond the Yellow Brick Road",
     "ID": "COZE",
     "Input": "05c474eafb91a270eeed2cf67e0cf27099e873e61ff205e41f1eed921e4a8fb3",
-    "Output": "ef3f7dc5e080988a8df4398a14cfde76020ff281c783c74da6ac331c8735c875",
-    "Patch": "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-RU-0.1.bps"
+    "Output": "99f43fd0b4f4d58181a1d4fd0f25e2edfe3e9c995b6cd60ff89a4ad76ec6ce04",
+    "Patch": "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-USA-to-RU-0.2.bps"
+  },
+  {
+    "Name": "The Wizard of Oz - Beyond the Yellow Brick Road",
+    "ID": "COZE",
+    "Input": "ef3f7dc5e080988a8df4398a14cfde76020ff281c783c74da6ac331c8735c875",
+    "Output": "99f43fd0b4f4d58181a1d4fd0f25e2edfe3e9c995b6cd60ff89a4ad76ec6ce04",
+    "Patch": "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-RU-0.1a-to-RU-0.2.bps"
   },
   {
     "Name": "Sands of Destruction",
     "ID": "YSLE",
     "Input": "4a2478cedda4b3634354e3f14e104d84e5f062d86a652e6e7ba6ae465edf8df9",
-    "Output": "e87417042315984a96b74f124a30d1bd0194553db4ded597e626d56a28b3af07",
-    "Patch": "Sands-of-Destruction-RU-0.1.bps"
+    "Output": "157719a06da2d166b181746de7b498f7ae207c37baf3ff1196aa78de4aef198e",
+    "Patch": "Sands-of-Destruction-USA-to-RU-0.2.bps"
+  },
+  {
+    "Name": "Sands of Destruction",
+    "ID": "YSLE",
+    "Input": "e87417042315984a96b74f124a30d1bd0194553db4ded597e626d56a28b3af07",
+    "Output": "157719a06da2d166b181746de7b498f7ae207c37baf3ff1196aa78de4aef198e",
+    "Patch": "Sands-of-Destruction-RU-0.1a-to-RU-0.2.bps"
   },
   {
     "Name": "Infinite Space",
     "ID": "C6CE",
     "Input": "2700264e6b7de69a80806d6f6eaacd74af9120ce2c70d75636dbfea8138c70fa",
-    "Output": "c08d3f651e787b47bbea30cfe7bfa287b548317c88093051fc45468ea0895f5f",
-    "Patch": "Infinite-Space-RU-0.1.bps"
+    "Output": "7115b6e87fb07ff3c5f83bccd6315a80b09015f05b36a92bb0bc54d217223969",
+    "Patch": "Infinite-Space-USA-to-RU-0.2.bps"
+  },
+  {
+    "Name": "Infinite Space",
+    "ID": "C6CE",
+    "Input": "c08d3f651e787b47bbea30cfe7bfa287b548317c88093051fc45468ea0895f5f",
+    "Output": "7115b6e87fb07ff3c5f83bccd6315a80b09015f05b36a92bb0bc54d217223969",
+    "Patch": "Infinite-Space-RU-0.1a-to-RU-0.2.bps"
   },
   {
     "Name": "Blue Dragon - Awakened Shadow",
     "ID": "YBUE",
     "Input": "b607b05755e3a36c9811c7ec10b8c4b10119bd1809e4c86b936c00f0c767d387",
-    "Output": "56476a12c8506d893116a96970fd34f57a14fe37c4556f25f84421e42942a7fe",
-    "Patch": "Blue-Dragon-Awakened-Shadow-RU-0.1.bps"
+    "Output": "e009771fe01ed8eb4b6e1d276ea1d629ec81cc78d628cf8f0c441fcdc01e65e1",
+    "Patch": "Blue-Dragon-Awakened-Shadow-USA-to-RU-0.2.bps"
+  },
+  {
+    "Name": "Blue Dragon - Awakened Shadow",
+    "ID": "YBUE",
+    "Input": "56476a12c8506d893116a96970fd34f57a14fe37c4556f25f84421e42942a7fe",
+    "Output": "e009771fe01ed8eb4b6e1d276ea1d629ec81cc78d628cf8f0c441fcdc01e65e1",
+    "Patch": "Blue-Dragon-Awakened-Shadow-RU-0.1a-to-RU-0.2.bps"
   },
   {
     "Name": "Radiant Historia",
     "ID": "BRJE",
     "Input": "2dfb6544317750bc2bed23612f1cd946c96a06966514952c5f28d34d464155ba",
-    "Output": "bcbb457f5b39cb90b45db477fa5918d88d0c1bbb0f0ce9b305b484cde9fdc1f0",
-    "Patch": "Radiant-Historia-RU-0.1.bps"
+    "Output": "47f581373e65d99245cc3dd6bcc42112761d47f933bbd27d5732ceae15cf74b0",
+    "Patch": "Radiant-Historia-USA-to-RU-0.2.bps"
+  },
+  {
+    "Name": "Radiant Historia",
+    "ID": "BRJE",
+    "Input": "bcbb457f5b39cb90b45db477fa5918d88d0c1bbb0f0ce9b305b484cde9fdc1f0",
+    "Output": "47f581373e65d99245cc3dd6bcc42112761d47f933bbd27d5732ceae15cf74b0",
+    "Patch": "Radiant-Historia-RU-0.1a-to-RU-0.2.bps"
+  },
+  {
+    "Name": "Luminous Arc (USA)",
+    "ID": "ANIE",
+    "Input": "30c8c2bf9eced043c4a993f43076fd8532a2df038d65ae5bed62a8cba8c87bed",
+    "Output": "94fe0251e1868985390f6016a47af140bac5e9ded97a1f9330c85f71986088e8",
+    "Patch": "Luminous-Arc-USA-to-RU-0.6.1.bps"
+  },
+  {
+    "Name": "Luminous Arc (USA)",
+    "ID": "ANIE",
+    "Input": "ab43a7df2cec7e3a8c576a8630329539c39ad659650aed1ed0a02094b227233b",
+    "Output": "94fe0251e1868985390f6016a47af140bac5e9ded97a1f9330c85f71986088e8",
+    "Patch": "Luminous-Arc-USA-RU-0.6-to-RU-0.6.1.bps"
   }
 ]

@@ -1,0 +1,31 @@
+=== RUN   TestAllBPSCommands
+--- PASS: TestAllBPSCommands (0.00s)
+=== RUN   TestEmbeddedCatalog
+--- PASS: TestEmbeddedCatalog (0.03s)
+=== RUN   TestOutputNames
+--- PASS: TestOutputNames (0.00s)
+=== RUN   TestLocalCopies
+=== RUN   TestLocalCopies/CFRE
+    integration_test.go:130: RU 0.1a to 0.2, input unchanged, output SHA-256 fa5f4ff92e7a3a07e2dc221b8bf6baccf87800ae7500ba773e32978605e918e0, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/COZE
+    integration_test.go:130: RU 0.1a to 0.2, input unchanged, output SHA-256 99f43fd0b4f4d58181a1d4fd0f25e2edfe3e9c995b6cd60ff89a4ad76ec6ce04, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/YSLE
+    integration_test.go:130: RU 0.1a to 0.2, input unchanged, output SHA-256 157719a06da2d166b181746de7b498f7ae207c37baf3ff1196aa78de4aef198e, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/C6CE
+    integration_test.go:130: RU 0.1a to 0.2, input unchanged, output SHA-256 7115b6e87fb07ff3c5f83bccd6315a80b09015f05b36a92bb0bc54d217223969, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/YBUE
+    integration_test.go:130: RU 0.1a to 0.2, input unchanged, output SHA-256 e009771fe01ed8eb4b6e1d276ea1d629ec81cc78d628cf8f0c441fcdc01e65e1, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/BRJE
+    integration_test.go:130: RU 0.1a to 0.2, input unchanged, output SHA-256 47f581373e65d99245cc3dd6bcc42112761d47f933bbd27d5732ceae15cf74b0, duplicate and overwrite rejected
+=== RUN   TestLocalCopies/ANIE
+    integration_test.go:130: RU 0.6 to 0.6.1, input unchanged, output SHA-256 94fe0251e1868985390f6016a47af140bac5e9ded97a1f9330c85f71986088e8, duplicate and overwrite rejected
+--- PASS: TestLocalCopies (86.46s)
+    --- PASS: TestLocalCopies/CFRE (13.09s)
+    --- PASS: TestLocalCopies/COZE (11.72s)
+    --- PASS: TestLocalCopies/YSLE (18.05s)
+    --- PASS: TestLocalCopies/C6CE (19.51s)
+    --- PASS: TestLocalCopies/YBUE (9.69s)
+    --- PASS: TestLocalCopies/BRJE (7.50s)
+    --- PASS: TestLocalCopies/ANIE (6.90s)
+PASS
+ok  	local/installer	86.632s

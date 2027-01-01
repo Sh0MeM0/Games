@@ -1,0 +1,142 @@
+[
+  {
+    "id": "CFRE",
+    "length": 134217728,
+    "delta_bytes": 14408,
+    "input_sha256": "1dc4e99289b9eb9bb8bd57424b76540d109880256a31880b63326037f3698ae5",
+    "output_sha256": "fa5f4ff92e7a3a07e2dc221b8bf6baccf87800ae7500ba773e32978605e918e0",
+    "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
+    "usa": {
+      "sha256": "bf5114077de5a051ab3ba73fb2351754630cec7f64af053a9facf7036107dfb7",
+      "literal_bytes": 263794,
+      "bytes": 267030,
+      "literals_and_source_reads_verified": true
+    },
+    "update": {
+      "sha256": "8fc4298bb7a26f4568906f9668fa0446a8146c3a1f33f5872dd8e75a7b0f41f1",
+      "literal_bytes": 16486,
+      "bytes": 17753,
+      "literals_and_source_reads_verified": true
+    }
+  },
+  {
+    "id": "COZE",
+    "length": 134217728,
+    "delta_bytes": 6578,
+    "input_sha256": "ef3f7dc5e080988a8df4398a14cfde76020ff281c783c74da6ac331c8735c875",
+    "output_sha256": "99f43fd0b4f4d58181a1d4fd0f25e2edfe3e9c995b6cd60ff89a4ad76ec6ce04",
+    "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
+    "usa": {
+      "sha256": "2a8b88f07de1ac7b8067e59c7aef130f8067ddcb2c21f98a29fbf2ba7eb85557",
+      "literal_bytes": 72625,
+      "bytes": 74225,
+      "literals_and_source_reads_verified": true
+    },
+    "update": {
+      "sha256": "c68babb99ce727dbf376d64a3ac4c80be1800ed76c0bc437f75e765fda25d301",
+      "literal_bytes": 7109,
+      "bytes": 7399,
+      "literals_and_source_reads_verified": true
+    }
+  },
+  {
+    "id": "YSLE",
+    "length": 268435456,
+    "delta_bytes": 55143,
+    "input_sha256": "e87417042315984a96b74f124a30d1bd0194553db4ded597e626d56a28b3af07",
+    "output_sha256": "157719a06da2d166b181746de7b498f7ae207c37baf3ff1196aa78de4aef198e",
+    "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
+    "usa": {
+      "sha256": "16d78b33377d88aa29050964f9bb8231d2594db999a9227ebda0449765402b91",
+      "literal_bytes": 243026,
+      "bytes": 261867,
+      "literals_and_source_reads_verified": true
+    },
+    "update": {
+      "sha256": "c6fb079102b42c1ed8711d709324f5d58445d19cff0c67915337ddb03c2d48b7",
+      "literal_bytes": 62226,
+      "bytes": 66210,
+      "literals_and_source_reads_verified": true
+    }
+  },
+  {
+    "id": "C6CE",
+    "length": 268435456,
+    "delta_bytes": 78804,
+    "input_sha256": "c08d3f651e787b47bbea30cfe7bfa287b548317c88093051fc45468ea0895f5f",
+    "output_sha256": "7115b6e87fb07ff3c5f83bccd6315a80b09015f05b36a92bb0bc54d217223969",
+    "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
+    "usa": {
+      "sha256": "74c065d2b3626251e5501888675d90b8fce940861932c540124c15cd791d43c0",
+      "literal_bytes": 330328,
+      "bytes": 359405,
+      "literals_and_source_reads_verified": true
+    },
+    "update": {
+      "sha256": "021a88a1fc0de6e9adb2e404e2769aef626556798c72ee7f512cc9cc5afc9d9e",
+      "literal_bytes": 162948,
+      "bytes": 178567,
+      "literals_and_source_reads_verified": true
+    }
+  },
+  {
+    "id": "YBUE",
+    "length": 134217728,
+    "delta_bytes": 20266,
+    "input_sha256": "56476a12c8506d893116a96970fd34f57a14fe37c4556f25f84421e42942a7fe",
+    "output_sha256": "e009771fe01ed8eb4b6e1d276ea1d629ec81cc78d628cf8f0c441fcdc01e65e1",
+    "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
+    "usa": {
+      "sha256": "b91ca86a832976d71d7d8462a886436cbe01d0a030661ae24c4ec000f8204437",
+      "literal_bytes": 54619,
+      "bytes": 57096,
+      "literals_and_source_reads_verified": true
+    },
+    "update": {
+      "sha256": "0713ed0c4d555723b35588bb641049dad66157f5723aafdf078ebe19ec7075ea",
+      "literal_bytes": 30544,
+      "bytes": 31766,
+      "literals_and_source_reads_verified": true
+    }
+  },
+  {
+    "id": "BRJE",
+    "length": 134217728,
+    "delta_bytes": 28753,
+    "input_sha256": "bcbb457f5b39cb90b45db477fa5918d88d0c1bbb0f0ce9b305b484cde9fdc1f0",
+    "output_sha256": "47f581373e65d99245cc3dd6bcc42112761d47f933bbd27d5732ceae15cf74b0",
+    "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
+    "usa": {
+      "sha256": "8a9a435cd1f1ed64ea149b29fd2ad5d503ed1759c0e0687813c90f600d3dd529",
+      "literal_bytes": 139775,
+      "bytes": 151443,
+      "literals_and_source_reads_verified": true
+    },
+    "update": {
+      "sha256": "76c40f6fc1d42c3a8c53ed34750265a64e6665db2f0b098af11258a23f33cbe0",
+      "literal_bytes": 32394,
+      "bytes": 35337,
+      "literals_and_source_reads_verified": true
+    }
+  },
+  {
+    "id": "ANIE",
+    "length": 134217728,
+    "delta_bytes": 4267,
+    "input_sha256": "ab43a7df2cec7e3a8c576a8630329539c39ad659650aed1ed0a02094b227233b",
+    "output_sha256": "94fe0251e1868985390f6016a47af140bac5e9ded97a1f9330c85f71986088e8",
+    "same_size_header_arm9_arm7_fat_fnt_overlay_tables": true,
+    "usa": {
+      "sha256": "db02ce2af7ecc67f15f4f8bca724554f423e52016cd169055a2d133837012e70",
+      "literal_bytes": 2387087,
+      "bytes": 2391996,
+      "literals_and_source_reads_verified": true
+    },
+    "update": {
+      "sha256": "3af004330a3cf4a8b1fa2bba593884df1cc197771a7790ccb3c72d0c11c690ac",
+      "literal_bytes": 4333,
+      "bytes": 4468,
+      "literals_and_source_reads_verified": true
+    }
+  }
+]
