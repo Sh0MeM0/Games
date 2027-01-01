@@ -45,9 +45,18 @@ jobs:
           }
           Write-Host "Engine $($status.AMEngineVersion), definitions $($status.AntivirusSignatureVersion)"
           $scanner = Join-Path $env:ProgramFiles "Windows Defender\MpCmdRun.exe"
-          & $scanner -Scan -ScanType 3 -File (Resolve-Path package/EcoVodProekt-Setup.exe).Path
-          if ($LASTEXITCODE -ne 0 -or !(Test-Path package/EcoVodProekt-Setup.exe)) {throw 'Antivirus scan did not complete successfully'}
-          if ((Get-FileHash package/EcoVodProekt-Setup.exe).Hash -ne '81a0d1b78dfa87e231d094c24ce38b30a594fe318a7fabb409e11650ff87a1f9') { throw 'EXE changed' }
+          # Runner workspaces may not be scanned by Defender. Also scan the identical
+          # bytes in a fresh Downloads folder, and require an explicit success result.
+          $directory = Join-Path $env:USERPROFILE ("Downloads\EcoCheck-" + [guid]::NewGuid())
+          New-Item -ItemType Directory -Force -Path $directory | Out-Null
+          $setup = Join-Path $directory "EcoVodProekt-Setup.exe"
+          Copy-Item -LiteralPath package/EcoVodProekt-Setup.exe -Destination $setup
+          $result = & $scanner -Scan -ScanType 3 -File $setup
+          $exit = $LASTEXITCODE
+          $result | Write-Host
+          if ($exit -ne 0 -or !(Test-Path $setup)) {throw 'Antivirus scan did not complete successfully'}
+          if ($result -match 'skipped' -or !($result -match 'found no threats')) {throw 'No explicit clean result from Defender'}
+          if ((Get-FileHash $setup).Hash -ne '81a0d1b78dfa87e231d094c24ce38b30a594fe318a7fabb409e11650ff87a1f9') { throw 'EXE changed' }
           Write-Host 'Completed Microsoft Defender scan'
       - name: Clean install, update with isolated test key, shortcuts, launch and protocol
         env:
