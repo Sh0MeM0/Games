@@ -1,0 +1,85 @@
+name: ЭкоВодПроект 1.4.20 — установка в Windows и комплект
+on:
+  push:
+    branches: [ecovodproekt-1.4.20-downloads]
+    paths: [.github/workflows/ecovodproekt-1.4.20.yml]
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify the exact installer and source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stream = [IO.File]::Create((Join-Path $PWD 'full.zip'))
+          try {
+            foreach ($part in (Get-ChildItem 'EcoVodProekt-1.4.20.zip.0??' | Sort-Object Name)) {
+              $inputPart = $part.OpenRead()
+              try { $inputPart.CopyTo($stream) } finally { $inputPart.Dispose() }
+            }
+          } finally { $stream.Dispose() }
+          if ((Get-FileHash full.zip).Hash -ne 'ea966745197ff1d04af955a73ec7e7201d64adeecc4a309f4bfd9021a27b291a') { throw 'Corrupt ZIP' }
+          Expand-Archive -LiteralPath full.zip -DestinationPath package
+          if ((Get-FileHash package/EcoVodProekt-Setup.exe).Hash -ne '81a0d1b78dfa87e231d094c24ce38b30a594fe318a7fabb409e11650ff87a1f9') { throw 'Corrupt EXE' }
+          Expand-Archive -LiteralPath package/EcoVodProekt-Source.zip -DestinationPath source
+          Copy-Item source/EcoVodProekt/desktop/test/windows.ps1 ./test.ps1
+      - name: Microsoft Defender check when available
+        shell: pwsh
+        run: |
+          $status = $null
+          try { $status = Get-MpComputerStatus -ErrorAction Stop } catch { Write-Host "Service unavailable" }
+          if (!$status.AntivirusEnabled -or !$status.AMServiceEnabled) {
+            Write-Host "::warning::Microsoft Defender service is unavailable on this runner. Scan skipped."
+            exit 0
+          }
+          Write-Host "Engine $($status.AMEngineVersion), definitions $($status.AntivirusSignatureVersion)"
+          $scanner = Join-Path $env:ProgramFiles "Windows Defender\MpCmdRun.exe"
+          & $scanner -Scan -ScanType 3 -File (Resolve-Path package/EcoVodProekt-Setup.exe).Path
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path package/EcoVodProekt-Setup.exe)) {throw 'Antivirus scan did not complete successfully'}
+          if ((Get-FileHash package/EcoVodProekt-Setup.exe).Hash -ne '81a0d1b78dfa87e231d094c24ce38b30a594fe318a7fabb409e11650ff87a1f9') { throw 'EXE changed' }
+          Write-Host 'Completed Microsoft Defender scan'
+      - name: Clean install, update with isolated test key, shortcuts, launch and protocol
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        shell: pwsh
+        run: |
+          ./test.ps1 -Installer (Resolve-Path 'package/EcoVodProekt-Setup.exe').Path
+  upload:
+    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0' && !contains(github.event.head_commit.message, '[windows]')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify the package, its parts and the source
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "f5d5e9f35fc9032b0a5535579764b07f28839acd6102bec96787e2f5cefff8bb  SHA256.txt" | sha256sum -c -
+          cat EcoVodProekt-1.4.20.zip.0?? > EcoVodProekt-1.4.20-Windows-x64.zip
+          unzip -p EcoVodProekt-1.4.20-Windows-x64.zip EcoVodProekt-Setup.exe > EcoVodProekt-Setup.exe
+          sha256sum -c SHA256.txt
+          unzip -tq EcoVodProekt-Source.zip
+      - name: Attach verified files only to the 1.4.20 draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          draft=$(gh api repos/Sh0MeM0/Games/releases/506243300 --jq '[.tag_name, .draft] | @tsv')
+          [[ "$draft" == $'ecovodproekt-v1.4.20\ttrue' ]]
+          gh release upload ecovodproekt-v1.4.20 --repo Sh0MeM0/Games --clobber EcoVodProekt-* INSTALL-RU.txt SHA256.txt Sobrat-EcoVodProekt.html
