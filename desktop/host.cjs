@@ -47,6 +47,7 @@ async function backgroundHost({dir,root,version,source,port,report=()=>{}}){
     })
     const info=await call('init',{dir,root,version,distribution:source&&path.dirname(source.file),port})
     return {
+      publish:async payload=>{info.authorized=await call('publish',payload)},
       authorized:()=>info.authorized,authorize:async(...files)=>{info.authorized=await call("authorize",...files)},
       initialized:()=>info.initialized,fingerprint:info.fingerprint,
       ips:()=>require('../server/index.cjs').ips(),

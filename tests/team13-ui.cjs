@@ -27,8 +27,14 @@ async function run(){
  try{
    h=await page(1)
    await nav(h,'Календарь')
+   // The demo deadline is two days ago. At a month boundary it belongs to the previous sheet.
+   if(new Date().getDate()<3)await button(h,'Предыдущий месяц')
    await h.locator('.bc-day.bc-overdue').first().waitFor()
-   await h.locator('.bc-grid .bc-event:not(.bc-task)').first().waitFor()
+   if(new Date().getDate()<3){
+     await button(h,'Сегодня')
+     await h.locator('.bc-grid .bc-event:not(.bc-task)').first().waitFor()
+     await button(h,'Предыдущий месяц')
+   }else await h.locator('.bc-grid .bc-event:not(.bc-task)').first().waitFor()
    await snap(h,'calendar')
    await h.locator('.bc-grid .bc-task.bc-late').first().click()
    await button(h,'Изменить')
@@ -93,6 +99,7 @@ async function run(){
    await button(h,'Применить')
    assert((await h.locator('.msg-scroller').getAttribute('style')).includes('gradient'))
    await button(h,'GIF')
+   await button(h,'Смайлики')
    assert.equal(await h.locator('.gif-choices button').count(),50)
    await h.locator('.gif-choices button').nth(3).click()
    await h.waitForFunction(()=>document.querySelector('.msg-gif img')?.naturalWidth===96)

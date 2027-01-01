@@ -44,7 +44,7 @@ function loadPhoto(key){
     try{rows=await api('avatars.get',{keys})}catch{}
     for(const id of keys){
      const src=rows?.[id]
-     if(src?.startsWith('data:image/jpeg;base64,')){
+     if(src?.startsWith('data:image/jpeg;base64,')||src?.startsWith('data:image/gif;base64,')){
       photos.set(id,src)
       if(photos.size>64)photos.delete(photos.keys().next().value)
      }

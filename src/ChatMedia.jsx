@@ -2,7 +2,10 @@ import React,{useEffect,useRef,useState} from 'react'
 import {Image as Picture} from 'lucide-react'
 import {api,Modal,IconButton,useApp} from './ui'
 import {paint,Wallpaper} from './TaskStyle'
-import gifs from './gifs.json'
+import smileys from './gifs.json'
+import pets from './pets.json'
+import './Media.css'
+const gifs=[...smileys,...pets.map(p=>p[1])]
 
 function wallpaper(key,value){
  return new Promise((ok,fail)=>{
@@ -35,9 +38,12 @@ export function useChatBackground(room){
 }
 export const gifText=i=>'GIF · '+gifs[i]
 export function GifPicker({choose,close}){
- return <Modal title="Отправить GIF" width={530} onClose={close}>
-   <div className="gif-choices">{gifs.map((g,i)=><button type="button" key={g} title={g} aria-label={g} onClick={()=>choose(i)}>{g.split(' ')[0]}</button>)}</div>
-   <small>Нажмите на значок, чтобы отправить анимацию. Все 50 вариантов уже в программе.</small>
+ const [animals,show]=useState(true)
+ return <Modal title="Отправить GIF" width={590} onClose={close}>
+   <div className="view-switch gif-tabs"><button type="button" aria-pressed={animals} onClick={()=>show(true)}>Животные</button><button type="button" aria-pressed={!animals} onClick={()=>show(false)}>Смайлики</button></div>
+   {animals?<div className="pet-choices">{pets.map(([id,label],i)=><button type="button" key={id} onClick={()=>choose(i+smileys.length)}><Gif i={i+smileys.length}/><span>{label}</span></button>)}</div>:
+   <div className="gif-choices">{smileys.map((g,i)=><button type="button" key={g} title={g} aria-label={g} onClick={()=>choose(i)}>{g.split(' ')[0]}</button>)}</div>}
+   <small>Нажмите на анимацию для отправки. Она уже в программе и работает без интернета.</small>
  </Modal>
 }
 function Gif({i}){
@@ -50,7 +56,9 @@ function Gif({i}){
    document.addEventListener('visibilitychange',update)
    return ()=>{observer.disconnect();document.removeEventListener('visibilitychange',update)}
  },[])
- return <span className="msg-gif" ref={ref}>{play&&<img alt={gifs[i]} title={gifs[i]} width="96" height="96" src={'./eco-gif-'+i+'.gif'}/>}</span>
+ const pet=pets[i-smileys.length]
+ if(pet)return <span className="pet-gif" ref={ref}>{play&&<img alt={pet[1]} src={'./pet-'+pet[0]+'.gif'}/>}</span>
+ return <span className="msg-gif"  ref={ref}>{play&&<img alt={gifs[i]} title={gifs[i]} width="96" height="96" src={'./eco-gif-'+i+'.gif'}/>}</span>
 }
 export function MessageText({text}){
  const i=text?.startsWith('GIF · ')?gifs.indexOf(text.slice(6)):-1

@@ -161,3 +161,6 @@
 .rp .rp-scope{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 @media print{.rp .rp-scope{display:none}}
+.rp-staff-list{max-height:46vh;overflow:auto}
+.rp-staff-list label{border-bottom:1px solid var(--line);padding:10px 5px;cursor:pointer}
+.rp-staff-list label:hover{background:var(--soft)}

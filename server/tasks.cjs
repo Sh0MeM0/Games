@@ -37,7 +37,7 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
       ON CONFLICT(taskId,userId) DO UPDATE SET lastId=excluded.lastId WHERE lastId<excluded.lastId`)
   const unread = db.prepare(`SELECT count(*) AS n FROM task_messages
       WHERE taskId=? AND id>coalesce((SELECT lastId FROM task_reads WHERE taskId=? AND userId=?),0)
-      AND authorId!=?`)
+      AND authorId!=? AND createdAt>=?`)
   const count = db.prepare('SELECT count(*) AS n FROM task_messages WHERE taskId=? AND system=0')
   const latest = db.prepare('SELECT id,createdAt FROM task_messages WHERE taskId=? ORDER BY id DESC LIMIT 1')
   function transaction(fn) {
@@ -132,7 +132,8 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
   const cards=new Map(), byUser=new Map(), changes=new Map()
   const boot=randomUUID()
   let counter=0, globalChange=0
-  const revision=u=>[boot,u.id,broad(u)?'all'+globalChange:0,changes.get(u.id)||0,Number(!!u.access?.editAll)].join(':')
+  const cutoff=u=>Math.max(new Date(Date.now()).setHours(0,0,0,0),u.noticeStart||0)
+  const revision=u=>[boot,u.id,cutoff(u),broad(u)?'all'+globalChange:0,changes.get(u.id)||0,Number(!!u.access?.editAll)].join(':')
   function indexTask(t,changed){
     const old=cards.get(t.id)
     const mine=new Set([t.responsibleId,t.executorId,...t.coexecutors,...t.sections.map(s=>s.assigneeId)])
@@ -297,7 +298,7 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     const items=[]
     for(const id of visibleIds(u)){
       const t=cards.get(id).summary
-      if(!t.archived)items.push({id,title:t.title,unread:unread.get(id,id,u.id,u.id).n,due:t.status!=='done'?t.due:null})
+      if(!t.archived)items.push({id,title:t.title,unread:unread.get(id,id,u.id,u.id,cutoff(u)).n,due:t.status!=='done'?t.due:null})
     }
     newsCache.set(u.id,{version,items})
     cachedRows+=items.length+1
@@ -315,7 +316,7 @@ module.exports = ({db, check, person, internals={}, localIds}) => {
     const items=visibleIds(u).map(id=>{
       const card=cards.get(id)
       card.messages??=count.get(id).n
-      const extra={unread:current.get(id)??unread.get(id,id,u.id,u.id).n,messages:card.messages}
+      const extra={unread:current.get(id)??unread.get(id,id,u.id,u.id,cutoff(u)).n,messages:card.messages}
       if(p.compact)return {...card.summary,...extra,mine:card.mine.has(u.id),
         ...(broad(u)?{workers:[...card.mine]}:{})}
       const t=read(byId.get(id))

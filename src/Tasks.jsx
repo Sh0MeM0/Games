@@ -1,3 +1,4 @@
+import {GifPicker,gifText,MessageText} from './ChatMedia'
 import Meeting from './Meeting'
 import {ReviewQueue,TaskHistory} from './TaskReview'
 import {authorStyle,useMessageMarks,messageDay} from './MessageMarks'
@@ -635,6 +636,7 @@ function TaskChat({detail,load,error,mobileChat}){
   const {me,navigate,people,toast}=useApp()
   const {task:t,messages,hasOlder}=detail
   const [draft,setDraft]=useState('')
+  const [gifs,showGifs]=useState(false)
   const [busy,setBusy]=useState(false)
   const [reply,setReply]=useState(null)
   const [history,setHistory]=useState({list:[],hasOlder:false})
@@ -682,14 +684,15 @@ function TaskChat({detail,load,error,mobileChat}){
     }catch(e){toast(e.message,'error')}
     finally{setLoading(false)}
   }
-  async function send(e){
-    e.preventDefault()
-    if(busy||!draft.trim())return
+  async function send(e,gif){
+    e?.preventDefault()
+    if(busy||!gif&&!draft.trim())return
     setBusy(true)
     try{
-      await api('tasks.send',{id:t.id,text:draft,replyId:reply?.id})
-      setDraft('');setReply(null)
-      if(field.current)field.current.style.height='auto'
+      await api('tasks.send',{id:t.id,text:gif||draft,replyId:reply?.id})
+      if(!gif)setDraft('')
+      setReply(null)
+      if(!gif&&field.current)field.current.style.height='auto'
       sticky.current=true
       load()
     }catch(e){toast(e.message,'error')}
@@ -722,7 +725,7 @@ function TaskChat({detail,load,error,mobileChat}){
               {!mine&&<Avatar size={32} user={author}/>}
               <div {...marks.bind(m)}>{!mine&&<b>{author.name}</b>}
                 {m.replyId&&quote(m.replyAuthorId,m.replyText)}
-                <p>{m.text}</p>{marks.footer(m,timeShort(m.createdAt))}
+                <MessageText text={m.text}/>{marks.footer(m,timeShort(m.createdAt))}
               </div>
               {canChat&&<IconButton label="Ответить" icon={Reply} size={16} onClick={()=>{setReply(m);field.current.focus()}}/>}
             </div>}
@@ -731,8 +734,10 @@ function TaskChat({detail,load,error,mobileChat}){
     </div>
     {marks.popup}
     {scrolled&&<IconButton label="К последним сообщениям" className="tk-bottom" icon={ArrowDown} onClick={bottom}/>}
-    {canChat&&<form className="tk-composer" onSubmit={send}>
+    {gifs&&canChat&&<GifPicker close={()=>showGifs(false)} choose={i=>{showGifs(false);send(null,gifText(i))}}/>}
+    {canChat&&<form className="tk-composer"  onSubmit={send}>
       {reply&&<div>{quote(reply.authorId,reply.text)}<IconButton icon={X} label="Отменить ответ" onClick={()=>setReply(null)}/></div>}
+      <button type="button" className="tk-gif-button" disabled={busy} onClick={()=>showGifs(true)}>GIF</button>
       <textarea rows={1} value={draft} maxLength={4000} placeholder="Написать сообщение…" aria-label="Сообщение" readOnly={busy}
         ref={field} onChange={e=>{setDraft(e.target.value);e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'}}
         onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing)send(e)}}/>

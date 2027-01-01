@@ -41,3 +41,22 @@ export function playCue({category,index,volume},preview=false){
  clearTimeout(shut)
  shut=setTimeout(()=>{bus?.disconnect();bus=null;const old=audio;audio=null;old?.close().catch(()=>{})},3500)
 }
+
+// A soft, short click. Navigation never interrupts a longer message cue.
+export function clickCue(){
+ try{
+  if(localStorage.getItem('eco-navigation')==='off')return
+  const ctx=audio??=new AudioContext()
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+  const tone=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime+.004
+  tone.frequency.setValueAtTime(960,t)
+  tone.frequency.exponentialRampToValueAtTime(370,t+.04)
+  gain.gain.setValueAtTime(.0001,t)
+  gain.gain.linearRampToValueAtTime(.061,t+.003)
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.055)
+  tone.connect(gain);gain.connect(ctx.destination)
+  tone.start(t);tone.stop(t+.06)
+  clearTimeout(shut)
+  shut=setTimeout(()=>{bus?.disconnect();bus=null;audio=null;ctx.close().catch(()=>{})},3500)
+ }catch{}
+}

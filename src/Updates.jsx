@@ -105,6 +105,16 @@ export function UpdateCard({onClose}){
 export function UpdateInfo(){
  const {info,updateInfo,toast}=useApp()
  const [busy,lock]=useState(false)
+ const [digest,setDigest]=useState('')
+ async function publish(){
+   lock(true)
+   try{
+     const state=await window.orbit.publishUpdate(digest.trim().toLowerCase())
+     updateInfo(state)
+     if(state.updates?.phase==='sharing')toast('Пакет проверен. Сотрудники могут обновляться.')
+   }catch{toast('Проверьте SHA-256, ключ 1.4.15 и файл пароля. Раздача не включена.','error')}
+   finally{lock(false)}
+ }
  async function authorize(version,channel){
    lock(true)
    try{
@@ -118,13 +128,19 @@ export function UpdateInfo(){
  if(!up)return null
  const text={
   sharing:'Обновите основной ПК. После подключения сотрудники с совместимой версией увидят кнопку «Обновить». Программа скачает пакет и перезапустится после сохранения правок. Оставьте основной ПК включённым и программу открытой или в трее.',
-  unavailable:'Пакет обновления недоступен. Повторите установку с официальным установщиком.',
+  unavailable:'Раздача обновлений выключена. Программа продолжает работать.',
   waiting:'Проверим версию после подключения к основному ПК.',
   current:'Более новой версии на основном ПК нет.',
   legacy:'Основной ПК пока не передаёт обновления.'
  }
  return <div className="panel stack"><h3 className="row"><RefreshCw size={18}/>Обновления · {info.version}</h3>
   {hasUpdate(info)?<UpdateCard/>:<p className="note">{text[up.phase]}</p>}
+  {up.phase==='unavailable'&&info.mode==='host'&&window.orbit?.publishUpdate&&<>
+   <b>Раздать обновление сотрудникам с версий 1.4.15–1.4.19</b>
+   <p className="note">Скопируйте SHA-256 файла EcoVodProekt-Setup.exe со страницы этого выпуска на GitHub. Выберите ключ 1.4.15 (.pem) и его пароль (.txt) на этом компьютере. Сохранится только подпись. Если ключа нет, обновите рабочие места установщиком.</p>
+   <input aria-label="SHA-256 установщика" placeholder="SHA-256 установщика · 64 знака" value={digest} onChange={e=>setDigest(e.target.value)}/>
+   <div><Button disabled={busy||!/^[a-f0-9]{64}$/i.test(digest.trim())} onClick={publish} icon={ShieldCheck}>{busy?'Проверка…':'Подписать и включить раздачу'}</Button></div>
+  </>}
   {up.phase==='sharing'&&window.orbit?.authorizePrevious&&<>
     <b>Подключение предыдущих версий</b>
     <p className="note">Выберите версию сотрудников, затем её ключ (.pem) и файл пароля (.txt) на этом ПК. Сохранится только подпись текущего пакета. Если файлов нет, используйте установщик на рабочих местах.</p>
@@ -148,4 +164,31 @@ export function UpdatePrompt(){
     <><RefreshCw size={16}/>{description(up,online)}{up.phase==='downloading'&&<Progress up={up}/>}</>}
    {up.phase!=='downloading'&&<button className="text-link" onClick={postpone}>Позже</button>}
  </div>
+}
+
+export function WhatsNew({info}){
+ const key='eco-release-'+info.version
+ const [visible,show]=useState(()=>{
+   try{
+     if(info.upgradedFrom&&localStorage.getItem(key)!=='closed')localStorage.setItem(key,'new')
+     return localStorage.getItem(key)==='new'
+   }catch{return !!info.upgradedFrom}
+ })
+ const [details,expand]=useState(false)
+ if(!visible)return null
+ return <section className="release-note">
+  <div className="row wrap">
+   <ShieldCheck size={18}/><strong>Программа обновлена до {info.version}</strong>
+   <span>Живые аватарки, GIF и новые настройки</span>
+   <button type="button" className="text-link" aria-expanded={details} onClick={()=>expand(!details)}>{details?'Свернуть':'Подробнее'}</button>
+   <button type="button" aria-label="Скрыть сведения об обновлении" className="ui-icon" onClick={()=>{show(false);try{localStorage.setItem(key,'closed')}catch{}}}>×</button>
+  </div>
+  {details&&<ul>
+   <li>Новые события и счётчики за текущий день. История переписки сохраняется.</li>
+   <li>В разделе «Другие отчёты» администратор выбирает, кто сдаёт отчёты.</li>
+   <li>GIF в задачах и переписке, готовые живые аватарки и пейзажи для фона.</li>
+   <li>При создании группы можно выбрать всех сотрудников одной кнопкой.</li>
+   <li>В настройках появились разделы и переключатель звука переходов.</li>
+  </ul>}
+ </section>
 }

@@ -65,6 +65,7 @@ async function run(){
   }
   assert.notEqual(links[0],links[1])
   await nav('Настройки')
+  await p.locator('.eco-tabs').getByText('Интернет',{exact:true}).click()
   await p.getByText('Резервная связь готова').waitFor()
   await p.getByText('Фоновая связь через сервер').waitFor()
   assert.equal(await p.locator('.net-panel input[type="checkbox"]').count(),1)
@@ -77,6 +78,7 @@ async function run(){
   await p.locator('.net-panel').getByRole('button',{name:'Применить'}).click()
   await p.getByText('Резервный узел подключён').waitFor()
   await capture(p.locator('.net-panel'),'backup15')
+  await p.locator('.eco-tabs').getByText('Обновления',{exact:true}).click()
   const panel=p.locator('.panel').filter({hasText:'Обновления · 1.4.19'}).last()
   await p.waitForTimeout(3800)
   await capture(panel,'upgrade15')

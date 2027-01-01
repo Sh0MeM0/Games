@@ -121,6 +121,7 @@ async function run(){
   await e.reload()
   await e.getByText('Создано без сети',{exact:true}).first().waitFor()
   await nav(e,'Настройки')
+  await e.locator('.eco-tabs').getByText('Интернет',{exact:true}).click()
   await shot(e,'offline')
   await start()
   for(let i=0;i<80&&replica.status().pending;i++)await e.waitForTimeout(200)

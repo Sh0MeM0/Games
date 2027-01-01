@@ -40,10 +40,6 @@
 .msg-pick input{flex-shrink:0}
 .msg-head .msg-back{display:none}
 @media(max-width:980px){.msg-layout{grid-template-columns:1fr}.msg-layout:not(.inside)>.ui-empty,.msg-layout.inside .msg-sidebar{display:none}.msg-head .msg-back{display:flex}}
-.gif-choices{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:0 0 14px}
-.gif-choices button{font:24px/1.65 "Segoe UI Emoji","Noto Color Emoji",sans-serif;border-radius:10px}
-.gif-choices button:hover,.gif-choices button:focus-visible{background:#e5ecff}
-.msg-gif,.msg-gif img{display:block;width:96px;height:96px;border-radius:14px}
 .msg-preview{max-height:68vh;max-width:100%;margin:auto;display:block;object-fit:contain}
 .msg-picture{color:#2c5396;background:#eef3ff;padding:7px 10px;border-radius:9px;font-weight:550;font-size:12px;margin:5px 0}
 .msg-form .msg-gif-button{font-size:11px;font-weight:750;border:1.5px solid currentColor;border-radius:6px;color:#425990;padding:4px}

@@ -14,7 +14,7 @@ const storage=require('./storage.cjs')
 const release=require('./release.cjs')
 const {clientUpdates,launchInstaller}=require('./updates.cjs')
 const version=require('../package.json').version
-let source,updater,applying=false,inFlight=0
+let upgradedFrom,source,updater,applying=false,inFlight=0
 const {printReport}=require('./print.cjs')
 const {rawInvitation,parseInvitation}=require('./invitations.cjs')
 const launchURL=rawInvitation(process.argv)
@@ -139,7 +139,7 @@ const mailbox=require('./mail.cjs').mailbox({root,safeStorage,allowed:mailAllowe
   if(!quitting&&win&&!win.isDestroyed())win.webContents.send('orbita:mail-change',folder)
 },onDelivery:()=>{
   if(!mailAllowed()||!win||win.isDestroyed())return
-  newMail=true
+  newMail=new Date().toDateString()
   win.webContents.send('orbita:mail-change','INBOX')
   try{notices.mail()}catch(error){report('notifications',error)}
 }})
@@ -200,7 +200,7 @@ const mode = ()=>server ? 'host' : client.token ? 'client' : null
 
 const badge=require('./badge.cjs').counter({root,report,owner:()=>mode()?mailOwner():'',
   draw:require('./badge.cjs').icons({window:()=>win,tray:()=>tray,logo:appIcon,nativeImage})})
-const notices=require('./notifications.cjs')({root,icon,rpc,report,badge,
+const notices=require('./notifications.cjs')({root,icon,rpc,report,badge,popup:require('./toast.cjs').popup,
   sound:value=>{if(win&&!win.isDestroyed())win.webContents.send('orbita:sound',value)},
   active:()=>!moving&&!quitting&&!applying&&win&&(server?token:client.token),
   online:()=>!!server||!!replica?.status().online,
@@ -392,8 +392,8 @@ async function stopTime(){
 function status(){
   if(!mailAllowed())webmail.close()
   return {
-    mode:mode(),connected:Boolean(mode()),initialized:Boolean(server),newMail,
-    version,updates:server?{authorized:server.authorized(),phase:source?'sharing':'unavailable'}:updater?.state(),
+    mode:mode(),connected:Boolean(mode()),initialized:Boolean(server),newMail:newMail===new Date().toDateString(),
+    version,upgradedFrom,updates:server?{authorized:server.authorized(),phase:source?'sharing':'unavailable'}:updater?.state(),
     ip:client.peer?'Интернет':client.ip||'',ips:server?.ips()||[],
     tabActive:linkTab.active(),tabWaiting:linkTab.waiting(),
     internet:server?activeSettings():null,peer:client.peer?{backup:remoteClient?.viaBackup?.()||false,mode:client.peer.mode,id:client.peer.id.slice(0,12)}:null,
@@ -465,7 +465,7 @@ async function dispatch(name,args){
       if(await shell.openPath(journal.directory()))throw Error('Не удаётся открыть папку журналов')
       return
     case 'authorizePrevious': {
-      if(!server||!source||!token||!win.isFocused()||hidden)throw Error('Настройка доступна на основном ПК')
+      if(!server||!token||!win.isFocused()||hidden||!source&&args[0]!=='eco-1415')throw Error('Настройка доступна на основном ПК')
       const host=server
       const select=async(title,ext)=>{
         const {canceled,filePaths}=await dialog.showOpenDialog(win,{title,properties:['openFile','dontAddToRecent'],filters:[{name:title,extensions:[ext]}]})
@@ -475,12 +475,26 @@ async function dispatch(name,args){
         return file
       }
       const channel=args[0]
-      if(!['eco-1414','eco-1413'].includes(channel))throw Error('Неизвестная версия программы')
-      const prior=channel==='eco-1414'?'1.4.14':'1.4.13'
+      const local=channel==='eco-1415'&&!source&&app.isPackaged&&win32
+      if(local){
+        if(!/^[a-f0-9]{64}$/.test(args[1]))throw Error('Введите SHA-256 опубликованного установщика.')
+        const {response}=await dialog.showMessageBox(win,{type:'question',buttons:['Отмена','Подписать пакет'],defaultId:0,cancelId:0,
+          message:'Разрешить обновление сотрудников до '+version+'?',
+          detail:'Сверьте SHA-256 файла EcoVodProekt-Setup.exe на странице выпуска GitHub. Подтверждайте только при полном совпадении.\n\n'+args[1]})
+        if(response!==1)return status()
+      }
+      if(!local&&!['eco-1414','eco-1413'].includes(channel))throw Error('Неизвестная версия программы')
+      const prior=local?'1.4.15':channel==='eco-1414'?'1.4.14':'1.4.13'
       const keyFile=await select('1 из 2 · Зашифрованный ключ версии '+prior+' (.pem)','pem')
       if(!keyFile)return status()
       const passwordFile=await select('2 из 2 · Файл пароля к ключу '+prior+' (.txt)','txt')
-      if(passwordFile&&host===server)await host.authorize(keyFile,passwordFile,channel)
+      if(passwordFile&&host===server){
+        if(local){
+          const folder=path.join(process.resourcesPath,'distribution')
+          await host.publish({folder,version,expected:args[1],keyFile,passwordFile})
+          source=release.installed(folder,version)
+        }else await host.authorize(keyFile,passwordFile,channel)
+      }
       return status()
     }
     case 'setSound':notices.setSound(...args);return status()
@@ -670,23 +684,29 @@ async function ready(){
       startup:startupLink(),exe:process.execPath,file:icoFile})
   },8000).unref()
   data=storage.locate(root)
+  try{
+    const previous=JSON.parse(fs.readFileSync(path.join(data,'.last-version'),'utf8')).version
+    if(release.validVersion(previous)&&release.newer(version,previous))upgradedFrom=previous
+  }catch{}
   journal=require('./diagnostics.cjs').diagnostics(data,mode)
   if(!fs.existsSync(path.join(data,'orbita.sqlite')))await storage.protectUpgrade(root,data,version)
   if(win32&&app.isPackaged){
     try{
       let installedKey
       const dist=path.join(process.resourcesPath,'distribution')
+      if(fs.statSync(path.join(dist,'release.json')).size>2){
       try{source=release.installed(dist,version)}
       catch(error){
         // An upgraded workstation stores its original signature with the installed
         // payload. It can reuse local blocks. New downloads always require the current key.
-        if(version!=='1.4.19'||fs.existsSync(path.join(data,'orbita.sqlite')))throw error
+        if(version!=='1.4.20'||fs.existsSync(path.join(data,'orbita.sqlite')))throw error
         for(const candidate of [require('./publisher14.cjs'),require('./previous-publisher.cjs')]){
           try{source=release.installed(dist,version,candidate);installedKey=candidate;break}catch{}
         }
         if(!source)throw error
       }
       setTimeout(()=>{if(!quitting&&!moving)void release.clearInstalled(path.join(root,'updates'),source,installedKey).catch(e=>report('update',e))},65000).unref()
+      }
     }
     catch(e){report('update',e)}
   }

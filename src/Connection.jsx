@@ -285,7 +285,18 @@ function InternetSettings(){
   </details>
  </div>
 }
+const sections=[['general','Общие',UserRound],['network','Интернет',Wifi],['notifications','Уведомления',Bell],['storage','Хранилище',FolderOpen],['updates','Обновления',RefreshCw]]
+function NavigationSound(){
+ const [enabled,enable]=useState(()=>localStorage.getItem('eco-navigation')!=='off')
+ return <label className="row"><input type="checkbox" checked={enabled} onChange={e=>{
+   const on=e.target.checked
+   localStorage.setItem('eco-navigation',on?'on':'off');enable(on)
+ }}/>Звук при переходе между разделами</label>
+}
 export function Settings(){
+ const {route}=useApp()
+ const [section,setSection]=useState(route.section||'general')
+ useEffect(()=>{setSection(route.section||'general')},[route])
  const {me,people,info,toast,openProfile,updateInfo}=useApp()
  const [modal,show]=useState(null),[backup,setBackup]=useState(''),[changing,lock]=useState(null)
  const [preference,setPreference]=useState(null)
@@ -294,7 +305,11 @@ export function Settings(){
   try{await fn()}catch(e){toast(errorText(e),'error')}
  }
  return <div className="page"><PageHeader title="Настройки"/>
- <div className="settings-grid"><div className="stack">
+ <div className="settings-sections">
+ <nav className="eco-tabs" aria-label="Разделы настроек">{sections.map(([key,title,Icon])=>
+   <button key={key} type="button" aria-pressed={section===key} onClick={()=>setSection(key)}><Icon size={16}/>{title}</button>)}</nav>
+ <div className="stack" key={section}>
+ {section==='general'&&<>
   <div className="panel stack"><h3>Личные данные</h3><div className="row"><Avatar user={me} size={44}/><div><b>{me.name}</b><div className="note">{me.position}</div></div></div><div><Button icon={UserRound} variant="secondary" onClick={()=>openProfile(me.id)}>Моя карточка</Button></div></div>
   <div className="panel stack"><h3 className="row"><Clock3 size={18}/>Учёт времени</h3>
    <p className="note">Отсчёт идёт, пока работает программа, в том числе без сети. Сворачивание и закрытие крестиком в трей сохраняют отсчёт. Для перерыва нажмите паузу рядом с таймером. Сон, полный выход и выключение останавливают учёт. Для полного выхода нажмите правой кнопкой на значок у часов → «Выйти из ЭкоВодПроект».</p>
@@ -305,28 +320,8 @@ export function Settings(){
    }}/>Запускать при входе в Windows</label>}
    {!demo&&<small>При автозапуске отсчёт начинается с запуска ярлыка Windows. Окно откроется примерно через 30 секунд.</small>}
   </div>
-  {info.notifications&&<div className="panel stack">
-    <h3 className="row"><Bell size={18}/>Уведомления Windows</h3>
-    <p className="note">Почта проверяется и в других разделах, и в трее. Уведомления о письмах работают также при открытом окне. Отключение уведомлений не останавливает проверку почты. Остальные уведомления приходят в фоне. После полного выхода проверка и уведомления прекращаются.</p>
-    <div className="access-options">{info.notifications.filter(v=>v.key==='updates'?!host:v.key!=='reports'||host).map(({key,title,enabled})=>
-      <label className="access-option" key={key}><input type="checkbox" disabled={!!preference} checked={preference?.key===key?preference.on:enabled} onChange={e=>{
-        const on=e.target.checked
-        setPreference({key,on})
-        run(async()=>updateInfo(await window.orbit.notification(key,on))).finally(()=>setPreference(null))
-      }}/>{title}</label>)}</div>
-    <SoundControls/>
-    <div><Button variant="secondary" size="sm" onClick={()=>run(()=>window.orbit.testNotification())}>Проверить уведомления</Button></div>
-    <small>Если уведомления не появляются, проверьте разрешения Windows и режим «Не беспокоить».</small>
-  </div>}
-  <UpdateInfo/>
-  {info.data&&<div className="panel stack"><h3 className="row"><FolderOpen size={18}/>Папка данных</h3>
-   <div className="pin data-path">{info.data}</div><p className="note">Выберите локальный диск. ЭкоВодПроект скопирует данные, проверит копию и перезапустится. Прежняя папка сохранится.</p>
-   <div className="row wrap"><Button variant="secondary" onClick={()=>run(()=>window.orbit.moveData())}>Изменить папку</Button>
-    <Button icon={FolderOpen} variant="secondary" onClick={()=>run(()=>window.orbit.openLogs())}>Открыть журналы ошибок</Button></div>
-   <p className="note">Если произошла ошибка, приложите к обращению файл errors.log из папки logs и укажите время сбоя. Файл появится после первой ошибки. Передавать базу и ключи подключения не нужно.</p>
-  </div>}
- </div>
- <div className="stack">
+ <div className="panel stack"><h3>Интерфейс</h3><NavigationSound/></div></>}
+ {section==='network'&&<>
  {demo?<div className="panel stack"><h3>Демонстрационный режим</h3><p className="note">Учебные данные хранятся отдельно. Для подключения по IP, автозапуска и резервных копий установите программу для Windows.</p><Field label="Посмотреть от имени сотрудника"><select value={me.id} onChange={e=>{const id=e.target.value;api('time.stop').finally(()=>{sessionStorage.orbitUser=id;location.reload()})}}>{people.filter(u=>u.status==='active').map(u=><option key={u.id} value={u.id}>{u.name} · {u.position}</option>)}</select></Field></div>:<>
  {host&&info.internet&&<InternetSettings/>}
  {info.sync&&<SyncPanel show={show}/>}
@@ -337,9 +332,36 @@ export function Settings(){
  <div><small>Отпечаток сервера SHA-256</small><div className="pin">{info.fingerprint}</div></div>
  <div>{host?<Button variant="secondary" icon={KeyRound} onClick={()=>show('password')}>Изменить пароль</Button>:<Button icon={LogOut} variant="secondary" onClick={()=>show('exit')}>Отключить компьютер</Button>}</div>
  </div>
+ </>}</>}
+ {section==='notifications'&&<>
+ <div className="panel stack"><NavigationSound/><small>В полночь счётчики и список новых событий очищаются. Переписка и сведения о прочтении сохраняются.</small></div>
+  {info.notifications&&<div className="panel stack">
+    <h3 className="row"><Bell size={18}/>Уведомления на этом компьютере</h3>
+    <p className="note">Почта проверяется и в других разделах, и в трее. Уведомления о письмах работают также при открытом окне. Отключение уведомлений не останавливает проверку почты. Остальные уведомления приходят в фоне. После полного выхода проверка и уведомления прекращаются.</p>
+    <div className="access-options">{info.notifications.filter(v=>v.key==='updates'?!host:v.key!=='reports'||host).map(({key,title,enabled})=>
+      <label className="access-option" key={key}><input type="checkbox" disabled={!!preference} checked={preference?.key===key?preference.on:enabled} onChange={e=>{
+        const on=e.target.checked
+        setPreference({key,on})
+        run(async()=>updateInfo(await window.orbit.notification(key,on))).finally(()=>setPreference(null))
+      }}/>{title}</label>)}</div>
+    <SoundControls/>
+    <div><Button variant="secondary" size="sm" onClick={()=>run(()=>window.orbit.testNotification())}>Проверить уведомления</Button></div>
+    <small>Если нужны системные уведомления и режим Windows «Не беспокоить», отключите всплывающие карточки.</small>
+  </div>}
+ </>}
+ {section==='storage'&&<>
+  {info.data&&<div className="panel stack"><h3 className="row"><FolderOpen size={18}/>Папка данных</h3>
+   <div className="pin data-path">{info.data}</div><p className="note">Выберите локальный диск. ЭкоВодПроект скопирует данные, проверит копию и перезапустится. Прежняя папка сохранится.</p>
+   <div className="row wrap"><Button variant="secondary" onClick={()=>run(()=>window.orbit.moveData())}>Изменить папку</Button>
+    <Button icon={FolderOpen} variant="secondary" onClick={()=>run(()=>window.orbit.openLogs())}>Открыть журналы ошибок</Button></div>
+   <p className="note">Если произошла ошибка, приложите к обращению файл errors.log из папки logs и укажите время сбоя. Файл появится после первой ошибки. Передавать базу и ключи подключения не нужно.</p>
+  </div>}
  {host&&<div className="panel stack"><h3>Резервная копия базы</h3><p className="note">Копия содержит персональные данные, отчёты, задачи и переписку. Храните её в защищённом месте.</p>
  <div className="row wrap"><Button icon={HardDriveDownload} onClick={()=>run(async()=>{setBackup(await api('host.backup'));toast('Копия базы создана')})}>Создать копию</Button><Button icon={FolderOpen} variant="secondary" onClick={()=>run(()=>window.orbit.openBackups())}>Открыть папку</Button></div>{backup&&<small>{backup}</small>}</div>}
- </>}</div></div>
+ {demo&&<p className="panel note">Хранилище доступно в приложении для Windows.</p>}
+ </>}
+ {section==='updates'&&<><UpdateInfo/>{demo&&<p className="panel note">Обновления доступны в приложении для Windows.</p>}</>}
+ </div></div>
  {modal==='conflicts'&&<Conflicts close={()=>show(null)}/>}
  {modal==='password'&&<ChangePassword close={()=>show(null)}/>}
  {modal==='exit'&&<Modal title="Отключить компьютер?" onClose={()=>show(null)} footer={<Button variant="danger" onClick={disconnect}>Отключить</Button>}>Чтобы снова открыть свою карточку, запросите у директора новый код входа.</Modal>}

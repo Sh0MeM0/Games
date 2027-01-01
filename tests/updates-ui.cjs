@@ -67,6 +67,7 @@ async function test(){
   await clean.evaluate(()=>window.advance())
   for(const p of [host,later]){
     await p.locator('.side-link[title="Настройки"]').click()
+  await p.locator('.eco-tabs').getByText('Обновления',{exact:true}).click()
     const panel=p.locator('.panel').filter({hasText:'Обновления · 1.4.14'}).last()
     await panel.waitFor()
     if(p===later)await panel.getByText('Установить и перезапустить').waitFor()

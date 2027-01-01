@@ -37,8 +37,16 @@ module.exports=({db,sql,person,internals})=>{
       INSERT INTO notices(kind,subject,actor,detail) VALUES('schedule',new.userId,notice_actor(),'Изменён график работы');
     END;
   `)
+  if(!sql('PRAGMA table_info(notices)').all().some(c=>c.name==='at'))
+    db.exec('ALTER TABLE notices ADD COLUMN at INTEGER NOT NULL DEFAULT 0')
+  db.exec(`CREATE TEMP TRIGGER notice_date AFTER INSERT ON main.notices BEGIN
+    UPDATE notices SET at=coalesce(CASE
+      WHEN new.kind='messages' THEN (SELECT at FROM chat_messages WHERE id=new.ref)
+      WHEN new.kind IN ('created','tasks','taskChat') THEN (SELECT createdAt FROM task_messages WHERE id=new.ref)
+      END,CAST(unixepoch('subsec')*1000 AS INTEGER)) WHERE seq=new.seq;
+  END;`)
   for(const kind of ['INSERT','UPDATE'])db.exec(`CREATE TEMP TRIGGER notice_report_${kind} AFTER ${kind} ON main.report_entries BEGIN
-    INSERT INTO notices(kind,subject,actor,detail) VALUES('reports',new.userId,new.userId,new.day);
+    INSERT INTO notices(kind,subject,actor,detail) VALUES('reports',new.userId,coalesce(notice_actor(),new.userId),new.day);
   END;`)
   const latest=sql('SELECT coalesce(max(seq),0) last FROM notices')
   const rows=sql('SELECT * FROM notices WHERE seq>? ORDER BY seq LIMIT 250')
@@ -59,7 +67,7 @@ module.exports=({db,sql,person,internals})=>{
       const author=person(actor)?.name||'Сотрудник'
       return {kind,body:kind==='groups'?group.title:author+(group?.title?' · '+group.title:''),page:'messages',room:subject,ref:kind==='messages'?ref:0}
     }
-    if(kind==='reports'&&u.role==='admin')return {kind,body:person(subject)?.name+' · '+detail.split('-').reverse().join('.'),page:'reports',userId:subject}
+    if(kind==='reports'&&u.role==='admin'&&!person(subject)?.reportHidden)return {kind,body:person(subject)?.name+' · '+detail.split('-').reverse().join('.'),page:'reports',userId:subject}
     if(kind==='schedule'&&subject===u.id)return {kind,body:detail,page:'time'}
     if(kind==='people'&&(u.role==='admin'||subject===u.id)){
       const v=person(subject)
@@ -69,7 +77,8 @@ module.exports=({db,sql,person,internals})=>{
   return {'notices.poll'(u,{after}){
     const {last}=latest.get()
     if(!Number.isSafeInteger(after)||after<0||after>=last)return {last,items:[]}
+    const start=Math.max(new Date(Date.now()).setHours(0,0,0,0),u.noticeStart||0)
     const batch=rows.all(after)
-    return {last:batch.at(-1)?.seq??last,items:batch.map(r=>format(u,r)).filter(Boolean)}
+    return {last:batch.at(-1)?.seq??last,items:batch.filter(r=>r.at>=start).map(r=>format(u,r)).filter(Boolean)}
   }}
 }

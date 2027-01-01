@@ -35,6 +35,7 @@ async function test(){
   const button=name=>p.getByRole('button',{name,exact:true}).first().click()
   const snap=async file=>{await p.mouse.move(1,1);await p.waitForTimeout(200);await p.screenshot({path:path.join(scratch,file+'.png')})}
   await nav('Настройки')
+  await p.locator('.eco-tabs').getByText('Интернет',{exact:true}).click()
   await p.locator('.net-panel input[type=checkbox]').check()
   await p.getByText('Можно приглашать',{exact:true}).waitFor()
   assert.deepEqual(await p.evaluate(()=>window.inputs),[{mode:'auto',address:''}])
@@ -43,6 +44,7 @@ async function test(){
   await p.locator('dialog').waitFor()
   await p.keyboard.press('Escape')
   await nav('Настройки')
+  await p.locator('.eco-tabs').getByText('Интернет',{exact:true}).click()
   await p.locator('.net-panel input[type=checkbox]').uncheck()
   assert.equal(await p.evaluate(()=>window.inputs.at(-1).mode),'off')
   await nav('Логистика')

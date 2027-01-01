@@ -104,6 +104,7 @@ async function test(){
   await button('Сохранить')
   await p.locator('.bc-agenda').getByText('Обновлено').waitFor()
   await nav('Настройки')
+  await p.locator('.eco-tabs').getByText('Уведомления',{exact:true}).click()
   for(const label of ['Задачи и сроки','Сообщения','Остальные уведомления']){
    const select=p.locator('.sound-settings').getByLabel(label,{exact:true})
    assert.equal(await select.locator('option').count(),21)

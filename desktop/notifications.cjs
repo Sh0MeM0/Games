@@ -3,12 +3,12 @@ const {join}=require('node:path')
 const fs=require('node:fs')
 const storage=require('./storage.cjs')
 const labels={
-  updates:'Обновления программы',created:'Новые задачи',tasks:'Изменения задач и сроков',taskChat:'Сообщения в задачах',
+  cards:'Показывать всплывающие карточки вместо системных уведомлений',updates:'Обновления программы',created:'Новые задачи',tasks:'Изменения задач и сроков',taskChat:'Сообщения в задачах',
   mail:'Новые письма Mail.ru',messages:'Личные и групповые сообщения',groups:'Приглашения в группы',
   reports:'Отчёты сотрудников',people:'Сотрудники и заявки',schedule:'Изменения графика',
   deadlines:'Сроки сегодня и просрочки',birthdays:'Дни рождения',calls:'Видеовстречи',connection:'Связь с основным ПК'
 }
-module.exports=function notifications({root,icon,rpc,active,background,open,online,sound=()=>{},badge,report=()=>{},Notification=require('electron').Notification}){
+module.exports=function notifications({root,icon,rpc,popup,active,background,open,online,sound=()=>{},badge,report=()=>{},Notification=require('electron').Notification}){
   const file=join(root,'notifications.json')
   let prefs={}
   try{prefs=JSON.parse(fs.readFileSync(file,'utf8'))||{}}catch{}
@@ -35,14 +35,28 @@ module.exports=function notifications({root,icon,rpc,active,background,open,onli
     if(!test&&amount&&badge&&!badge.add([item]).length)return
     cue(item.kind)
     if(!test&&item.kind!=='mail'&&!background())return
-    if(!Notification.isSupported()){if(test)throw Error('Уведомления Windows недоступны');return}
-    const note=new Notification({silent:true,title:'ЭкоВодПроект · '+(labels[item.kind]||'Проверка уведомлений'),body:item.body.slice(0,200),icon})
-    live.add(note)
-    note.on('click',()=>{if(!test&&item.kind!=='tasks'&&item.kind!=='messages'&&item.kind!=='taskChat'&&item.kind!=='created')badge?.clear(item.page,item.room);open(item)})
-    note.once('close',()=>live.delete(note))
-    note.once('failed',()=>{live.delete(note);report('notifications',new Error())})
-    setTimeout(()=>live.delete(note),90000).unref()
-    note.show()
+    const title=labels[item.kind]||'Проверка уведомлений',body=item.body.slice(0,200)
+    const click=()=>{
+      if(!test&&!['tasks','messages','taskChat','created'].includes(item.kind))badge?.clear(item.page,item.room)
+      open(item)
+    }
+    function fallback(){
+      if(!Notification.isSupported()){if(test)throw Error('Уведомления Windows недоступны');return}
+      const note=new Notification({silent:true,title:'ЭкоВодПроект · '+title,body,icon})
+      live.add(note)
+      note.on('click',click)
+      note.once('close',()=>live.delete(note))
+      note.once('failed',()=>{live.delete(note);report('notifications',new Error())})
+      setTimeout(()=>live.delete(note),90000).unref()
+      note.show()
+    }
+    if(prefs.cards!==false&&popup)try{
+      const card=popup({title,body,kind:item.kind,click,fallback})
+      live.add(card)
+      card.once('closed',()=>live.delete(card))
+      return
+    }catch(error){report('notifications',error)}
+    fallback()
   }
   function display(items){
     const groups=new Map()
@@ -57,12 +71,21 @@ module.exports=function notifications({root,icon,rpc,active,background,open,onli
     }
   }
   let after,previousCalls,date,lastOnline,checking=false,key,lastCalls=0
+  // Minimise/restore is never a reminder trigger. Only a new calendar day is.
+  let previousDay
   async function poll(){
     badge?.check()
     if(checking)return
     const id=active()
     if(!id)return
-    if(id!==key){key=id;after=previousCalls=date=lastOnline=undefined;lastCalls=0}
+    if(id!==key){key=id;previousDay=undefined;after=previousCalls=date=lastOnline=undefined;lastCalls=0}
+    const day=new Date().toDateString()
+    if(day!==previousDay){
+      for(const note of live)note.close?.()
+      live.clear()
+      if(previousDay!==undefined){previousCalls=undefined;date=undefined}
+      previousDay=day
+    }
     checking=true
     try{
       const connected=online()
@@ -70,18 +93,26 @@ module.exports=function notifications({root,icon,rpc,active,background,open,onli
       lastOnline=connected
       if(!connected)return
       const result=await rpc('notices.poll',{after})
-      if(id!==active())return
+      if(id!==active()||new Date().toDateString()!==day)return
       after=result.last
       display(result.items)
       const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')
-      if(background()&&date!==today){
+      if(date===undefined){
+        const owner=require('node:crypto').createHash('sha256').update(String(id)).digest('hex')
+        date=prefs.reminder?.owner===owner?prefs.reminder.day:today
+        if(!prefs.reminder||prefs.reminder.owner!==owner){
+          prefs={...prefs,reminder:{owner,day:today}};storage.write(file,prefs)
+        }
+      }
+      if(date!==today){
         const {people,news}=await rpc('state',{})
         if(id!==active()||!people)return
         const birthdays=people.filter(p=>p.status==='active'&&p.birthday?.slice(-5)===today.slice(5))
-        const tasks=news.filter(t=>t.due&&t.due<=today)
+        const tasks=news.filter(t=>t.due&&t.due.slice(0,10)===today)
         if(birthdays.length)show({kind:'birthdays',page:'calendar',body:birthdays.map(p=>p.name).join(', ')})
-        if(tasks.length)show({kind:'deadlines',page:'calendar',body:'Сегодня · '+tasks.filter(t=>t.due===today).length+'   Просрочено · '+tasks.filter(t=>t.due<today).length})
+        if(tasks.length)show({kind:'deadlines',page:'calendar',body:'Срок сегодня · '+tasks.length})
         date=today
+        prefs={...prefs,reminder:{...prefs.reminder,day:today}};storage.write(file,prefs)
       }
       if(prefs.calls!==false&&Date.now()-lastCalls>=12000){
         lastCalls=Date.now()

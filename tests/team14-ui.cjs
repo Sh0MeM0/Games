@@ -125,7 +125,7 @@ async function run(){
   const open=()=>button(h,'Карточка · Марина Белова')
   await open()
   await h.locator('summary').first().click()
-  assert.equal(await h.locator('.portrait-animals button').count(),60)
+  assert.equal(await h.locator('.portrait-animals[aria-label="Готовые аватарки"] button').count(),60)
   await button(h,'Лиса')
   await button(h,'Кит')
   await h.locator('.portrait-picker').screenshot({path:path.join(scratch,'avatars.png')})

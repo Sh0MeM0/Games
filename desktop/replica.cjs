@@ -182,7 +182,10 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
   }
   function messageAction(action,p){
     const rooms=myRooms()
-    if(action==='chat.list')return rooms
+    if(action==='chat.list'){
+      const start=Math.max(new Date(Date.now()).setHours(0,0,0,0),directory.me.noticeStart||0)
+      return rooms.map(r=>r.unread&&((r.unreadAsOf??r.latest?.at)<start)?{...r,unread:0}:r)
+    }
     const room=rooms.find(r=>r.id===p.room)
     check(room&&(p.since==null||p.since===room.since),'Чат недоступен. Дождитесь синхронизации.')
     if(action==='chat.messages'){
@@ -222,7 +225,8 @@ function createReplica({file,send,auto=true,report=()=>{},onRelease=()=>{}}){
         sql("DELETE FROM marks_cache WHERE kind='chat' AND topic=?").run(id)
       }
       for(const r of rooms)sql('DELETE FROM chat_cache WHERE room=? AND id<=?').run(r.id,r.since)
-      set('rooms',rooms.map(r=>{
+      set('rooms',rooms.map(row=>{
+        const r={...row,unreadAsOf:Date.now()}
         const old=previous.get(r.id)
         return old?.since===r.since&&old.latest?.pending&&pending('message:'+old.latest.id)?{...r,latest:old.latest}:r
       }))

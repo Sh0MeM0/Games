@@ -30,7 +30,8 @@ function chat({db,check,sql,person,transaction,internals}){
   const epoch=randomUUID()
   let counter=0
   const changes=new Map()
-  const version=u=>epoch+':'+(changes.get(u.id)||0)
+  const cutoff=u=>Math.max(new Date(Date.now()).setHours(0,0,0,0),u.noticeStart||0)
+  const version=u=>epoch+':'+cutoff(u)+':'+(changes.get(u.id)||0)
   const members=id=>sql('SELECT userId FROM chat_members WHERE room=? ORDER BY userId').all(id).map(v=>v.userId)
   const refresh=(id,extra=[])=>{const stamp=++counter;for(const uid of [...members(id),...extra])changes.set(uid,stamp)}
   function room(u,id){
@@ -62,7 +63,7 @@ function chat({db,check,sql,person,transaction,internals}){
     const rows=sql('SELECT c.*,m.seen,m.since FROM chats c JOIN chat_members m ON c.id=m.room WHERE m.userId=?').all(u.id)
     return rows.map(({id,title,owner,pair,created,seen,since})=>{
       const latest=sql('SELECT id,at,author,name,substr(text,1,100) text FROM chat_messages WHERE room=? AND id>? ORDER BY id DESC LIMIT 1').get(id,since)
-      const unread=sql('SELECT count(*) n FROM chat_messages WHERE room=? AND id>? AND author<>?').get(id,seen,u.id).n
+      const unread=sql('SELECT count(*) n FROM chat_messages WHERE room=? AND id>? AND author<>? AND at>=?').get(id,seen,u.id,cutoff(u)).n
       return {id,title,owner,direct:!!pair,members:members(id),created,seen,since,latest,unread}
     }).sort((a,b)=>(b.latest?.at||b.created)-(a.latest?.at||a.created))
   }

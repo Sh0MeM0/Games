@@ -14,7 +14,7 @@ const {nsis,compiler,work,path7za,archive}=ensure()
 // Generate an isolated app.asar. Test and demo files are never part of a release.
 async function bundle(dir){
   const app=fs.mkdtempSync(path.join(work,'bundle-'))
-  const files=['desktop/main.cjs','desktop/automatic.cjs','desktop/join.cjs','desktop/parallel.cjs','desktop/cloud.cjs','desktop/link-server.cjs','desktop/relay-address.cjs','desktop/link-browser.cjs','desktop/link-tab.cjs','desktop/link-windows.cjs','desktop/link-preload.cjs','desktop/host.cjs','desktop/host-worker.cjs','desktop/mail.cjs','desktop/webmail.cjs','server/letter.cjs','desktop/invitations.cjs','desktop/publisher.cjs','desktop/previous-publisher.cjs','desktop/publisher14.cjs','desktop/transition.cjs','desktop/signing-key.cjs','desktop/release.cjs','desktop/updates.cjs','desktop/diagnostics.cjs','desktop/internet.cjs','desktop/internet-worker.cjs','desktop/preload.cjs','desktop/transport.cjs','desktop/replica.cjs','desktop/storage.cjs','desktop/print.cjs','desktop/meeting.cjs','desktop/notifications.cjs','desktop/badge.cjs',
+  const files=['desktop/main.cjs','desktop/automatic.cjs','desktop/join.cjs','desktop/parallel.cjs','desktop/cloud.cjs','desktop/link-server.cjs','desktop/relay-address.cjs','desktop/link-browser.cjs','desktop/link-tab.cjs','desktop/link-windows.cjs','desktop/link-preload.cjs','desktop/host.cjs','desktop/host-worker.cjs','desktop/mail.cjs','desktop/webmail.cjs','server/letter.cjs','desktop/invitations.cjs','desktop/publisher.cjs','desktop/previous-publisher.cjs','desktop/publisher14.cjs','desktop/transition.cjs','desktop/signing-key.cjs','desktop/release.cjs','desktop/updates.cjs','desktop/diagnostics.cjs','desktop/internet.cjs','desktop/internet-worker.cjs','desktop/preload.cjs','desktop/transport.cjs','desktop/replica.cjs','desktop/storage.cjs','desktop/print.cjs','desktop/meeting.cjs','desktop/notifications.cjs','desktop/toast.cjs','desktop/local-release.cjs','desktop/badge.cjs',
     'desktop/windows-icon.cjs','server/avatars.json','server/profile.cjs','server/sync.cjs','server/positions.cjs','server/chat.cjs','server/message-marks.cjs','server/notices.cjs',
     'server/index.cjs','server/tls.cjs','server/tasks.cjs','server/task-edits.cjs','server/task-review.cjs','server/reports.cjs','server/trips.cjs','server/calendar.cjs','server/calls.cjs',
     'dist','node_modules/node-forge/lib','node_modules/node-forge/package.json','node_modules/node-forge/LICENSE']
@@ -159,6 +159,8 @@ async function main(){
      sha256(path.join(dir,'resources','iroh.win32-x64-msvc.node'))!=='745b21a3b3679c0bab6d04fc8c024f3d2898a5b4b0bb0358eecef41a217aa62f')
     throw Error('Ошибка проверки компонентов подключения')
   notices(dir)
+  for(const name of ['PET-CREDITS.txt','PHOTO-CREDITS.txt'])
+    fs.appendFileSync(path.join(dir,'ThirdPartyNotices.txt'),'\n\n'+fs.readFileSync(path.join(root,'public',name),'utf8'))
   fs.appendFileSync(path.join(dir,'ThirdPartyNotices.txt'),'\n\n'+fs.readFileSync(path.join(__dirname,'INTERNET-NOTICES.txt'),'utf8'))
   const golang=process.env.ECO_GO||'go'
   const goEnv={...process.env,GOOS:'windows',GOARCH:'amd64',CGO_ENABLED:'0',GOTOOLCHAIN:'local'}
@@ -172,15 +174,16 @@ async function main(){
   const panel=path.join(work,'wizard.bmp')
   require('./wizard.cjs')(path.join(root,'public/icon.png'),panel)
   const partial=path.join(work,'EcoVodProekt-'+process.pid+'.exe')
-  const inner=path.join(work,'EcoUpdate.exe'),metadata=path.join(work,'release.json')
-  const privateKey=require('./signing-key.cjs')()
-  const cmd=['-V2','-DPANEL='+panel,'-DOUT='+inner,'-DSWAP='+swap,'-DVER='+version,'-DSTAGE='+dir,'-DMANIFEST='+manifest,'-DICO='+ico,path.join(__dirname,'setup.nsi')]
+  const metadata=path.join(path.dirname(output),'release.json')
+  const privateKey=process.argv.includes('--local-sign')?null:require('./signing-key.cjs')()
+  const cmd=['-V2','-DPANEL='+panel,'-DOUT='+partial,'-DSWAP='+swap,'-DVER='+version,'-DSTAGE='+dir,'-DMANIFEST='+manifest,'-DICO='+ico,path.join(__dirname,'setup.nsi')]
   if(process.argv.includes('--compact'))cmd.splice(1,0,'-DCOMPACT')
   execFileSync(compiler,cmd,{stdio:'inherit',env:{...process.env,NSISDIR:nsis}})
-  const envelope=require('./sign-release.cjs')(fs.readFileSync(inner),version,privateKey)
-  require('./release.cjs').parse(envelope)
-  fs.writeFileSync(metadata,JSON.stringify(envelope))
-  execFileSync(compiler,['-V2','-DOUT='+partial,'-DVER='+version,'-DICO='+ico,'-DINNER='+inner,'-DMETA='+metadata,path.join(__dirname,'distribute.nsi')],{stdio:'inherit',env:{...process.env,NSISDIR:nsis}})
+  if(privateKey){
+    const envelope=require('./sign-release.cjs')(fs.readFileSync(partial),version,privateKey)
+    require('./release.cjs').parse(envelope)
+    fs.writeFileSync(metadata,JSON.stringify(envelope))
+  }else if(fs.existsSync(metadata))throw Error('Выберите чистую папку без release.json')
   fs.renameSync(partial,output)
   console.log(output,'SHA-256',sha256(output))
 }

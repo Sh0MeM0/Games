@@ -81,11 +81,12 @@ async function run(){
   await button(c,'Мой отчёт')
   await c.locator('.rp-entry').first().waitFor()
   await nav(c,'Настройки')
+  await c.locator('.eco-tabs').getByText('Уведомления',{exact:true}).click()
   const pref=c.getByLabel('Новые письма Mail.ru')
   assert(await pref.isChecked())
   await pref.uncheck()
   await pref.check()
-  await shot(c.locator('.panel').filter({hasText:'Уведомления Windows'}).last(),'notices')
+  await shot(c.locator('.panel').filter({hasText:'Уведомления на этом компьютере'}).last(),'notices')
   assert.deepEqual(errors,[])
   console.log('PASS client department names, staff grid 4 widths, report roles and read-only access, Windows mail switch')
  }finally{await b.close()}

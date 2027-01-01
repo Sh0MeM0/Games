@@ -27,7 +27,7 @@ export function Wallpaper({title="Фон задач",current,save,close}){
       onClick={()=>change(group)}>{group}</button>)}
     </div>
     <div className="wall-themes">{themes.map(([name,color,group=categories[0]],i)=>category===group&&<button type="button" aria-pressed={String(value)===String(i)} key={name}
-     onClick={()=>{set(i);fail('')}} disabled={busy}><span style={{background:color,backgroundSize:group===categories[0]?undefined:"84px auto"}}>{String(value)===String(i)&&<Check size={21}/>}</span>{name}</button>)}</div>
+     onClick={()=>{set(i);fail('')}} disabled={busy}><span style={{background:color,backgroundSize:group===categories[0]||group===categories[3]?undefined:"84px auto"}}>{String(value)===String(i)&&<Check size={21}/>}</span>{name}</button>)}</div>
     {source&&<div className="wall-preview" style={{background:paint(value),aspectRatio:window.innerWidth/window.innerHeight}}/>}
     <input aria-label="Изображение для фона" type="file" ref={ref} hidden accept={imageTypes} onChange={choose}/>
     <Button icon={ImagePlus} disabled={busy} variant="secondary" onClick={()=>ref.current.click()}>{busy?'Подготовка…':'Выбрать с компьютера'}</Button>

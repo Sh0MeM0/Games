@@ -112,7 +112,7 @@ function InviteCode({code:result,name,onClose}){
     <InvitationNumber link={onlineLink}/>
     <p>Один вход в эту карточку в течение 24 часов. Сверьте номер приглашения с сотрудником перед входом.</p></div></div>
     <div><textarea className="join-url" rows={4} spellCheck={false} aria-label="Интернет-ссылка" value={onlineLink} readOnly onClick={e=>e.target.select()}/>
-    <small className="note">{automatic?info.internet?.cloudReady===false?'Ссылка содержит резервный адрес. Дождитесь статуса «Резервная связь готова» в настройках.':'Прямая и резервная связь · Рекомендуем версию 1.4.19':'Ссылка личная. Сверьте номер приглашения перед отправкой.'}</small></div>
+    <small className="note">{automatic?info.internet?.cloudReady===false?'Ссылка содержит резервный адрес. Дождитесь статуса «Резервная связь готова» в настройках.':'Прямая и резервная связь · Рекомендуем версию 1.4.20':'Ссылка личная. Сверьте номер приглашения перед отправкой.'}</small></div>
     <Button icon={Copy} onClick={copyRemote}>{copied===onlineLink?'Скопировано · Копировать ещё раз':'Копировать интернет-ссылку'}</Button>
     <Button variant="secondary" icon={FileText} onClick={()=>window.orbit.saveInvitation(onlineLink,recipient).then(file=>file&&toast('Сохранён файл «'+file+'»')).catch(()=>toast('Не удалось сохранить приглашение','error'))}>Сохранить приглашение в файл</Button>
     <p className="note">Отправьте ссылку или файл только этому сотруднику. Повторная выдача отменяет его предыдущую ссылку. Вход на новом ПК отключит прежнее устройство этой карточки.</p>

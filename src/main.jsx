@@ -1,5 +1,5 @@
-import {playCue} from './sounds'
-import {UpdatePrompt,UpdateProvider,UpdateCard,hasUpdate} from './Updates'
+import {playCue,clickCue} from './sounds'
+import {WhatsNew,UpdatePrompt,UpdateProvider,UpdateCard,hasUpdate} from './Updates'
 import React,{useState,useEffect,useRef,useCallback} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ListChecks,FileChartColumn,UsersRound,Clock3,Video,CalendarDays,Settings2,Bell,ChevronDown,ChevronRight,Pause,Play,Copy,PanelLeft,Menu,Server,Monitor,CheckCircle2,AlertCircle,Cake,UserRoundPlus,MessagesSquare,CalendarClock,WifiOff,PanelLeftClose} from 'lucide-react'
@@ -54,29 +54,33 @@ function Workspace(){
    opened();window.addEventListener('focus',opened)
    return ()=>window.removeEventListener('focus',opened)
  },[route])
+ const todayStart=new Date().setHours(0,0,0,0)
+ const reminders=(me.noticeStart||me.createdAt||0)<todayStart
  const notes=React.useMemo(()=>[
  ...rooms.filter(r=>r.unread).map(r=>[MessagesSquare,r.title||people.find(p=>r.members.includes(p.id)&&p.id!==me.id)?.name||'Личный чат','Сообщений · '+r.unread,()=>navigate('messages',{room:r.id})]),
- ...pending.map(p=>[UserRoundPlus,p.name,'Заявка на подключение',()=>openProfile(p.id)]),
- ...people.filter(p=>p.status==='active'&&p.birthday&&p.birthday.slice(-5)===time?.today?.slice(-5)).map(p=>[Cake,p.name,'Сегодня день рождения',()=>navigate('calendar')]),
+ ...pending.filter(p=>p.createdAt>=Math.max(todayStart,me.noticeStart||0)).map(p=>[UserRoundPlus,p.name,'Заявка на подключение',()=>openProfile(p.id)]),
+ ...people.filter(p=>reminders&&p.status==='active'&&p.birthday&&p.birthday.slice(-5)===time?.today?.slice(-5)).map(p=>[Cake,p.name,'Сегодня день рождения',()=>navigate('calendar')]),
  ...news.filter(t=>t.unread).map(t=>[MessagesSquare,t.title,'Новые сообщения и события · '+t.unread,()=>navigate('tasks',{id:t.id})]),
- ...news.filter(t=>t.due&&endOfDay(t.due)<Date.now()+86400000).map(t=>[CalendarClock,t.title,(endOfDay(t.due)<Date.now()?'Срок прошёл':'Срок подходит')+' · '+shortDate(t.due),()=>navigate('tasks',{id:t.id})])],[news,people,rooms,me.id,navigate,openProfile,pending,time?.today,Math.floor(Date.now()/60000)])
+ ...news.filter(t=>reminders&&t.due&&endOfDay(t.due)>=todayStart&&endOfDay(t.due)<todayStart+86400000).map(t=>[CalendarClock,t.title,(endOfDay(t.due)<Date.now()?'Срок прошёл':'Срок подходит')+' · '+shortDate(t.due),()=>navigate('tasks',{id:t.id})])],[news,people,rooms,me.id,todayStart,reminders,navigate,openProfile,pending,time?.today,Math.floor(Date.now()/60000)])
  const [alertLimit,moreAlerts]=useState(40)
  const nav=(page)=>{
   const [label,Icon]=pages[page]
-  const count=page==='mail'?(info.newMail?'•':0):page==='messages'?rooms.reduce((n,r)=>n+r.unread,0):page==='team'?pending.length:page==='tasks'?news.reduce((n,t)=>n+t.unread,0):0
+  const count=page==='mail'?(info.newMail?'•':0):page==='messages'?rooms.reduce((n,r)=>n+r.unread,0):page==='team'?pending.filter(p=>p.createdAt>=Math.max(todayStart,me.noticeStart||0)).length:page==='tasks'?news.reduce((n,t)=>n+t.unread,0):0
   return <button key={page} className={'side-link '+(page===route.page?'current':'')} title={label} onClick={()=>{toggle(false);navigate(page)}}><Icon size={20} strokeWidth={1.8}/><span>{label}</span>{!!count&&<b>{count}</b>}</button>
  }
  const offer=hasUpdate(info)
  const extras=info.mode==='host'
  const sync=info.sync
- return <div className={'workspace '+(compact?'compact ':'')+(menu?'nav-open':'')}>
+ return <div onClickCapture={e=>{
+   if(e.target.closest?.('.side-link,.eco-tabs button,.tk-tabs button,.tk-task,.rp-tabs button,.rp-scope button,.rp-links,.rp-back,.view-switch button,.msg-room,.rp-person,.rp-folder'))clickCue()
+ }} className={'workspace '+(compact?'compact ':'')+(menu?'nav-open':'')}>
  {menu&&<button className="side-overlay" aria-label="Закрыть меню" onClick={()=>toggle(false)}/>}
  <aside className="sidebar">
  <Logo/>
  <nav><h4>Работа</h4>{['tasks','reports','mail'].map(nav)}<h4>Команда</h4>{['team','messages','calendar','calls','logistics'].map(nav)}</nav>
  <div className="side-bottom">{nav('settings')}
  <div className="server-block">
- <button className="row" onClick={()=>{toggle(false);navigate('settings')}} title="Параметры подключения">{extras?<Server size={18}/>:<Monitor size={18}/>}<span>{demo?'Демоверсия':extras?'Основной ПК':sync&&!sync.online?'Автономно':'Сервер'}</span><i className={offline||sync&&!sync.online?'disconnected':''}/></button>
+ <button className="row" onClick={()=>{toggle(false);navigate('settings',{section:'network'})}} title="Параметры подключения">{extras?<Server size={18}/>:<Monitor size={18}/>}<span>{demo?'Демоверсия':extras?'Основной ПК':sync&&!sync.online?'Автономно':'Сервер'}</span><i className={offline||sync&&!sync.online?'disconnected':''}/></button>
  {info.peer?<small>{info.peer.backup?'Резервная связь':'Через интернет'}</small>:ip?<div className="row between"><span>{ip}</span><IconButton icon={Copy} label="Копировать IP" size={14} onClick={()=>copy(ip,toast)}/></div>:<small>{demo?'Учебные данные':'Нет IP-адреса'}</small>}
  </div></div></aside>
  <div className="workarea"><header className="topline">
@@ -87,11 +91,12 @@ function Workspace(){
  <button className="alerts ui-icon" title="Уведомления" aria-label="Уведомления" onClick={()=>{window.orbit?.opened?.('bell');show(true)}}><Bell size={20}/>{(notes.length>0||offer)&&<i/>}</button>
  <button className="top-user row" title="Моя карточка" onClick={()=>openProfile(me.id)}><Avatar user={me} size={37}/><div className="clamp"><b>{me.name}</b><small>{me.position===me.name?'Моя карточка':me.position||(me.role==='admin'?'Директор':'Сотрудник')}</small></div></button>
  </header>
+ <WhatsNew info={info}/>
  {info.mode==='client'&&info.updates&&<UpdatePrompt/>}
  {sync?.reviewCount>0&&<div className="lost row wrap"><AlertCircle size={16}/>Изменения задач на согласовании у руководителя · {sync.reviewCount}. Остальные правки синхронизируются как обычно.</div>}
  {sync&&(!sync.online||sync.conflicts>0)&&<div className="lost row wrap">
  <WifiOff size={16}/>{sync.conflicts?'Есть несогласованные изменения ('+sync.conflicts+'). Ваша копия сохранена.':'Автономный режим. Данные хранятся на этом ПК. Ожидают отправки — '+sync.pending}
- <button className="text-link" onClick={()=>navigate('settings')}>{sync.conflicts?'Проверить изменения':'Синхронизация'}</button></div>}
+ <button className="text-link" onClick={()=>navigate('settings',{section:'network'})}>{sync.conflicts?'Проверить изменения':'Синхронизация'}</button></div>}
  {offline&&<div className="lost row"><WifiOff size={16}/>Связь с сервером потеряна. Время и изменения могут не сохраниться. Пробуем подключиться… <button className="text-link" onClick={()=>location.reload()}>Повторить вход</button></div>}
  <main key={route.page}><React.Suspense fallback={<Spinner/>}><Page key={route.page==='team'?route.filter||'all':route.page==='calls'?route.taskId||'calls':undefined}/></React.Suspense></main></div>
  {alerts&&<Modal title="Уведомления" onClose={()=>show(false)}>{offer&&<UpdateCard onClose={()=>show(false)}/>}{notes.length?<>{notes.slice(0,alertLimit).map(([Icon,title,text,click],i)=><button key={i} className="news-line row" onClick={()=>{show(false);click()}}><Icon size={19}/><div><b>{title}</b><div className="note">{text}</div></div><ChevronRight size={16}/></button>)}{notes.length> alertLimit&&<Button variant="ghost" onClick={()=>moreAlerts(n=>n+40)}>Показать ещё</Button>}</>:!offer&&<Empty icon={Bell} title="Новых уведомлений нет"/>}</Modal>}
@@ -135,7 +140,7 @@ function App(){
  useEffect(()=>window.orbit?.onSound?.(value=>{try{playCue(value)}catch{}}),[])
  useEffect(()=>window.orbit?.onNotification?.(item=>{
    const {page,id,userId,room}=item
-   if(page&&Object.hasOwn(pages,page)){navigate(page,{id,userId,room,...(page==='mail'?{inbox:Date.now(),setup:item.setup===true}:{})});refresh()}
+   if(page&&Object.hasOwn(pages,page)){navigate(page,{id,userId,room,...(page==='settings'?{section:item.kind==='updates'?'updates':'network'}:{}),...(page==='mail'?{inbox:Date.now(),setup:item.setup===true}:{})});refresh()}
  }),[refresh,navigate])
  const status=state?.me?.status
  const [chatList,setRooms]=useState([]),chatSeq=useRef(0)

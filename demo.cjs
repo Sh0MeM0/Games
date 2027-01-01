@@ -64,7 +64,7 @@ async function seed({db,actions}){
 async function run(){
  const app=await createServer({dir:process.env.DEMO_DIR||path.join(__dirname,'.demo'),demo:true})
  await seed(app)
- const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.gif':'image/gif','.svg':'image/svg+xml','.woff2':'font/woff2'}
+ const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.gif':'image/gif','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'}
  http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store')
   try{

@@ -3,6 +3,7 @@ const {contextBridge, ipcRenderer} = require('electron')
 if (process.isMainFrame) {
   const invoke = (name,...args)=>ipcRenderer.invoke('orbita',name,...args)
   contextBridge.exposeInMainWorld('orbit',{
+    publishUpdate:hash=>invoke('authorizePrevious','eco-1415',hash),
     notification:(key,enabled)=>invoke('notification',key,enabled),
     opened:(page,room)=>invoke('opened',page,room).catch(()=>{}),
     onSound:callback=>{

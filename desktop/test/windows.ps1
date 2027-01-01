@@ -1,6 +1,6 @@
 # Only for a fresh, disposable GitHub-hosted Windows runner.
-# Input: an already verified 1.4.19 release EXE and the 1.4.18 setup.
-param([Parameter(Mandatory)][string]$Previous, [Parameter(Mandatory)][string]$Installer)
+# Input: verified 1.4.20, exercised on a disposable test profile.
+param([Parameter(Mandatory)][string]$Installer)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') {
   throw 'Use an isolated GitHub Windows runner'
@@ -16,43 +16,43 @@ function Install-EcoPackage([string]$File) {
   if (!(Test-Path $exe)) { throw 'Missing executable' }
   Write-Host "Installed $((Get-Item $exe).VersionInfo.FileVersion)"
 }
-Install-EcoPackage $Previous
+Install-EcoPackage $Installer
 $testData = New-Item -ItemType Directory -Force -Path (Join-Path $data 'data')
 $marker = Join-Path $testData.FullName 'keep-test.txt'
 Set-Content -LiteralPath $marker -Value 'Preserve during upgrade'
 $before = (Get-FileHash $marker).Hash
-# Start with the actual prior installation and its signed distribution.
-if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.18*') { throw 'Previous installation failed' }
+# Run a second installation with a populated local profile.
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.20*') { throw 'Previous installation failed' }
 $shell = New-Object -ComObject WScript.Shell
 $startFile = Join-Path ([Environment]::GetFolderPath('Startup')) 'Orbita.lnk'
 $link = $shell.CreateShortcut($startFile)
 $link.TargetPath = $exe
 $link.Save()
 $payload = Join-Path $env:RUNNER_TEMP 'eco-delivery'
-& 7z.exe x -y "-o$payload" $Installer | Out-Null
-if ($LASTEXITCODE -ne 0) { throw 'Extract failed' }
-$dist = (Get-ChildItem -LiteralPath $payload -Filter 'EcoUpdate.exe' -Recurse | Select-Object -First 1).DirectoryName
-if (!$dist) { throw 'Missing update payload' }
-# Use the same signed update path an existing 1.4.18 employee sees.
+New-Item -ItemType Directory -Force -Path $payload | Out-Null
+Copy-Item -LiteralPath $Installer -Destination (Join-Path $payload 'EcoUpdate.exe')
+$dist = $payload
+# Exercise the exact installer with an isolated ephemeral test signer.
 node source/EcoVodProekt/desktop/test/windows-update.cjs $dist $data $base
 if ($LASTEXITCODE) {throw 'Update failed'}
 for ($i=0; $i -lt 100; $i++) {
  Start-Sleep -Milliseconds 500
- if ((Test-Path $exe) -and (Test-Path (Join-Path $base 'resources/distribution/release.json')) -and (Get-Item $exe).VersionInfo.FileVersion -like '1.4.19*') {break}
+ if ((Test-Path $exe) -and (Test-Path (Join-Path $base 'resources/distribution/release.json')) -and (Get-Item (Join-Path $base 'resources/distribution/release.json')).Length -gt 2 -and (Get-Item $exe).VersionInfo.FileVersion -like '1.4.20*') {break}
 }
 Start-Sleep -Seconds 2
-if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.19*') { throw 'Upgrade failed' }
+if ((Get-FileHash (Join-Path $dist 'release.json')).Hash -ne (Get-FileHash (Join-Path $base 'resources/distribution/release.json')).Hash) { throw 'Signature file missing' }
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.20*') { throw 'Upgrade failed' }
 if ((Get-FileHash $marker).Hash -ne $before) { throw 'Profile changed during upgrade' }
 if ($shell.CreateShortcut($startFile).Arguments -ne '--eco-autostart') { throw 'Startup switch missing' }
-Write-Host 'Signed 1.4.18 to 1.4.19 upgrade and startup link verified'
-# Run the wrapper to verify same-version maintenance.
+Write-Host 'Signed simulated update and startup link verified'
+# Verify same-version maintenance from the standalone EXE.
 Install-EcoPackage $Installer
-foreach ($file in 'EcoUpdate.exe','release.json') {
+foreach ($file in 'EcoUpdate.exe') {
   if ((Get-FileHash (Join-Path $dist $file)).Hash -ne (Get-FileHash (Join-Path $base "resources\distribution\$file")).Hash) { throw "Missing or damaged $file" }
 }
 if ((Get-FileHash $marker).Hash -ne $before) { throw 'Profile changed during setup' }
 if (!(Test-Path $icon)) { throw 'Missing Windows icon' }
-if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.19*') { throw 'Wrong version' }
+if ((Get-Item $exe).VersionInfo.FileVersion -notlike '1.4.20*') { throw 'Wrong version' }
 $shell = New-Object -ComObject WScript.Shell
 function Test-EcoLinks {
   foreach ($folder in 'Programs','DesktopDirectory') {

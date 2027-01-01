@@ -189,8 +189,18 @@ Section "ЭкоВодПроект"
   CreateDirectory "$Stage\resources\distribution"
   System::Call 'kernel32::CopyFileW(w "$EXEPATH", w "$Stage\resources\distribution\EcoUpdate.exe", i 1)i.r0'
   StrCmp $0 0 stageFailed
-  System::Call 'kernel32::CopyFileW(w "$EXEDIR\release.json", w "$Stage\resources\distribution\release.json", i 1)i.r0'
-  StrCmp $0 0 stageFailed
+  IfFileExists "$EXEDIR\release.json" 0 manualInstall
+    System::Call 'kernel32::CopyFileW(w "$EXEDIR\release.json", w "$Stage\resources\distribution\release.json", i 1)i.r0'
+    StrCmp $0 0 stageFailed packageReady
+  manualInstall:
+    StrCmp $AutoPID "" 0 stageFailed
+    ClearErrors
+    FileOpen $1 "$Stage\resources\distribution\release.json" w
+    IfErrors stageFailed
+    FileWrite $1 "{}"
+    FileClose $1
+    IfErrors stageFailed
+  packageReady:
   SetOutPath "$INSTDIR"
   !include "${SWAP}"
   Goto filesReady

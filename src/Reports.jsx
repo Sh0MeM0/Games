@@ -89,7 +89,28 @@ function Presence({status}){
 const russianNames=new Intl.Collator('ru',{sensitivity:'base',numeric:true})
 const pageSize=30
 
+function ReportRoster({close}){
+ const {people,refresh,toast}=useApp()
+ const [query,search]=useState(''),[busy,lock]=useState(false)
+ const staff=people.filter(p=>p.status==='active'&&(p.name+' '+p.position).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>russianNames.compare(a.name,b.name))
+ async function change(p){
+   lock(true)
+   try{await api('reports.visibility',{userId:p.id,hidden:!p.reportHidden});await refresh()}
+   catch(e){toast(errorText(e),'error')}finally{lock(false)}
+ }
+ return <Modal title="Кто сдаёт отчёты" onClose={close} footer={<Button onClick={close}>Готово</Button>}>
+  <div className="stack">
+   <p className="note">Отметьте сотрудников, которым нужен отчёт. Изменения сразу применятся у всех. Записи и учёт времени сохранятся. Новые сотрудники добавляются автоматически, уволенные переходят в архив.</p>
+   <input type="search" placeholder="Имя или должность" value={query} onChange={e=>search(e.target.value)}/>
+   <div className="rp-staff-list">{staff.map(p=><label className="row" key={p.id}>
+    <input type="checkbox" checked={!p.reportHidden} disabled={busy} onChange={()=>change(p)}/>
+    <Avatar user={p} size={32}/><span><b>{p.name}</b><br/><small>{p.position}</small></span>
+   </label>)}{!staff.length&&<small>Никого не нашли</small>}</div>
+  </div>
+ </Modal>
+}
 function ReportFolders({timeView}){
+  const [roster,manage]=useState(false)
   const {people,departments,navigate,time,route,me}=useApp()
   const [query,setQuery]=useState(route.filters?.query||'')
   const [group,setGroup]=useState(route.filters?.group||'')
@@ -100,7 +121,7 @@ function ReportFolders({timeView}){
   const grouped=useMemo(()=>{
     const groups={active:[],archived:[]}
     for(const p of people){
-      if(!canReport(me,p)||!timeView&&p.id===me.id)continue
+      if(!canReport(me,p)||!timeView&&(p.id===me.id||p.status==='active'&&p.reportHidden))continue
       if(p.status==='active'||p.status==='archived')groups[p.status].push(p)
     }
     for(const users of Object.values(groups))users.sort((a,b)=>russianNames.compare(a.name,b.name))
@@ -123,7 +144,10 @@ function ReportFolders({timeView}){
   const seeTime=timeView&&tab==='active'
   return <div className="page rp">
     <PageHeader title={timeView?'Учёт рабочего времени':'Другие отчёты'}
-      actions={timeView?<Button icon={Clock3} onClick={()=>open(me)}>Моё время</Button>:<Button icon={FileText} onClick={()=>open(me)}>Мой отчёт</Button>}/>
+      actions={timeView?<Button icon={Clock3} onClick={()=>open(me)}>Моё время</Button>:<>
+       {me.role==='admin'&&<Button variant="secondary" icon={UsersRound} onClick={()=>manage(true)}>Кто сдаёт отчёты</Button>}
+       {!me.reportHidden&&<Button icon={FileText} onClick={()=>open(me)}>Мой отчёт</Button>}</>}/>
+    {roster&&<ReportRoster close={()=>manage(false)}/>}
     <section className="panel rp-list">
       <div className="rp-tools">
         <div className="rp-tabs">
@@ -395,7 +419,7 @@ function Document({user,timeView}){
     {reportFolders(me)&&(timeView?<button type="button" className="rp-back" onClick={back}><ArrowLeft size={16}/> Все сотрудники</button>:
       <div className="rp-scope">
        <Button variant="secondary" icon={UsersRound} onClick={back}>Другие отчёты</Button>
-       <Button icon={FileText} onClick={()=>own?(document.querySelector('.rp-today')||document.querySelector('.rp-sheet'))?.scrollIntoView({block:'center'}):navigate('reports',{month,userId:me.id})}>Мой отчёт</Button>
+       {!me.reportHidden&&<Button icon={FileText} onClick={()=>own?(document.querySelector('.rp-today')||document.querySelector('.rp-sheet'))?.scrollIntoView({block:'center'}):navigate('reports',{month,userId:me.id})}>Мой отчёт</Button>}
       </div>)}
     <PageHeader title={timeView?'Рабочее время':'Отчёт выполненных работ'}
       actions={<>
@@ -409,9 +433,9 @@ function Document({user,timeView}){
       <div className="rp-tools">
         <StaffName user={user} subtitle={archived?'Архив · только чтение':user.position}/>
         <div className="rp-tool-end">
-          <button type="button" className="rp-links" onClick={switchView}>
+          {(!timeView||!user.reportHidden||archived)&&<button type="button" className="rp-links" onClick={switchView}>
             {timeView?<FileText size={16}/>:<Clock3 size={16}/>}{timeView?'Отчёт':'Рабочее время'}
-          </button>
+          </button>}
           <MonthPicker month={month} onChange={setPicked}/>
         </div>
       </div>
@@ -453,10 +477,11 @@ function Workspace({timeView}){
   const {people,me,route,navigate}=useApp()
   const admin=reportFolders(me)
   useEffect(()=>{document.querySelector('main')?.scrollTo(0,0)},[route.userId])
-  if(admin&&!route.userId&&(timeView||route.others))return <ReportFolders key={route.page} timeView={timeView}/>
+  if(admin&&!route.userId&&(timeView||route.others||me.reportHidden))return <ReportFolders key={route.page} timeView={timeView}/>
   const user=admin&&route.userId?people.find(p=>p.id===Number(route.userId)):me
   if(!canReport(me,user)||!['active','archived'].includes(user.status))return <Empty title="Сотрудник недоступен"
     action={<Button onClick={()=>navigate(route.page)}>Назад</Button>}/>
+  if(!timeView&&user.status==='active'&&user.reportHidden)return admin?<ReportFolders timeView={false}/>:<Empty title="Вам не нужно сдавать отчёт"/>
   return <Document key={route.page+user.id} user={user} timeView={timeView}/>
 }
 

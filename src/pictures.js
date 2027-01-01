@@ -3,6 +3,17 @@ export const imageTypes='image/png,image/jpeg,image/webp,image/gif,image/bmp,ima
 export async function picture(file,avatar=false){
  if(!file||!imageTypes.split(',').includes(file.type))throw Error('Выберите JPG, PNG, GIF, BMP, AVIF или WebP.')
  if(file.size>35*1024*1024)throw Error('Выберите изображение до 35 МБ')
+ if(avatar&&file.type==='image/gif'){
+  if(file.size>48000)throw Error('Для аватарки выберите GIF до 48 КБ.')
+  const header=new DataView(await file.slice(0,10).arrayBuffer())
+  if(header.byteLength<10||header.getUint32(0)!==0x47494638||header.getUint16(6,true)>192||header.getUint16(8,true)>192)
+   throw Error('Выберите GIF не больше 192 × 192 пикселей.')
+  return new Promise((ok,fail)=>{
+   const reader=new FileReader()
+   reader.onload=()=>ok(reader.result);reader.onerror=()=>fail(Error('Не удалось открыть GIF'))
+   reader.readAsDataURL(file)
+  })
+ }
  let img
  try{
   img=await createImageBitmap(file,{imageOrientation:'from-image'})

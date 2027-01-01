@@ -59,6 +59,8 @@ async function createServer({dir,port=47631,demo=false,internetLink,updates,repo
     ticketHash TEXT UNIQUE NOT NULL,nonce TEXT NOT NULL,expires INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS internet_invites(userId INTEGER PRIMARY KEY REFERENCES invites(userId) ON DELETE CASCADE, hash TEXT UNIQUE NOT NULL);`)
   const cols=db.prepare('PRAGMA table_info(users)').all()
+  if(!cols.some(c=>c.name==='reportHidden'))db.exec('ALTER TABLE users ADD COLUMN reportHidden INTEGER NOT NULL DEFAULT 0')
+  if(!cols.some(c=>c.name==='noticeStart'))db.exec('ALTER TABLE users ADD COLUMN noticeStart INTEGER NOT NULL DEFAULT 0')
   if(!cols.some(c=>c.name==='access'))db.exec("ALTER TABLE users ADD COLUMN access TEXT NOT NULL DEFAULT ''")
   if(!cols.some(c=>c.name==='invitedBy'))db.exec("ALTER TABLE users ADD COLUMN invitedBy INTEGER")
   if(!cols.some(c=>c.name==='avatar'))db.exec("ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''")
@@ -116,6 +118,8 @@ async function createServer({dir,port=47631,demo=false,internetLink,updates,repo
     sql('DELETE FROM invites WHERE userId=?').run(u.id)
     const rename=u.status==='invited'&&u.name==='Новый сотрудник'&&name
     sql("UPDATE users SET status='active',name=coalesce(?,name) WHERE id=?").run(rename?clean(name,100,true):null,u.id)
+    // A replacement workstation starts with a clean inbox. Keep actual read receipts intact.
+    sql('UPDATE users SET noticeStart=? WHERE id=?').run(Date.now(),u.id)
     return issue(u.id,token)
   }
   // Keep the authenticated actor through nested actions and offline queue replay.
@@ -134,6 +138,12 @@ async function createServer({dir,port=47631,demo=false,internetLink,updates,repo
     ...require('./message-marks.cjs')(register),
     ...require('./notices.cjs')(register),
     'positions.save':positions.save,
+    'reports.visibility'(u,{userId,hidden}){
+      admin(u)
+      check(Number.isSafeInteger(userId)&&typeof hidden==='boolean'&&person(userId)?.status==='active','Выберите действующего сотрудника')
+      sql('UPDATE users SET reportHidden=? WHERE id=?').run(+hidden,userId)
+      return {userId,hidden}
+    },
     state(u,p={}){
       const {peopleRev}=revision.get()
       const newsRev=actions['tasks.revision'](u)
@@ -152,7 +162,7 @@ async function createServer({dir,port=47631,demo=false,internetLink,updates,repo
           const shared=[],requests=[],manager=[]
           for(const v of full){
             if(v.status==='pending'||v.status==='invited'){requests.push(v);continue}
-            const {access,invitedBy,personalRights,canReschedule,positionId,viewAll,...publicData}=v
+            const {noticeStart,access,invitedBy,personalRights,canReschedule,positionId,viewAll,...publicData}=v
             const row=v.status==='archived'?{id:v.id,name:v.name,status:v.status}:
               {...publicData,birthday:v.showBirthYear?v.birthday:v.birthday?.slice(-5)||'',...(access.manageRights?{protectedAccount:true}:{})}
             shared.push(row)
@@ -333,6 +343,7 @@ async function createServer({dir,port=47631,demo=false,internetLink,updates,repo
           return consume(found,payload.name)
         }
         const id=sql("INSERT INTO users(name,status,createdAt) VALUES(?,'pending',?)").run(clean(payload.name,100,true),Date.now()).lastInsertRowid
+        sql('UPDATE users SET noticeStart=? WHERE id=?').run(Date.now(),id)
         return issue(id)
       })
     }

@@ -21,7 +21,7 @@ if(!built && role==='host'){
   fs.cpSync(path.join(root,'server'),path.join(source,'server'),{recursive:true})
   fs.cpSync(path.join(root,'node_modules/node-forge'),path.join(source,'node_modules/node-forge'),{recursive:true})
   fs.cpSync(path.join(root,'public/icon.png'),path.join(source,'dist/icon.png'))
-  for(const name of ['main.cjs','host.cjs','host-worker.cjs','mail.cjs','webmail.cjs','invitations.cjs','release.cjs','updates.cjs','publisher.cjs','diagnostics.cjs','windows-icon.cjs','transport.cjs','preload.cjs','replica.cjs','internet.cjs','automatic.cjs','internet-worker.cjs','storage.cjs','print.cjs','notifications.cjs'])
+  for(const name of ['main.cjs','host.cjs','host-worker.cjs','mail.cjs','webmail.cjs','invitations.cjs','release.cjs','updates.cjs','publisher.cjs','diagnostics.cjs','windows-icon.cjs','transport.cjs','preload.cjs','replica.cjs','internet.cjs','automatic.cjs','internet-worker.cjs','storage.cjs','print.cjs','notifications.cjs','toast.cjs'])
     fs.cpSync(path.join(root,'desktop',name),path.join(source,'desktop',name))
   fs.writeFileSync(path.join(source,'dist/index.html'),'<html><body>test</body></html>')
 }
@@ -136,6 +136,7 @@ async function test(win){
       await click('Отмена')
       await ev(`document.querySelector('.side-link[title="Настройки"]').click()`)
       await new Promise(ok=>setTimeout(ok,300))
+      await click('Хранилище');await new Promise(ok=>setTimeout(ok,250))
       await click('Открыть журналы ошибок')
       await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Открыть журналы ошибок').scrollIntoView({block:'center'})`)
       await new Promise(ok=>setTimeout(ok,500))
@@ -143,6 +144,7 @@ async function test(win){
       const {x,y,width,height}=JSON.parse(rect)
       const panel=await win.webContents.capturePage({x:Math.round(x),y:Math.round(y),width:Math.round(width),height:Math.round(height)})
       fs.writeFileSync(path.join(work,'logpanel.png'),panel.toPNG())
+      await click('Интернет');await new Promise(ok=>setTimeout(ok,250))
       await ev("(()=>{const s=document.querySelector('option[value=direct]').parentElement;s.closest('details').open=true;s.value='direct';s.dispatchEvent(new Event('change',{bubbles:true}))})()")
       await new Promise(ok=>setTimeout(ok,250))
       await ev(`(()=>{const field=document.querySelector('input[placeholder="office.example.org"]')
@@ -314,6 +316,6 @@ app.on('browser-window-created',(_,win)=>{
   win.webContents.on('console-message',({level,message})=>{
     if(level==='error')console.error('web:',message)
   })
-  win.webContents.once('did-finish-load',()=>{setTimeout(()=>test(win).catch(fail),500)})
+  win.webContents.once('did-finish-load',()=>{if(win.webContents.getURL().startsWith('data:'))return;setTimeout(()=>test(win).catch(fail),500)})
 })
 require(path.join(source,'desktop/main.cjs'))

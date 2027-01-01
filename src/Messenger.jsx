@@ -18,7 +18,9 @@ function Members({mode,room,close,select}){
  const [name,set]=useState(room?.title||''),[filter,search]=useState('')
  const [ids,choose]=useState(edit?room.members.filter(id=>id!==me.id):[])
  const [error,fail]=useState(''),[busy,lock]=useState(false)
- const candidates=people.filter(p=>p.status==='active'&&p.id!==me.id&&(p.name+' '+p.position).toLowerCase().includes(filter.trim().toLowerCase()))
+ const staff=people.filter(p=>p.status==='active'&&p.id!==me.id)
+ const all=staff.length>0&&staff.every(p=>ids.includes(p.id))
+ const candidates=staff.filter(p=>(p.name+' '+p.position).toLowerCase().includes(filter.trim().toLowerCase()))
  const [limit,more]=useState(60)
  async function save(){
    lock(true);fail('')
@@ -35,6 +37,7 @@ function Members({mode,room,close,select}){
     {!direct&&!edit&&<Field label="Название группы"><input placeholder="Например, проектный отдел" value={name} onChange={e=>set(e.target.value)} maxLength={90}/></Field>}
     {!direct&&<small>Выбрано · {ids.length}. Чат видят только создатель и приглашённые участники. Новые участники увидят сообщения с момента добавления. {edit?'Снимите отметку, чтобы исключить человека.':''}</small>}
     <input type="search" placeholder="Поиск по имени или должности" value={filter} onChange={e=>{search(e.target.value);more(60)}}/>
+    {!direct&&<div className="row between"><Button size="sm" variant="secondary" disabled={busy||!staff.length||staff.length>300} onClick={()=>choose(all?[]:staff.map(p=>p.id))}>{all?'Снять выбор':'Выбрать всех'}</Button><small>{staff.length>300?'До 300 участников помимо вас':'Все сотрудники · '+staff.length}</small></div>}
     <div className="msg-pick">{candidates.slice(0,limit).map(p=><label key={p.id} className="row">
       <input type={direct?'radio':'checkbox'} name="selected" checked={ids.includes(p.id)} onChange={e=>choose(direct?[p.id]:e.target.checked?[...ids,p.id]:ids.filter(x=>x!==p.id))}/>
       <Avatar user={p} size={34}/><span><b>{p.name}</b><small>{p.position}</small></span>

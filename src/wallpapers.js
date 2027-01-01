@@ -13,7 +13,7 @@ export const themes=[
  ['Медовый','linear-gradient(135deg,#fff3d4,#eec189 65%,#c47b5c)'],
  ['Графит','linear-gradient(130deg,#243348,#526578 60%,#788b99)']
 ]
-export const categories=['Цвета','Природа','С юмором']
+export const categories=['Цвета','Природа','С юмором','Пейзажи']
 const [,nature,fun]=categories
 
 // Self-contained, seamless vector tiles. Rendered once by CSS regardless of
@@ -66,3 +66,11 @@ tile(fun,'Лягушка-босс','#c0ece7','#366660','<path fill="#8ed882" d="
 tile(fun,'Сонный пончик','#f9d5e7','#995579','<circle cx="30" cy="30" r="24" fill="#efad68"/><circle cx="30" cy="27" r="21" fill="#ff9dc7"/><circle cx="30" cy="25" r="7" fill="#f9d5e7"/><path d="m15 19 3 3m2-10 4 1m13 5 3-3" stroke="#fff" stroke-width="3"/>'+nap,cuppa+smile)
 tile(fun,'Облако дел','#c9d5f8','#505e8d',cloud+smile+'<path d="M15 49l-3 6m17-6-3 6m17-6-3 6"/>',sun+smile)
 tile(fun,'Летающая тарелка','#cfc9f7','#54477b','<path fill="#c8fff3" d="M12 33q1-23 18-23t18 23Z"/><g transform="translate(0 -10)">'+smile+'</g><ellipse cx="30" cy="38" rx="27" ry="9" fill="#a495ea"/><path d="M13 38h1m15 1h2m15-1h1" stroke="#fff" stroke-width="4"/><path d="M22 51l-4 5m12-5v6m8-6 4 5"/>',star)
+themes.push(['Швейцария','url("./lake-16077570.jpg") center / cover no-repeat',categories[3]])
+themes.push(['Зеркальная гладь','url("./lake-32123985.jpg") center / cover no-repeat',categories[3]])
+themes.push(['Амазония','url("./lake-58558810.jpg") center / cover no-repeat',categories[3]])
+themes.push(['Альмзе','url("./lake-75040711.jpg") center / cover no-repeat',categories[3]])
+themes.push(['Остров Блед','url("./lake-123819743.jpg") center / cover no-repeat',categories[3]])
+themes.push(['Озеро Луиз','url("./lake-80438340.jpg") center / cover no-repeat',categories[3]])
+themes.push(['Шпуллерзе','url("./lake-44218653.jpg") center / cover no-repeat',categories[3]])
+themes.push(['Лагуна То','url("./lake-28213883.jpg") center / cover no-repeat',categories[3]])

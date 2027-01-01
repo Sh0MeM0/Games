@@ -119,3 +119,21 @@ textarea.join-url{display:block;width:100%;height:100px;resize:vertical;min-heig
 .net-panel .join-detail.pending-link p{color:#724416}
 .net-panel .net-check{display:block;color:#1250ac;margin-top:8px;font-weight:600}
 .net-panel .net-check:disabled{opacity:.7}
+
+.sidebar{
+ background:radial-gradient(ellipse 165% 30% at -28% -4%,#29c8af97,transparent 95%),radial-gradient(ellipse 160% 45% at 115% 45%,#6342af91,transparent 94%),radial-gradient(ellipse 130% 30% at 0% 105%,#127c8580,transparent 90%),linear-gradient(170deg,#26336b,#262353 47%,#161c3e);
+ box-shadow:inset -1px 0 #ffffff17,inset -7px 0 16px #0f123523}
+.sidebar h4{color:#bbbee1}
+.sidebar .side-link{color:#ebecff}
+.sidebar .side-link.current{color:white;background:linear-gradient(115deg,#465deb,#7355df);box-shadow:inset 0 1px 1px #ffffff5c,inset 0 -2px #30218f40,0 5px 13px #100f3638}
+.settings-sections{max-width:920px}
+.settings-sections .panel{padding:clamp(17px,2.1vw,26px)}
+.settings-sections .access-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}
+.eco-tabs{padding:5px;border:1px solid var(--line);background:#e8edf7;border-radius:15px;display:flex;flex-wrap:wrap;gap:4px;margin:0 0 18px}
+.eco-tabs button{font-weight:550;display:flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:6px 12px;border-radius:10px;flex:auto;color:#485774}
+.eco-tabs button:hover{background:#ffffff80}
+.eco-tabs button[aria-pressed=true]{color:#3550df;background:linear-gradient(white,#f8faff);box-shadow:0 2px 6px #24376d20,inset 0 -1px 0 #c6d1ed}
+.release-note{padding:9px 26px;background:linear-gradient(110deg,#ddf9ee,#ebf1ff);border-bottom:1px solid #d5e8ed;color:#14514d;max-height:32vh;overflow:auto;flex:none;font-size:13px}
+.release-note .text-link{margin-left:auto;font-weight:600}
+.release-note .ui-icon{font-size:21px;width:28px;height:28px}
+.release-note ul{line-height:1.65;margin:10px 0 6px;padding-left:28px}
