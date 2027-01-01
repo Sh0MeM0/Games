@@ -100,7 +100,11 @@ async function test(win){
     await worker(profile,'restart',{ORBIT_PIN:status.fingerprint})
     console.log('saved client resumed after password rotation')
     if(built){
-      const click=label=>ev('Array.from(document.querySelectorAll("button")).find(b=>b.innerText.trim()==='+JSON.stringify(label)+').click()')
+      const click=async label=>{
+        const target='Array.from(document.querySelectorAll("button")).find(b=>b.innerText.trim()==='+JSON.stringify(label)+')'
+        await waitUI(target)
+        await ev(target+'.click()')
+      }
       const waitUI=async code=>{
         for(let i=0;i<100;i++){
           if(await ev('Boolean('+code+')'))return
