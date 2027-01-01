@@ -1,22 +1,22 @@
 {
-  "version": "0.5",
+  "version": "0.6",
   "id": "CFRE",
-  "input_sha256": "e436539f1c84528822a924a70fb5be77d3cca977bc8dde633dcd55476d5582a5",
-  "output_sha256": "6af86d98e626b396b99153843c33a207838b9076de5868caa4c75c49e0cb986a",
+  "input_sha256": "6af86d98e626b396b99153843c33a207838b9076de5868caa4c75c49e0cb986a",
+  "output_sha256": "e113f17fb6c207b21a1c2885e2a0419915c830dc6d306ffbcb758e92f7da5ce6",
   "edits": {
-    "dialogue": 54,
-    "labels": 11
+    "dialogue": 67,
+    "labels": 33
   },
   "files": 8872,
-  "line_breaks": 81,
-  "all_controls_and_line_breaks": 136,
-  "fixed_slots": 54,
-  "graphics_containers": 1,
-  "changed_bytes_against_input": 11133,
-  "unique_result_texts": 51,
+  "line_breaks": 100,
+  "all_controls_and_line_breaks": 167,
+  "fixed_slots": 67,
+  "graphics_containers": 3,
+  "changed_bytes_against_input": 23057,
+  "unique_result_texts": 67,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 33,
-  "max_line_px_dialogue_including_padding": 228
+  "changed_text_files": 21,
+  "max_line_px_dialogue_including_padding": 225
 }

@@ -31,14 +31,14 @@ def store(z,name,d):
 def run(src):
  index=json.loads((P/'index.json').read_text())
  assert len(index)==12
- archive='NDS-6-RU-Ready-0.5.zip'
- readme='Шесть RPG для Nintendo DS. Русская тестовая версия 0.5.'
+ archive='NDS-6-RU-Ready-0.6.zip'
+ readme='Шесть RPG для Nintendo DS. Русская тестовая версия 0.6.'
  sums=''
  with zipfile.ZipFile(src) as z,zipfile.ZipFile(archive,'w')as result:
   for row in index[1::2]:
    stem=row['Patch'].split('-RU-')[0]
-   name=stem+'-RU-0.4.nds'
-   out=stem+'-RU-0.5.nds'
+   name=stem+'-RU-0.5.nds'
+   out=stem+'-RU-0.6.nds'
    old=z.read(name)
    assert sha(old)==row['Input']
    d=patch(old,(P/row['Patch']).read_bytes());del old

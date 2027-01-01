@@ -1,23 +1,23 @@
 {
-  "version": "0.5",
+  "version": "0.6",
   "id": "YBUE",
-  "input_sha256": "2d9e89caca3d78e9fd47e1344c1bb292226128f2e236f7f20d815067a5b888dc",
-  "output_sha256": "ec1340740dbe14b523d4bc94d07a55c9a7fa6770a0da069b167b605c48bfee5c",
+  "input_sha256": "ec1340740dbe14b523d4bc94d07a55c9a7fa6770a0da069b167b605c48bfee5c",
+  "output_sha256": "923e4d0cf77383ed44d839c72f56d199d58668c07d6e15d042369984aad42170",
   "edits": {
-    "dialogue": 1541,
-    "labels": 32
+    "dialogue": 110,
+    "labels": 89
   },
   "files": 4852,
-  "line_breaks": 69,
-  "all_controls_and_line_breaks": 1981,
-  "fixed_slots": 1541,
-  "tutorial_images": 10,
-  "graphics_containers": 1,
-  "changed_bytes_against_input": 237489,
-  "unique_result_texts": 1401,
+  "line_breaks": 0,
+  "all_controls_and_line_breaks": 192,
+  "fixed_slots": 110,
+  "DSIC_sprites": 121,
+  "graphics_containers": 26,
+  "changed_bytes_against_input": 17502,
+  "unique_result_texts": 85,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 172,
-  "max_word_px_first_line_autoflow": 94
+  "changed_text_files": 54,
+  "max_word_px_first_line_autoflow": 84
 }
