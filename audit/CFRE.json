@@ -1,75 +1,60 @@
 {
-  "version": "0.10",
+  "version": "0.11",
   "id": "CFRE",
-  "input_sha256": "3d97007182dde5cf9278bd4f8689f40ee6bbcacc412b2fbb47265947bdbd8cf4",
-  "output_sha256": "4881afa24516f419267917e028631d1a8e49d57fafc2949f848e12ebde1f6ed5",
+  "input_sha256": "4881afa24516f419267917e028631d1a8e49d57fafc2949f848e12ebde1f6ed5",
+  "output_sha256": "052cb0e84a8f2262a4be5ada9d08681c9cb5aca9a6e65373eedc8494c0686ad1",
   "edits": {
-    "dialogue": 119,
-    "command": 52,
-    "command_desc": 28,
-    "passive_desc": 26,
-    "tutorial": 41
+    "dialogue": 55,
+    "names": 60,
+    "menu": 17,
+    "music": 37
   },
   "files": 8872,
-  "line_breaks": 468,
-  "all_controls_and_line_breaks": 718,
-  "fixed_slots": 266,
-  "changed_bytes_against_input": 6222,
-  "unique_result_texts": 265,
+  "ligatures": {
+    "8860/0xd8": "зи",
+    "8860/0xd9": "ль"
+  },
+  "line_breaks": 80,
+  "all_controls_and_line_breaks": 135,
+  "fixed_slots": 115,
+  "arm9_string_literals": 54,
+  "arm9_line_breaks": 6,
+  "name_glyphs": 2,
+  "changed_bytes_against_input": 3522,
+  "unique_result_texts": 57,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 36,
+  "changed_text_files": 61,
   "max_line_px_dialogue_including_padding": 230,
-  "scan": {
-    "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
-    "measured": "line widths excluding right padding",
-    "samples": 18988,
-    "max_px": 220,
-    "over_limit": 0,
-    "limit": 220,
-    "additional_tables": {
-      "command": {
-        "line_count": 52,
-        "limit_px": 48,
-        "max_px": 42
-      },
-      "command_desc": {
-        "line_count": 46,
-        "limit_px": 215,
-        "max_px": 188
-      },
-      "passive_desc": {
-        "line_count": 52,
-        "limit_px": 217,
-        "max_px": 217
-      },
-      "tutorial": {
-        "line_count": 284,
-        "limit_px": 220,
-        "max_px": 214
-      }
-    }
-  },
   "story_check": {
     "fields_by_container": {
       "event": 18745
     },
     "scope": "Scenario string index 4671..4806, includes developer labels and JP data",
     "distinct_two_latin_words_min_2_letters": 1,
-    "distinct_runs_of_three_latin_letters_by_text": 25,
+    "distinct_runs_of_three_latin_letters_by_text": 23,
     "notes": "Counts after removing control sequences, excluding Japanese strings. Shared Latin/Cyrillic glyphs, directions, named entities and internal labels checked separately. Does not detect text in other formats or graphics."
+  },
+  "scan": {
+    "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
+    "measured": "line widths excluding right padding",
+    "samples": 19048,
+    "max_px": 220,
+    "over_limit": 0,
+    "limit": 220,
+    "additional_tables": {}
   },
   "bitmap_check": {
     "method": "Visible glyphs after stripping control codes. Example width of 218px for automatic wrapping in YBUE. Adjacent glyphs compared by ink mask. No dynamic names.",
     "fonts": [
       {
         "font_table": 8860,
-        "visible_characters": 12186,
+        "visible_characters": 3029,
         "missing": [],
-        "distinct_codes": 90,
+        "distinct_codes": 65,
         "raster_overlap_count": 0,
-        "max_right_edge": 220
+        "max_right_edge": 213
       }
     ]
   }

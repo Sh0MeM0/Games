@@ -1,0 +1,15 @@
+{
+  "title": "CFRE-menu",
+  "base": "0.10",
+  "test": "0.11",
+  "scene": "boot and team menu",
+  "captured_pairs": 21,
+  "identical": 21,
+  "expected_pixels_per_visible_frame": 0,
+  "outside_sprite_delta": 0,
+  "missing_sprite_pixels": 0,
+  "bright_magenta_new_pixels": 0,
+  "new_colors": 0,
+  "pixels_outside_caption_rectangles": 0,
+  "changed": []
+}

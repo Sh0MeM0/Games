@@ -1,667 +1,117 @@
 {
-  "revised": 1077,
-  "94": 10,
-  "repeat": 92,
-  "95": 618,
-  "96": 449,
-  "stats": 87,
-  "changed_bytes": 84867,
-  "changed_fields": 2074,
+  "font_cells": 286,
+  "new_glyph_cells": 4,
+  "command": 6,
+  "changed_bytes": 6519,
+  "changed_fields": 277,
+  "changed_text_bytes": 6297,
+  "edited_breaks": 166,
+  "command_lines": 6,
+  "nonblank_checked_2": 140976,
+  "nonblank_checked_3": 140976,
+  "battle_status": 23,
+  "battle_status_lines": 23,
+  "battle_desc": 12,
+  "battle_desc_lines": 12,
+  "edited_unterminated_slots": 11,
+  "battle_desc_over26": 11,
+  "printed_numbers_reflowed": 5,
+  "battle_name": 21,
+  "battle_name_lines": 21,
+  "font": 4,
+  "font_bytes": 24,
+  "menu": 74,
+  "changed_menu_lines": 107,
+  "changed_menu_over26": 33,
+  "quest_item": 25,
+  "level_up": 6,
+  "graphics_bytes": 198,
+  "story": 116,
+  "orphans_before": 88,
+  "orphans_after": 0,
+  "story_breaks": 158,
+  "changed_story_lines": 274,
+  "overlay_pointers_verified": 29,
+  "changed_files": 8,
+  "menu_all_fields": 2691,
+  "story_all_blocks_fields": 5840,
+  "all_plain_story_lines": 10253,
+  "all_tagged_story_lines": 111,
+  "japanese_untouched": 175,
+  "tutorial_lines": 34,
+  "fixed_records": 5032,
+  "all_unterminated_slots": 11,
+  "graphics_pixels": 272,
+  "command_characters": 11,
+  "command_pixels_2": 55,
+  "command_pixels_3": 66,
+  "battle_status_characters": 11,
+  "battle_status_pixels_2": 54,
+  "battle_status_pixels_3": 64,
+  "battle_desc_characters": 34,
+  "battle_desc_pixels_2": 157,
+  "battle_desc_pixels_3": 185,
+  "battle_name_characters": 11,
+  "battle_name_pixels_2": 54,
+  "battle_name_pixels_3": 64,
+  "changed_menu_characters": 31,
+  "changed_menu_pixels_2": 150,
+  "changed_menu_pixels_3": 177,
+  "changed_story_characters": 26,
+  "changed_story_pixels_2": 125,
+  "changed_story_pixels_3": 147,
+  "all_plain_story_characters": 26,
+  "all_plain_story_pixels_2": 127,
+  "all_plain_story_pixels_3": 150,
+  "all_tagged_story_characters": 26,
+  "all_tagged_story_pixels_2": 124,
+  "all_tagged_story_pixels_3": 145,
+  "tutorial_characters": 26,
+  "tutorial_pixels_2": 125,
+  "tutorial_pixels_3": 147,
+  "source_sha256": "c8aa30f5f5ee2be4bc33809695ff917ee59bf22719795d213e26326d286ad408",
+  "sha256": "f0b8fd0df6a8a8309ea67b226e84e838ae65ea5ff10e3f564a0f8e038ed929ca",
+  "size": 268435456,
+  "source_version": "0.10",
+  "version": "0.11",
+  "ID": "YSLE",
+  "graphics_labels": 1,
+  "graphics_frames": 6,
+  "remaining_table130": [
+    [
+      2535,
+      "(AI Obstruct Atk)"
+    ],
+    [
+      2538,
+      "(AI Obstruct Atk)"
+    ],
+    [
+      3684,
+      "Dmy"
+    ]
+  ],
+  "overlay_file": 2,
+  "overlay_strings": 29,
+  "palettes_identical": true,
+  "arm9_identical": true,
+  "arm7_identical": true,
+  "code_identical": true,
+  "FAT_identical": true,
+  "header_identical": true,
+  "overlay_control_data_identical": true,
   "outside": 0,
+  "pixels_outside": 0,
   "controls_shifted": 0,
   "newlines_shifted": 0,
-  "sha256": "c8aa30f5f5ee2be4bc33809695ff917ee59bf22719795d213e26326d286ad408",
-  "battle_actions": 792,
-  "battle_name_records": 30,
-  "battle_text_bytes": 15676,
-  "battle_text_fields": 910,
-  "battle_stats": 63,
-  "battle_names": 24,
-  "battle_desc_records": 521,
-  "battle_detail_records": 328,
-  "dialogue97": 21,
-  "items97": 10,
-  "battle_text_unique": 665,
-  "battle_glyph_slots": {
-    "Ж": 35,
-    "Ш": 36,
-    "З": 60,
-    "Ы": 61,
-    "Й": 62,
-    "Д": 92,
-    "У": 124,
-    "Л": 126,
-    "Я": 123,
-    "Ч": 125,
-    "П": 94,
-    "И": 95,
-    "Б": 64,
-    "Г": 91,
-    "Ь": 93
-  },
-  "battle_text_widths": [
-    60,
-    72
-  ],
-  "widths_per_table": {
-    "name": [
-      60,
-      72
-    ],
-    "desc": [
-      163,
-      194
-    ],
-    "detail": [
-      75,
-      92
-    ],
-    "dialogue97": [
-      105,
-      123
-    ],
-    "items97": [
-      75,
-      92
-    ]
-  },
-  "glyph_bytes": 0,
-  "glyph_copies": 0,
-  "inside_fixed_slots": [],
-  "raw_relative_matches_in_sound_or_model": [],
-  "base_text_fields": 1164,
-  "source_sha256": "5bc6cac7f99fca33360bdf4b3c2e4909ddb3f935a3391daa1afe230b8beb0988",
-  "size": 268435456,
-  "files": 162,
-  "changed_text_bytes": 44445,
-  "graphics_labels": 84,
-  "graphics_resources": 46,
-  "graphics_bytes": 40422,
-  "graphics_pixels": 69343,
-  "protected_graphics_containers": {
-    "NANR": 60,
-    "NCER": 60,
-    "NCLR": 60
-  },
-  "linebreaks": 1455,
-  "controls": 0,
-  "digits": 5,
-  "max_chars": 26,
-  "max_menu_chars": 32,
-  "menu_controls": 0,
-  "font_metrics": {
-    "2": {
-      "lines": 2619,
-      "menu_lines": 87,
-      "max_menu_px": 138,
-      "unique_codes": 73,
-      "max_visible_px": 136,
-      "max_padded_px": 138,
-      "max_baseline_px": 144,
-      "missing": 0
-    },
-    "3": {
-      "lines": 2619,
-      "menu_lines": 87,
-      "max_menu_px": 164,
-      "unique_codes": 73,
-      "max_visible_px": 162,
-      "max_padded_px": 164,
-      "max_baseline_px": 171,
-      "missing": 0
-    }
-  },
-  "arm_overlay_fat_fnt_identical": true,
-  "palettes_identical": true,
-  "pixels_outside": 0,
-  "extra_checks": {
-    "examined_fields": 8531,
-    "changed_menu_lines": 87,
-    "menu_changed": 87,
-    "menu_with_placeholders": 0,
-    "menu_highlights": 0,
-    "changed_menu_over26": 15,
-    "scenario_fields": 5840,
-    "plain_fields": 5590,
-    "all_plain_lines": 10253,
-    "changed_dialogue_lines": 2532,
-    "wording_or_punctuation": 1073,
-    "orphan_before": 18,
-    "orphan_after": 0,
-    "tagged_fields": 58,
-    "all_tagged_lines": 111,
-    "other_scenario_unchanged": 175,
-    "tutorial_colored_fields": 17,
-    "tutorial_lines": 34,
-    "case_only_or_breaks": 4,
-    "changed_menu_max_px_2": 136,
-    "changed_menu_max_px_3": 162,
-    "all_plain_max_px_2": 120,
-    "all_plain_max_px_3": 143,
-    "changed_dialogue_max_px_2": 118,
-    "changed_dialogue_max_px_3": 141,
-    "all_tagged_max_px_2": 112,
-    "all_tagged_max_px_3": 133,
-    "tutorial_max_px_2": 116,
-    "tutorial_max_px_3": 138
-  },
-  "emulator": "DeSmuME 0.9.12 libretro",
-  "compared_frames": 44,
-  "identical_frames": 44,
-  "changed_outside_battle_labels": 0,
-  "capture_comparison": [
-    {
-      "capture": "options-01",
-      "reference09": "options-01",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "options-02",
-      "reference09": "options-02",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "options-03",
-      "reference09": "options-03",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "options-04",
-      "reference09": "options-04",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "options-05",
-      "reference09": "options-05",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-01",
-      "reference09": "n-01",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-02",
-      "reference09": "n-02",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-03",
-      "reference09": "n-03",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-04",
-      "reference09": "n-04",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-05",
-      "reference09": "n-05",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-06",
-      "reference09": "n-06",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-07",
-      "reference09": "n-07",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-08",
-      "reference09": "n-08",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-09",
-      "reference09": "n-09",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-10",
-      "reference09": "n-10",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-11",
-      "reference09": "n-11",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-12",
-      "reference09": "n-12",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-13",
-      "reference09": "n-13",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-14",
-      "reference09": "n-14",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-15",
-      "reference09": "n-15",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-16",
-      "reference09": "n-16",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-17",
-      "reference09": "n-17",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-18",
-      "reference09": "n-18",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-19",
-      "reference09": "n-19",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-20",
-      "reference09": "n-20",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-21",
-      "reference09": "n-21",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-22",
-      "reference09": "n-22",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-23",
-      "reference09": "n-23",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-24",
-      "reference09": "n-24",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-25",
-      "reference09": "n-25",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-26",
-      "reference09": "n-26",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-27",
-      "reference09": "n-27",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-28",
-      "reference09": "n-28",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-29",
-      "reference09": "n-29",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-30",
-      "reference09": "n-30",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-31",
-      "reference09": "n-31",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-32",
-      "reference09": "n-32",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-33",
-      "reference09": "n-33",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-34",
-      "reference09": "n-34",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-35",
-      "reference09": "n-35",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-36",
-      "reference09": "n-36",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-37",
-      "reference09": "n-37",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-38",
-      "reference09": "n-38",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    },
-    {
-      "capture": "n-39",
-      "reference09": "n-39",
-      "delta": 0,
-      "box": [],
-      "outside": 0,
-      "hp_changed": 0,
-      "new_colors": 0,
-      "purple_delta": 0
-    }
-  ],
-  "battle_visible_widths_using_four_pixel_spaces": [
-    60,
-    72
-  ],
-  "hp_checks": 34,
-  "color_deltas": 0,
-  "battle_text_nonmatching_punctuation": 0,
-  "gameplay": {
-    "first_critical": 10,
-    "Rajiv_HP": [
-      130,
-      112,
-      49
-    ],
-    "Naja_HP": [
-      150,
-      150
-    ],
-    "progressed_to_Morte_dialogue": true
-  },
-  "screenshots": {
-    "02-rajiv.png": "0e116287ce263894fa8d602beec0ccd692df89c760686dcaae1896c58af86165",
-    "01-settings.png": "c0695fa2a28c4d5105f2cf99dfd2004e7f0a45b7563c29b1e131f33932eb6fa3",
-    "06-damage.png": "8b958d905d7a4770ea901895eb67f5bbf164cb1ab6ed61d1666821bbc5d31f29",
-    "05-counterattack.png": "5a1d3bc1da7ee18983fb76be3066a23582b2a941f99714050926bfa3bc573eec",
-    "04-critical.png": "cc940573c14c173a734c2c3963c3efeadb4967e3513d84cc0cc7e364984ba1ec",
-    "03-plague.png": "dd8e9be695e3faf3081ce2de890e8c987b1de2e9764a20289556dd14003248d3"
-  },
-  "glyphs_verified": {
-    "release": [
-      {
-        "frame": "n-08",
-        "text": "АЛАЯ ЧУМА",
-        "different": 0,
-        "ink_pixels": 154,
-        "y": 329,
-        "x": 3
-      },
-      {
-        "frame": "n-21",
-        "text": "КОГОТЬ",
-        "different": 0,
-        "ink_pixels": 90,
-        "y": 330,
-        "x": 153
-      },
-      {
-        "frame": "n-21",
-        "text": "КРОВОРЕЗ",
-        "different": 0,
-        "ink_pixels": 139,
-        "y": 344,
-        "x": 159
-      },
-      {
-        "frame": "n-28",
-        "text": "ДВА УДАРА",
-        "different": 0,
-        "ink_pixels": 152,
-        "y": 344,
-        "x": 159
-      }
-    ]
-  },
+  "nulls_shifted": 0,
   "coverage": {
     "script_blocks": 352,
     "indexes": 6779,
     "empty_or_shared_index": 939,
     "empty_blocks": 51,
     "main_script": 5665,
-    "revised": 1077,
+    "revised": 116,
     "plain": 5590,
     "with_cyrillic": 5654,
     "no_letters": 11,
@@ -672,7 +122,7 @@
     "instructions": 17,
     "other_binary_blocks_inspected": 1347,
     "quest_inventory": 160,
-    "quest_inventory_edits": 0,
+    "quest_inventory_edits": 25,
     "english_words_detected_in_script": 0,
     "latin_exceptions": 12,
     "exceptions": [
@@ -772,72 +222,715 @@
           "G"
         ]
       ]
+    ]
+  },
+  "emulator": "DeSmuME 0.9.12 libretro",
+  "compared_frames": 44,
+  "identical_frames": 35,
+  "changed_outside_battle_labels": 0,
+  "capture_comparison": [
+    {
+      "capture": "options-01",
+      "reference10": "options-01",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "options-02",
+      "reference10": "options-02",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "options-03",
+      "reference10": "options-03",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "options-04",
+      "reference10": "options-04",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "options-05",
+      "reference10": "options-05",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-01",
+      "reference10": "n-01",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-02",
+      "reference10": "n-02",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-03",
+      "reference10": "n-03",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-04",
+      "reference10": "n-04",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-05",
+      "reference10": "n-05",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-06",
+      "reference10": "n-06",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-07",
+      "reference10": "n-07",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-08",
+      "reference10": "n-08",
+      "delta": 514,
+      "box": [
+        154,
+        330,
+        213,
+        381
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": [
+        "СИЛА КРОВИ",
+        "СИЛА ЖИЗНИ",
+        "ВЕЩИ",
+        "ОТМ."
+      ]
+    },
+    {
+      "capture": "n-09",
+      "reference10": "n-09",
+      "delta": 514,
+      "box": [
+        154,
+        330,
+        213,
+        381
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": [
+        "СИЛА КРОВИ",
+        "СИЛА ЖИЗНИ",
+        "ВЕЩИ",
+        "ОТМ."
+      ]
+    },
+    {
+      "capture": "n-10",
+      "reference10": "n-10",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-11",
+      "reference10": "n-11",
+      "delta": 210,
+      "box": [
+        223,
+        358,
+        256,
+        381
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": [
+        "НАВЫКИ/ВЕЩИ",
+        "ЗАЩИТА"
+      ]
+    },
+    {
+      "capture": "n-12",
+      "reference10": "n-12",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-13",
+      "reference10": "n-13",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-14",
+      "reference10": "n-14",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-15",
+      "reference10": "n-15",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-16",
+      "reference10": "n-16",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-17",
+      "reference10": "n-17",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-18",
+      "reference10": "n-18",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-19",
+      "reference10": "n-19",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-20",
+      "reference10": "n-20",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-21",
+      "reference10": "n-21",
+      "delta": 319,
+      "box": [
+        154,
+        358,
+        211,
+        381
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": [
+        "НАВЫКИ/ВЕЩИ",
+        "ЗАЩИТА"
+      ]
+    },
+    {
+      "capture": "n-22",
+      "reference10": "n-22",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-23",
+      "reference10": "n-23",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-24",
+      "reference10": "n-24",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-25",
+      "reference10": "n-25",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-26",
+      "reference10": "n-26",
+      "delta": 319,
+      "box": [
+        154,
+        358,
+        211,
+        381
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": [
+        "НАВЫКИ/ВЕЩИ",
+        "ЗАЩИТА"
+      ]
+    },
+    {
+      "capture": "n-27",
+      "reference10": "n-27",
+      "delta": 319,
+      "box": [
+        154,
+        358,
+        211,
+        381
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": [
+        "НАВЫКИ/ВЕЩИ",
+        "ЗАЩИТА"
+      ]
+    },
+    {
+      "capture": "n-28",
+      "reference10": "n-28",
+      "delta": 319,
+      "box": [
+        154,
+        358,
+        211,
+        381
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": [
+        "НАВЫКИ/ВЕЩИ",
+        "ЗАЩИТА"
+      ]
+    },
+    {
+      "capture": "n-29",
+      "reference10": "n-29",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-30",
+      "reference10": "n-30",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-31",
+      "reference10": "n-31",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-32",
+      "reference10": "n-32",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-33",
+      "reference10": "n-33",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-34",
+      "reference10": "n-34",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-35",
+      "reference10": "n-35",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-36",
+      "reference10": "n-36",
+      "delta": 319,
+      "box": [
+        154,
+        358,
+        211,
+        381
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": [
+        "НАВЫКИ/ВЕЩИ",
+        "ЗАЩИТА"
+      ]
+    },
+    {
+      "capture": "n-37",
+      "reference10": "n-37",
+      "delta": 319,
+      "box": [
+        154,
+        358,
+        211,
+        381
+      ],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": [
+        "НАВЫКИ/ВЕЩИ",
+        "ЗАЩИТА"
+      ]
+    },
+    {
+      "capture": "n-38",
+      "reference10": "n-38",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    },
+    {
+      "capture": "n-39",
+      "reference10": "n-39",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0,
+      "labels": []
+    }
+  ],
+  "hp_checks": 34,
+  "color_deltas": 0,
+  "purple_delta": 0,
+  "gameplay": {
+    "first_critical": 10,
+    "Rajiv_HP": [
+      130,
+      112,
+      49
     ],
-    "x_placeholder": "96_20_2, three lines filled with x. Kept verbatim."
-  },
-  "battle_slots_description": "0.9 to 0.10. All fixed record offsets, NULs and control bytes unchanged. In 201 battle descriptions and owner labels printed numbers moved with the wording without changing their order or values. No binary parameters changed.",
-  "battle_integrity": {
-    "dialogue97_checks": 38,
-    "items97_checks": 57,
-    "fixed_records": 5032,
-    "edited_fixed_records": 879,
-    "edited_action_owner_records": 408,
-    "old_english_like_fixed_records": 829,
-    "empty_reservations": 415,
-    "with_reserved_action_name": 24,
-    "full_slots_unmodified": 11,
-    "nonblank_glyph_checks_nftr_2": 13540,
-    "nonblank_glyph_checks_nftr_3": 13540,
-    "literal_number_reflow": 201,
-    "remaining_english_like_rows": [
-      2535,
-      2538,
-      3369,
-      3371,
-      3373,
-      3375,
-      3379,
-      3381,
-      3383,
-      3395,
-      3423,
-      3447,
-      3523,
-      3543,
-      3684,
-      3686,
-      3688,
-      3690,
-      3692,
-      3694,
-      3696,
-      3698,
-      3700,
-      3702,
-      3704,
-      3706,
-      3708,
-      3710,
-      3712,
-      3714,
-      3716,
-      3722,
-      3730,
-      4176,
-      4178,
-      4180
+    "Naja_HP": [
+      150,
+      150
     ],
-    "english_like_record_count": 36,
-    "source_font_file_identical": true,
-    "unchanged_all_nonprintables_in_97_and_130": true
+    "progressed_to_Morte_dialogue": true
   },
-  "credits_99": {
-    "frames": 46,
-    "captions": 84,
-    "production_names_untouched": true,
-    "staff_names_untouched": true,
-    "credits_roll_emulated": false,
-    "paired_png_sha256": "6fdb97befca2a0f118a486998e09d02b1d7e4e42a77c93959a5c3f659b130fe0"
+  "screenshots": {
+    "06-damage.png": "8b958d905d7a4770ea901895eb67f5bbf164cb1ab6ed61d1666821bbc5d31f29",
+    "04-critical.png": "cc940573c14c173a734c2c3963c3efeadb4967e3513d84cc0cc7e364984ba1ec",
+    "01-settings.png": "c0695fa2a28c4d5105f2cf99dfd2004e7f0a45b7563c29b1e131f33932eb6fa3",
+    "02-rajiv.png": "0e116287ce263894fa8d602beec0ccd692df89c760686dcaae1896c58af86165",
+    "03-plague.png": "07d114e54c8212ae0a60885ca42f671410799592737fe0ce52ed71d626313e15",
+    "05-counterattack.png": "b3edd833b78565f25ed50afceb9936323205d81b2769aa28e5f1c213426d7b41"
   },
-  "rechecked_coverage": "The main script uses glyph equivalence with Latin letters, so the character scan cannot prove that all meanings have been translated."
+  "mask_comparison": [
+    {
+      "frame": "n-08",
+      "text": "СИЛА КРОВИ",
+      "different": 0,
+      "ink_pixels": 174,
+      "y": 330,
+      "x": 153
+    },
+    {
+      "frame": "n-08",
+      "text": "СИЛА ЖИЗНИ",
+      "different": 0,
+      "ink_pixels": 187,
+      "y": 344,
+      "x": 159
+    },
+    {
+      "frame": "n-08",
+      "text": "ВЕЩИ",
+      "different": 0,
+      "ink_pixels": 85,
+      "y": 358,
+      "x": 153
+    },
+    {
+      "frame": "n-08",
+      "text": "ОТМ.",
+      "different": 0,
+      "ink_pixels": 57,
+      "y": 372,
+      "x": 159
+    },
+    {
+      "frame": "n-21",
+      "text": "КОГОТЬ",
+      "different": 0,
+      "ink_pixels": 90,
+      "y": 330,
+      "x": 153
+    },
+    {
+      "frame": "n-21",
+      "text": "КРОВОРЕЗ",
+      "different": 0,
+      "ink_pixels": 139,
+      "y": 344,
+      "x": 159
+    },
+    {
+      "frame": "n-21",
+      "text": "НАВЫКИ/ВЕЩИ",
+      "different": 0,
+      "ink_pixels": 220,
+      "y": 358,
+      "x": 153
+    },
+    {
+      "frame": "n-21",
+      "text": "ЗАЩИТА",
+      "different": 0,
+      "ink_pixels": 111,
+      "y": 372,
+      "x": 159
+    }
+  ],
+  "affected_frames": 9,
+  "command_masks_checked": 22,
+  "emulator_label_pixels": 3152,
+  "cold_boot": {
+    "inputs": "FAST=4 120 300 !A240 !S180 180 !A180 90",
+    "emulator": "DeSmuME 0.9.12 libretro",
+    "pairs": [
+      {
+        "index": 0,
+        "changed_pixels": 0,
+        "reference_pixels_sha256": "0b3354cffa6c6c8a6a3cfb45ac53cf3199b68308f89526282528c008e7ebd9ae",
+        "output_pixels_sha256": "0b3354cffa6c6c8a6a3cfb45ac53cf3199b68308f89526282528c008e7ebd9ae"
+      },
+      {
+        "index": 1,
+        "changed_pixels": 0,
+        "reference_pixels_sha256": "5674874856e1d293045ee7f270c8528a2ef0b2dc79237eed3dbde6413dcb10da",
+        "output_pixels_sha256": "5674874856e1d293045ee7f270c8528a2ef0b2dc79237eed3dbde6413dcb10da"
+      },
+      {
+        "index": 2,
+        "changed_pixels": 0,
+        "reference_pixels_sha256": "a24b6cd3234df54e6fe783b05765e81dacf8273729bf9454f018be4964d0f226",
+        "output_pixels_sha256": "a24b6cd3234df54e6fe783b05765e81dacf8273729bf9454f018be4964d0f226"
+      },
+      {
+        "index": 3,
+        "changed_pixels": 0,
+        "reference_pixels_sha256": "75b28e2893693127b2d3ba8c00be907cd4210429719b11c1f893dbfa21cc919b",
+        "output_pixels_sha256": "75b28e2893693127b2d3ba8c00be907cd4210429719b11c1f893dbfa21cc919b"
+      },
+      {
+        "index": 4,
+        "changed_pixels": 0,
+        "reference_pixels_sha256": "b7a79d05a011e87cef789ebba3107a4f79c4849256a02631c26439b48569d8fa",
+        "output_pixels_sha256": "b7a79d05a011e87cef789ebba3107a4f79c4849256a02631c26439b48569d8fa"
+      },
+      {
+        "index": 5,
+        "changed_pixels": 0,
+        "reference_pixels_sha256": "8252650053f102fbcf7d4c3695f25fd6e1ab2c5760c319bf01dc5fad27f857b2",
+        "output_pixels_sha256": "8252650053f102fbcf7d4c3695f25fd6e1ab2c5760c319bf01dc5fad27f857b2"
+      },
+      {
+        "index": 6,
+        "changed_pixels": 0,
+        "reference_pixels_sha256": "35ff5ab1eafaa1fb9af9439e5f5b6e429371809c5bb07bbe2ea4d84accdf613f",
+        "output_pixels_sha256": "35ff5ab1eafaa1fb9af9439e5f5b6e429371809c5bb07bbe2ea4d84accdf613f"
+      }
+    ],
+    "count": 7,
+    "identical": 7
+  }
 }

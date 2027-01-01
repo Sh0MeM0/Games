@@ -2,49 +2,56 @@
   {
     "input": "BRJE.nds",
     "origin": 0,
-    "header_arm9_arm7_fat_fnt_overlay_tables_banner": true,
+    "protected_blocks_verified": true,
+    "permitted_string_literals": 0,
     "overlay_files_verified": 1,
     "overlay_bytes_verified": 6540
   },
   {
     "input": "C6CE.nds",
     "origin": 0,
-    "header_arm9_arm7_fat_fnt_overlay_tables_banner": true,
+    "protected_blocks_verified": true,
+    "permitted_string_literals": 0,
     "overlay_files_verified": 11,
     "overlay_bytes_verified": 274176
   },
   {
     "input": "CFRE.nds",
     "origin": 0,
-    "header_arm9_arm7_fat_fnt_overlay_tables_banner": true,
+    "protected_blocks_verified": true,
+    "permitted_string_literals": 54,
     "overlay_files_verified": 0,
     "overlay_bytes_verified": 0
   },
   {
     "input": "CFRE.nds",
     "origin": 867840,
-    "header_arm9_arm7_fat_fnt_overlay_tables_banner": true,
+    "protected_blocks_verified": true,
+    "permitted_string_literals": 0,
     "overlay_files_verified": 0,
     "overlay_bytes_verified": 0
   },
   {
     "input": "COZE.nds",
     "origin": 0,
-    "header_arm9_arm7_fat_fnt_overlay_tables_banner": true,
+    "protected_blocks_verified": true,
+    "permitted_string_literals": 0,
     "overlay_files_verified": 0,
     "overlay_bytes_verified": 0
   },
   {
     "input": "YBUE.nds",
     "origin": 0,
-    "header_arm9_arm7_fat_fnt_overlay_tables_banner": true,
+    "protected_blocks_verified": true,
+    "permitted_string_literals": 0,
     "overlay_files_verified": 16,
     "overlay_bytes_verified": 712976
   },
   {
     "input": "YSLE.nds",
     "origin": 0,
-    "header_arm9_arm7_fat_fnt_overlay_tables_banner": true,
+    "protected_blocks_verified": true,
+    "permitted_string_literals": 29,
     "overlay_files_verified": 3,
     "overlay_bytes_verified": 1140384
   }

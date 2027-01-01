@@ -1,0 +1,500 @@
+{
+  "font": 8860,
+  "records": [
+    {
+      "offset": 671901,
+      "ptr_at": 295620,
+      "length": 13,
+      "line_width_sample": [
+        65
+      ],
+      "translation": "Эффект духа"
+    },
+    {
+      "offset": 671915,
+      "ptr_at": 296004,
+      "length": 9,
+      "line_width_sample": [
+        24
+      ],
+      "translation": "Воля"
+    },
+    {
+      "offset": 673220,
+      "ptr_at": 673284,
+      "length": 11,
+      "line_width_sample": [
+        44
+      ],
+      "translation": "[Важное]"
+    },
+    {
+      "offset": 673288,
+      "ptr_at": 673268,
+      "length": 19,
+      "line_width_sample": [
+        44
+      ],
+      "translation": "[Оружие]"
+    },
+    {
+      "offset": 673456,
+      "ptr_at": 673212,
+      "length": 115,
+      "line_width_sample": [
+        167,
+        167,
+        150
+      ],
+      "translation": "<c1>Чтобы применять умения в бою,<n>назначьте их. В меню выберите<n>[Умения]→[Порядок умений].<cf>"
+    },
+    {
+      "offset": 673600,
+      "ptr_at": 673696,
+      "length": 6,
+      "line_width_sample": [
+        30
+      ],
+      "translation": "Сяому"
+    },
+    {
+      "offset": 673816,
+      "ptr_at": 373040,
+      "length": 15,
+      "line_width_sample": [
+        71
+      ],
+      "translation": "Особый приём"
+    },
+    {
+      "offset": 674148,
+      "ptr_at": 674144,
+      "length": 10,
+      "line_width_sample": [
+        53
+      ],
+      "translation": "Все герои"
+    },
+    {
+      "offset": 674188,
+      "ptr_at": 377856,
+      "length": 17,
+      "line_width_sample": [
+        73
+      ],
+      "translation": "%s случ. целей"
+    },
+    {
+      "offset": 674236,
+      "ptr_at": 387096,
+      "length": 13,
+      "line_width_sample": [
+        77
+      ],
+      "translation": "Выберите духа"
+    },
+    {
+      "offset": 675120,
+      "ptr_at": 406044,
+      "length": 11,
+      "line_width_sample": [
+        59
+      ],
+      "translation": "Выбор вещи"
+    },
+    {
+      "offset": 675284,
+      "ptr_at": 414080,
+      "length": 27,
+      "line_width_sample": [
+        74
+      ],
+      "translation": "Внутри пусто.<w>"
+    },
+    {
+      "offset": 675790,
+      "ptr_at": 421424,
+      "length": 12,
+      "line_width_sample": [
+        42
+      ],
+      "translation": "<s>  [Под]%s"
+    },
+    {
+      "offset": 676128,
+      "ptr_at": 676124,
+      "length": 170,
+      "line_width_sample": [
+        165,
+        120,
+        186,
+        147,
+        97
+      ],
+      "translation": "<cf>Испытайте новый строй отряда<n>в учебном бою. Сейчас<n>тренировка недоступна. В городах<n>и некоторых других местах<n>учебных боёв нет."
+    },
+    {
+      "offset": 678132,
+      "ptr_at": 576164,
+      "length": 12,
+      "line_width_sample": [
+        42
+      ],
+      "translation": "<s> Пусто"
+    },
+    {
+      "offset": 678473,
+      "ptr_at": 577520,
+      "length": 12,
+      "line_width_sample": [
+        53
+      ],
+      "translation": "  Зап.%s  %s"
+    },
+    {
+      "offset": 678486,
+      "ptr_at": 577524,
+      "length": 9,
+      "line_width_sample": [
+        27
+      ],
+      "translation": "Ур.%2d"
+    },
+    {
+      "offset": 679346,
+      "ptr_at": 638668,
+      "length": 10,
+      "line_width_sample": [
+        42
+      ],
+      "translation": "♪Идеал"
+    },
+    {
+      "offset": 679357,
+      "ptr_at": 638484,
+      "length": 11,
+      "line_width_sample": [
+        53
+      ],
+      "translation": "♪Код ATA"
+    },
+    {
+      "offset": 679369,
+      "ptr_at": 638532,
+      "length": 12,
+      "line_width_sample": [
+        71
+      ],
+      "translation": "♪Верный чин"
+    },
+    {
+      "offset": 679382,
+      "ptr_at": 638636,
+      "length": 12,
+      "line_width_sample": [
+        72
+      ],
+      "translation": "♪Нетерпение"
+    },
+    {
+      "offset": 679395,
+      "ptr_at": 638476,
+      "length": 12,
+      "line_width_sample": [
+        69
+      ],
+      "translation": "♪Всё путём!"
+    },
+    {
+      "offset": 679408,
+      "ptr_at": 638588,
+      "length": 13,
+      "line_width_sample": [
+        66
+      ],
+      "translation": "♪Бомбистка"
+    },
+    {
+      "offset": 679422,
+      "ptr_at": 638500,
+      "length": 14,
+      "line_width_sample": [
+        52
+      ],
+      "translation": "♪Танцуй!"
+    },
+    {
+      "offset": 679437,
+      "ptr_at": 638652,
+      "length": 14,
+      "line_width_sample": [
+        72
+      ],
+      "translation": "♪Незнакомец"
+    },
+    {
+      "offset": 679452,
+      "ptr_at": 638740,
+      "length": 14,
+      "line_width_sample": [
+        48
+      ],
+      "translation": "♪Отныне"
+    },
+    {
+      "offset": 679467,
+      "ptr_at": 638540,
+      "length": 14,
+      "line_width_sample": [
+        60
+      ],
+      "translation": "♪Грядущее"
+    },
+    {
+      "offset": 679482,
+      "ptr_at": 638628,
+      "length": 15,
+      "line_width_sample": [
+        89
+      ],
+      "translation": "♪Тени прошлого"
+    },
+    {
+      "offset": 679498,
+      "ptr_at": 638620,
+      "length": 16,
+      "line_width_sample": [
+        66
+      ],
+      "translation": "♪Передышка"
+    },
+    {
+      "offset": 679515,
+      "ptr_at": 638604,
+      "length": 16,
+      "line_width_sample": [
+        95
+      ],
+      "translation": "♪Знатный путник"
+    },
+    {
+      "offset": 679532,
+      "ptr_at": 638564,
+      "length": 17,
+      "line_width_sample": [
+        89
+      ],
+      "translation": "♪Тёмный рыцарь"
+    },
+    {
+      "offset": 679550,
+      "ptr_at": 638732,
+      "length": 17,
+      "line_width_sample": [
+        93
+      ],
+      "translation": "♪Злоба (вер. EF)"
+    },
+    {
+      "offset": 679568,
+      "ptr_at": 638596,
+      "length": 17,
+      "line_width_sample": [
+        95
+      ],
+      "translation": "♪Армия оркестра"
+    },
+    {
+      "offset": 679586,
+      "ptr_at": 638684,
+      "length": 18,
+      "line_width_sample": [
+        95
+      ],
+      "translation": "♪Страна сумерек"
+    },
+    {
+      "offset": 679605,
+      "ptr_at": 638748,
+      "length": 18,
+      "line_width_sample": [
+        83
+      ],
+      "translation": "♪Вечный рубеж"
+    },
+    {
+      "offset": 679624,
+      "ptr_at": 638692,
+      "length": 19,
+      "line_width_sample": [
+        113
+      ],
+      "translation": "♪Заводная фантазия"
+    },
+    {
+      "offset": 679644,
+      "ptr_at": 638716,
+      "length": 19,
+      "line_width_sample": [
+        101
+      ],
+      "translation": "♪Вопрос алхимика"
+    },
+    {
+      "offset": 679664,
+      "ptr_at": 638516,
+      "length": 19,
+      "line_width_sample": [
+        94
+      ],
+      "translation": "♪Алиса в Флюксе"
+    },
+    {
+      "offset": 679684,
+      "ptr_at": 638556,
+      "length": 20,
+      "line_width_sample": [
+        118
+      ],
+      "translation": "♪Падший белый ангел"
+    },
+    {
+      "offset": 679705,
+      "ptr_at": 638700,
+      "length": 20,
+      "line_width_sample": [
+        107
+      ],
+      "translation": "♪Вальс марионеток"
+    },
+    {
+      "offset": 679726,
+      "ptr_at": 638492,
+      "length": 20,
+      "line_width_sample": [
+        77
+      ],
+      "translation": "♪Полная луна"
+    },
+    {
+      "offset": 679747,
+      "ptr_at": 638644,
+      "length": 20,
+      "line_width_sample": [
+        119
+      ],
+      "translation": "♪Наследие пропавших"
+    },
+    {
+      "offset": 679768,
+      "ptr_at": 638612,
+      "length": 21,
+      "line_width_sample": [
+        83
+      ],
+      "translation": "♪Призрак мира"
+    },
+    {
+      "offset": 679790,
+      "ptr_at": 638764,
+      "length": 22,
+      "line_width_sample": [
+        123
+      ],
+      "translation": "♪Так близко и далеко"
+    },
+    {
+      "offset": 679813,
+      "ptr_at": 638724,
+      "length": 23,
+      "line_width_sample": [
+        95
+      ],
+      "translation": "♪Сомнения бойца"
+    },
+    {
+      "offset": 679864,
+      "ptr_at": 638468,
+      "length": 23,
+      "line_width_sample": [
+        118
+      ],
+      "translation": "♪За гранью вечности"
+    },
+    {
+      "offset": 679888,
+      "ptr_at": 638708,
+      "length": 23,
+      "line_width_sample": [
+        112
+      ],
+      "translation": "♪Взывающие к хаосу"
+    },
+    {
+      "offset": 679912,
+      "ptr_at": 638572,
+      "length": 24,
+      "line_width_sample": [
+        110
+      ],
+      "translation": "♪Все танцуем кома!"
+    },
+    {
+      "offset": 679937,
+      "ptr_at": 638660,
+      "length": 25,
+      "line_width_sample": [
+        113
+      ],
+      "translation": "♪Вечно невозможное"
+    },
+    {
+      "offset": 679963,
+      "ptr_at": 638676,
+      "length": 25,
+      "line_width_sample": [
+        95
+      ],
+      "translation": "♪Посланник Луны"
+    },
+    {
+      "offset": 679989,
+      "ptr_at": 638524,
+      "length": 25,
+      "line_width_sample": [
+        129
+      ],
+      "translation": "♪Путь к верной победе"
+    },
+    {
+      "offset": 680015,
+      "ptr_at": 638580,
+      "length": 26,
+      "line_width_sample": [
+        124
+      ],
+      "translation": "♪Гимн пиратов Сирены"
+    },
+    {
+      "offset": 680042,
+      "ptr_at": 638508,
+      "length": 26,
+      "line_width_sample": [
+        123
+      ],
+      "translation": "♪Танцуй! Гиперремикс"
+    },
+    {
+      "offset": 680069,
+      "ptr_at": 638756,
+      "length": 30,
+      "line_width_sample": [
+        152
+      ],
+      "translation": "♪За гранью вечности (орк.)"
+    }
+  ],
+  "method": "NFTR glyph masks and CWDH advances with a numeric sample in place of each format argument. Actual characters depend on runtime values.",
+  "missing": 0,
+  "raster_overlap_count": 0
+}

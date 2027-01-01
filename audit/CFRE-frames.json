@@ -1,14 +1,15 @@
 {
   "title": "CFRE",
-  "base": "0.9",
-  "test": "0.10",
-  "scene": "first battle",
-  "first_capture": 1,
+  "base": "0.10",
+  "test": "0.11",
+  "scene": "battle",
   "captured_pairs": 49,
   "identical": 49,
-  "changed": [],
-  "pixels_outside_caption_rectangles": 0,
+  "expected_pixels_per_visible_frame": 0,
+  "outside_sprite_delta": 0,
+  "missing_sprite_pixels": 0,
   "bright_magenta_new_pixels": 0,
-  "magenta_threshold_rgb": "R>=200 B>=200 G<=96",
-  "frames_with_new_magenta": []
+  "new_colors": 0,
+  "pixels_outside_caption_rectangles": 0,
+  "changed": []
 }

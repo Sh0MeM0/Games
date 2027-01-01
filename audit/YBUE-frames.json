@@ -1,14 +1,417 @@
 {
   "title": "YBUE",
-  "base": "0.9",
-  "test": "0.10",
-  "scene": "first battle",
-  "first_capture": 1,
+  "base": "0.10",
+  "test": "0.11",
+  "scene": "battle tutorial",
   "captured_pairs": 42,
-  "identical": 42,
-  "changed": [],
-  "pixels_outside_caption_rectangles": 0,
+  "identical": 17,
+  "expected_pixels_per_visible_frame": 222,
+  "outside_sprite_delta": 0,
+  "missing_sprite_pixels": 50,
   "bright_magenta_new_pixels": 0,
-  "magenta_threshold_rgb": "R>=200 B>=200 G<=96",
-  "frames_with_new_magenta": []
+  "new_colors": 0,
+  "pixels_outside_caption_rectangles": 0,
+  "changed": [
+    {
+      "frame": 11,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 12,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 13,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 14,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 15,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 16,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 17,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 25,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 26,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 27,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 28,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 29,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 30,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 31,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 32,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 33,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 34,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 35,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 36,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 37,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 38,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 39,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 40,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 41,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    },
+    {
+      "frame": 42,
+      "changed_pixels": 220,
+      "outside_mask": 0,
+      "miss": 2,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        19,
+        110
+      ],
+      "y": [
+        136,
+        169
+      ]
+    }
+  ],
+  "occluded_pixels": "Two texture mask pixels under the level display have identical on-screen RGB. Only positions (34,168) and (111,168) allowed."
 }

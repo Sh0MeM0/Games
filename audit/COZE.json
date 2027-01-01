@@ -1,37 +1,24 @@
 {
-  "version": "0.10",
+  "version": "0.11",
   "id": "COZE",
-  "input_sha256": "77223eed15565ed46c5487ff699c950894ebad6596391463f91ab9292ddaf016",
-  "output_sha256": "47e4eaab075e2cb2c6f91ad40eba8b51f427b15a481859153123d7c0a7398fec",
+  "input_sha256": "47e4eaab075e2cb2c6f91ad40eba8b51f427b15a481859153123d7c0a7398fec",
+  "output_sha256": "0145c658bcee36c1ac921bcc0fce1f359d074e6812c1a01735bee5c2fcbdb670",
   "edits": {
-    "dialogue": 91,
-    "gate": 41,
-    "move_description": 69,
-    "tgs2008": 39,
-    "labels": 17
+    "dialogue": 44,
+    "labels": 6
   },
   "files": 671,
-  "line_breaks": 437,
-  "all_controls_and_line_breaks": 437,
-  "fixed_slots": 240,
-  "fixed_column_updates": 110,
-  "changed_label_pixels": 12000,
-  "graphics_containers": 4,
-  "changed_bytes_against_input": 22648,
-  "unique_result_texts": 213,
+  "line_breaks": 135,
+  "all_controls_and_line_breaks": 135,
+  "fixed_slots": 44,
+  "graphics_containers": 3,
+  "changed_bytes_against_input": 6451,
+  "unique_result_texts": 39,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 2,
-  "max_line_px_dialogue_including_padding": 204,
-  "scan": {
-    "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
-    "measured": "line widths excluding right padding",
-    "samples": 2810,
-    "max_px": 211,
-    "over_limit": 0,
-    "limit": 219
-  },
+  "changed_text_files": 1,
+  "max_line_px_dialogue_including_padding": 180,
   "story_check": {
     "fields_by_container": {
       "event": 903
@@ -41,24 +28,32 @@
     "distinct_runs_of_three_latin_letters_by_text": 0,
     "notes": "Counts after removing control sequences, excluding Japanese strings. Shared Latin/Cyrillic glyphs, directions, named entities and internal labels checked separately. Does not detect text in other formats or graphics."
   },
+  "scan": {
+    "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
+    "measured": "line widths excluding right padding",
+    "samples": 2810,
+    "max_px": 211,
+    "over_limit": 0,
+    "limit": 219
+  },
   "bitmap_check": {
     "method": "Visible glyphs after stripping control codes. Example width of 218px for automatic wrapping in YBUE. Adjacent glyphs compared by ink mask. No dynamic names.",
     "fonts": [
       {
         "font_table": 287,
-        "visible_characters": 11124,
+        "visible_characters": 2898,
         "missing": [],
-        "distinct_codes": 78,
+        "distinct_codes": 63,
         "raster_overlap_count": 0,
-        "max_right_edge": 199
+        "max_right_edge": 179
       },
       {
         "font_table": 286,
-        "visible_characters": 11124,
+        "visible_characters": 2898,
         "missing": [],
-        "distinct_codes": 78,
+        "distinct_codes": 63,
         "raster_overlap_count": 0,
-        "max_right_edge": 185
+        "max_right_edge": 152
       }
     ]
   }

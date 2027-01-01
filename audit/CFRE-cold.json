@@ -1,0 +1,520 @@
+{
+  "id": "CFRE",
+  "name": "Super Robot Taisen OG Saga – Endless Frontier",
+  "version": "0.11",
+  "sha256": "052cb0e84a8f2262a4be5ada9d08681c9cb5aca9a6e65373eedc8494c0686ad1",
+  "emulator": "DeSmuME 0.9.12 libretro, x64-JIT",
+  "cold_boot": true,
+  "previous_version_state_loaded": false,
+  "old_state_inspected_not_loaded": {
+    "name": "v3g",
+    "matching_probes": 159,
+    "arm9_in_state": 50880,
+    "fields": 54,
+    "counts": {
+      "old": 54
+    },
+    "state_sha256": "636ad3f5444b21d3dd1c1778d651efefb4fb8c61d84ee12553f28197eabc0c37"
+  },
+  "fresh_states": [
+    {
+      "name": "intro",
+      "matching_probes": 160,
+      "arm9_in_state": 50880,
+      "fields": 54,
+      "counts": {
+        "new": 54
+      },
+      "state_sha256": "b0356ef83e4095acfde830d73573da14e0a3a32922ff45ff4b473777f7b77ed7"
+    },
+    {
+      "name": "doors",
+      "matching_probes": 160,
+      "arm9_in_state": 50880,
+      "fields": 54,
+      "counts": {
+        "new": 54
+      },
+      "state_sha256": "5c876b95191b89c4994fe3248b141794ce90ca77e5bc1d35dd0f6be76dffa3cc"
+    },
+    {
+      "name": "choice",
+      "matching_probes": 160,
+      "arm9_in_state": 50880,
+      "fields": 54,
+      "counts": {
+        "new": 54
+      },
+      "state_sha256": "372d56ad0e8847f34d8032f452283deee3d8b8e97b4893e0645044aa83814730"
+    },
+    {
+      "name": "fight",
+      "matching_probes": 160,
+      "arm9_in_state": 50880,
+      "fields": 54,
+      "counts": {
+        "new": 54
+      },
+      "state_sha256": "f0e2a2b1855a37954e6001e5127c2d3c2aa766afab4e82d86ab5a8026b2745b2"
+    },
+    {
+      "name": "replay",
+      "matching_probes": 160,
+      "arm9_in_state": 50880,
+      "fields": 54,
+      "counts": {
+        "new": 54
+      },
+      "state_sha256": "599e01eb675ac3d246726616726e3e767bb6f5ad9153e42b4988279ff5a6c494"
+    }
+  ],
+  "segments": [
+    {
+      "inputs": [
+        "150",
+        "!S240",
+        "240",
+        "!A200",
+        "180",
+        "!S180",
+        "!A180",
+        "!A240",
+        "!A240",
+        "!A240",
+        "!A240",
+        "X90",
+        "80",
+        "B70",
+        "Y90",
+        "80",
+        "B70",
+        "S90",
+        "80",
+        "B90",
+        "@st/intro",
+        "u60/55",
+        "u60/55",
+        "120",
+        "u60/55",
+        "u60/55",
+        "u60/55",
+        "60",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "u60/55",
+        "u60/55",
+        "u60/55",
+        "u60/55",
+        "u60/55",
+        "u60/55",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "u60/56",
+        "A70",
+        "u60/56",
+        "A70",
+        "u60/56",
+        "A70",
+        "u60/56",
+        "A70",
+        "u60/56",
+        "A70",
+        "u60/56",
+        "A70",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A75",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "A80",
+        "25",
+        "!A180",
+        "u80/78",
+        "u80/78",
+        "A100",
+        "!A180",
+        "90",
+        "@st/doors"
+      ],
+      "load": [],
+      "save": [
+        "st/intro",
+        "st/doors"
+      ],
+      "frames": 9415,
+      "FAST": "4",
+      "name": "doors"
+    },
+    {
+      "inputs": [
+        "90",
+        "#st/doors",
+        "u60/60",
+        "u60/60",
+        "u60/60",
+        "u60/60",
+        "90",
+        "90",
+        "90",
+        "90",
+        "A90",
+        "A90",
+        "A90",
+        "A90",
+        "A90",
+        "@st/choice",
+        "d40",
+        "A80",
+        "!A120",
+        "!A120",
+        "u90/90",
+        "u90/90",
+        "u90/90",
+        "u90/90",
+        "90",
+        "90",
+        "90",
+        "90",
+        "r14/14",
+        "u60/60",
+        "u90/90",
+        "u90/90",
+        "u90/90",
+        "u90/90",
+        "90",
+        "90",
+        "90",
+        "70",
+        "70",
+        "70",
+        "70",
+        "80",
+        "!A115",
+        "!A135",
+        "!A125",
+        "!A122",
+        "!A144",
+        "!A162",
+        "!A198",
+        "!A132",
+        "120",
+        "90",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "@st/fight"
+      ],
+      "load": [
+        "st/doors"
+      ],
+      "save": [
+        "st/choice",
+        "st/fight"
+      ],
+      "frames": 6499,
+      "FAST": "4",
+      "name": "fight"
+    },
+    {
+      "inputs": [
+        "90",
+        "#st/choice",
+        "d40",
+        "A80",
+        "!A120",
+        "!A120",
+        "u90/90",
+        "u90/90",
+        "u90/90",
+        "u90/90",
+        "90",
+        "90",
+        "90",
+        "90",
+        "r14/14",
+        "u60/60",
+        "u90/90",
+        "u90/90",
+        "u90/90",
+        "u90/90",
+        "90",
+        "90",
+        "90",
+        "70",
+        "70",
+        "70",
+        "70",
+        "80",
+        "!A115",
+        "!A135",
+        "!A125",
+        "!A122",
+        "!A144",
+        "!A162",
+        "!A198",
+        "!A132",
+        "120",
+        "90",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "!A144",
+        "@st/replay"
+      ],
+      "load": [
+        "st/choice"
+      ],
+      "save": [
+        "st/replay"
+      ],
+      "frames": 5449,
+      "FAST": "unset",
+      "name": "replay"
+    }
+  ],
+  "note": "Маршрут начат с запуска 0.11 в пустом каталоге. У двери создана и затем загружена точка этой же сборки. Старое состояние v3g прочитано отдельно для проверки устаревших строк, в новый прогон оно не загружалось.",
+  "arm9_check": "Копия ARM9 в каждом состоянии найдена по 96-байтовым фрагментам с шагом 4096. С каждой из 54 областей сравнивались исходные и изменённые строки по их адресам.",
+  "images": {
+    "coldcf.png": {
+      "capture": "replay-37",
+      "width": 256,
+      "height": 384,
+      "sha256": "16d4d685ab7ac3ae2a7c530043a971b98123de083d11b39063ca570a0c16c979"
+    },
+    "replay-20.png": {
+      "rgb_sha256": "6fde65efc551d02897734489544f859e34c6c08f057e8aeadb6161c71c5d0fd9"
+    },
+    "replay-27.png": {
+      "rgb_sha256": "e545ef481dadbee8038687eb2fca7f15b3e59fd226f196447ca5409e2aa2fb98"
+    },
+    "replay-29.png": {
+      "rgb_sha256": "996e17ce323bf905bb4fdc83e8e76af144817ce688d7c2610b3a90fe13655606"
+    },
+    "replay-31.png": {
+      "rgb_sha256": "4a1a318b956185f551cd0b37a9e26a1dcdf6f1a7571526c6c58cca486f572652"
+    },
+    "replay-34.png": {
+      "rgb_sha256": "7139b97dbbcf0353d3bb179090e4a448b5459a9bf039f55a4fbc0f74069ede08"
+    },
+    "replay-37.png": {
+      "rgb_sha256": "e78297d51addb759c78785f27886c8d2d283ad48ee3c2148eda52507ea137e16"
+    },
+    "replay-38.png": {
+      "rgb_sha256": "cdd05cbbf64e23948ed3f35e941dab5227588122ec01c4339d7636cf2db0d4c9"
+    },
+    "replay-39.png": {
+      "rgb_sha256": "bf587bf3cf6c8584373e5683bc1997a201acc8f1ea54917291237048b5e872e9"
+    },
+    "replay-43.png": {
+      "rgb_sha256": "141b8ed6d786b62eb1a4b48891ec7449b731f1c94eb72d39eeafc7383536b48d"
+    },
+    "replay-48.png": {
+      "rgb_sha256": "da5e4e1de5c7956dfa228c442c0e3f9d5408d15a92d6bbbda716fd832cbcb1f0"
+    }
+  },
+  "rom_crc32": "CA79916F",
+  "comparison": "Один холодный запуск 0.11, затем повтор из его же новой точки выбора обучения. Маршрут до двери запускался без состояния, от двери до конца — с точкой этого же запуска. В повторе отключён пропуск кадров. Сверены только одноимённые этапы, снятые в обоих прогонах.",
+  "pairs": [
+    {
+      "first": 14,
+      "repeat": 1,
+      "rgb_sha256": "13a3111d89070657819bfa22e8682f0de750b0cba79e3ae8e06d0c66aa3e603c",
+      "changed_pixels": 0
+    },
+    {
+      "first": 15,
+      "repeat": 2,
+      "rgb_sha256": "bc438902b65e91ecffded85af807f327029ea43dbe7e50e4176aac8d4c9fa110",
+      "changed_pixels": 0
+    },
+    {
+      "first": 16,
+      "repeat": 3,
+      "rgb_sha256": "bc438902b65e91ecffded85af807f327029ea43dbe7e50e4176aac8d4c9fa110",
+      "changed_pixels": 0
+    },
+    {
+      "first": 17,
+      "repeat": 4,
+      "rgb_sha256": "bc438902b65e91ecffded85af807f327029ea43dbe7e50e4176aac8d4c9fa110",
+      "changed_pixels": 0
+    },
+    {
+      "first": 18,
+      "repeat": 5,
+      "rgb_sha256": "59eb4c6dfc2851b5aff447a59b1c316be7e5e0db1fac052b83a40a2733d3cd28",
+      "changed_pixels": 0
+    },
+    {
+      "first": 19,
+      "repeat": 6,
+      "rgb_sha256": "59eb4c6dfc2851b5aff447a59b1c316be7e5e0db1fac052b83a40a2733d3cd28",
+      "changed_pixels": 0
+    },
+    {
+      "first": 20,
+      "repeat": 7,
+      "rgb_sha256": "59eb4c6dfc2851b5aff447a59b1c316be7e5e0db1fac052b83a40a2733d3cd28",
+      "changed_pixels": 0
+    },
+    {
+      "first": 21,
+      "repeat": 8,
+      "rgb_sha256": "59eb4c6dfc2851b5aff447a59b1c316be7e5e0db1fac052b83a40a2733d3cd28",
+      "changed_pixels": 0
+    },
+    {
+      "first": 22,
+      "repeat": 9,
+      "rgb_sha256": "59eb4c6dfc2851b5aff447a59b1c316be7e5e0db1fac052b83a40a2733d3cd28",
+      "changed_pixels": 0
+    },
+    {
+      "first": 23,
+      "repeat": 10,
+      "rgb_sha256": "59eb4c6dfc2851b5aff447a59b1c316be7e5e0db1fac052b83a40a2733d3cd28",
+      "changed_pixels": 0
+    },
+    {
+      "first": 24,
+      "repeat": 11,
+      "rgb_sha256": "59eb4c6dfc2851b5aff447a59b1c316be7e5e0db1fac052b83a40a2733d3cd28",
+      "changed_pixels": 0
+    },
+    {
+      "first": 25,
+      "repeat": 12,
+      "rgb_sha256": "59eb4c6dfc2851b5aff447a59b1c316be7e5e0db1fac052b83a40a2733d3cd28",
+      "changed_pixels": 0
+    },
+    {
+      "first": 44,
+      "repeat": 31,
+      "rgb_sha256": "4a1a318b956185f551cd0b37a9e26a1dcdf6f1a7571526c6c58cca486f572652",
+      "changed_pixels": 0
+    },
+    {
+      "first": 46,
+      "repeat": 33,
+      "rgb_sha256": "607479e39b53d4c4b2f0f7eab3557c41dd22f91b3c316503bf9f42123595acfe",
+      "changed_pixels": 0
+    },
+    {
+      "first": 51,
+      "repeat": 38,
+      "rgb_sha256": "cdd05cbbf64e23948ed3f35e941dab5227588122ec01c4339d7636cf2db0d4c9",
+      "changed_pixels": 0
+    },
+    {
+      "first": 56,
+      "repeat": 43,
+      "rgb_sha256": "141b8ed6d786b62eb1a4b48891ec7449b731f1c94eb72d39eeafc7383536b48d",
+      "changed_pixels": 0
+    },
+    {
+      "first": 61,
+      "repeat": 48,
+      "rgb_sha256": "da5e4e1de5c7956dfa228c442c0e3f9d5408d15a92d6bbbda716fd832cbcb1f0",
+      "changed_pixels": 0
+    }
+  ],
+  "matched_pairs": 17,
+  "field_labels": "Перед боем в свежей сборке видны подписи «ОСТ.» вместо NEXT у Хакена и Ашен. В первых 12 парах между быстрым запуском v3g и текущим маршрутом различия сосредоточены в прямоугольнике x=40…63, y=240…287. Дальше порядок боя меняется, урон и кадры с v3g для этого отчёта не применялись.",
+  "events": {
+    "replay-29": {
+      "text": "Всего урона",
+      "shown_total": 1551
+    },
+    "replay-31": {
+      "knockout": true,
+      "Haken_HP": 335,
+      "Aschen_HP": 340
+    },
+    "replay-34": {
+      "text": "Всего урона",
+      "shown_total": 69,
+      "Haken_HP": 266,
+      "Aschen_HP": 340
+    },
+    "replay-37": {
+      "critical": true,
+      "Haken_HP": 266,
+      "Aschen_HP": 340
+    },
+    "replay-38": {
+      "text": "Всего урона",
+      "shown_total": 1193
+    },
+    "replay-43": {
+      "victory_poses": true
+    },
+    "replay-48": {
+      "field_after_victory": true,
+      "Haken_HP": 266,
+      "Aschen_HP": 340
+    }
+  },
+  "result": "Бой с двумя противниками пройден. Хакен получил 69 единиц урона, HP снизились с 335 до 266. Ашен сохранила 340 HP. Зафиксированы нокаут, критический удар, победа и возвращение на карту.",
+  "limitations": "Проверен первый бой. В бою видны латинские подписи HAKEN и ASCHEN, названия Texas Hold ’em и Tigress Bite. Кадры в JSON относятся к повтору от свежей точки выбора обучения. В других боях и на других эмуляторах этот маршрут не проверялся."
+}

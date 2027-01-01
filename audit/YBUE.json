@@ -1,38 +1,35 @@
 {
-  "version": "0.10",
+  "version": "0.11",
   "id": "YBUE",
-  "input_sha256": "f09e0891d3af7aff306d0da472e4fac6e96cc5268110616ea32e2adc1bbdd800",
-  "output_sha256": "0226f992f47149dbb7e64a64dd77089872654bd46e3fd94bd0ea1fc44545597e",
+  "input_sha256": "0226f992f47149dbb7e64a64dd77089872654bd46e3fd94bd0ea1fc44545597e",
+  "output_sha256": "5f9553eaef85494a04b0752baac27dd8fba0aa0cd7095413c892e13f24a18539",
   "edits": {
-    "dialogue": 85,
-    "feature": 3,
-    "quest_prompt": 1,
-    "labels": 10
+    "dialogue": 58,
+    "names": 2,
+    "labels": 11
   },
   "files": 4852,
-  "extended_fonts": "10Ex, 12Ex. U+201D absent from indexed texts reassigned to U+2026 in place, glyph and width taken from corresponding 10 and 12 fonts. Other mappings retained.",
-  "line_breaks": 1,
-  "all_controls_and_line_breaks": 94,
-  "fixed_slots": 89,
-  "changed_label_pixels": 3502,
-  "DSIC_sprites": 10,
-  "graphics_containers": 6,
-  "restored_ellipsis_glyphs": 2,
-  "changed_bytes_against_input": 11069,
-  "unique_result_texts": 88,
+  "ligatures": {
+    "1149/0xff03": "зи",
+    "1150/0xff03": "зи",
+    "1151/0xff03": "зи",
+    "1152/0xff03": "зи",
+    "1153/0xff03": "зи"
+  },
+  "line_breaks": 0,
+  "all_controls_and_line_breaks": 64,
+  "fixed_slots": 60,
+  "changed_label_pixels": 441,
+  "DSIC_sprites": 5,
+  "graphics_containers": 2,
+  "name_glyphs": 5,
+  "changed_bytes_against_input": 5983,
+  "unique_result_texts": 59,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 15,
-  "max_word_px_first_line_autoflow": 89,
-  "scan": {
-    "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
-    "measured": "longest individual word per entry",
-    "samples": 7358,
-    "max_px": 110,
-    "over_limit": 0,
-    "limit": 200
-  },
+  "changed_text_files": 18,
+  "max_word_px_first_line_autoflow": 90,
   "story_check": {
     "fields_by_container": {
       "event": 4946,
@@ -44,46 +41,54 @@
     "distinct_runs_of_three_latin_letters_by_text": 1,
     "notes": "Counts after removing control sequences, excluding Japanese strings. Shared Latin/Cyrillic glyphs, directions, named entities and internal labels checked separately. Does not detect text in other formats or graphics."
   },
+  "scan": {
+    "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
+    "measured": "longest individual word per entry",
+    "samples": 7360,
+    "max_px": 110,
+    "over_limit": 0,
+    "limit": 200
+  },
   "bitmap_check": {
     "method": "Visible glyphs after stripping control codes. Example width of 218px for automatic wrapping in YBUE. Adjacent glyphs compared by ink mask. No dynamic names.",
     "fonts": [
       {
         "font_table": 1151,
-        "visible_characters": 6592,
+        "visible_characters": 3660,
         "missing": [],
-        "distinct_codes": 72,
+        "distinct_codes": 59,
         "raster_overlap_count": 0,
         "max_right_edge": 218
       },
       {
         "font_table": 1152,
-        "visible_characters": 6592,
+        "visible_characters": 3660,
         "missing": [],
-        "distinct_codes": 72,
+        "distinct_codes": 59,
         "raster_overlap_count": 0,
         "max_right_edge": 218
       },
       {
         "font_table": 1150,
-        "visible_characters": 6592,
+        "visible_characters": 3660,
         "missing": [],
-        "distinct_codes": 72,
+        "distinct_codes": 59,
         "raster_overlap_count": 0,
-        "max_right_edge": 218
+        "max_right_edge": 217
       },
       {
         "font_table": 1149,
-        "visible_characters": 6592,
+        "visible_characters": 3660,
         "missing": [],
-        "distinct_codes": 72,
+        "distinct_codes": 59,
         "raster_overlap_count": 0,
-        "max_right_edge": 218
+        "max_right_edge": 217
       },
       {
         "font_table": 1153,
-        "visible_characters": 6592,
+        "visible_characters": 3660,
         "missing": [],
-        "distinct_codes": 72,
+        "distinct_codes": 59,
         "raster_overlap_count": 0,
         "max_right_edge": 218
       }

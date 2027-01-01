@@ -1,14 +1,368 @@
 {
   "title": "COZE",
-  "base": "0.9",
-  "test": "0.10",
-  "scene": "first battle",
-  "first_capture": 1,
+  "base": "0.10",
+  "test": "0.11",
+  "scene": "journey, battle and return",
   "captured_pairs": 449,
-  "identical": 449,
-  "changed": [],
-  "pixels_outside_caption_rectangles": 0,
+  "identical": 427,
+  "expected_pixels_per_visible_frame": 69,
+  "outside_sprite_delta": 0,
+  "missing_sprite_pixels": 0,
   "bright_magenta_new_pixels": 0,
-  "magenta_threshold_rgb": "R>=200 B>=200 G<=96",
-  "frames_with_new_magenta": []
+  "new_colors": 0,
+  "pixels_outside_caption_rectangles": 0,
+  "changed": [
+    {
+      "frame": 425,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 426,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 427,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 428,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 429,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 430,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 431,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 432,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 433,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 434,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 435,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 436,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 437,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 438,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 439,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 440,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 441,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 442,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 443,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 444,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 445,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    },
+    {
+      "frame": 446,
+      "changed_pixels": 69,
+      "outside_mask": 0,
+      "miss": 0,
+      "new_colors": 0,
+      "added_magenta": 0,
+      "x": [
+        45,
+        56
+      ],
+      "y": [
+        28,
+        47
+      ]
+    }
+  ]
 }

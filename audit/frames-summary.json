@@ -1,11 +1,15 @@
 {
-  "compared": "0.9 to 0.10",
-  "pairs": 829,
-  "pixel_identical": 825,
+  "compared": "0.10 to 0.11",
+  "pairs": 929,
+  "pixel_identical": 844,
   "by_check": {
     "CFRE-boot": {
       "pairs": 19,
       "pixel_identical": 19
+    },
+    "CFRE-menu": {
+      "pairs": 21,
+      "pixel_identical": 21
     },
     "CFRE-frames": {
       "pairs": 49,
@@ -13,15 +17,15 @@
     },
     "COZE-frames": {
       "pairs": 449,
-      "pixel_identical": 449
+      "pixel_identical": 427
     },
     "YBUE-frames": {
       "pairs": 42,
-      "pixel_identical": 42
+      "pixel_identical": 17
     },
     "YBUE-XP-frames": {
       "pairs": 28,
-      "pixel_identical": 28
+      "pixel_identical": 10
     },
     "C6CE-frames": {
       "pairs": 98,
@@ -33,15 +37,15 @@
     },
     "YSLE-frames": {
       "pairs": 44,
-      "pixel_identical": 44
+      "pixel_identical": 35
+    },
+    "YSLE-boot": {
+      "pairs": 7,
+      "pixel_identical": 7
     },
     "BRJE-frames": {
-      "pairs": 59,
-      "pixel_identical": 59
-    },
-    "CFRE-spirits": {
-      "pairs": 21,
-      "pixel_identical": 17
+      "pairs": 152,
+      "pixel_identical": 141
     }
   }
 }
