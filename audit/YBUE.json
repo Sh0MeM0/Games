@@ -1,23 +1,38 @@
 {
-  "version": "0.7",
+  "version": "0.8",
   "id": "YBUE",
-  "input_sha256": "923e4d0cf77383ed44d839c72f56d199d58668c07d6e15d042369984aad42170",
-  "output_sha256": "7637233d7ee01d4bced5a7c142e759f9a19848fddc5d152fb0478e356c330921",
+  "input_sha256": "7637233d7ee01d4bced5a7c142e759f9a19848fddc5d152fb0478e356c330921",
+  "output_sha256": "c46361f73aa4edb424c55f8f912f78a7ff65879302dd34220f01d2cc2266b940",
   "edits": {
-    "dialogue": 68,
-    "labels": 16
+    "dialogue": 74,
+    "labels": 10
   },
   "files": 4852,
   "line_breaks": 0,
-  "all_controls_and_line_breaks": 154,
-  "fixed_slots": 68,
-  "DSIC_sprites": 18,
-  "graphics_containers": 9,
-  "changed_bytes_against_input": 5567,
-  "unique_result_texts": 67,
+  "all_controls_and_line_breaks": 182,
+  "fixed_slots": 74,
+  "DSIC_sprites": 10,
+  "graphics_containers": 6,
+  "changed_bytes_against_input": 4242,
+  "unique_result_texts": 74,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 9,
-  "max_word_px_first_line_autoflow": 94
+  "changed_text_files": 32,
+  "max_word_px_first_line_autoflow": 69,
+  "scan": {
+    "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
+    "measured": "longest individual word per entry",
+    "samples": 7350,
+    "max_px": 110,
+    "over_limit": 0,
+    "limit": 200
+  },
+  "punctuation_check": {
+    "fields": 74,
+    "space_before_punctuation": 0,
+    "letter_attached_after_punctuation": 0,
+    "scope": "Changed strings after removing timing and colour tags, without variable substitutions.",
+    "fields_with_extra_spaces": 27
+  }
 }

@@ -1,0 +1,43 @@
+{
+  "compared": "0.7 to 0.8",
+  "pairs": 808,
+  "pixel_identical": 806,
+  "by_check": {
+    "CFRE-boot": {
+      "pairs": 19,
+      "pixel_identical": 19
+    },
+    "CFRE-frames": {
+      "pairs": 49,
+      "pixel_identical": 49
+    },
+    "COZE-frames": {
+      "pairs": 449,
+      "pixel_identical": 449
+    },
+    "YBUE-frames": {
+      "pairs": 42,
+      "pixel_identical": 42
+    },
+    "YBUE-XP-frames": {
+      "pairs": 28,
+      "pixel_identical": 28
+    },
+    "C6CE-frames": {
+      "pairs": 98,
+      "pixel_identical": 98
+    },
+    "C6CE-patrol": {
+      "pairs": 20,
+      "pixel_identical": 20
+    },
+    "YSLE-frames": {
+      "pairs": 44,
+      "pixel_identical": 42
+    },
+    "BRJE-frames": {
+      "pairs": 59,
+      "pixel_identical": 59
+    }
+  }
+}

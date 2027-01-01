@@ -1,46 +1,50 @@
 {
-  "text_only_sha256": "21da1c49d2a737c660f8ac83643e75e7a8b725f29fcecdd8b143297871b66dc4",
-  "button_areas": 12,
-  "button_labels": 8,
-  "button_bytes_changed": 1650,
-  "base_sha256": "000d0030c7e229a65764508887816c643401979f66f4ee61a935757f3ec977f7",
-  "result_sha256": "bb82ec3c88f6090073f8f8d27ec26509531c3c93fa035ea9962c8e8e00f7385e",
+  "text_only_sha256": "179c27cc64bdf36aa33a83b9f2e1fa0c1998d56b31dae6720560faca49594fe9",
+  "button_areas": 7,
+  "button_labels": 2,
+  "button_bytes_changed": 835,
+  "base_sha256": "bb82ec3c88f6090073f8f8d27ec26509531c3c93fa035ea9962c8e8e00f7385e",
+  "result_sha256": "9815cc4914145697ee9f27c4c378943958b391d3c32676b4ee2f577b7c2b8d18",
   "file_size": 134217728,
   "records_total": 27707,
-  "records_changed": 2043,
-  "bytes_changed": 98074,
-  "different_strings": 1580,
-  "newlines_kept": 3162,
-  "waits_kept": 774,
-  "textures_changed": 8,
-  "pixel_indices_changed": 2473,
+  "records_changed": 1339,
+  "bytes_changed": 60175,
+  "different_strings": 1323,
+  "newlines_kept": 1813,
+  "waits_kept": 496,
+  "textures_changed": 7,
+  "pixel_indices_changed": 1804,
   "archive_entries_checked": 25258,
-  "preserved_terminators": 2043,
+  "preserved_terminators": 1339,
   "non_whitelisted_bytes_changed": 0,
   "control_position_changes": 0,
   "palette_changes": 0,
   "fields_with_prior_cyrillic": 9,
   "text_by_bank": {
+    "2627": 1,
+    "2628": 1,
+    "2630": 1,
     "2632": 1,
-    "2633": 3,
-    "2638": 4,
+    "2635": 1,
+    "2637": 2,
+    "2638": 1,
     "2700": 1
   },
-  "script_fields": 2034,
+  "script_fields": 1330,
   "longest_new_line": 28,
   "longest_new_dialog_line": 28,
   "counts": {
-    "text_bytes": 98074,
-    "likely_english": 8808,
-    "initial_likely_english": 10668
+    "text_bytes": 60175,
+    "likely_english": 7639,
+    "initial_likely_english": 8808
   },
   "changed_event_titles": 0,
   "independent_recheck": {
-    "texture_pixels": 2473,
-    "ranges": 2051,
+    "texture_pixels": 1804,
+    "ranges": 1346,
     "item_or_objective_fields": 9,
-    "narrative_11069_11907": 1120,
-    "other_narrative": 914,
+    "narrative_11922_14000": 1327,
+    "other_narrative": 3,
     "non_whitelisted_bytes_changed": 0,
     "latin_words_in_new_dialogue_source": 0
   },
@@ -51,38 +55,30 @@
     "novel_menu_colors": 0,
     "unrelated_pixel_changes": 0,
     "novel_combat_colors": 0,
-    "level_abbreviation_changed_frames": 1,
+    "level_abbreviation_changed_frames": 0,
     "hp": [
       146,
       134
     ],
     "damage_dodo": 13,
     "identical_menu_frames": 21,
-    "identical_combat_frames": 37,
+    "identical_combat_frames": 38,
     "battle_state_before_entry": true,
     "desmume_version": "0.9.12",
-    "changed_bands": {
-      "shots34.png": [
-        [
-          195,
-          197,
-          216,
-          210
-        ]
-      ]
-    }
+    "changed_bands": {}
   },
   "journal_summaries": 0,
   "history_and_skills": 0,
   "menu_and_events": 0,
-  "narrative_fields": 2034,
+  "narrative_fields": 1330,
   "encoded_roundtrip": {
-    "line_count": 4431,
-    "used_chars": 80534,
-    "padded_spaces": 25500,
-    "lines_at_capacity": 312,
-    "previous_latin": 2034,
-    "label_rectangles_rechecked": 12
+    "line_count": 2656,
+    "used_chars": 49235,
+    "padded_spaces": 15955,
+    "lines_at_capacity": 162,
+    "name_corrections": 1,
+    "previous_latin": 1330,
+    "label_rectangles_rechecked": 7
   },
   "evidence_sha256": {
     "01-items.png": "9ce53512d7ac00da75bda4e0194c94804dbd2bd007430aa48272684af2a6f4c2",
@@ -94,8 +90,33 @@
   },
   "categories": {
     "russian_consistency": 9,
-    "npc_and_location": 908,
-    "misc_dialogue": 6,
-    "narrative_11069_11907": 1120
+    "narrative_11922_14000": 1327,
+    "misc_dialogue": 3
+  },
+  "fontcheck": {
+    "font_bank": 2607,
+    "font_bytes": 46080,
+    "font_table_bank": 2608,
+    "font_table_bytes": 2562,
+    "glyph_cells": [
+      12,
+      12
+    ],
+    "verified_font_unchanged": true,
+    "distinct_foreground_characters": 68,
+    "empty_glyphs_except_space": 0,
+    "max_cell_extent_px": 7,
+    "line_count": 2656,
+    "max_sum_of_visible_extents_space_4_px": 190,
+    "caution": "Static extent measure, assumes four pixels per space, no tracking. Actual advance and window width depend on scene."
+  },
+  "distinct_english_source_strings": 1315,
+  "new_dialogue_by_range": {
+    "11922-12272": 461,
+    "12273-12451": 199,
+    "12452-12617": 222,
+    "12618-12780": 179,
+    "12781-12963": 264,
+    "12964-16522": 5
   }
 }

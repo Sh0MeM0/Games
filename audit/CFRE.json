@@ -1,33 +1,50 @@
 {
-  "version": "0.7",
+  "version": "0.8",
   "id": "CFRE",
-  "input_sha256": "e113f17fb6c207b21a1c2885e2a0419915c830dc6d306ffbcb758e92f7da5ce6",
-  "output_sha256": "1e5d6dc37e54758afa0157e13b82661f7138e005b4c4266fe27c8f1bc0908e9b",
+  "input_sha256": "1e5d6dc37e54758afa0157e13b82661f7138e005b4c4266fe27c8f1bc0908e9b",
+  "output_sha256": "aadc3da39481472b9b7bcfca3876b246fa880886660da09716cf5861b2def4a1",
   "edits": {
-    "dialogue": 140,
-    "arrows": 2,
-    "spirits": 52,
-    "contents": 79,
-    "aux": 232,
-    "labels": 1
+    "dialogue": 465,
+    "profiles": 7,
+    "skill_name": 38,
+    "skill_desc": 38,
+    "labels": 4
   },
   "files": 8872,
-  "line_breaks": 1454,
-  "all_controls_and_line_breaks": 1825,
-  "fixed_slots": 505,
-  "graphics_containers": 1,
-  "changed_bytes_against_input": 53405,
-  "unique_result_texts": 343,
+  "line_breaks": 826,
+  "all_controls_and_line_breaks": 1291,
+  "fixed_slots": 548,
+  "graphics_containers": 2,
+  "changed_bytes_against_input": 34168,
+  "unique_result_texts": 547,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 204,
-  "max_line_px_dialogue_including_padding": 212,
-  "reference_and_auxiliary_text": {
-    "lines": 1674,
-    "max_visible_px": 218,
-    "sjis_icons_width": 12,
-    "tutorial_pages": 232,
-    "per_line_totals_px": "CFRE-widths.json"
+  "changed_text_files": 70,
+  "max_line_px_dialogue_including_padding": 229,
+  "scan": {
+    "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
+    "measured": "line widths excluding right padding",
+    "samples": 18980,
+    "max_px": 220,
+    "over_limit": 0,
+    "limit": 220,
+    "additional_tables": {
+      "profiles": {
+        "line_count": 55,
+        "limit_px": 215,
+        "max_px": 213
+      },
+      "skill_name": {
+        "line_count": 38,
+        "limit_px": 115,
+        "max_px": 107
+      },
+      "skill_desc": {
+        "line_count": 76,
+        "limit_px": 218,
+        "max_px": 217
+      }
+    }
   }
 }

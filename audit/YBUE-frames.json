@@ -1,7 +1,7 @@
 {
   "title": "YBUE",
-  "base": "0.6",
-  "test": "0.7",
+  "base": "0.7",
+  "test": "0.8",
   "scene": "first battle",
   "first_capture": 1,
   "captured_pairs": 42,

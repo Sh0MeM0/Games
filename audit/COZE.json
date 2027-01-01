@@ -1,22 +1,30 @@
 {
-  "version": "0.7",
+  "version": "0.8",
   "id": "COZE",
-  "input_sha256": "029816e747f0cc887ef708468801aeb1613d0a5dd7a4aa5c44b3474af331355c",
-  "output_sha256": "3bcdedd78a343ddeb11ba748a9757d2db467fc1cd14e1371065843dd3f0ba759",
+  "input_sha256": "3bcdedd78a343ddeb11ba748a9757d2db467fc1cd14e1371065843dd3f0ba759",
+  "output_sha256": "9e18164ebebba13b9fdd5f1e3b5073a51d82a739f91fc198fcf93ae7b419c6c9",
   "edits": {
-    "dialogue": 68,
-    "labels": 16
+    "dialogue": 131,
+    "labels": 5
   },
   "files": 671,
-  "line_breaks": 180,
-  "all_controls_and_line_breaks": 180,
-  "fixed_slots": 68,
+  "line_breaks": 452,
+  "all_controls_and_line_breaks": 452,
+  "fixed_slots": 131,
   "graphics_containers": 2,
-  "changed_bytes_against_input": 6602,
-  "unique_result_texts": 66,
+  "changed_bytes_against_input": 13122,
+  "unique_result_texts": 128,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
   "changed_text_files": 1,
-  "max_line_px_dialogue_including_padding": 190
+  "max_line_px_dialogue_including_padding": 199,
+  "scan": {
+    "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
+    "measured": "line widths excluding right padding",
+    "samples": 2704,
+    "max_px": 214,
+    "over_limit": 0,
+    "limit": 219
+  }
 }

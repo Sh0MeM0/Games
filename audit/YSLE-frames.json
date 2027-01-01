@@ -1,813 +1,459 @@
 {
-  "base": "0.6",
-  "result": "0.7",
-  "startup": "DeSmuME 0.9.12, same initial 0.6 state at frame 5 before loading fonts. Inputs fixed. Compared all captures after each savestate load.",
-  "count": 93,
-  "identical": 81,
+  "base": "0.7",
+  "result": "0.8",
+  "startup": "DeSmuME 0.9.12 libretro, 0.7 title screen state. Excluded first screenshot after each load. Identical input sequence, n-01..n-39 of 0.8 correspond to n-22..n-60 of 0.7.",
+  "count": 44,
+  "identical": 42,
   "pairs": [
     {
-      "id": "n-01",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "options-01",
+      "reference07": "options-01",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-02",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "options-02",
+      "reference07": "options-02",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-03",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "options-03",
+      "reference07": "options-03",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-04",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "options-04",
+      "reference07": "options-04",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-05",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "options-05",
+      "reference07": "options-05",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-06",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-01",
+      "reference07": "n-22",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-07",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-02",
+      "reference07": "n-23",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-08",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-03",
+      "reference07": "n-24",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-09",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-04",
+      "reference07": "n-25",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-10",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-11",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-12",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-13",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-14",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-15",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-16",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-17",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-18",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-19",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-20",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-21",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-22",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-23",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-24",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-25",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-26",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-27",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-28",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-29",
-      "different": 232,
-      "bounds": [
-        4,
-        329,
-        72,
-        338
+      "capture": "n-05",
+      "reference07": "n-26",
+      "delta": 302,
+      "box": [
+        10,
+        370,
+        55,
+        382
       ],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-30",
-      "different": 232,
-      "bounds": [
-        4,
-        329,
-        72,
-        338
+      "capture": "n-06",
+      "reference07": "n-27",
+      "delta": 302,
+      "box": [
+        10,
+        370,
+        55,
+        382
       ],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-31",
-      "different": 232,
-      "bounds": [
-        4,
-        329,
-        72,
-        338
-      ],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-07",
+      "reference07": "n-28",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-32",
-      "different": 226,
-      "bounds": [
-        224,
-        330,
-        256,
-        353
-      ],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-08",
+      "reference07": "n-29",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-33",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-09",
+      "reference07": "n-30",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-34",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-10",
+      "reference07": "n-31",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-35",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-11",
+      "reference07": "n-32",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-36",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-12",
+      "reference07": "n-33",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-37",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-13",
+      "reference07": "n-34",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-38",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-14",
+      "reference07": "n-35",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-39",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-15",
+      "reference07": "n-36",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-40",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-16",
+      "reference07": "n-37",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-41",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-17",
+      "reference07": "n-38",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-42",
-      "different": 320,
-      "bounds": [
-        155,
-        330,
-        213,
-        353
-      ],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-18",
+      "reference07": "n-39",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-43",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-19",
+      "reference07": "n-40",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-44",
-      "different": 126,
-      "bounds": [
-        4,
-        329,
-        47,
-        338
-      ],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-20",
+      "reference07": "n-41",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-45",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-21",
+      "reference07": "n-42",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-46",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-22",
+      "reference07": "n-43",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-47",
-      "different": 366,
-      "bounds": [
-        155,
-        330,
-        218,
-        353
-      ],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-23",
+      "reference07": "n-44",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-48",
-      "different": 320,
-      "bounds": [
-        155,
-        330,
-        213,
-        353
-      ],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-24",
+      "reference07": "n-45",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-49",
-      "different": 366,
-      "bounds": [
-        155,
-        330,
-        218,
-        353
-      ],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-25",
+      "reference07": "n-46",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-50",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-26",
+      "reference07": "n-47",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-51",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-27",
+      "reference07": "n-48",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-52",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-28",
+      "reference07": "n-49",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-53",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-29",
+      "reference07": "n-50",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-54",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-30",
+      "reference07": "n-51",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-55",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-31",
+      "reference07": "n-52",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-56",
-      "different": 126,
-      "bounds": [
-        4,
-        329,
-        47,
-        338
-      ],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-32",
+      "reference07": "n-53",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-57",
-      "different": 366,
-      "bounds": [
-        155,
-        330,
-        218,
-        353
-      ],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-33",
+      "reference07": "n-54",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-58",
-      "different": 366,
-      "bounds": [
-        155,
-        330,
-        218,
-        353
-      ],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-34",
+      "reference07": "n-55",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-59",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-35",
+      "reference07": "n-56",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-60",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-36",
+      "reference07": "n-57",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-61",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-37",
+      "reference07": "n-58",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-62",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-38",
+      "reference07": "n-59",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     },
     {
-      "id": "n-63",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-64",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-65",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-66",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-67",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-68",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-69",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-70",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-71",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "n-72",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "options-01",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "options-02",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "options-03",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "options-04",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "options-05",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-01",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-02",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-03",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-04",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-05",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-06",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-07",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-08",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-09",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-10",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-11",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-12",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-13",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-14",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-15",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
-    },
-    {
-      "id": "ext-16",
-      "different": 0,
-      "bounds": [],
-      "changed_hp_pixels": 0,
-      "purple_delta": 0,
-      "new_colors": 0
+      "capture": "n-39",
+      "reference07": "n-60",
+      "delta": 0,
+      "box": [],
+      "outside": 0,
+      "hp_changed": 0,
+      "new_colors": 0,
+      "purple_delta": 0
     }
   ]
 }
