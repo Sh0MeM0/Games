@@ -16,10 +16,10 @@ func TestEmbeddedCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ids := map[string]bool{"CFRE": true, "COZE": true, "YSLE": true, "C6CE": true, "YBUE": true, "BRJE": true, "ANIE": true}
+	ids := map[string]bool{"CFRE": true, "COZE": true, "YSLE": true, "C6CE": true, "YBUE": true, "BRJE": true}
 	menu := titles(entries)
 	if len(menu) != len(ids) {
-		t.Fatalf("expected seven titles, got %d", len(menu))
+		t.Fatalf("expected six titles, got %d", len(menu))
 	}
 	for _, e := range menu {
 		if !ids[e.ID] {
@@ -73,10 +73,8 @@ func TestEmbeddedCatalog(t *testing.T) {
 
 func TestOutputNames(t *testing.T) {
 	for _, tc := range []struct{ id, src, dst string }{
-		{"ANIE", "Луч.nds", "Луч [RU 0.6.1].nds"},
-		{"ANIE", "Луч [RU 0.6].NDS", "Луч [RU 0.6.1].nds"},
-		{"C6CE", "Космос.nds", "Космос [RU 0.2].nds"},
-		{"BRJE", "Хроники [RU 0.1a].nds", "Хроники [RU 0.2].nds"},
+		{"C6CE", "Космос.nds", "Космос [RU 0.3].nds"},
+		{"BRJE", "Хроники [RU 0.2].nds", "Хроники [RU 0.3].nds"},
 	} {
 		if got := (Entry{ID: tc.id}).destination(tc.src); got != tc.dst {
 			t.Errorf("%s: got %q, want %q", tc.id, got, tc.dst)
@@ -84,8 +82,7 @@ func TestOutputNames(t *testing.T) {
 	}
 }
 
-// RU_TEST_INPUTS contains one previous Russian .nds per ID (0.6 for ANIE,
-// 0.1a for the other six). Original USA copies are not required for this test.
+// RU_TEST_INPUTS contains one RU 0.2 .nds per ID and YBUE-0.2.1.nds.
 func TestLocalCopies(t *testing.T) {
 	dir := os.Getenv("RU_TEST_INPUTS")
 	if dir == "" {
@@ -102,7 +99,11 @@ func TestLocalCopies(t *testing.T) {
 			continue
 		}
 		t.Run(entry.ID, func(t *testing.T) {
-			src := filepath.Join(dir, entry.ID+".nds")
+			id := entry.ID
+			if entry.previous() == "0.2.1" {
+				id += "-0.2.1"
+			}
+			src := filepath.Join(dir, id+".nds")
 			job, err := prep(src)
 			if err != nil {
 				t.Fatal(err)
@@ -110,7 +111,7 @@ func TestLocalCopies(t *testing.T) {
 			if job.game != entry || digest(job.result) != entry.Output {
 				t.Fatal("Unexpected output digest or patch")
 			}
-			if job.dst != filepath.Join(dir, entry.ID+" [RU "+entry.version()+"].nds") {
+			if job.dst != filepath.Join(dir, id+" [RU "+entry.version()+"].nds") {
 				t.Fatalf("Unexpected destination %q", job.dst)
 			}
 			job.dst = filepath.Join(t.TempDir(), "Проверка "+entry.ID+".nds")

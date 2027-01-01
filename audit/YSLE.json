@@ -1,14 +1,49 @@
 {
-  "revised": 964,
-  "94": 1241,
-  "repeat": 144,
-  "translated": 729,
-  "95": 414,
-  "96": 38,
-  "changed_bytes": 55143,
-  "changed_fields": 1693,
+  "revised": 351,
+  "94": 23,
+  "translated": 1926,
+  "95": 822,
+  "repeat": 415,
+  "96": 1432,
+  "marked": 51,
+  "changed_bytes": 81451,
+  "changed_fields": 2277,
   "outside": 0,
   "controls_shifted": 0,
   "newlines_shifted": 0,
-  "sha256": "157719a06da2d166b181746de7b498f7ae207c37baf3ff1196aa78de4aef198e"
+  "sha256": "7ccd9d24fe079a3f9cc394449450ecd4fd6011ea3cd65b8ffc295745ffb8ccca",
+  "source_sha256": "157719a06da2d166b181746de7b498f7ae207c37baf3ff1196aa78de4aef198e",
+  "files": 172,
+  "lines": 4491,
+  "size": 268435456,
+  "newlines": 2214,
+  "fonts": {
+    "2": {
+      "lines": 4491,
+      "unique_codes": 76,
+      "max_visible_px": 118,
+      "max_padded_px": 118,
+      "max_baseline_px": 134,
+      "missing": 0
+    },
+    "3": {
+      "lines": 4491,
+      "unique_codes": 76,
+      "max_visible_px": 141,
+      "max_padded_px": 141,
+      "max_baseline_px": 160,
+      "missing": 0
+    }
+  },
+  "equivalent_frames": 51,
+  "hp": {
+    "Rajiv": [
+      130,
+      112
+    ],
+    "Naja": [
+      150,
+      112
+    ]
+  }
 }

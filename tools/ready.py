@@ -28,18 +28,17 @@ def patch(old,blob):
 def store(z,name,d):
  zi=zipfile.ZipInfo(name,(2027,1,1,7,30,0));zi.create_system=3
  z.writestr(zi,d,compress_type=zipfile.ZIP_DEFLATED,compresslevel=2)
-def run(single,src):
+def run(src):
  index=json.loads((P/'index.json').read_text())
- assert len(index)==14
- archive='Luminous-Arc-RU-0.6.1.zip' if single else 'NDS-6-RU-Ready-0.2.zip'
- readme='Luminous Arc 0.6.1. Исправлен фон настроек и выбор значений с титульного экрана.' if single else 'Шесть RPG для Nintendo DS. Русская тестовая версия 0.2.'
+ assert len(index)==13 and index[-1]["ID"]=="YBUE"
+ archive='NDS-6-RU-Ready-0.3.zip'
+ readme='Шесть RPG для Nintendo DS. Русская тестовая версия 0.3.'
  sums=''
  with zipfile.ZipFile(src) as z,zipfile.ZipFile(archive,'w')as result:
   for row in index[1::2]:
-   if (row['ID']=='ANIE')!=single:continue
    stem=row['Patch'].split('-RU-')[0]
-   name='Nintendo DS/Luminous Arc [RU 0.6].nds' if single else stem+'-RU-0.1.nds'
-   out='Luminous-Arc-RU-0.6.1.nds'if single else stem+'-RU-0.2.nds'
+   name=stem+'-RU-0.2.nds'
+   out=stem+'-RU-0.3.nds'
    old=z.read(name)
    assert sha(old)==row['Input']
    d=patch(old,(P/row['Patch']).read_bytes());del old
@@ -47,11 +46,10 @@ def run(single,src):
    sums+=row['Output']+'  '+out+'\n'
    store(result,out,d);del d
    print(out,flush=True)
-  assert sums.count('\n')==(1 if single else 6)
+  assert sums.count('\n')==6
   store(result,'SHA256SUMS.txt',sums.encode())
   store(result,'README-RU.txt',(readme+'\r\nПеревод частичный. Распакуйте архив и откройте нужный .nds в эмуляторе.\r\nПеред переносом обычного сохранения сделайте его копию. Эмулятор ищет .sav или .dsv по имени игры.\r\nНе загружайте моментальное состояние эмулятора от другой версии.\r\n').encode('utf-8-sig'))
  with open(archive,'rb')as f:print(archive,hashlib.file_digest(f,'sha256').hexdigest(),flush=True)
 if __name__=='__main__':
  if not __debug__:raise SystemExit('Run without -O')
- if sys.argv[2]!='-':run(True,sys.argv[2])
- if sys.argv[1]!='-':run(False,sys.argv[1])
+ run(sys.argv[1])

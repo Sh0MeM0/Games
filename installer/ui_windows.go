@@ -16,7 +16,7 @@ var (
 	errorCode = dlg.NewProc("CommDlgExtendedError")
 )
 
-const title = "Nintendo DS   •   Семь RPG   •   Русификатор " + packageVersion
+const title = "Nintendo DS   •   Шесть RPG   •   Русификатор " + packageVersion
 
 func u(s string) *uint16 { v, _ := syscall.UTF16PtrFromString(s); return v }
 func box(s string, flags uintptr) uintptr {
@@ -69,7 +69,7 @@ func run() error {
 	if len(os.Args) == 2 {
 		path = os.Args[1]
 	} else {
-		intro := "Выберите распакованный образ .nds одной из семи игр.\n"
+		intro := "Выберите распакованный образ .nds одной из шести игр.\n"
 		index, e := list()
 		if e != nil {
 			return e
@@ -77,7 +77,7 @@ func run() error {
 		for _, p := range titles(index) {
 			intro += "\n•  " + p.Name + "   (RU " + p.version() + ")"
 		}
-		if box(intro+"\n\nПодойдёт исходная версия USA или предыдущий перевод RU 0.1a. Для Luminous Arc подойдёт USA или RU 0.6. Установщик сам выберет патч по контрольной сумме.\n\nЗакройте эмулятор и сделайте резервную копию сохранения. Переводы частичные. В играх остались английские надписи и диалоги, возможны ошибки.", 0x41) != 1 {
+		if box(intro+"\n\nПодойдёт исходная версия USA или предыдущий перевод RU 0.2. Для Blue Dragon также подходит RU 0.2.1. Установщик сам выберет патч по контрольной сумме.\n\nЗакройте эмулятор и сделайте резервную копию сохранения. Переводы частичные. В играх остались английские надписи и диалоги, возможны ошибки.", 0x41) != 1 {
 			return nil
 		}
 		path, e = pick()

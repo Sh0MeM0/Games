@@ -1,15 +1,54 @@
 {
-  "text_only_sha256": "973b1bbab68f8c31f0b5e66e4b4c4206ec8978a150f65a0a0ac37b990cbd2b35",
-  "button_areas": 53,
-  "button_labels": 12,
-  "button_bytes_changed": 6918,
-  "base_sha256": "bcbb457f5b39cb90b45db477fa5918d88d0c1bbb0f0ce9b305b484cde9fdc1f0",
-  "result_sha256": "47f581373e65d99245cc3dd6bcc42112761d47f933bbd27d5732ceae15cf74b0",
+  "text_only_sha256": "5ac5cd888738a116e1c79819f16c8b54904806c7bb65d0d807e4f8ce80a80578",
+  "button_areas": 144,
+  "button_labels": 51,
+  "button_bytes_changed": 14633,
+  "base_sha256": "47f581373e65d99245cc3dd6bcc42112761d47f933bbd27d5732ceae15cf74b0",
+  "result_sha256": "2af69e81f761a0ded46020c719d7b767a4a6665a55d40e1685918ba666d5b755",
   "file_size": 134217728,
   "records_total": 27707,
-  "records_changed": 880,
-  "bytes_changed": 21835,
-  "different_strings": 515,
-  "newlines_kept": 516,
-  "waits_kept": 67
+  "records_changed": 1804,
+  "bytes_changed": 38496,
+  "different_strings": 1140,
+  "newlines_kept": 1042,
+  "waits_kept": 203,
+  "textures_changed": 53,
+  "pixel_indices_changed": 27342,
+  "archive_entries_checked": 25258,
+  "preserved_terminators": 1804,
+  "non_whitelisted_bytes_changed": 0,
+  "control_position_changes": 0,
+  "palette_changes": 0,
+  "fields_with_prior_cyrillic": 60,
+  "text_by_bank": {
+    "2617": 1,
+    "2649": 119,
+    "2669": 244,
+    "2696": 1,
+    "2697": 114,
+    "2698": 285,
+    "2702": 118
+  },
+  "script_fields": 922,
+  "longest_new_line": 29,
+  "longest_new_dialog_line": 28,
+  "counts": {
+    "text_bytes": 38496,
+    "likely_english": 15509,
+    "initial_likely_english": 16102
+  },
+  "changed_event_titles": 295,
+  "qa": {
+    "paired_frames": 59,
+    "menu": 21,
+    "combat": 38,
+    "novel_menu_colors": 0,
+    "unrelated_pixel_changes": 0,
+    "target_overlay_rgb_values_not_in_0.2_frame": 17,
+    "hp": [
+      146,
+      134
+    ],
+    "damage_dodo": 13
+  }
 }

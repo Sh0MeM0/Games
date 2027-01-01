@@ -1,8 +1,23 @@
 {
-  "fields": 807,
-  "tags_and_placeholders": 276,
-  "script_bytes": 14272,
-  "intro_bytes_unpacked": 26,
-  "intro_bytes_raw": 136,
-  "hash": "fa5f4ff92e7a3a07e2dc221b8bf6baccf87800ae7500ba773e32978605e918e0"
+  "version": "0.3",
+  "id": "CFRE",
+  "input_sha256": "fa5f4ff92e7a3a07e2dc221b8bf6baccf87800ae7500ba773e32978605e918e0",
+  "output_sha256": "b7bec02a40be581e14cb453547bf972c94922a09c3ef0bbdbece72879b34cb24",
+  "edits": {
+    "dialogue": 2431,
+    "aux": 845,
+    "labels": 8
+  },
+  "files": 8872,
+  "line_breaks": 2485,
+  "all_controls_and_line_breaks": 4765,
+  "fixed_slots": 3276,
+  "graphics_containers": 1,
+  "changed_bytes_against_input": 156332,
+  "unique_result_texts": 2870,
+  "outside_permitted_ranges": 0,
+  "shifted_commands": 0,
+  "palettes_unchanged": true,
+  "changed_text_files": 136,
+  "max_line_px_dialogue_including_padding": 230
 }

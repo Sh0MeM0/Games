@@ -1,0 +1,26 @@
+{
+  "version": "0.3",
+  "id": "YBUE",
+  "input_sha256": "09cdf866202a24e1e2ad6ad5a155a5d17a7ca1a1b0f189302c0165e9c4577449",
+  "output_sha256": "9819e813861694066ee25ee828d27da2ffd030228907d2d4f18068f257e93888",
+  "edits": {
+    "dialogue": 3992,
+    "maps": 6245,
+    "labels": 209
+  },
+  "files": 4852,
+  "line_breaks": 96,
+  "all_controls_and_line_breaks": 13324,
+  "fixed_slots": 3992,
+  "map_slots": 6245,
+  "map_containers": 221,
+  "graphics_containers": 5,
+  "tutorial_images": 67,
+  "changed_bytes_against_input": 9489707,
+  "unique_result_texts": 3513,
+  "outside_permitted_ranges": 0,
+  "shifted_commands": 0,
+  "palettes_unchanged": true,
+  "changed_text_files": 194,
+  "max_word_px_first_line_autoflow": 96
+}

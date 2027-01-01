@@ -21,23 +21,16 @@ var resources embed.FS
 type Entry struct{ Name, ID, Input, Output, Patch string }
 
 const (
-	packageVersion = "0.2"
-	luminousArc    = "ANIE"
-	gameCount      = 7
+	packageVersion = "0.3"
+	gameCount      = 6
 )
 
-func (e Entry) version() string {
-	if e.ID == luminousArc {
-		return "0.6.1"
-	}
-	return packageVersion
-}
-
+func (e Entry) version() string { return packageVersion }
 func (e Entry) previous() string {
-	if e.ID == luminousArc {
-		return "0.6"
+	if e.ID == "YBUE" && strings.Contains(e.Patch, "-RU-0.2.1-to-") {
+		return "0.2.1"
 	}
-	return "0.1a"
+	return "0.2"
 }
 
 func (e Entry) destination(path string) string {
@@ -65,10 +58,10 @@ func list() ([]Entry, error) {
 	return index, nil
 }
 
-// Each title has two inputs (USA first, previous RU second) and one output.
+// Each title has USA and RU 0.2 inputs. Blue Dragon also accepts 0.2.1.
 // Entries do not need to be adjacent. Only a full SHA-256 match selects a patch.
 func validIndex(entries []Entry) bool {
-	if len(entries) != gameCount*2 {
+	if len(entries) != gameCount*2+1 {
 		return false
 	}
 	counts := make(map[string]int)
@@ -83,7 +76,11 @@ func validIndex(entries []Entry) bool {
 				return false
 			}
 		}
-		if inputs[e.Input] || counts[e.ID] >= 2 || (counts[e.ID] > 0 && outputs[e.ID] != e.Output) {
+		limit := 2
+		if e.ID == "YBUE" {
+			limit = 3
+		}
+		if inputs[e.Input] || counts[e.ID] >= limit || (counts[e.ID] > 0 && outputs[e.ID] != e.Output) {
 			return false
 		}
 		counts[e.ID]++
