@@ -1,6 +1,6 @@
 {
   "name": "ecovodproekt-relay",
-  "version": "1.4.19",
+  "version": "1.4.21",
   "private": true,
   "description": "In-memory encrypted packet switch for EcoVodProekt",
   "engines": {
