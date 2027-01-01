@@ -1,0 +1,105 @@
+{
+  "code": "YBUE",
+  "size": 134217728,
+  "source_sha256": "e009771fe01ed8eb4b6e1d276ea1d629ec81cc78d628cf8f0c441fcdc01e65e1",
+  "target_sha256": "09cdf866202a24e1e2ad6ad5a155a5d17a7ca1a1b0f189302c0165e9c4577449",
+  "files": {
+    "1221": {
+      "name": "map/gss/gss11.e",
+      "start": 38090752,
+      "end": 38117852,
+      "slot": 27100,
+      "lz10_bytes_used": 27086,
+      "padding": 14,
+      "decompressed_size": 53880,
+      "field_offsets_sizes_ids": [
+        [
+          53036,
+          70,
+          0
+        ]
+      ],
+      "differing_unpacked_bytes": 39,
+      "outside_fields": 0
+    },
+    "1223": {
+      "name": "map/gss/gss12.e",
+      "start": 38145024,
+      "end": 38176288,
+      "slot": 31264,
+      "lz10_bytes_used": 31206,
+      "padding": 58,
+      "decompressed_size": 58020,
+      "field_offsets_sizes_ids": [
+        [
+          56204,
+          320,
+          0
+        ],
+        [
+          56526,
+          138,
+          1
+        ],
+        [
+          56666,
+          142,
+          2
+        ],
+        [
+          56810,
+          138,
+          3
+        ],
+        [
+          56950,
+          84,
+          4
+        ]
+      ],
+      "differing_unpacked_bytes": 503,
+      "outside_fields": 0
+    },
+    "1227": {
+      "name": "map/gss/gss14.e",
+      "start": 38262784,
+      "end": 38292384,
+      "slot": 29600,
+      "lz10_bytes_used": 29562,
+      "padding": 38,
+      "decompressed_size": 60544,
+      "field_offsets_sizes_ids": [
+        [
+          58820,
+          54,
+          0
+        ],
+        [
+          58876,
+          82,
+          1
+        ],
+        [
+          58960,
+          188,
+          2
+        ],
+        [
+          59150,
+          72,
+          3
+        ]
+      ],
+      "differing_unpacked_bytes": 268,
+      "outside_fields": 0
+    }
+  },
+  "records": 10,
+  "preserved_controls": 4,
+  "header_equal": true,
+  "fat_equal": true,
+  "bytes_outside_files_changed": 0,
+  "bytes_outside_fields_after_unpack_changed": 0,
+  "decoder": "independent LZ10",
+  "passed": true
+}
