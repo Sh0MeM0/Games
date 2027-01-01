@@ -2,10 +2,12 @@
 // The primary network is never reconfigured when an optional relay is added.
 async function managed(config,key,handler,options={}){
   const {startHost,settings}=require('./internet.cjs')
-  if(config.mode!=='auto')return startHost(config,key,handler,options)
   // The Internet worker handles only direct sockets. HTTPS runs independently
   // in the parent, where Electron has access to the Windows network session.
   const {legacyHints,report,http,fallback,browser,tab,native,enableCloud,socketURL,...worker}=options
+  // IPC cannot clone callbacks. Keep the service hooks in the parent for
+  // every mode, including manual direct and relay connections.
+  if(config.mode!=='auto')return startHost(config,key,handler,worker)
   let relay,listener,closed=false,requested='',error='',timer,generation=0,backup,identity,stream
   const primary=await startHost({mode:'auto'},key,handler,worker)
   function state(){

@@ -26,7 +26,7 @@ async function run(){
     peer:mode==='client'?{mode:'relay',id:'пример'}:null,
     invite:mode==='join'?{link:'orbita://join/v2#example'}:null,
     sync:mode==='client'?{online:false,lastSync:Date.now()-400000,pending:2,conflicts:0}:null}
-   window.orbit={print:async()=>{},status:async()=>info,onVisibility:()=>()=>{},call:async(action,payload)=>{
+   window.orbit={publishUpdate:async()=>info,print:async()=>{},status:async()=>info,onVisibility:()=>()=>{},call:async(action,payload)=>{
     const resp=await fetch('./rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,payload,token:mode==='client'?'2':'1'})})
     const result=await resp.json()
     if(result.error)throw Error(result.error)
