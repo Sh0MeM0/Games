@@ -1,13 +1,13 @@
 {
-  "base": "0.8",
-  "result": "0.9",
+  "base": "0.9",
+  "result": "0.10",
   "startup": "DeSmuME 0.9.12 libretro, 0.7 title screen state. Excluded first screenshot after each load. Same input sequence and frame indices.",
   "count": 44,
   "identical": 44,
   "pairs": [
     {
       "capture": "options-01",
-      "reference08": "options-01",
+      "reference09": "options-01",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -17,7 +17,7 @@
     },
     {
       "capture": "options-02",
-      "reference08": "options-02",
+      "reference09": "options-02",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -27,7 +27,7 @@
     },
     {
       "capture": "options-03",
-      "reference08": "options-03",
+      "reference09": "options-03",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -37,7 +37,7 @@
     },
     {
       "capture": "options-04",
-      "reference08": "options-04",
+      "reference09": "options-04",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -47,7 +47,7 @@
     },
     {
       "capture": "options-05",
-      "reference08": "options-05",
+      "reference09": "options-05",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -57,7 +57,7 @@
     },
     {
       "capture": "n-01",
-      "reference08": "n-01",
+      "reference09": "n-01",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -67,7 +67,7 @@
     },
     {
       "capture": "n-02",
-      "reference08": "n-02",
+      "reference09": "n-02",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -77,7 +77,7 @@
     },
     {
       "capture": "n-03",
-      "reference08": "n-03",
+      "reference09": "n-03",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -87,7 +87,7 @@
     },
     {
       "capture": "n-04",
-      "reference08": "n-04",
+      "reference09": "n-04",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -97,7 +97,7 @@
     },
     {
       "capture": "n-05",
-      "reference08": "n-05",
+      "reference09": "n-05",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -107,7 +107,7 @@
     },
     {
       "capture": "n-06",
-      "reference08": "n-06",
+      "reference09": "n-06",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -117,7 +117,7 @@
     },
     {
       "capture": "n-07",
-      "reference08": "n-07",
+      "reference09": "n-07",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -127,7 +127,7 @@
     },
     {
       "capture": "n-08",
-      "reference08": "n-08",
+      "reference09": "n-08",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -137,7 +137,7 @@
     },
     {
       "capture": "n-09",
-      "reference08": "n-09",
+      "reference09": "n-09",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -147,7 +147,7 @@
     },
     {
       "capture": "n-10",
-      "reference08": "n-10",
+      "reference09": "n-10",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -157,7 +157,7 @@
     },
     {
       "capture": "n-11",
-      "reference08": "n-11",
+      "reference09": "n-11",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -167,7 +167,7 @@
     },
     {
       "capture": "n-12",
-      "reference08": "n-12",
+      "reference09": "n-12",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -177,7 +177,7 @@
     },
     {
       "capture": "n-13",
-      "reference08": "n-13",
+      "reference09": "n-13",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -187,7 +187,7 @@
     },
     {
       "capture": "n-14",
-      "reference08": "n-14",
+      "reference09": "n-14",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -197,7 +197,7 @@
     },
     {
       "capture": "n-15",
-      "reference08": "n-15",
+      "reference09": "n-15",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -207,7 +207,7 @@
     },
     {
       "capture": "n-16",
-      "reference08": "n-16",
+      "reference09": "n-16",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -217,7 +217,7 @@
     },
     {
       "capture": "n-17",
-      "reference08": "n-17",
+      "reference09": "n-17",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -227,7 +227,7 @@
     },
     {
       "capture": "n-18",
-      "reference08": "n-18",
+      "reference09": "n-18",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -237,7 +237,7 @@
     },
     {
       "capture": "n-19",
-      "reference08": "n-19",
+      "reference09": "n-19",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -247,7 +247,7 @@
     },
     {
       "capture": "n-20",
-      "reference08": "n-20",
+      "reference09": "n-20",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -257,7 +257,7 @@
     },
     {
       "capture": "n-21",
-      "reference08": "n-21",
+      "reference09": "n-21",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -267,7 +267,7 @@
     },
     {
       "capture": "n-22",
-      "reference08": "n-22",
+      "reference09": "n-22",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -277,7 +277,7 @@
     },
     {
       "capture": "n-23",
-      "reference08": "n-23",
+      "reference09": "n-23",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -287,7 +287,7 @@
     },
     {
       "capture": "n-24",
-      "reference08": "n-24",
+      "reference09": "n-24",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -297,7 +297,7 @@
     },
     {
       "capture": "n-25",
-      "reference08": "n-25",
+      "reference09": "n-25",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -307,7 +307,7 @@
     },
     {
       "capture": "n-26",
-      "reference08": "n-26",
+      "reference09": "n-26",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -317,7 +317,7 @@
     },
     {
       "capture": "n-27",
-      "reference08": "n-27",
+      "reference09": "n-27",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -327,7 +327,7 @@
     },
     {
       "capture": "n-28",
-      "reference08": "n-28",
+      "reference09": "n-28",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -337,7 +337,7 @@
     },
     {
       "capture": "n-29",
-      "reference08": "n-29",
+      "reference09": "n-29",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -347,7 +347,7 @@
     },
     {
       "capture": "n-30",
-      "reference08": "n-30",
+      "reference09": "n-30",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -357,7 +357,7 @@
     },
     {
       "capture": "n-31",
-      "reference08": "n-31",
+      "reference09": "n-31",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -367,7 +367,7 @@
     },
     {
       "capture": "n-32",
-      "reference08": "n-32",
+      "reference09": "n-32",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -377,7 +377,7 @@
     },
     {
       "capture": "n-33",
-      "reference08": "n-33",
+      "reference09": "n-33",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -387,7 +387,7 @@
     },
     {
       "capture": "n-34",
-      "reference08": "n-34",
+      "reference09": "n-34",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -397,7 +397,7 @@
     },
     {
       "capture": "n-35",
-      "reference08": "n-35",
+      "reference09": "n-35",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -407,7 +407,7 @@
     },
     {
       "capture": "n-36",
-      "reference08": "n-36",
+      "reference09": "n-36",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -417,7 +417,7 @@
     },
     {
       "capture": "n-37",
-      "reference08": "n-37",
+      "reference09": "n-37",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -427,7 +427,7 @@
     },
     {
       "capture": "n-38",
-      "reference08": "n-38",
+      "reference09": "n-38",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -437,7 +437,7 @@
     },
     {
       "capture": "n-39",
-      "reference08": "n-39",
+      "reference09": "n-39",
       "delta": 0,
       "box": [],
       "outside": 0,

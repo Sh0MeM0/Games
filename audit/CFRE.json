@@ -1,22 +1,26 @@
 {
-  "version": "0.9",
+  "version": "0.10",
   "id": "CFRE",
-  "input_sha256": "aadc3da39481472b9b7bcfca3876b246fa880886660da09716cf5861b2def4a1",
-  "output_sha256": "3d97007182dde5cf9278bd4f8689f40ee6bbcacc412b2fbb47265947bdbd8cf4",
+  "input_sha256": "3d97007182dde5cf9278bd4f8689f40ee6bbcacc412b2fbb47265947bdbd8cf4",
+  "output_sha256": "4881afa24516f419267917e028631d1a8e49d57fafc2949f848e12ebde1f6ed5",
   "edits": {
-    "dialogue": 104
+    "dialogue": 119,
+    "command": 52,
+    "command_desc": 28,
+    "passive_desc": 26,
+    "tutorial": 41
   },
   "files": 8872,
-  "line_breaks": 146,
-  "all_controls_and_line_breaks": 250,
-  "fixed_slots": 104,
-  "changed_bytes_against_input": 3690,
-  "unique_result_texts": 102,
+  "line_breaks": 468,
+  "all_controls_and_line_breaks": 718,
+  "fixed_slots": 266,
+  "changed_bytes_against_input": 6222,
+  "unique_result_texts": 265,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 38,
-  "max_line_px_dialogue_including_padding": 228,
+  "changed_text_files": 36,
+  "max_line_px_dialogue_including_padding": 230,
   "scan": {
     "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
     "measured": "line widths excluding right padding",
@@ -24,7 +28,28 @@
     "max_px": 220,
     "over_limit": 0,
     "limit": 220,
-    "additional_tables": {}
+    "additional_tables": {
+      "command": {
+        "line_count": 52,
+        "limit_px": 48,
+        "max_px": 42
+      },
+      "command_desc": {
+        "line_count": 46,
+        "limit_px": 215,
+        "max_px": 188
+      },
+      "passive_desc": {
+        "line_count": 52,
+        "limit_px": 217,
+        "max_px": 217
+      },
+      "tutorial": {
+        "line_count": 284,
+        "limit_px": 220,
+        "max_px": 214
+      }
+    }
   },
   "story_check": {
     "fields_by_container": {
@@ -40,11 +65,11 @@
     "fonts": [
       {
         "font_table": 8860,
-        "visible_characters": 4818,
+        "visible_characters": 12186,
         "missing": [],
-        "distinct_codes": 66,
+        "distinct_codes": 90,
         "raster_overlap_count": 0,
-        "max_right_edge": 218
+        "max_right_edge": 220
       }
     ]
   }

@@ -1,26 +1,26 @@
 {
-  "sha256": "e5bc3b55fbe02997256d4fdb4da91969a76b3aff8a49858a8cb2bef79c2640aa",
+  "sha256": "7d22af0db2be6b013bb0b873f42bb7a5ec7ba62bcc9de07c8ff2c4bd67b14911",
   "embedded_files": {
-    "Blue-Dragon-Awakened-Shadow-RU-0.8-to-RU-0.9.bps": "bad5684a9abe12f789ebbdae006917e6bc42fe0b2cc667336269c801ab0a31ac",
-    "Blue-Dragon-Awakened-Shadow-USA-to-RU-0.9.bps": "b65b808cf8dd5ec4ab1496a771b394c922960086a734f1df80b2a75f13965c5e",
-    "Infinite-Space-RU-0.8-to-RU-0.9.bps": "276f148bb6baaaba8cd51af8b7510e30ff0016549fa45f39b1e041bea99a5035",
-    "Infinite-Space-USA-to-RU-0.9.bps": "f4bf88f0a8f16e39f8b1c9f83f88a125e8af54ff935a4f68290baa720a7770b4",
-    "Radiant-Historia-RU-0.8-to-RU-0.9.bps": "943145bcb636e0c1694545f2124bd8e7e6d2ef92c24427abe181b6d3253d9fce",
-    "Radiant-Historia-USA-to-RU-0.9.bps": "023b80742d9ac80ec5d01f29165e9581efbb980156035245834728830f660d13",
-    "Sands-of-Destruction-RU-0.8-to-RU-0.9.bps": "c19a35c6f68d3c6fdec8778a2a695ff4bf304654f3c2a2924e9dc487e03fec98",
-    "Sands-of-Destruction-USA-to-RU-0.9.bps": "a8a456ac30b53fae0bdeec5e908736e5119444036bd5e9eac1678bbebb55ddc6",
-    "Super-Robot-Taisen-OG-Saga-Endless-Frontier-RU-0.8-to-RU-0.9.bps": "05f46b00a7c755efa290eaf2439e96f80e32ef7d317a60de30e841def80e5538",
-    "Super-Robot-Taisen-OG-Saga-Endless-Frontier-USA-to-RU-0.9.bps": "50654ae48a5ef5fba9e96ad1c78236fe0829353dd4425e0decb0d9e2bd21e363",
-    "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-RU-0.8-to-RU-0.9.bps": "e83a328ceae35bacf30bcda1ed73dc82afed755618ec5de446b39cece534f657",
-    "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-USA-to-RU-0.9.bps": "edff30bf7e78805c78374f358514f7be843f6eb03e871e6b5296aa52760104ce",
-    "index.json": "d0b73378ead90f39edd3d5db58e6692d2993c1c0ac591ec0885dcf7ed368e20f"
+    "Blue-Dragon-Awakened-Shadow-RU-0.9-to-RU-0.10.bps": "7992b32d93165e35217aaa12cbc7dbb3a034a3663a10fa73cd56a2737c98e17d",
+    "Blue-Dragon-Awakened-Shadow-USA-to-RU-0.10.bps": "d39c3aa070dbaf4c5715cf8acd89af3ba693ab9b74f1df23bb3acde124843de6",
+    "Infinite-Space-RU-0.9-to-RU-0.10.bps": "f1957e7e3809c6aa1ffe41aa31966bb2130adca70587c0ce16bb7afb83f81971",
+    "Infinite-Space-USA-to-RU-0.10.bps": "ae8d60ca0b271726688006bb5bb98732a394c4a1c1d01745c0be476a34073460",
+    "Radiant-Historia-RU-0.9-to-RU-0.10.bps": "db2b5b5a312490116ddb1d7123b3fc671232268389944a3b9ed1bddd5e127961",
+    "Radiant-Historia-USA-to-RU-0.10.bps": "7eed1f8caef6312250de5cf99cdadfb069874dc7db22f9e9a67bd6a05d25c98d",
+    "Sands-of-Destruction-RU-0.9-to-RU-0.10.bps": "8fb997d94985bcf15dc16de0fb4862a2b079810054a5d404c6d86643d6d83760",
+    "Sands-of-Destruction-USA-to-RU-0.10.bps": "588def381c50292c79a0ba5e991dcbe473f7f66363cc0e2420b6d242abed5bea",
+    "Super-Robot-Taisen-OG-Saga-Endless-Frontier-RU-0.9-to-RU-0.10.bps": "ee65cf6e097598897fbb4058e1aee0ac35d50374c19db83efc36970d9ba651f6",
+    "Super-Robot-Taisen-OG-Saga-Endless-Frontier-USA-to-RU-0.10.bps": "7b234b8b3d4a943b6e8ad37861d654adba2c84f5b9d1561b8d018f23ce5fc3b0",
+    "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-RU-0.9-to-RU-0.10.bps": "4ae389f75fc1ae9cc628ca99287e4cc13f44cbaa95cb6f7e0ca9733bd00b9094",
+    "The-Wizard-of-Oz-Beyond-the-Yellow-Brick-Road-USA-to-RU-0.10.bps": "15b9e71736e9f69fe45095733f3c4925958500afabfaa30be735615d7e02b04c",
+    "index.json": "ff3091ebadd3a79f81bc1a00aa2a8c85d348fa98d0ec2d5807bfad7d67d39b80"
   },
   "output_crc32": {
-    "BRJE": "90CBCA4E",
-    "C6CE": "BE11825C",
-    "CFRE": "34B6378D",
-    "COZE": "BC76B9EB",
-    "YBUE": "8052F788",
-    "YSLE": "0CD1E66B"
+    "BRJE": "00A98E88",
+    "C6CE": "C1C384E8",
+    "CFRE": "CB8B993E",
+    "COZE": "3750073B",
+    "YBUE": "D36654EB",
+    "YSLE": "3BB3551B"
   }
 }

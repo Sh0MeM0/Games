@@ -1,7 +1,7 @@
 {
   "title": "C6CE",
-  "base": "0.8",
-  "test": "0.9",
+  "base": "0.9",
+  "test": "0.10",
   "scene": "first battle",
   "first_capture": 0,
   "captured_pairs": 98,
@@ -10,8 +10,8 @@
   "pixels_outside_caption_rectangles": 0,
   "patrol_check": {
     "title": "C6CE",
-    "base": "0.8",
-    "test": "0.9",
+    "base": "0.9",
+    "test": "0.10",
     "scene": "patrol battle",
     "start": "Same-version state immediately after the first battle",
     "captured_pairs": 20,

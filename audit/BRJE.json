@@ -1,41 +1,43 @@
 {
-  "text_only_sha256": "748cc6ec89ec6efbc3117484717b3f3a8add9de205b14c277a45b99a5925bb42",
-  "button_areas": 2,
+  "text_only_sha256": "18547fb3beb406efc03d2dce231d7f5c57c25d30e3a69f88566b08d633d4492f",
+  "button_areas": 6,
   "button_labels": 2,
-  "button_bytes_changed": 239,
-  "base_sha256": "9815cc4914145697ee9f27c4c378943958b391d3c32676b4ee2f577b7c2b8d18",
-  "result_sha256": "6d8353c96a1f5e47dcc83866f98fdb666745619f1db2d9ad6760733ee04b922d",
+  "button_bytes_changed": 465,
+  "base_sha256": "6d8353c96a1f5e47dcc83866f98fdb666745619f1db2d9ad6760733ee04b922d",
+  "result_sha256": "0674e1ae34253663d8bcc9c66a1ef71c988d77897eb0a9058934ce0ed14787b6",
   "file_size": 134217728,
   "records_total": 27707,
-  "records_changed": 8203,
-  "bytes_changed": 390473,
-  "different_strings": 8103,
-  "newlines_kept": 12648,
-  "waits_kept": 3244,
-  "textures_changed": 1,
-  "pixel_indices_changed": 489,
+  "records_changed": 2883,
+  "bytes_changed": 111627,
+  "different_strings": 2859,
+  "newlines_kept": 4806,
+  "waits_kept": 1141,
+  "textures_changed": 3,
+  "pixel_indices_changed": 639,
   "archive_entries_checked": 25258,
-  "preserved_terminators": 8203,
+  "preserved_terminators": 2883,
   "non_whitelisted_bytes_changed": 0,
   "control_position_changes": 0,
   "palette_changes": 0,
-  "fields_with_prior_cyrillic": 0,
-  "text_by_bank": {},
-  "script_fields": 8203,
+  "fields_with_prior_cyrillic": 2877,
+  "text_by_bank": {
+    "2699": 1
+  },
+  "script_fields": 2882,
   "longest_new_line": 28,
   "longest_new_dialog_line": 28,
   "counts": {
+    "text_bytes": 111627,
     "likely_english": 158,
-    "initial_likely_english": 7639,
-    "text_bytes": 390473
+    "initial_likely_english": 158
   },
   "changed_event_titles": 0,
   "independent_recheck": {
-    "texture_pixels": 489,
-    "ranges": 8204,
-    "item_or_objective_fields": 0,
-    "narrative_11922_14000": 1381,
-    "other_narrative": 6822,
+    "texture_pixels": 639,
+    "ranges": 2886,
+    "item_or_objective_fields": 1,
+    "narrative_11922_14000": 360,
+    "other_narrative": 2522,
     "non_whitelisted_bytes_changed": 0,
     "latin_words_in_new_dialogue_source": 0
   },
@@ -58,17 +60,19 @@
     "desmume_version": "0.9.12",
     "changed_bands": {}
   },
-  "journal_summaries": 0,
-  "history_and_skills": 0,
+  "journal_summaries": 8,
+  "history_and_skills": 7,
   "menu_and_events": 0,
-  "narrative_fields": 8203,
+  "narrative_fields": 2867,
   "encoded_roundtrip": {
-    "line_count": 17605,
-    "used_chars": 323122,
-    "padded_spaces": 96301,
-    "previous_latin": 8203,
-    "lines_at_capacity": 1683,
-    "label_rectangles_rechecked": 2
+    "line_count": 6539,
+    "used_chars": 116810,
+    "padded_spaces": 39296,
+    "already_russian": 2876,
+    "lines_at_capacity": 427,
+    "previous_latin": 7,
+    "name_corrections": 13,
+    "label_rectangles_rechecked": 6
   },
   "evidence_sha256": {
     "01-items.png": "9ce53512d7ac00da75bda4e0194c94804dbd2bd007430aa48272684af2a6f4c2",
@@ -79,9 +83,10 @@
     "06-dodo.png": "157385bb90d8ade5026d7bf831efe8b278715c58a41778ddcd692bf639d7356b"
   },
   "categories": {
-    "npc_and_location": 4200,
-    "misc_dialogue": 2622,
-    "narrative_11922_14000": 1381
+    "russian_consistency": 1,
+    "npc_and_location": 1717,
+    "narrative_11922_14000": 360,
+    "misc_dialogue": 805
   },
   "fontcheck": {
     "font_bank": 2607,
@@ -93,21 +98,29 @@
       12
     ],
     "verified_font_unchanged": true,
-    "distinct_foreground_characters": 81,
+    "distinct_foreground_characters": 75,
     "empty_glyphs_except_space": 0,
     "max_cell_extent_px": 7,
-    "line_count": 17605,
+    "line_count": 6539,
     "max_sum_of_visible_extents_space_4_px": 190,
     "caution": "Static extent measure, assumes four pixels per space, no tracking. Actual advance and window width depend on scene."
   },
-  "distinct_english_source_strings": 8123,
+  "distinct_english_source_strings": 2860,
   "new_dialogue_by_range": {
-    "2747-7399": 4200,
-    "7400-12963": 2,
-    "12964-16033": 4001
+    "2747-7399": 1717,
+    "7400-12963": 0,
+    "12964-16033": 1150
   },
-  "manual_translation_fields": 3522,
-  "machine_assisted_fields": 4681,
+  "manual_translation_fields": 2883,
+  "machine_assisted_fields": 0,
+  "machine_fields_reviewed": 4681,
+  "machine_fields_revised": 2849,
+  "machine_fields_retained": 1832,
+  "additional_previous_manual_edits": 34,
+  "additional_from_09": 18,
+  "additional_before_09": 16,
+  "newly_translated_english_fields": 0,
+  "prior_machine_review_scope": "All 4681 fields classified as machine in release 0.9. Each checked against English. Retained fields reuse the 0.9 translation unchanged.",
   "remaining_english_heuristic_by_category": {
     "unclassified": 1,
     "unused": 7,
@@ -117,5 +130,17 @@
     "error_flag": 1,
     "error_placeholder": 90,
     "rosch_placeholder": 3
+  },
+  "prior_decode_latin_notes": "6 prior Russian interjections only use Latin homoglyphs. 1 prior field contains L as a control label.",
+  "bomb_button_note": "English dialogue 15841/15842 names L. English help 16519.9 names Y. Both labels retained as in source. No saved state from bomb section available.",
+  "remaining_assisted_unreviewed_09": 0,
+  "review_union_roundtrip": {
+    "lines": 9639,
+    "max_visible_extent": 190,
+    "max_chars": 28,
+    "hyphenated": 398,
+    "fields": 4715,
+    "linebreaks": 6720,
+    "waits": 1787
   }
 }

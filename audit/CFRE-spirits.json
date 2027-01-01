@@ -1,0 +1,176 @@
+{
+  "scene": "Cold boot to team menu, Haken, Aschen, spirit commands Vigor and Spirit",
+  "base": "0.9",
+  "test": "0.10",
+  "captured_pairs": 21,
+  "identical": 17,
+  "frames": [
+    {
+      "frame": 1,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 2,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 3,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 4,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 5,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 6,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 7,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 8,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 9,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 10,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 11,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 12,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 13,
+      "changed": 608,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 14,
+      "changed": 608,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 15,
+      "changed": 566,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 16,
+      "changed": 566,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 17,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 18,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 19,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 20,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    },
+    {
+      "frame": 21,
+      "changed": 0,
+      "outside_labels": 0,
+      "new_colors": 0,
+      "added_magenta_pixels": 0
+    }
+  ],
+  "allowed_exclusive_xyxy": [
+    [
+      27,
+      24,
+      79,
+      55
+    ],
+    [
+      8,
+      152,
+      151,
+      169
+    ]
+  ],
+  "allowed_frames": [
+    13,
+    14,
+    15,
+    16
+  ]
+}

@@ -1,26 +1,33 @@
 {
-  "version": "0.9",
+  "version": "0.10",
   "id": "COZE",
-  "input_sha256": "9e18164ebebba13b9fdd5f1e3b5073a51d82a739f91fc198fcf93ae7b419c6c9",
-  "output_sha256": "77223eed15565ed46c5487ff699c950894ebad6596391463f91ab9292ddaf016",
+  "input_sha256": "77223eed15565ed46c5487ff699c950894ebad6596391463f91ab9292ddaf016",
+  "output_sha256": "47e4eaab075e2cb2c6f91ad40eba8b51f427b15a481859153123d7c0a7398fec",
   "edits": {
-    "dialogue": 52
+    "dialogue": 91,
+    "gate": 41,
+    "move_description": 69,
+    "tgs2008": 39,
+    "labels": 17
   },
   "files": 671,
-  "line_breaks": 194,
-  "all_controls_and_line_breaks": 194,
-  "fixed_slots": 52,
-  "changed_bytes_against_input": 3454,
-  "unique_result_texts": 50,
+  "line_breaks": 437,
+  "all_controls_and_line_breaks": 437,
+  "fixed_slots": 240,
+  "fixed_column_updates": 110,
+  "changed_label_pixels": 12000,
+  "graphics_containers": 4,
+  "changed_bytes_against_input": 22648,
+  "unique_result_texts": 213,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 1,
-  "max_line_px_dialogue_including_padding": 214,
+  "changed_text_files": 2,
+  "max_line_px_dialogue_including_padding": 204,
   "scan": {
     "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
     "measured": "line widths excluding right padding",
-    "samples": 2704,
+    "samples": 2810,
     "max_px": 211,
     "over_limit": 0,
     "limit": 219
@@ -39,19 +46,19 @@
     "fonts": [
       {
         "font_table": 287,
-        "visible_characters": 4437,
+        "visible_characters": 11124,
         "missing": [],
-        "distinct_codes": 62,
+        "distinct_codes": 78,
         "raster_overlap_count": 0,
-        "max_right_edge": 210
+        "max_right_edge": 199
       },
       {
         "font_table": 286,
-        "visible_characters": 4437,
+        "visible_characters": 11124,
         "missing": [],
-        "distinct_codes": 62,
+        "distinct_codes": 78,
         "raster_overlap_count": 0,
-        "max_right_edge": 178
+        "max_right_edge": 185
       }
     ]
   }

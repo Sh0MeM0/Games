@@ -1,26 +1,34 @@
 {
-  "version": "0.9",
+  "version": "0.10",
   "id": "YBUE",
-  "input_sha256": "c46361f73aa4edb424c55f8f912f78a7ff65879302dd34220f01d2cc2266b940",
-  "output_sha256": "f09e0891d3af7aff306d0da472e4fac6e96cc5268110616ea32e2adc1bbdd800",
+  "input_sha256": "f09e0891d3af7aff306d0da472e4fac6e96cc5268110616ea32e2adc1bbdd800",
+  "output_sha256": "0226f992f47149dbb7e64a64dd77089872654bd46e3fd94bd0ea1fc44545597e",
   "edits": {
-    "dialogue": 122
+    "dialogue": 85,
+    "feature": 3,
+    "quest_prompt": 1,
+    "labels": 10
   },
   "files": 4852,
-  "line_breaks": 0,
-  "all_controls_and_line_breaks": 148,
-  "fixed_slots": 122,
-  "changed_bytes_against_input": 6589,
-  "unique_result_texts": 116,
+  "extended_fonts": "10Ex, 12Ex. U+201D absent from indexed texts reassigned to U+2026 in place, glyph and width taken from corresponding 10 and 12 fonts. Other mappings retained.",
+  "line_breaks": 1,
+  "all_controls_and_line_breaks": 94,
+  "fixed_slots": 89,
+  "changed_label_pixels": 3502,
+  "DSIC_sprites": 10,
+  "graphics_containers": 6,
+  "restored_ellipsis_glyphs": 2,
+  "changed_bytes_against_input": 11069,
+  "unique_result_texts": 88,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 48,
+  "changed_text_files": 15,
   "max_word_px_first_line_autoflow": 89,
   "scan": {
     "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
     "measured": "longest individual word per entry",
-    "samples": 7354,
+    "samples": 7358,
     "max_px": 110,
     "over_limit": 0,
     "limit": 200
@@ -41,45 +49,41 @@
     "fonts": [
       {
         "font_table": 1151,
-        "visible_characters": 8113,
+        "visible_characters": 6592,
         "missing": [],
-        "distinct_codes": 67,
+        "distinct_codes": 72,
         "raster_overlap_count": 0,
         "max_right_edge": 218
       },
       {
         "font_table": 1152,
-        "visible_characters": 8088,
-        "missing": [
-          "…"
-        ],
-        "distinct_codes": 66,
+        "visible_characters": 6592,
+        "missing": [],
+        "distinct_codes": 72,
         "raster_overlap_count": 0,
         "max_right_edge": 218
       },
       {
         "font_table": 1150,
-        "visible_characters": 8088,
-        "missing": [
-          "…"
-        ],
-        "distinct_codes": 66,
+        "visible_characters": 6592,
+        "missing": [],
+        "distinct_codes": 72,
         "raster_overlap_count": 0,
         "max_right_edge": 218
       },
       {
         "font_table": 1149,
-        "visible_characters": 8113,
+        "visible_characters": 6592,
         "missing": [],
-        "distinct_codes": 67,
+        "distinct_codes": 72,
         "raster_overlap_count": 0,
         "max_right_edge": 218
       },
       {
         "font_table": 1153,
-        "visible_characters": 8113,
+        "visible_characters": 6592,
         "missing": [],
-        "distinct_codes": 67,
+        "distinct_codes": 72,
         "raster_overlap_count": 0,
         "max_right_edge": 218
       }

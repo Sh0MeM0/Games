@@ -1,7 +1,7 @@
 {
   "scene": "Start, team menu and help",
-  "base": "0.8",
-  "test": "0.9",
+  "base": "0.9",
+  "test": "0.10",
   "captured_pairs": 19,
   "identical": 19,
   "changed_pixels_per_frame": {
