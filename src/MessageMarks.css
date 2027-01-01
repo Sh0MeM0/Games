@@ -1,0 +1,28 @@
+.marks-footer{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px;line-height:1.2;margin-top:3px;color:#536980;font-size:11px}
+.marks-footer button,.marks-popup button{display:inline-flex;align-items:center;justify-content:center;gap:3px;color:inherit;padding:2px;border-radius:12px}
+.marks-footer .marks-time{font-variant-numeric:tabular-nums;white-space:nowrap;min-height:20px}
+.marks-time.viewed svg,.mark-person>svg,.marks-popup strong svg{color:#0579ad}
+.marks-footer .marks-add{opacity:.52}
+.marks-footer button:hover,.marks-choose button:hover{opacity:1;background:#ffffffba;color:#354fd1}
+.marks-footer .mark-chip{padding:2px 6px;background:#f0f3ff;border:1px solid #d5deef;font-size:13px;margin-right:auto}
+.marks-footer .mark-chip[aria-pressed=true],.marks-choose button[aria-pressed=true]{background:#dae6ff;box-shadow:0 0 0 1px #91adf5}
+.marks-cover{position:fixed;inset:0;z-index:5000}
+.marks-popup{position:absolute;background:white;color:#24374f;box-shadow:0 10px 38px #0f26493b;border:1px solid #dbe3ee;border-radius:16px;padding:12px;width:290px;max-height:min(310px,95vh);overflow:auto;font-size:13px}
+.marks-choose{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.marks-choose button{font:22px/1.5 "Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.marks-choose button:hover{background:#eef1fc}
+.marks-popup strong,.mark-person{display:flex;align-items:center;gap:8px;padding:6px 2px}
+.mark-person>span:nth-child(2){flex:1;overflow-wrap:anywhere}
+.msg-scroller>.msg-day,.tk-messages>.tk-day{font-size:12px;font-weight:600;line-height:1.4;padding:5px 13px;border-radius:18px;color:white;width:fit-content;margin:11px auto;background:#306663c7}
+.msg-scroller>.msg-day{background:#475b79dc}
+.tk-event .marks-footer{display:inline-flex;margin:0 0 0 4px;vertical-align:middle}
+.tk-messages .tk-message:not(.mine)>div,.msg-scroller .msg-line:not(.mine) .msg-bubble{
+ border-left:3px solid var(--ink-edge);background:#fff;color:#152743;box-shadow:0 1px 3px #16254016
+}
+.tk-messages .tk-message>div>b,.msg-scroller .msg-line .msg-bubble>b,.tk-messages .tk-event>b{
+ color:var(--ink-name);font-size:12.5px;font-weight:670;letter-spacing:.02px
+}
+.tk-messages .tk-event>b{background:white;border-radius:4px;padding:1px 4px}
+.tk-messages .tk-message{margin:6px 0}
+.tk-messages .tk-message.changed-writer,.msg-scroller .msg-line.changed-writer{margin-top:16px}
+.msg-scroller .msg-bubble>b{display:block;margin-bottom:3px}

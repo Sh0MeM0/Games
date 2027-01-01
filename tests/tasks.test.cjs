@@ -1,0 +1,193 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const {DatabaseSync}=require('node:sqlite')
+const tasks=require('../server/tasks.cjs')
+
+function setup(t){
+  const db=new DatabaseSync(':memory:')
+  t.after(()=>db.close())
+  const users=Array.from({length:8},(_,id)=>({id,name:'Участник '+id,role:id===1?'admin':'employee',status:'active'}))
+  const actions=tasks({db,check:(cond,msg)=>{if(!cond)throw Error(msg)},person:id=>users[id]})
+  const run=(uid,cmd,payload={})=>actions['tasks.'+cmd](users[uid],payload)
+  users[2].access={createTasks:true}
+  const task=run(2,'save',{responsibleId:3,executorId:4,title:'Реконструкция',
+    coexecutors:[5],observers:[6],sections:[{title:'План',assigneeId:5,due:'2027-01-03T17:00:00Z'}],
+    start:'2027-01-01T10:00:00Z',due:'2027-01-04T17:00:00Z'})
+  return {run,users,task}
+}
+
+test('Задачи: роли, сроки разделов, одновременные изменения, завершение и архив',t=>{
+  const {run,task,users}=setup(t)
+  const {id,version,sections}=task
+  assert.equal(task.creatorId,2)
+  assert.equal(run(7,'list').length,0)
+  assert.throws(()=>run(7,'get',{id}))
+  assert.throws(()=>run(6,'save',task))
+  assert.throws(()=>run(4,'status',{id,version,status:'done'}))
+  assert.throws(()=>run(2,'save',{...task,due:'2027-01-02T10:00:00Z'}))
+  const step={id,version,sectionId:sections[0].id,done:true}
+  assert.throws(()=>run(6,'section',step))
+  const updated=run(5,'section',step)
+  assert.equal(updated.sections[0].done,true)
+  assert.throws(()=>run(3,'save',task),/изменилась/)
+  const completed=run(4,'status',{id,version:updated.version,status:'done'})
+  users[4].status='archived'
+  const reassigned=run(3,'save',{...completed,executorId:7})
+  assert.equal(reassigned.executorId,7)
+  assert.equal(run(7,'list').length,1)
+  assert.throws(()=>run(2,'save',{...reassigned,executorId:4}))
+  const archive={id,version:reassigned.version,archived:true}
+  assert.throws(()=>run(3,'archive',archive))
+  const archived=run(2,'archive',archive)
+  assert.equal(run(1,'news').length,0)
+  assert.throws(()=>run(2,'send',{id,text:'В архиве'}))
+  run(1,'archive',{id,version:archived.version,archived:false})
+  assert.equal(run(1,'news').length,1)
+})
+test('Чат задачи: постраничная история, доступ к ответам, прочтение',t=>{
+  const {run,task:{id}}=setup(t)
+  const second=run(2,'save',{title:'Смета'})
+  const msg=run(2,'send',{id:second.id,text:'Согласовано'})
+  assert.throws(()=>run(5,'send',{id,text:'Да',replyId:msg.id}))
+  for(let i=0;i<82;i++)run(4,'send',{id,text:'Сообщение '+i})
+  const last=run(6,'send',{id,text:'Первая очередь готова'})
+  run(2,'send',{id,text:'Принято',replyId:last.id})
+  assert.equal(run(4,'news')[0].unread,3)
+  const {messages,hasOlder}=run(4,'get',{id})
+  assert.equal(messages.length,80)
+  assert.equal(hasOlder,true)
+  assert.equal(run(4,'news')[0].unread,0)
+  assert.equal(messages.at(-1).replyText,last.text)
+  const earlier=run(4,'get',{id,beforeId:messages[0].id})
+  assert.equal(earlier.messages.length,5)
+  assert.equal(earlier.hasOlder,false)
+  assert.equal(run(4,'get',{id,lastId:messages.at(-1).id}).unchanged,true)
+  run(3,'send',{id,text:'Закрываем'})
+  assert.equal(run(4,'get',{id,lastId:messages.at(-1).id}).messages.at(-1).text,'Закрываем')
+})
+test('Краткий список и уведомления: обновление только для затронутых сотрудников',t=>{
+  const {run,task}=setup(t)
+  const {id}=task
+  const get=(uid,revision)=>run(uid,'list',{compact:true,revision})
+  const first=get(3)
+  const other=get(7)
+  const admin=get(1)
+  assert.equal(first.items[0].mine,true)
+  assert.equal(first.items[0].sectionCount,1)
+  assert.equal(first.items[0].doneCount,0)
+  assert.equal(first.items[0].description,undefined)
+  assert.equal(first.items[0].sections,undefined)
+  assert.equal(get(3,first.revision).unchanged,true)
+  assert.equal(run(3,'news')[0].unread,1)
+  run(3,'get',{id})
+  const second=get(3,first.revision)
+  assert.equal(second.items[0].unread,0)
+  assert.equal(get(1,admin.revision).unchanged,true)
+  assert.equal(run(3,'news')[0].unread,0)
+  run(5,'send',{id,text:'Выполнено'})
+  assert.equal(get(3,second.revision).items[0].messages,1)
+  assert.equal(run(3,'news')[0].unread,1)
+  assert.equal(get(7,other.revision).unchanged,true)
+  assert.equal(get(1,admin.revision).items[0].messages,1)
+  assert.deepEqual(run(5,'search',{query:'план'}),[id])
+  assert.deepEqual(run(7,'search',{query:'план'}),[])
+  const before=run(4,'revision')
+  run(2,'save',{...task,executorId:7})
+  assert.deepEqual(get(4,before).items,[])
+  assert.deepEqual(run(4,'news'),[])
+  assert.equal(get(7,other.revision).items[0].id,id)
+})
+test('Назначение более 500 участников, перестроение индекса при запуске и проверка прав',t=>{
+  const db=new DatabaseSync(':memory:')
+  t.after(()=>db.close())
+  const person=id=>({id,name:'Участник '+id,role:'employee',status:'active',access:{createTasks:id===1}})
+  const start=()=>tasks({db,check:(cond,msg)=>assert(cond,msg),person})
+  const api=start()
+  const team=Array.from({length:1000},(_,i)=>i+2)
+  const task=api['tasks.save'](person(1),{title:'Проверка',coexecutors:team})
+  const again=start()
+  assert.equal(again['tasks.list'](person(1001),{compact:true}).items[0].id,task.id)
+  assert.equal(again['tasks.news'](person(1002)).length,0)
+  assert.equal(again['tasks.search'](person(1001),{query:'участник 999'})[0],task.id)
+})
+
+test('Создание задач доступно только директору и сотрудникам с явным разрешением',t=>{
+  const {run,users,task}=setup(t)
+  const data={title:'Новая задача',creatorId:1,access:{createTasks:true}}
+  assert.throws(()=>run(3,'save',data),/Нет права создавать/)
+  users[3].access={createTasks:'true'}
+  assert.throws(()=>run(3,'save',data),/Нет права создавать/)
+  users[3].access={createTasks:true}
+  const delegated=run(3,'save',{...data,responsibleId:4,executorId:5})
+  assert.equal(delegated.creatorId,1)
+  assert.equal(run(1,'get',{id:delegated.id}).messages[0].authorId,3)
+  assert.throws(()=>run(3,'get',{id:delegated.id}),/Нет доступа/)
+  assert.equal(run(3,'save',{title:'Без назначения'}).creatorId,3)
+  assert.equal(run(1,'save',data).creatorId,1)
+  users[2].access={createTasks:false}
+  assert.throws(()=>run(2,'save',data),/Нет права создавать/)
+  const edited=run(2,'save',{...task,title:'Уточнение'})
+  assert.equal(edited.title,'Уточнение')
+  const done=run(5,'section',{id:task.id,version:edited.version,sectionId:task.sections[0].id,done:true})
+  assert.equal(done.sections[0].done,true)
+})
+
+test('Отдельные роли и соисполнители из разделов, смена сотрудника и удаление последнего назначения',t=>{
+  const {run,users}=setup(t)
+  const task=run(2,'save',{title:'Проверка',creatorId:3,responsibleId:2,executorId:4,observers:[5],
+    coexecutors:[6],sections:[{title:'План',assigneeId:5},{title:'Смета',assigneeId:5},{title:'Выезд',assigneeId:6}]})
+  assert.deepEqual(task.coexecutors,[6,5])
+  assert.deepEqual(task.observers,[])
+  assert.deepEqual(task.sectionCoexecutors,[5])
+  assert.equal(run(3,'get',task).task.permissions.owner,true)
+  assert.equal(run(2,'get',task).task.permissions.owner,false)
+  assert.equal(run(5,'get',task).task.permissions.edit,false)
+  assert.throws(()=>run(2,'save',{...task,creatorId:2}),/постановщика/)
+  const modified=run(2,'save',{...task,sections:[{...task.sections[0],assigneeId:7},task.sections[1]]})
+  assert.equal(modified.creatorId,3)
+  assert.deepEqual(modified.coexecutors,[6,7,5])
+  const removed=run(2,'save',{...modified,sections:[modified.sections[0]]})
+  assert.deepEqual(removed.coexecutors,[6,7])
+  assert.throws(()=>run(5,'get',task),/Нет доступа/)
+  assert.deepEqual(run(2,'save',{...removed,sections:[]}).coexecutors,[6])
+  users[7].status='archived'
+  assert.throws(()=>run(2,'save',{title:'Задача',creatorId:7}),/действующего/)
+})
+
+test('Смена постановщика сохранённой задачи, проверка версии, истории и остальных назначений',t=>{
+  const {run,users,task}=setup(t)
+  assert.equal(run(1,'get',task).task.permissions.reassign,true)
+  assert.equal(run(2,'get',task).task.permissions.reassign,true)
+  assert.equal(run(3,'get',task).task.permissions.reassign,false)
+  assert.throws(()=>run(3,'save',{...task,creatorId:3,permissions:{reassign:true}}),/постановщика/)
+  users[7].status='archived'
+  assert.throws(()=>run(1,'save',{...task,creatorId:7}),/действующего/)
+  users[7].status='active'
+  const next=run(1,'save',{...task,creatorId:7})
+  assert.equal(next.creatorId,7)
+  for(const key of ['responsibleId','executorId','sections','observers','due','start','createdAt','coexecutors'])assert.deepEqual(next[key],task[key])
+  const {task:current,messages}=run(7,'get',next)
+  assert(current.permissions.owner)
+  assert.equal(messages.at(-1).authorId,1)
+  assert.match(messages.at(-1).text,/Постановщик — Участник 2 → Участник 7/)
+  assert.throws(()=>run(1,'save',task),/изменилась/)
+  assert.throws(()=>run(2,'get',task),/Нет доступа/)
+  const back=run(7,'save',{...current,creatorId:2})
+  assert.equal(back.creatorId,2)
+  assert.equal(run(7,'list').length,0)
+  assert.equal(run(3,'save',{...back,creatorId:undefined}).creatorId,2)
+})
+
+test('Администратор с делегированными правами может передать задачу, одного права на перенос сроков недостаточно',t=>{
+  const {task,run,users}=setup(t)
+  const {id,version}=task
+  users[7].viewAll=true
+  users[7].canReschedule=true
+  assert.throws(()=>run(7,'reschedule',{id,version,creatorId:7,due:'2027-01-05'}),/постановщика/)
+  users[7].access={manageRights:true}
+  assert.equal(run(7,'get',task).task.permissions.reassign,true)
+  const result=run(7,'reschedule',{id,version,creatorId:6,title:'Другое название'})
+  assert.equal(result.title,task.title)
+  assert.equal(result.due,task.due)
+  assert.equal(result.creatorId,6)
+})

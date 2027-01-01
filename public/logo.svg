@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 190 190">
+ <defs>
+  <path id="top" d="M 18 95 A 77 77 0 1 1 172 95"/>
+  <path id="foot" d="M 9 95 A 86 86 0 0 0 181 95"/>
+  <clipPath id="scene"><circle cx="95" cy="95" r="72"/></clipPath>
+  <g id="twig" fill="#087820">
+   <path d="M0 0Q-1-8 1-21" fill="none" stroke="#416122" stroke-width="1.15"/>
+   <path d="M0-3Q-7-3-7-9Q-1-9 0-3 M0-6Q1-12 8-12Q7-6 0-6 M0-10Q-6-10-6-17Q-1-17 0-10 M1-14Q2-20 8-19Q6-13 1-14 M1-17Q-2-22 2-26Q5-21 1-17"/>
+  </g>
+ </defs>
+ <circle cx="95" cy="95" r="92.5" stroke="#087819" stroke-width="3.3" fill="white"/>
+ <g clip-path="url(#scene)">
+  <rect x="22" y="22" width="146" height="145" fill="#d5ffff"/>
+  <circle cx="104" cy="47" r="14" fill="none" stroke="#ffb400" stroke-width="5.6" stroke-dasharray="2.1 5.23"/>
+  <circle cx="104" cy="47" r="9.3" fill="#ffc000"/>
+  <path fill="#00d74b" d="M15 100Q91 86 179 106V174H15Z"/>
+  <path fill="#0099d8" d="M92 94Q132 94 180 106V175H16Q39 153 89 143C133 132 72 117 132 105Q151 100 92 94"/>
+  <g fill="#4a3415">
+   <path d="M61 122C77 116 85 104 69 98L43 101L62 96L53 79L69 96L77 98L71 67L79 87L84 59L83 88L103 62L90 88L106 79L89 93Q108 98 118 85Q111 96 107 96L124 103Q101 95 92 97Q82 98 85 111L99 118L85 115L95 126L83 117L78 132L77 117Z"/>
+   <path fill="none" stroke="#463619" stroke-linecap="round" stroke-width="1.1" d="M80 114L60 118L48 124L40 127M59 118L50 118L45 121M77 115L59 125L55 133M60 125L51 128M75 116L68 127L61 131M68 127L69 132M81 115L85 130L92 136M78 120L74 136M83 115L101 122L113 123M98 121L104 129M85 117L94 128L100 131"/>
+  </g>
+  <use xlink:href="#twig" transform="translate(48 99) rotate(-17) scale(.8)"/>
+  <use xlink:href="#twig" transform="translate(64 96) rotate(-50) scale(.85)"/>
+  <use xlink:href="#twig" transform="translate(61 90) rotate(-23)"/>
+  <use xlink:href="#twig" transform="translate(70 94) rotate(-10) scale(.8)"/>
+  <use xlink:href="#twig" transform="translate(74 78) rotate(-12)"/>
+  <use xlink:href="#twig" transform="translate(82 71) rotate(6)"/>
+  <use xlink:href="#twig" transform="translate(84 87) rotate(28) scale(.86)"/>
+  <use xlink:href="#twig" transform="translate(97 77) rotate(20) scale(.86)"/>
+  <use xlink:href="#twig" transform="translate(98 93) rotate(15) scale(.83)"/>
+  <use xlink:href="#twig" transform="translate(108 94) rotate(30) scale(.82)"/>
+  <use xlink:href="#twig" transform="translate(113 99) rotate(88) scale(.76)"/>
+  <use xlink:href="#twig" transform="translate(52 98) rotate(-82) scale(.81)"/>
+ </g>
+ <circle cx="95" cy="95" r="72" stroke="#087819" stroke-width="3" fill="none"/>
+ <g font-family="Arial, Liberation Sans, sans-serif" font-size="15.3" fill="#005e10" text-anchor="middle">
+  <text><textPath xlink:href="#top" startOffset="50%">ООО «ЭкоВодПроект»</textPath></text>
+  <text><textPath xlink:href="#foot" startOffset="50%">г. Могилёв</textPath></text>
+ </g>
+</svg>

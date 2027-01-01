@@ -1,0 +1,45 @@
+.trip-page{gap:17px}
+.trip-panel{container-type:inline-size;--track:86px minmax(0,1fr) 44px;--cols:3}
+.trip-tools{padding:15px 18px;gap:10px}
+.trip-tools>select{width:174px;font-size:13px}
+.trip-find{position:relative;min-width:190px;flex:1;max-width:330px;margin-left:auto}
+.trip-find svg{position:absolute;left:11px;top:12px;color:#8392b0}
+.trip-find input{padding-left:34px;font-size:13px}
+.trip-head,.trip-day{display:grid;grid-template-columns:var(--track);align-items:center;border-top:1px solid var(--line);font-size:13px}
+.trip-head{background:#f5f7fc;position:sticky;top:0;z-index:2;padding:10px 0;color:#526383;font-size:12px;font-weight:550;text-align:center}
+.trip-head>div,.trip-slots{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:7px}
+.trip-head>div span{text-align:left;padding-left:9px}
+.trip-head>b{background:#e5eaff;color:#4359da;border-radius:20px;justify-self:center;padding:1px 7px}
+.trip-day{min-height:40px}
+.trip-day:last-child{border-radius:0 0 16px 16px}
+.trip-day:hover{background:#f7f9ff}
+.trip-weekend{background:#fafbfe}
+.trip-weekend .trip-date{color:#ab5861}
+.trip-today{background:#eff4ff;box-shadow:inset 3px 0 var(--primary)}
+.trip-date{display:flex;align-items:center;justify-content:center;gap:8px;font-variant-numeric:tabular-nums}
+.trip-date span{font-size:12px;color:var(--muted)}
+.trip-today .trip-date b{background:#405beb;padding:3px 5px;color:white;border-radius:7px}
+.trip-slots{padding:5px 0}
+.trip-item{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;background:#f0f4ff;border:1px solid #dfe7fe;border-left:3px solid #7389ee;border-radius:9px;padding:8px 10px;color:#354464;overflow-wrap:anywhere;white-space:pre-wrap;min-width:0;line-height:1.38}
+.trip-item:nth-child(3n+2){background:#eff9f6;border-color:#d6efe7;border-left-color:#36aa8d}
+.trip-item:nth-child(3n+3){background:#fff7ec;border-color:#f8eaca;border-left-color:#e4aa54}
+.trip-item:hover{border-color:var(--primary)}
+.trip-item>b{color:var(--ink)}
+.trip-item svg{margin:0 5px 1px 0;color:#586b94}
+.trip-item small{font-size:12px;color:#536380}
+.trip-item.trip-void{background:#f5f6f9;border-color:#d1d7e3}
+.trip-free{font-size:12px;text-align:left;color:#7685a2;grid-column:1/-1;min-height:27px;padding-left:10px;opacity:.72}
+.trip-free:hover{opacity:1;color:var(--primary)}
+.trip-day>.ui-icon{justify-self:center}
+.trip-where{display:grid;grid-template-columns:165px minmax(0,1fr);gap:14px}
+.trip-crew{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.trip-person,.trip-choices button{display:inline-flex;gap:6px;align-items:center;padding:5px 9px;border-radius:7px;background:var(--soft);color:#354abd}
+.trip-choices{display:flex;flex-wrap:wrap;gap:5px;max-height:90px;overflow:auto}
+.trip-choices button{color:#415475;background:#f4f6fb;font-size:12px}
+.trip-choices button:hover{color:#304bcc;background:#ebefff}
+.trip-cancel{color:#bb3754;margin-right:auto}
+.trip-preview{max-height:310px;overflow:auto;font-size:13px}
+.trip-preview>div{display:grid;grid-template-columns:95px minmax(0,1fr);padding:10px 4px;gap:8px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+@container(max-width:850px){.trip-head,.trip-day{--track:70px minmax(0,1fr) 38px;--cols:2}.trip-head>div span:nth-child(3){display:none}.trip-find{margin-left:0}}
+@container(max-width:570px){.trip-head,.trip-day{--track:45px minmax(0,1fr) 34px;--cols:1}.trip-head>div span{display:none}.trip-head>div:after{content:"Объекты и участники";text-align:left;padding-left:9px}.trip-date{flex-direction:column;gap:0}.trip-tools{padding:10px}.trip-tools>select,.trip-find{max-width:none;flex:1;min-width:160px}}
+@media(max-width:540px){.trip-where{grid-template-columns:minmax(0,1fr)}}

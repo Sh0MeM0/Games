@@ -1,0 +1,122 @@
+'use strict'
+const {chromium}=require('playwright')
+const {spawn}=require('node:child_process')
+const fs=require('node:fs'),path=require('node:path')
+const {once}=require('node:events')
+const assert=require('node:assert/strict')
+const scratch=path.resolve(__dirname,'../../scratch')
+fs.mkdirSync(scratch,{recursive:true})
+const dir=fs.mkdtempSync(path.join(scratch,'logistics-'))
+async function test(){
+ const sample=spawn(process.execPath,['demo.cjs'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,PORT:'43793',DEMO_DIR:dir}})
+ let b
+ try{
+  await once(sample.stdout,'data')
+  const errors=[]
+  b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']})
+  const p=await b.newPage({locale:'ru-RU',viewport:{width:1366,height:850}})
+  p.setDefaultTimeout(7500)
+  p.on('pageerror',err=>errors.push(err.message))
+  await p.addInitScript(()=>{
+    const info={mode:'host',connected:true,data:'D:\\База',version:'1.4.14',ips:['192.168.1.10'],autostart:true,
+     internet:{mode:'off',address:'',ready:false}}
+    window.inputs=[]
+    window.orbit={status:async()=>structuredClone(info),onVisibility:()=>()=>{},
+     configure:async data=>{window.inputs.push(data);info.internet={...data,ready:data.mode!=='off'};return structuredClone(info)},
+     call:async(action,payload)=>{
+      const resp=await fetch('./rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,payload,token:'1'})})
+      const result=await resp.json()
+      if(result.error)throw Error(result.error)
+      return result.data
+     }}
+  })
+  await p.goto('http://127.0.0.1:43793/')
+  const nav=name=>p.locator('.side-link[title="'+name+'"]').click()
+  const button=name=>p.getByRole('button',{name,exact:true}).first().click()
+  const snap=async file=>{await p.mouse.move(1,1);await p.waitForTimeout(200);await p.screenshot({path:path.join(scratch,file+'.png')})}
+  await nav('Настройки')
+  await p.locator('.net-panel input[type=checkbox]').check()
+  await p.getByText('Можно приглашать',{exact:true}).waitFor()
+  assert.deepEqual(await p.evaluate(()=>window.inputs),[{mode:'auto',address:''}])
+  await p.locator('.net-panel').screenshot({path:path.join(scratch,'internet13.png')})
+  await button('Пригласить сотрудника')
+  await p.locator('dialog').waitFor()
+  await p.keyboard.press('Escape')
+  await nav('Настройки')
+  await p.locator('.net-panel input[type=checkbox]').uncheck()
+  assert.equal(await p.evaluate(()=>window.inputs.at(-1).mode),'off')
+  await nav('Логистика')
+  const day=p.locator('.trip-day').nth(1)
+  await day.locator('.trip-free').click()
+  const obj=p.getByPlaceholder('Название или задача из списка')
+  await p.getByPlaceholder('Город, адрес или маршрут').fill('Могилёв')
+  await obj.fill('Водозабор № 2')
+  await p.locator('.trip-choices button').first().click()
+  await p.locator('.trip-choices button').first().click()
+  await p.getByPlaceholder('Что предстоит сделать').fill('Провести замеры на площадке')
+  await snap('trip-editor')
+  await button('Ещё объект')
+  await p.waitForFunction(()=>document.querySelector('#trip input[list]')?.value==='')
+  assert.equal(await p.locator('.trip-person').count(),2)
+  await obj.fill('Ливневая канализация')
+  await p.getByPlaceholder('Что предстоит сделать').fill('Согласовать схему')
+  await button('Сохранить')
+  await day.locator('.trip-item').nth(1).waitFor()
+  await day.locator('.ui-icon').click()
+  await obj.fill('Очистные сооружения')
+  await p.getByPlaceholder('Город, адрес или маршрут').fill('Шклов')
+  await p.locator('.trip-choices button').nth(3).click()
+  await p.getByPlaceholder('Что предстоит сделать').fill('Взять пробы воды')
+  await button('Сохранить')
+  await day.locator('.trip-item').nth(2).waitFor()
+  await p.locator('.trip-day').nth(3).locator('.trip-free').click()
+  await obj.fill('Площадка № 4')
+  await p.getByPlaceholder('Город, адрес или маршрут').fill('Бобруйск')
+  await p.getByPlaceholder('Другие участники или ФИО вручную').fill('Проектная группа')
+  await button('Сохранить')
+  await p.getByText('Проектная группа').waitFor()
+  await p.locator('.toast').waitFor({state:'hidden'})
+  await snap('travel13')
+  await p.getByLabel('Вид графика').selectOption('mine')
+  assert(await p.locator('.trip-item').count()>0)
+  await p.getByLabel('Вид графика').selectOption('all')
+  for(const width of [1440,1120,900,740,490]){
+    await p.setViewportSize({width,height:800})
+    assert(await p.locator('.trip-panel').evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth))
+    if(width===740)await snap('trip-small')
+  }
+  await p.setViewportSize({width:1390,height:850})
+  await day.locator('.trip-item').first().click()
+  await obj.fill('Изменённый объект')
+  await button('Сохранить')
+  await p.getByText(/Изменённый объект/).waitFor()
+  await p.reload();await nav('Логистика')
+  await p.getByText(/Изменённый объект/).waitFor()
+  await p.getByLabel('Поиск выездов').fill('пробы')
+  assert.equal(await p.locator('.trip-item').count(),1)
+  await p.getByLabel('Поиск выездов').fill('')
+  await day.locator('.trip-item').first().click()
+  p.once('dialog',d=>d.accept())
+  await button('Отменить выезд')
+  await p.locator('dialog').waitFor({state:'hidden'})
+  await p.getByLabel('Вид графика').selectOption('cancelled')
+  await p.locator('.trip-item').click()
+  await button('Восстановить')
+  await day.locator('.trip-item').nth(2).waitFor()
+  if(process.env.TRIP_FIXTURE){
+    for(let i=0;i<2;i++){
+      await button('Импорт Excel')
+      await p.locator('input[type=file]').setInputFiles(process.env.TRIP_FIXTURE)
+      await p.locator('.trip-preview').waitFor()
+      const n=await p.locator('.trip-preview>div').count()
+      assert(n>0)
+      await button('Добавить в график')
+      await p.getByText('Добавлено записей · '+(i?0:n),{exact:false}).waitFor()
+      console.log('Import preview',n,'pass',i+1)
+    }
+  }
+  assert.deepEqual(errors,[])
+  console.log('PASS automatic checkbox, invite, 5 layouts, save, another site, edit, restore, search.')
+ }finally{await b?.close();sample.kill();if(sample.exitCode===null&&sample.signalCode===null)await once(sample,'exit');fs.rmSync(dir,{recursive:true,force:true})}
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

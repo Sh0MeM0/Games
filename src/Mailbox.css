@@ -1,0 +1,54 @@
+.mb-page{height:100%;min-height:530px!important;gap:16px}
+.mb-login{width:min(100%,464px);margin:3vh auto;padding:28px;gap:16px}
+.mb-icon{color:var(--primary);background:var(--soft);border-radius:12px;padding:12px}
+.mb-note{font-size:13px;border-radius:10px;background:var(--bg);padding:12px}
+.mb-note[role=alert]{background:#fff1f0;color:#9e262d}
+.mb-box{flex:1;display:grid;grid-template-columns:clamp(290px,32%,420px) minmax(0,1fr);overflow:hidden;min-height:390px}
+.mb-box aside{min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line);overflow:hidden}
+.mb-filter{display:grid;gap:8px;padding:14px;border-bottom:1px solid var(--line)}
+.mb-filter .row{gap:4px}
+.mb-filter input,.mb-filter select{height:35px;font-size:13px}
+.mb-items{min-height:0;overflow:auto;flex:1}
+.mb-row{display:flex;align-items:center;border-bottom:1px solid var(--line);padding-right:10px;gap:6px}
+.mb-open-letter{display:grid;flex:1;min-width:0;gap:4px;padding:12px 2px 12px 13px;text-align:left;font-size:13px;grid-template-columns:minmax(0,1fr)}
+.mb-row .mb-assign{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;color:#3452c5;background:white;border:1px solid #d6def5;border-radius:8px;font-size:11.5px;font-weight:550;padding:6px 7px}
+.mb-row .mb-assign:hover{background:#415df2;color:white}
+.mb-row:hover{background:#f8f9ff}
+.mb-items .mb-row.selected{background:var(--soft);box-shadow:inset 3px 0 var(--primary)}
+.mb-items .row,.mb-pages{justify-content:space-between}
+.mb-items small{white-space:nowrap}
+.mb-items span{color:var(--muted)}
+.mb-items i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--primary);margin-right:6px}
+.mb-pages{border-top:1px solid var(--line);padding:5px 12px}
+.mb-box article{display:flex;flex-direction:column;min-height:0;overflow:auto;padding:20px;gap:16px}
+.mb-box article>:only-child{margin:auto}
+.mb-actions{justify-content:flex-end}
+.mb-return{display:none}
+.mb-letter{overflow-wrap:anywhere;display:flex;flex-direction:column;gap:12px}
+.mb-letter h3{font-size:19px}
+.mb-by{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.mb-text{white-space:pre-wrap;line-height:1.6;border-top:1px solid var(--line);padding-top:14px;cursor:text;user-select:text}
+.mb-attachments{display:flex;gap:6px;flex-wrap:wrap}
+.mb-attachments button{display:flex;gap:6px;align-items:center;text-align:left;color:#354dbc;background:#f2f5ff;padding:8px 10px;border-radius:9px;font-size:13px;max-width:100%}
+.mb-attachments button:hover:enabled{background:#e5eaff}
+.mb-choose{display:grid;gap:10px;overflow-wrap:anywhere}
+.mb-choose input{flex-shrink:0}
+.mb-copy{padding:18px;margin:12px 0}
+.mb-copy h4{color:var(--primary);margin-bottom:14px}
+.mb-copy h3{font-size:15px}
+.mb-copy .mb-text{max-height:340px;overflow:auto}
+@media(max-width:950px){.mb-box{grid-template-columns:1fr}.mb-box.mb-open aside,.mb-box:not(.mb-open) article{display:none}.mb-return{display:inline-flex;margin-right:auto}}
+.mb-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px;max-width:980px;width:100%;margin:1vh auto 20px}
+.mb-methods .mb-login{width:100%;margin:0;gap:16px;min-width:0}
+.mb-methods .mb-login>h2{font-size:19px;gap:12px}
+.mb-methods p,.mb-methods button{line-height:1.55}
+.mb-qr .mb-icon{color:#057664;background:#e4f7f1}
+.mb-steps{counter-reset:mb;padding:16px;border-radius:12px;display:grid;gap:13px;font-size:13px;background:#f4f7fc}
+.mb-steps p{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:10px;align-items:start}
+.mb-steps p b{grid-column:2}
+.mb-steps p::before{counter-increment:mb;content:counter(mb);grid-row:span 2;display:grid;place-items:center;color:#08765e;background:#d6f1e8;border-radius:50%;height:24px;font-weight:650}
+.mb-qr-links{justify-content:space-between;gap:10px}
+.mb-methods .text-link{color:var(--primary);font-size:12.5px;text-align:left;white-space:normal}
+.mb-methods .text-link:hover{text-decoration:underline}
+.mb-methods>.mb-note{grid-column:1/-1;grid-row:1}
+@media(max-width:1120px){.mb-methods{grid-template-columns:minmax(0,1fr);max-width:540px}}

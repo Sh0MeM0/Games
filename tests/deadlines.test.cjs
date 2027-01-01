@@ -1,0 +1,42 @@
+const assert = require('node:assert/strict')
+const test = require('node:test')
+test('Deadlines put unfinished tasks first, sort by calendar date, keep missing dates last',async()=>{
+  const {byDue}=await import('../src/deadlines.js')
+  const rows=[{due:null},{due:'2026-03-01'},{due:'2025-01-01',status:'done'},{due:'2026-02-28'},{due:'2026-03-01'}].map((t,id)=>({...t,id}))
+  assert.deepEqual(rows.slice().sort((a,b)=>byDue(a,b)).map(t=>t.id),[3,1,4,0,2])
+  assert.deepEqual(rows.slice().sort((a,b)=>byDue(a,b,-1)).map(t=>t.id),[1,4,3,0,2])
+})
+test('Deadlines use local dates across year, leap day and clock changes and ignore closed work',async()=>{
+  const {deadline,localDay}=await import('../src/deadlines.js')
+  const today=localDay(new Date(2026,11,29,23,59,59))
+  const at=(due,extra={})=>deadline({due,...extra},today)
+  assert.equal(at('2026-12-29').weekday,'Вторник')
+  assert.equal(at('2026-12-29').hint,'Сегодня')
+  assert.equal(at('2026-12-28').hint,'Просрочено на 1 день')
+  assert.equal(at('2026-12-30').hint,'Завтра')
+  assert.equal(at('2027-01-05').hint,'Через неделю')
+  assert.equal(at('2027-01-29').hint,'Через месяц')
+  assert.equal(at('2027-01-19').hint,'Через 3 недели')
+  assert.equal(at(null).date,'Без срока')
+  assert.equal(at('2026-12-28',{archived:true}).hint,'')
+  assert.equal(at('2026-12-28',{status:'done'}).hint,'')
+  assert.equal(deadline({due:'2028-03-01'},localDay(new Date(2028,1,28,23))).hint,'Через 2 дня')
+  assert.equal(deadline({due:'2026-03-30'},localDay(new Date(2026,2,28,23))).hint,'Через 2 дня')
+  assert.equal(deadline({due:"2026-10-26"},localDay(new Date(2026,9,24,23))).hint,"Через 2 дня")
+})
+test('Deadline outlines at midnight, 1, 2, 3, 7, 8 days and deferrals',async()=>{
+  const {deadline,deferred}=await import('../src/deadlines.js')
+  const base=Date.UTC(2026,11,30)
+  const task=n=>({due:new Date(base+n*86400000).toISOString().slice(0,10)})
+  for(const [offset,label] of [[-1,'late'],[0,'today'],[1,'urgent'],[2,'urgent'],[3,'week'],[7,'week'],[8,'later'],[130,'later']]){
+    assert.equal(deadline(task(offset),base).tone,label)
+    assert.equal(deferred(task(offset)),false)
+    assert.equal(deadline({...task(offset),status:'done'},base).tone,'none')
+  }
+  for(const status of ['new','active']){
+    assert.equal(deferred({due:null,status}),true)
+    assert.equal(deadline({due:null,status},base).tone,'deferred')
+    assert.equal(deferred({due:null,status,archived:true}),false)
+  }
+  assert.equal(deferred({due:null,status:'done'}),false)
+})

@@ -1,0 +1,16 @@
+{
+  "name": "ecovodproekt-relay",
+  "version": "1.4.19",
+  "private": true,
+  "description": "In-memory encrypted packet switch for EcoVodProekt",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test ./server.test.cjs"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  }
+}

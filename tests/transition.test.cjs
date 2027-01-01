@@ -1,0 +1,53 @@
+'use strict'
+const test=require('node:test'),assert=require('node:assert/strict')
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
+const transition=require('../desktop/transition.cjs')
+const release=require('../desktop/release.cjs')
+const sign=require('../desktop/sign-release.cjs')
+for(const [channel,old] of [['eco-1413','1.4.13'],['eco-1414','1.4.14']])test(old+' and current clients receive independent signatures over the same validated package, only after approval',async t=>{
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'eco-transition-'))
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+ const previous=crypto.generateKeyPairSync('ed25519'),current=crypto.generateKeyPairSync('ed25519')
+ const keyFile=path.join(dir,'private.pem'),passwordFile=path.join(dir,'pass.txt')
+ const passphrase=crypto.randomBytes(24).toString('hex')
+ const bytes=crypto.randomBytes(1048576),version='1.4.15'
+ const envelope=sign(bytes,version,current.privateKey)
+ const file=path.join(dir,'EcoUpdate.exe')
+ const source={file,envelope,info:release.parse(envelope,current.publicKey)}
+ const pem=previous.publicKey.export({format:'pem',type:'spki'})
+ const load=()=>transition(source,dir,channel==='eco-1413'?pem:undefined,current.publicKey,channel==='eco-1414'?pem:undefined)
+ let service=load()
+ assert(!service.offers(channel));assert(service.offers('eco-1415'))
+ assert(!service.offers('other'))
+ fs.writeFileSync(file,Buffer.from('bad'))
+ fs.writeFileSync(keyFile,previous.privateKey.export({type:'pkcs8',format:'pem',cipher:'aes-256-cbc',passphrase}),{mode:0o600})
+ fs.writeFileSync(passwordFile,'wrong',{mode:0o600})
+ await assert.rejects(service.authorize(keyFile,passwordFile,channel),/пакета/)
+ fs.writeFileSync(file,bytes)
+ await assert.rejects(service.authorize(keyFile,passwordFile,channel),/ключ/)
+ assert(!service.ready()[channel])
+ fs.writeFileSync(passwordFile,passphrase)
+ await service.authorize(keyFile,passwordFile,channel)
+ fs.unlinkSync(keyFile);fs.unlinkSync(passwordFile)
+ service=load()
+ assert(service.ready()[channel]&&service.offers(channel))
+ assert.deepEqual(service.manifest({channel:'eco-1415'}),envelope)
+ assert.throws(()=>release.parse(service.manifest({channel}),current.publicKey))
+ const pathToOld=channel==='eco-1414'?process.env.ECO_LEGACY:process.env.ECO_LEGACY13
+ const updater=pathToOld?require(path.resolve(pathToOld,'desktop/updates.cjs')):require('../desktop/updates.cjs')
+ let count=0
+ const send=async(a,p)=>{
+  count++
+  if(a==='updates.manifest')return service.manifest(pathToOld?p:{channel})
+  return service.block(p)
+ }
+ const app=updater.clientUpdates({version:old,folder:path.join(dir,'client'),send,key:previous.publicKey,status:()=>({online:true}),report:(_,e)=>{throw e}})
+ await app.observe(version)
+ assert.equal(app.state().phase,'available')
+ assert.equal(count,0)
+ assert(app.request(version))
+ for(let i=0;i<200&&app.state().phase==='downloading';i++)await new Promise(r=>setTimeout(r,20))
+ assert.equal(app.state().phase,'ready')
+ assert.deepEqual(fs.readFileSync(path.join(dir,'client',source.info.hash,'EcoUpdate.exe')),bytes)
+ assert(!fs.readFileSync(path.join(dir,'transition-'+channel.slice(4)+'.json'),'utf8').includes(passphrase))
+})

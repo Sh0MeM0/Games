@@ -1,0 +1,24 @@
+{
+  "name": "orbita-desktop",
+  "version": "1.4.19",
+  "description": "ЭкоВодПроект — локальная работа команды",
+  "private": true,
+  "scripts": {
+    "assets": "node assets.cjs",
+    "dist": "node package.cjs",
+    "test": "node --test ../tests/server.test.cjs ../tests/transport.test.cjs"
+  },
+  "devDependencies": {
+    "@electron/asar": "^4.3.4",
+    "7zip-bin": "^5.2.0",
+    "png-to-ico": "^3.0.2",
+    "pngjs": "^7.0.0",
+    "resedit": "^3.1.1"
+  },
+  "dependencies": {
+    "hyperdht": "6.37.0",
+    "imapflow": "2.15.3",
+    "mailparser": "3.15.17",
+    "ws": "8.23.4"
+  }
+}
