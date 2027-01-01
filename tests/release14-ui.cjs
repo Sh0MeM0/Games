@@ -113,6 +113,7 @@ async function test(){
   }
   await p.locator('.toast').waitFor({state:'hidden'})
   await p.locator('.sound-settings').screenshot({path:path.join(scratch,'sounds14.png')})
+  await p.locator('.eco-tabs').getByText('Обновления',{exact:true}).click()
   const offer=p.locator('.panel').filter({hasText:'Обновления · 1.4.14'}).last()
   await offer.screenshot({path:path.join(scratch,'transfer14.png')})
   await button('Подключить версию 1.4.13')

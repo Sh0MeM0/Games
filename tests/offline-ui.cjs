@@ -46,7 +46,7 @@ async function run(){
    if(method==='call')return host?admin(...args):replica.call(...args)
    if(method==='sync'){await replica.sync();return status()}
   })
-  await p.addInitScript(()=>{window.orbit={onVisibility:()=>()=>{}};for(const m of ['status','autostart','connect','call','sync'])window.orbit[m]=(...args)=>window.ipc(m,...args)})
+  await p.addInitScript(()=>{window.orbit={onVisibility:()=>()=>{},problems:async()=>[]};for(const m of ['status','autostart','connect','call','sync'])window.orbit[m]=(...args)=>window.ipc(m,...args)})
   await p.goto(url)
   return p
  }
@@ -105,7 +105,7 @@ async function run(){
   await click(e,'Изменить')
   await e.getByLabel('Крайний срок').pressSequentially('01022023')
   await click(e,'Сохранить')
-  await e.getByText('1 февраля 2023 г.',{exact:true}).waitFor()
+  await e.getByText('Среда, 1 февраля 2023',{exact:true}).waitFor()
   await nav(e,'Отчёты')
   const year=e.getByLabel('Год отчёта')
   const original=await year.inputValue()
