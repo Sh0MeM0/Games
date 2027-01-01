@@ -8,7 +8,7 @@ permissions:
 jobs:
   windows:
     if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0'
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
@@ -47,9 +47,23 @@ jobs:
           $scanner = Join-Path $env:ProgramFiles "Windows Defender\MpCmdRun.exe"
           # Runner workspaces may not be scanned by Defender. Also scan the identical
           # bytes in a fresh Downloads folder, and require an explicit success result.
-          $directory = Join-Path $env:USERPROFILE ("Downloads\EcoCheck-" + [guid]::NewGuid())
+          if ('${{ runner.environment }}' -ne 'github-hosted') {throw 'Use an ephemeral GitHub-hosted runner only'}
+          # Some hosted runners exclude entire build drives. Only increase scan
+          # coverage, and only on this disposable VM (not installed user PCs).
+          $directory = Join-Path C:\ ("EcoCheck-" + [guid]::NewGuid())
           New-Item -ItemType Directory -Force -Path $directory | Out-Null
           $setup = Join-Path $directory "EcoVodProekt-Setup.exe"
+          $preference = Get-MpPreference
+          foreach ($item in $preference.ExclusionPath) {
+            if ($item -in @('C:', 'C:\', 'C:\*', '*', '*:\*')) {
+              Write-Host "Restoring scan coverage of the test folder"
+              Remove-MpPreference -ExclusionPath $item -ErrorAction Stop
+            }
+          }
+          if ($preference.DisableArchiveScanning) {
+            Set-MpPreference -DisableArchiveScanning $false
+          }
+          Start-Sleep -Seconds 3
           Copy-Item -LiteralPath package/EcoVodProekt-Setup.exe -Destination $setup
           $result = & $scanner -Scan -ScanType 3 -File $setup
           $exit = $LASTEXITCODE
@@ -64,6 +78,26 @@ jobs:
         shell: pwsh
         run: |
           ./test.ps1 -Installer (Resolve-Path 'package/EcoVodProekt-Setup.exe').Path
+  clamav:
+    if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Scan the exact EXE and extracted components
+        run: |
+          set -euo pipefail
+          cat EcoVodProekt-1.4.20.zip.0?? > full.zip
+          unzip -p full.zip EcoVodProekt-Setup.exe > EcoVodProekt-Setup.exe
+          echo "81a0d1b78dfa87e231d094c24ce38b30a594fe318a7fabb409e11650ff87a1f9  EcoVodProekt-Setup.exe" | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam
+          sudo freshclam
+          7z x -y -ocontents EcoVodProekt-Setup.exe
+          clamscan --max-filesize=500M --max-scansize=1300M --recursive EcoVodProekt-Setup.exe contents
   upload:
     if: github.repository == 'Sh0MeM0/Games' && github.actor == 'Sh0MeM0' && !contains(github.event.head_commit.message, '[windows]')
     permissions:
