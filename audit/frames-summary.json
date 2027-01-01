@@ -1,7 +1,7 @@
 {
-  "compared": "0.7 to 0.8",
+  "compared": "0.8 to 0.9",
   "pairs": 808,
-  "pixel_identical": 806,
+  "pixel_identical": 808,
   "by_check": {
     "CFRE-boot": {
       "pairs": 19,
@@ -33,7 +33,7 @@
     },
     "YSLE-frames": {
       "pairs": 44,
-      "pixel_identical": 42
+      "pixel_identical": 44
     },
     "BRJE-frames": {
       "pairs": 59,

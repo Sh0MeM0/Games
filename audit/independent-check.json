@@ -7,84 +7,84 @@
     {
       "id": "CFRE",
       "previous_ops_bytes": {
-        "0": 133525267,
-        "1": 692461
+        "0": 133520780,
+        "1": 696948
       },
-      "verified_usa_read_bytes": 133520780,
-      "verified_usa_literal_bytes": 696948,
-      "verified_output_sha256": "aadc3da39481472b9b7bcfca3876b246fa880886660da09716cf5861b2def4a1",
-      "verified_update_sha256": "45aec205d03f675ce8f46a4842a13d488e0269697cf794c45481c06d77408081",
-      "verified_direct_sha256": "9f44094ddbd39def1c05bf9e1cf7fb3352d544418a757d94390847d281110c1a",
+      "verified_usa_read_bytes": 133520714,
+      "verified_usa_literal_bytes": 697014,
+      "verified_output_sha256": "3d97007182dde5cf9278bd4f8689f40ee6bbcacc412b2fbb47265947bdbd8cf4",
+      "verified_update_sha256": "05f46b00a7c755efa290eaf2439e96f80e32ef7d317a60de30e841def80e5538",
+      "verified_direct_sha256": "50654ae48a5ef5fba9e96ad1c78236fe0829353dd4425e0decb0d9e2bd21e363",
       "input_usa_sha256_inherited": "5e30261f1836f98152bf809fad0f72e70de5547616e34abd08ffe6783f571301",
       "input_usa_crc32_inherited": "aaebf76f"
     },
     {
       "id": "COZE",
       "previous_ops_bytes": {
-        "0": 133888337,
-        "1": 329391
+        "0": 133880414,
+        "1": 337314
       },
-      "verified_usa_read_bytes": 133880414,
-      "verified_usa_literal_bytes": 337314,
-      "verified_output_sha256": "9e18164ebebba13b9fdd5f1e3b5073a51d82a739f91fc198fcf93ae7b419c6c9",
-      "verified_update_sha256": "0fb157d0b979fccb5941fb9039aaefad204ffbd331d0cea3ca265447ba6608fe",
-      "verified_direct_sha256": "4af2f5f61ee9c4a4edd41f50595e63264cd445de83860dbdf286506502a5796e",
+      "verified_usa_read_bytes": 133880412,
+      "verified_usa_literal_bytes": 337316,
+      "verified_output_sha256": "77223eed15565ed46c5487ff699c950894ebad6596391463f91ab9292ddaf016",
+      "verified_update_sha256": "e83a328ceae35bacf30bcda1ed73dc82afed755618ec5de446b39cece534f657",
+      "verified_direct_sha256": "edff30bf7e78805c78374f358514f7be843f6eb03e871e6b5296aa52760104ce",
       "input_usa_sha256_inherited": "05c474eafb91a270eeed2cf67e0cf27099e873e61ff205e41f1eed921e4a8fb3",
       "input_usa_crc32_inherited": "4c6dea81"
     },
     {
       "id": "YSLE",
       "previous_ops_bytes": {
-        "0": 268036142,
-        "1": 399314
+        "0": 267961062,
+        "1": 474394
       },
-      "verified_usa_read_bytes": 267961062,
-      "verified_usa_literal_bytes": 474394,
-      "verified_output_sha256": "980774be4658c67c4ab091544c89745523ccc91e3c263151514f0c0ffc047947",
-      "verified_update_sha256": "407a0282a42767eff17bd7d5dac4554cfaa6b26321c7dd09640068e86ca0d403",
-      "verified_direct_sha256": "434cbe3ee95b975bd397cc55e4c9fa8c55eeeaae92c32c4eb66cb12a85fc2690",
+      "verified_usa_read_bytes": 267956220,
+      "verified_usa_literal_bytes": 479236,
+      "verified_output_sha256": "5bc6cac7f99fca33360bdf4b3c2e4909ddb3f935a3391daa1afe230b8beb0988",
+      "verified_update_sha256": "c19a35c6f68d3c6fdec8778a2a695ff4bf304654f3c2a2924e9dc487e03fec98",
+      "verified_direct_sha256": "a8a456ac30b53fae0bdeec5e908736e5119444036bd5e9eac1678bbebb55ddc6",
       "input_usa_sha256_inherited": "4a2478cedda4b3634354e3f14e104d84e5f062d86a652e6e7ba6ae465edf8df9",
       "input_usa_crc32_inherited": "88bc3d26"
     },
     {
       "id": "C6CE",
       "previous_ops_bytes": {
-        "0": 267310925,
-        "1": 1124531
+        "0": 267226226,
+        "1": 1209230
       },
-      "verified_usa_read_bytes": 267226226,
-      "verified_usa_literal_bytes": 1209230,
-      "verified_output_sha256": "bd9bc4ecbb1028a8839f547898567295975dc90adb2237c988e2166ac8885871",
-      "verified_update_sha256": "61e1735ab5fd12afc10e3b64539c347e79a1287ed7bb2e8f13b3822ccdaec3e0",
-      "verified_direct_sha256": "e1e564e8dff55340e2e4e30138ad30b14050c7108e6c133a4804324ef3f41185",
+      "verified_usa_read_bytes": 264749468,
+      "verified_usa_literal_bytes": 3685988,
+      "verified_output_sha256": "831d22599ee2731a5b2301eeb2ec311b186d6dd30748e6cccef0f55d5b071716",
+      "verified_update_sha256": "276f148bb6baaaba8cd51af8b7510e30ff0016549fa45f39b1e041bea99a5035",
+      "verified_direct_sha256": "f4bf88f0a8f16e39f8b1c9f83f88a125e8af54ff935a4f68290baa720a7770b4",
       "input_usa_sha256_inherited": "2700264e6b7de69a80806d6f6eaacd74af9120ce2c70d75636dbfea8138c70fa",
       "input_usa_crc32_inherited": "4d7a9639"
     },
     {
       "id": "YBUE",
       "previous_ops_bytes": {
-        "0": 124123237,
-        "1": 10094491
+        "0": 124122530,
+        "1": 10095198
       },
-      "verified_usa_read_bytes": 124122530,
-      "verified_usa_literal_bytes": 10095198,
-      "verified_output_sha256": "c46361f73aa4edb424c55f8f912f78a7ff65879302dd34220f01d2cc2266b940",
-      "verified_update_sha256": "c03eb6c3848a4128538fc05eb4342246a51389d34be5fba16741126e336c101e",
-      "verified_direct_sha256": "a4480c3177bda9e33b037e635090cea69e700cea3697e08229b2c2e020e94a8c",
+      "verified_usa_read_bytes": 124122462,
+      "verified_usa_literal_bytes": 10095266,
+      "verified_output_sha256": "f09e0891d3af7aff306d0da472e4fac6e96cc5268110616ea32e2adc1bbdd800",
+      "verified_update_sha256": "bad5684a9abe12f789ebbdae006917e6bc42fe0b2cc667336269c801ab0a31ac",
+      "verified_direct_sha256": "b65b808cf8dd5ec4ab1496a771b394c922960086a734f1df80b2a75f13965c5e",
       "input_usa_sha256_inherited": "b607b05755e3a36c9811c7ec10b8c4b10119bd1809e4c86b936c00f0c767d387",
       "input_usa_crc32_inherited": "6af874f5"
     },
     {
       "id": "BRJE",
       "previous_ops_bytes": {
-        "0": 133608994,
-        "1": 608734
+        "0": 133541425,
+        "1": 676303
       },
-      "verified_usa_read_bytes": 133541425,
-      "verified_usa_literal_bytes": 676303,
-      "verified_output_sha256": "9815cc4914145697ee9f27c4c378943958b391d3c32676b4ee2f577b7c2b8d18",
-      "verified_update_sha256": "5775c37f0fa02ed5a6c9b635387994abdcb38ba34d2ee768f78564c33b535275",
-      "verified_direct_sha256": "71bdbc70379ce7d82595f76442cbf6a1279b0fb6752c35e8f26a8de693c6700b",
+      "verified_usa_read_bytes": 133106431,
+      "verified_usa_literal_bytes": 1111297,
+      "verified_output_sha256": "6d8353c96a1f5e47dcc83866f98fdb666745619f1db2d9ad6760733ee04b922d",
+      "verified_update_sha256": "943145bcb636e0c1694545f2124bd8e7e6d2ef92c24427abe181b6d3253d9fce",
+      "verified_direct_sha256": "023b80742d9ac80ec5d01f29165e9581efbb980156035245834728830f660d13",
       "input_usa_sha256_inherited": "2dfb6544317750bc2bed23612f1cd946c96a06966514952c5f28d34d464155ba",
       "input_usa_crc32_inherited": "b5a16bbf"
     }

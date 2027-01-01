@@ -1,50 +1,51 @@
 {
-  "version": "0.8",
+  "version": "0.9",
   "id": "CFRE",
-  "input_sha256": "1e5d6dc37e54758afa0157e13b82661f7138e005b4c4266fe27c8f1bc0908e9b",
-  "output_sha256": "aadc3da39481472b9b7bcfca3876b246fa880886660da09716cf5861b2def4a1",
+  "input_sha256": "aadc3da39481472b9b7bcfca3876b246fa880886660da09716cf5861b2def4a1",
+  "output_sha256": "3d97007182dde5cf9278bd4f8689f40ee6bbcacc412b2fbb47265947bdbd8cf4",
   "edits": {
-    "dialogue": 465,
-    "profiles": 7,
-    "skill_name": 38,
-    "skill_desc": 38,
-    "labels": 4
+    "dialogue": 104
   },
   "files": 8872,
-  "line_breaks": 826,
-  "all_controls_and_line_breaks": 1291,
-  "fixed_slots": 548,
-  "graphics_containers": 2,
-  "changed_bytes_against_input": 34168,
-  "unique_result_texts": 547,
+  "line_breaks": 146,
+  "all_controls_and_line_breaks": 250,
+  "fixed_slots": 104,
+  "changed_bytes_against_input": 3690,
+  "unique_result_texts": 102,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
-  "changed_text_files": 70,
-  "max_line_px_dialogue_including_padding": 229,
+  "changed_text_files": 38,
+  "max_line_px_dialogue_including_padding": 228,
   "scan": {
     "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
     "measured": "line widths excluding right padding",
-    "samples": 18980,
+    "samples": 18988,
     "max_px": 220,
     "over_limit": 0,
     "limit": 220,
-    "additional_tables": {
-      "profiles": {
-        "line_count": 55,
-        "limit_px": 215,
-        "max_px": 213
-      },
-      "skill_name": {
-        "line_count": 38,
-        "limit_px": 115,
-        "max_px": 107
-      },
-      "skill_desc": {
-        "line_count": 76,
-        "limit_px": 218,
-        "max_px": 217
+    "additional_tables": {}
+  },
+  "story_check": {
+    "fields_by_container": {
+      "event": 18745
+    },
+    "scope": "Scenario string index 4671..4806, includes developer labels and JP data",
+    "distinct_two_latin_words_min_2_letters": 1,
+    "distinct_runs_of_three_latin_letters_by_text": 25,
+    "notes": "Counts after removing control sequences, excluding Japanese strings. Shared Latin/Cyrillic glyphs, directions, named entities and internal labels checked separately. Does not detect text in other formats or graphics."
+  },
+  "bitmap_check": {
+    "method": "Visible glyphs after stripping control codes. Example width of 218px for automatic wrapping in YBUE. Adjacent glyphs compared by ink mask. No dynamic names.",
+    "fonts": [
+      {
+        "font_table": 8860,
+        "visible_characters": 4818,
+        "missing": [],
+        "distinct_codes": 66,
+        "raster_overlap_count": 0,
+        "max_right_edge": 218
       }
-    }
+    ]
   }
 }

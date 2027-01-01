@@ -1,24 +1,24 @@
 {
-  "revised": 237,
-  "95": 237,
-  "repeat": 16,
-  "stats": 84,
-  "changed_bytes": 71495,
-  "changed_fields": 993,
+  "revised": 408,
+  "95": 252,
+  "96": 156,
+  "repeat": 8,
+  "stats": 19,
+  "changed_bytes": 15336,
+  "changed_fields": 470,
   "outside": 0,
   "controls_shifted": 0,
   "newlines_shifted": 0,
-  "sha256": "980774be4658c67c4ab091544c89745523ccc91e3c263151514f0c0ffc047947",
-  "battle_actions": 230,
-  "battle_name_records": 242,
-  "battle_text_bytes": 13366,
-  "battle_text_fields": 672,
-  "battle_stats": 266,
-  "battle_names": 100,
-  "battle_desc_records": 354,
-  "dialogue97": 34,
-  "items97": 42,
-  "battle_text_unique": 506,
+  "sha256": "5bc6cac7f99fca33360bdf4b3c2e4909ddb3f935a3391daa1afe230b8beb0988",
+  "battle_actions": 3,
+  "battle_name_records": 11,
+  "battle_text_bytes": 700,
+  "battle_text_fields": 43,
+  "battle_stats": 32,
+  "battle_names": 6,
+  "battle_desc_records": 30,
+  "dialogue97": 2,
+  "battle_text_unique": 37,
   "battle_glyph_slots": {
     "Ж": 35,
     "Ш": 36,
@@ -37,201 +37,114 @@
     "Ь": 93
   },
   "battle_text_widths": [
-    72,
-    86
+    44,
+    54
   ],
   "widths_per_table": {
     "name": [
-      72,
-      86
+      44,
+      54
     ],
     "desc": [
-      163,
-      194
+      161,
+      191
     ],
     "dialogue97": [
-      115,
-      137
+      61,
+      73
     ],
     "items97": [
-      71,
-      86
+      0,
+      0
     ]
   },
   "glyph_bytes": 0,
   "glyph_copies": 0,
-  "inside_fixed_slots": [
-    {
-      "row": 3764,
-      "from_bytes": 4,
-      "to_bytes": 5,
-      "record": 67484416,
-      "enemy_index_position": 7652,
-      "slot_bytes": 64
-    },
-    {
-      "row": 3766,
-      "from_bytes": 4,
-      "to_bytes": 5,
-      "record": 67484544,
-      "enemy_index_position": 8348,
-      "slot_bytes": 64
-    },
-    {
-      "row": 3768,
-      "from_bytes": 4,
-      "to_bytes": 5,
-      "record": 67484672,
-      "enemy_index_position": 9044,
-      "slot_bytes": 64
-    },
-    {
-      "row": 3770,
-      "from_bytes": 4,
-      "to_bytes": 5,
-      "record": 67484800,
-      "enemy_index_position": 9740,
-      "slot_bytes": 64
-    },
-    {
-      "row": 3788,
-      "from_bytes": 5,
-      "to_bytes": 6,
-      "record": 67485952,
-      "enemy_index_position": 16004,
-      "slot_bytes": 64
-    },
-    {
-      "row": 3790,
-      "from_bytes": 5,
-      "to_bytes": 6,
-      "record": 67486080,
-      "enemy_index_position": 16700,
-      "slot_bytes": 64
-    },
-    {
-      "row": 3792,
-      "from_bytes": 5,
-      "to_bytes": 6,
-      "record": 67486208,
-      "enemy_index_position": 17396,
-      "slot_bytes": 64
-    },
-    {
-      "row": 3794,
-      "from_bytes": 5,
-      "to_bytes": 6,
-      "record": 67486336,
-      "enemy_index_position": 18092,
-      "slot_bytes": 64
-    }
-  ],
-  "raw_relative_matches_in_sound_or_model": [
-    [
-      3766,
-      591,
-      "audio",
-      22549490
-    ],
-    [
-      3768,
-      41,
-      "model",
-      154672921
-    ],
-    [
-      3792,
-      41,
-      "model",
-      154625211
-    ]
-  ],
-  "base_text_fields": 321,
-  "source_sha256": "84632bf9c2a972673baa045c3d50696d720aeb295c30c1a13c862d670112c0bc",
+  "inside_fixed_slots": [],
+  "raw_relative_matches_in_sound_or_model": [],
+  "base_text_fields": 427,
+  "source_sha256": "980774be4658c67c4ab091544c89745523ccc91e3c263151514f0c0ffc047947",
   "size": 268435456,
-  "files": 15,
-  "changed_text_bytes": 20363,
-  "graphics_labels": 193,
-  "graphics_resources": 164,
-  "graphics_bytes": 51132,
-  "graphics_pixels": 80555,
+  "files": 42,
+  "changed_text_bytes": 11716,
+  "graphics_labels": 22,
+  "graphics_resources": 11,
+  "graphics_bytes": 3620,
+  "graphics_pixels": 5785,
   "protected_graphics_containers": {
-    "NANR": 5,
-    "NCER": 5,
-    "NCLR": 63,
-    "NSCR": 1
+    "NCLR": 219,
+    "NANR": 3,
+    "NCER": 3
   },
-  "linebreaks": 317,
+  "linebreaks": 469,
   "controls": 0,
-  "digits": 6,
-  "max_chars": 25,
-  "max_menu_chars": 19,
+  "digits": 0,
+  "max_chars": 26,
+  "max_menu_chars": 32,
   "menu_controls": 0,
   "font_metrics": {
     "2": {
-      "lines": 638,
-      "menu_lines": 84,
-      "max_menu_px": 79,
-      "unique_codes": 71,
-      "max_visible_px": 112,
-      "max_padded_px": 112,
-      "max_baseline_px": 118,
+      "lines": 896,
+      "menu_lines": 19,
+      "max_menu_px": 135,
+      "unique_codes": 66,
+      "max_visible_px": 134,
+      "max_padded_px": 135,
+      "max_baseline_px": 144,
       "missing": 0
     },
     "3": {
-      "lines": 638,
-      "menu_lines": 84,
-      "max_menu_px": 94,
-      "unique_codes": 71,
-      "max_visible_px": 135,
-      "max_padded_px": 135,
-      "max_baseline_px": 141,
+      "lines": 896,
+      "menu_lines": 19,
+      "max_menu_px": 160,
+      "unique_codes": 66,
+      "max_visible_px": 159,
+      "max_padded_px": 160,
+      "max_baseline_px": 171,
       "missing": 0
     }
   },
   "arm_overlay_fat_fnt_identical": true,
   "palettes_identical": true,
   "pixels_outside": 0,
-  "speaker_graphics": 17,
-  "location_graphics": 145,
   "extra_checks": {
     "examined_fields": 8531,
-    "changed_menu_lines": 84,
-    "menu_changed": 84,
+    "changed_menu_lines": 19,
+    "menu_changed": 19,
     "menu_with_placeholders": 0,
     "menu_highlights": 0,
+    "changed_menu_over26": 2,
     "scenario_fields": 5840,
     "plain_fields": 5590,
     "all_plain_lines": 10253,
     "tagged_fields": 58,
     "all_tagged_lines": 111,
-    "changed_dialogue_lines": 554,
-    "wording_or_punctuation": 237,
-    "orphan_before": 5,
+    "changed_dialogue_lines": 877,
+    "wording_or_punctuation": 408,
+    "orphan_before": 16,
     "orphan_after": 0,
     "other_scenario_unchanged": 175,
     "tutorial_colored_fields": 17,
     "tutorial_lines": 34,
-    "changed_menu_max_px_2": 79,
-    "changed_menu_max_px_3": 94,
-    "all_plain_max_px_2": 122,
-    "all_plain_max_px_3": 146,
+    "changed_menu_max_px_2": 134,
+    "changed_menu_max_px_3": 159,
+    "all_plain_max_px_2": 120,
+    "all_plain_max_px_3": 143,
     "all_tagged_max_px_2": 112,
     "all_tagged_max_px_3": 133,
-    "changed_dialogue_max_px_2": 112,
-    "changed_dialogue_max_px_3": 135,
+    "changed_dialogue_max_px_2": 113,
+    "changed_dialogue_max_px_3": 136,
     "tutorial_max_px_2": 116,
-    "tutorial_max_px_3": 138,
-    "case_only_or_breaks": 0
+    "tutorial_max_px_3": 138
   },
   "emulator": "DeSmuME 0.9.12 libretro",
   "compared_frames": 44,
-  "identical_frames": 42,
+  "identical_frames": 44,
   "changed_outside_battle_labels": 0,
   "capture_comparison": [
     {
       "capture": "options-01",
-      "reference07": "options-01",
+      "reference08": "options-01",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -241,7 +154,7 @@
     },
     {
       "capture": "options-02",
-      "reference07": "options-02",
+      "reference08": "options-02",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -251,7 +164,7 @@
     },
     {
       "capture": "options-03",
-      "reference07": "options-03",
+      "reference08": "options-03",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -261,7 +174,7 @@
     },
     {
       "capture": "options-04",
-      "reference07": "options-04",
+      "reference08": "options-04",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -271,7 +184,7 @@
     },
     {
       "capture": "options-05",
-      "reference07": "options-05",
+      "reference08": "options-05",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -281,7 +194,7 @@
     },
     {
       "capture": "n-01",
-      "reference07": "n-22",
+      "reference08": "n-01",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -291,7 +204,7 @@
     },
     {
       "capture": "n-02",
-      "reference07": "n-23",
+      "reference08": "n-02",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -301,7 +214,7 @@
     },
     {
       "capture": "n-03",
-      "reference07": "n-24",
+      "reference08": "n-03",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -311,7 +224,7 @@
     },
     {
       "capture": "n-04",
-      "reference07": "n-25",
+      "reference08": "n-04",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -321,14 +234,9 @@
     },
     {
       "capture": "n-05",
-      "reference07": "n-26",
-      "delta": 302,
-      "box": [
-        10,
-        370,
-        55,
-        382
-      ],
+      "reference08": "n-05",
+      "delta": 0,
+      "box": [],
       "outside": 0,
       "hp_changed": 0,
       "new_colors": 0,
@@ -336,14 +244,9 @@
     },
     {
       "capture": "n-06",
-      "reference07": "n-27",
-      "delta": 302,
-      "box": [
-        10,
-        370,
-        55,
-        382
-      ],
+      "reference08": "n-06",
+      "delta": 0,
+      "box": [],
       "outside": 0,
       "hp_changed": 0,
       "new_colors": 0,
@@ -351,7 +254,7 @@
     },
     {
       "capture": "n-07",
-      "reference07": "n-28",
+      "reference08": "n-07",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -361,7 +264,7 @@
     },
     {
       "capture": "n-08",
-      "reference07": "n-29",
+      "reference08": "n-08",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -371,7 +274,7 @@
     },
     {
       "capture": "n-09",
-      "reference07": "n-30",
+      "reference08": "n-09",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -381,7 +284,7 @@
     },
     {
       "capture": "n-10",
-      "reference07": "n-31",
+      "reference08": "n-10",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -391,7 +294,7 @@
     },
     {
       "capture": "n-11",
-      "reference07": "n-32",
+      "reference08": "n-11",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -401,7 +304,7 @@
     },
     {
       "capture": "n-12",
-      "reference07": "n-33",
+      "reference08": "n-12",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -411,7 +314,7 @@
     },
     {
       "capture": "n-13",
-      "reference07": "n-34",
+      "reference08": "n-13",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -421,7 +324,7 @@
     },
     {
       "capture": "n-14",
-      "reference07": "n-35",
+      "reference08": "n-14",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -431,7 +334,7 @@
     },
     {
       "capture": "n-15",
-      "reference07": "n-36",
+      "reference08": "n-15",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -441,7 +344,7 @@
     },
     {
       "capture": "n-16",
-      "reference07": "n-37",
+      "reference08": "n-16",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -451,7 +354,7 @@
     },
     {
       "capture": "n-17",
-      "reference07": "n-38",
+      "reference08": "n-17",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -461,7 +364,7 @@
     },
     {
       "capture": "n-18",
-      "reference07": "n-39",
+      "reference08": "n-18",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -471,7 +374,7 @@
     },
     {
       "capture": "n-19",
-      "reference07": "n-40",
+      "reference08": "n-19",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -481,7 +384,7 @@
     },
     {
       "capture": "n-20",
-      "reference07": "n-41",
+      "reference08": "n-20",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -491,7 +394,7 @@
     },
     {
       "capture": "n-21",
-      "reference07": "n-42",
+      "reference08": "n-21",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -501,7 +404,7 @@
     },
     {
       "capture": "n-22",
-      "reference07": "n-43",
+      "reference08": "n-22",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -511,7 +414,7 @@
     },
     {
       "capture": "n-23",
-      "reference07": "n-44",
+      "reference08": "n-23",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -521,7 +424,7 @@
     },
     {
       "capture": "n-24",
-      "reference07": "n-45",
+      "reference08": "n-24",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -531,7 +434,7 @@
     },
     {
       "capture": "n-25",
-      "reference07": "n-46",
+      "reference08": "n-25",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -541,7 +444,7 @@
     },
     {
       "capture": "n-26",
-      "reference07": "n-47",
+      "reference08": "n-26",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -551,7 +454,7 @@
     },
     {
       "capture": "n-27",
-      "reference07": "n-48",
+      "reference08": "n-27",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -561,7 +464,7 @@
     },
     {
       "capture": "n-28",
-      "reference07": "n-49",
+      "reference08": "n-28",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -571,7 +474,7 @@
     },
     {
       "capture": "n-29",
-      "reference07": "n-50",
+      "reference08": "n-29",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -581,7 +484,7 @@
     },
     {
       "capture": "n-30",
-      "reference07": "n-51",
+      "reference08": "n-30",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -591,7 +494,7 @@
     },
     {
       "capture": "n-31",
-      "reference07": "n-52",
+      "reference08": "n-31",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -601,7 +504,7 @@
     },
     {
       "capture": "n-32",
-      "reference07": "n-53",
+      "reference08": "n-32",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -611,7 +514,7 @@
     },
     {
       "capture": "n-33",
-      "reference07": "n-54",
+      "reference08": "n-33",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -621,7 +524,7 @@
     },
     {
       "capture": "n-34",
-      "reference07": "n-55",
+      "reference08": "n-34",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -631,7 +534,7 @@
     },
     {
       "capture": "n-35",
-      "reference07": "n-56",
+      "reference08": "n-35",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -641,7 +544,7 @@
     },
     {
       "capture": "n-36",
-      "reference07": "n-57",
+      "reference08": "n-36",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -651,7 +554,7 @@
     },
     {
       "capture": "n-37",
-      "reference07": "n-58",
+      "reference08": "n-37",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -661,7 +564,7 @@
     },
     {
       "capture": "n-38",
-      "reference07": "n-59",
+      "reference08": "n-38",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -671,7 +574,7 @@
     },
     {
       "capture": "n-39",
-      "reference07": "n-60",
+      "reference08": "n-39",
       "delta": 0,
       "box": [],
       "outside": 0,
@@ -681,8 +584,8 @@
     }
   ],
   "battle_visible_widths_using_four_pixel_spaces": [
-    72,
-    86
+    44,
+    54
   ],
   "hp_checks": 34,
   "color_deltas": 0,
@@ -707,28 +610,6 @@
     "02-rajiv.png": "0e116287ce263894fa8d602beec0ccd692df89c760686dcaae1896c58af86165",
     "03-plague.png": "dd8e9be695e3faf3081ce2de890e8c987b1de2e9764a20289556dd14003248d3",
     "05-counterattack.png": "5a1d3bc1da7ee18983fb76be3066a23582b2a941f99714050926bfa3bc573eec"
-  },
-  "sprite_test": {
-    "labels": "Раджив",
-    "source": "81.137",
-    "frame": "n-06",
-    "origin_x": 0,
-    "origin_y": 367,
-    "ink_pixels": 254,
-    "max_deviation_from_5bit_times_8": 6,
-    "unique_rgb_per_index": {
-      "1": 1,
-      "2": 1,
-      "3": 1,
-      "4": 1,
-      "5": 1,
-      "6": 1,
-      "7": 1,
-      "8": 1,
-      "9": 1,
-      "10": 1,
-      "11": 1
-    }
   },
   "glyphs_verified": {
     "release": [
@@ -766,5 +647,128 @@
       }
     ]
   },
-  "battle_slots_description": "Names Rajiv and Naja each use one extra byte inside four 64-byte records per name. New NUL is one byte later. Offset pairs in Enemy.bin identical. No new pointers, no change in file lengths."
+  "coverage": {
+    "script_blocks": 352,
+    "indexes": 6779,
+    "empty_or_shared_index": 939,
+    "empty_blocks": 51,
+    "main_script": 5665,
+    "revised": 408,
+    "plain": 5590,
+    "with_cyrillic": 5654,
+    "no_letters": 11,
+    "main_blocks": 292,
+    "highlighted": 58,
+    "japanese": 175,
+    "japanese_blocks": 9,
+    "instructions": 17,
+    "other_binary_blocks_inspected": 1347,
+    "quest_inventory": 160,
+    "quest_inventory_edits": 19,
+    "english_words_detected_in_script": 0,
+    "latin_exceptions": 12,
+    "exceptions": [
+      [
+        95,
+        118,
+        24,
+        [
+          "G"
+        ]
+      ],
+      [
+        95,
+        118,
+        25,
+        [
+          "G"
+        ]
+      ],
+      [
+        95,
+        224,
+        2,
+        [
+          "Y"
+        ]
+      ],
+      [
+        95,
+        226,
+        3,
+        [
+          "Y"
+        ]
+      ],
+      [
+        95,
+        226,
+        4,
+        [
+          "S"
+        ]
+      ],
+      [
+        95,
+        228,
+        6,
+        [
+          "S"
+        ]
+      ],
+      [
+        96,
+        26,
+        10,
+        [
+          "G"
+        ]
+      ],
+      [
+        96,
+        26,
+        15,
+        [
+          "S"
+        ]
+      ],
+      [
+        96,
+        186,
+        7,
+        [
+          "G"
+        ]
+      ],
+      [
+        96,
+        186,
+        18,
+        [
+          "G"
+        ]
+      ],
+      [
+        96,
+        188,
+        10,
+        [
+          "G"
+        ]
+      ],
+      [
+        96,
+        190,
+        12,
+        [
+          "G"
+        ]
+      ]
+    ],
+    "japanese_distinct": 107,
+    "japanese_translated_outside_rom": 175,
+    "japanese_file": "legacy-ru.md",
+    "japanese_embedded_in_rom": 0
+  },
+  "battle_slots_description": "0.8 to 0.9. No NUL, pointer, control, or fixed-size slot boundary changed."
 }

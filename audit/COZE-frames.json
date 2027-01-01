@@ -1,7 +1,7 @@
 {
   "title": "COZE",
-  "base": "0.7",
-  "test": "0.8",
+  "base": "0.8",
+  "test": "0.9",
   "scene": "first battle",
   "first_capture": 1,
   "captured_pairs": 449,

@@ -1,30 +1,58 @@
 {
-  "version": "0.8",
+  "version": "0.9",
   "id": "COZE",
-  "input_sha256": "3bcdedd78a343ddeb11ba748a9757d2db467fc1cd14e1371065843dd3f0ba759",
-  "output_sha256": "9e18164ebebba13b9fdd5f1e3b5073a51d82a739f91fc198fcf93ae7b419c6c9",
+  "input_sha256": "9e18164ebebba13b9fdd5f1e3b5073a51d82a739f91fc198fcf93ae7b419c6c9",
+  "output_sha256": "77223eed15565ed46c5487ff699c950894ebad6596391463f91ab9292ddaf016",
   "edits": {
-    "dialogue": 131,
-    "labels": 5
+    "dialogue": 52
   },
   "files": 671,
-  "line_breaks": 452,
-  "all_controls_and_line_breaks": 452,
-  "fixed_slots": 131,
-  "graphics_containers": 2,
-  "changed_bytes_against_input": 13122,
-  "unique_result_texts": 128,
+  "line_breaks": 194,
+  "all_controls_and_line_breaks": 194,
+  "fixed_slots": 52,
+  "changed_bytes_against_input": 3454,
+  "unique_result_texts": 50,
   "outside_permitted_ranges": 0,
   "shifted_commands": 0,
   "palettes_unchanged": true,
   "changed_text_files": 1,
-  "max_line_px_dialogue_including_padding": 199,
+  "max_line_px_dialogue_including_padding": 214,
   "scan": {
     "scope": "decoded scenario fields containing Cyrillic, excluding unrecognised encodings and control tags",
     "measured": "line widths excluding right padding",
     "samples": 2704,
-    "max_px": 214,
+    "max_px": 211,
     "over_limit": 0,
     "limit": 219
+  },
+  "story_check": {
+    "fields_by_container": {
+      "event": 903
+    },
+    "scope": "event.dat types 3 and 13, including JP demo",
+    "distinct_two_latin_words_min_2_letters": 0,
+    "distinct_runs_of_three_latin_letters_by_text": 0,
+    "notes": "Counts after removing control sequences, excluding Japanese strings. Shared Latin/Cyrillic glyphs, directions, named entities and internal labels checked separately. Does not detect text in other formats or graphics."
+  },
+  "bitmap_check": {
+    "method": "Visible glyphs after stripping control codes. Example width of 218px for automatic wrapping in YBUE. Adjacent glyphs compared by ink mask. No dynamic names.",
+    "fonts": [
+      {
+        "font_table": 287,
+        "visible_characters": 4437,
+        "missing": [],
+        "distinct_codes": 62,
+        "raster_overlap_count": 0,
+        "max_right_edge": 210
+      },
+      {
+        "font_table": 286,
+        "visible_characters": 4437,
+        "missing": [],
+        "distinct_codes": 62,
+        "raster_overlap_count": 0,
+        "max_right_edge": 178
+      }
+    ]
   }
 }
