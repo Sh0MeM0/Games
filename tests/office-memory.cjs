@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {fork}=require('node:child_process'),{once}=require('node:events')
 const {setTimeout:sleep}=require('node:timers/promises')
 const root=path.resolve(process.env.ECO_SERVER_ROOT||path.join(__dirname,'..'))
-const port=47894
+const port=Number(process.env.ECO_TEST_PORT||27894)
 const mib=n=>+(n/1048576).toFixed(1)
 async function serve(n,dir){
  const {createServer}=require(path.join(root,'server/index.cjs'))
@@ -69,4 +69,4 @@ async function run(n){
   if(processHost.exitCode===null)await once(processHost,'exit')
  }finally{if(processHost.exitCode===null)processHost.kill();fs.rmSync(dir,{recursive:true,force:true})}
 }
-;(async()=>{if(process.send)return serve(+process.argv[2],process.argv[3]);for(const n of [6,40])await run(n)})().catch(e=>{console.error(e);process.exit(1)})
+;(async()=>{if(process.send)return serve(+process.argv[2],process.argv[3]);for(const n of [6,40,50,100])await run(n)})().catch(e=>{console.error(e);process.exit(1)})
